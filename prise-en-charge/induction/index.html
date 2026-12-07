@@ -1,1 +1,1465 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Induction — à compléter</title></head><body><h1>Induction</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!-- Doses Pédiatriques HUG — style ITG (Material 3) — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style>, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+
+<div id="dp-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.45;">
+    <!-- TOP APP BAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">
+            💊
+        </div>
+
+        <div style="flex:1;">
+            <div id="dp-top-title" style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Doses Pédiatriques
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                HUG · Anesthésie Pédiatrique · Doses par kg
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <div role="button" tabindex="0" id="dp-lang-fr" style=
+            "padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;background:#FFFFFF;color:#6750A4;">
+                FR
+            </div>
+
+            <div role="button" tabindex="0" id="dp-lang-en" style=
+            "padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;background:rgba(255,255,255,0.2);color:#FFFFFF;">
+                EN
+            </div>
+        </div>
+    </div>
+    <!-- WEIGHT CARD + QUICK DOSE CARDS -->
+
+    <div style="background:#fff;margin:12px 12px 8px;border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="dp-weight-label" style="font-size:11px;font-weight:700;letter-spacing:0.6px;color:#6750A4;text-transform:uppercase;margin-bottom:8px;">
+            ⚖️ Poids de l'enfant (kg)
+        </div>
+        <input id="dp-weight" type="number" min="0.5" max="100" step="0.5" placeholder="ex : 10" style=
+        "width:100%;padding:12px 16px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:22px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;" />
+        <div id="dp-quick" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+            <div role="button" tabindex="0" id="dp-qc-3" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #FCA5A5;background:#FEE2E2;color:#991B1B;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span id="dp-qc-l-3" style="font-size:11px;font-weight:600;">Rocuronium · RSI</span> <strong id="dp-qc-v-3" style="font-size:15px;font-weight:800;">—</strong> <span id="dp-qc-s-3"
+                style="font-size:11px;opacity:0.85;">—</span>
+            </div>
+
+            <div role="button" tabindex="0" id="dp-qc-roc-iv" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #86EFAC;background:#DCFCE7;color:#15803D;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span style="font-size:11px;font-weight:600;">Rocuronium · IV ind.</span> <strong id="dp-qc-v-roc-iv" style="font-size:15px;font-weight:800;">—</strong> <span id="dp-qc-s-roc-iv"
+                style="font-size:11px;opacity:0.85;">—</span>
+            </div>
+
+            <div role="button" tabindex="0" id="dp-qc-roc-inh" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #93C5FD;background:#DBEAFE;color:#1D4ED8;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span style="font-size:11px;font-weight:600;">Rocuronium · Inh. ind.</span> <strong id="dp-qc-v-roc-inh" style="font-size:15px;font-weight:800;">—</strong> <span id="dp-qc-s-roc-inh"
+                style="font-size:11px;opacity:0.85;">—</span>
+            </div>
+
+            <div role="button" tabindex="0" id="dp-qc-4" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #BAE6FD;background:#E0F2FE;color:#0369A1;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span style="font-size:11px;font-weight:600;">Fentanyl</span> <strong id="dp-qc-v-4" style="font-size:15px;font-weight:800;">—</strong> <span id="dp-qc-s-4" style=
+                "font-size:11px;opacity:0.85;">—</span>
+            </div>
+
+            <div role="button" tabindex="0" id="dp-qc-5" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #FEF08A;background:#FEF9C3;color:#854D0E;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span style="font-size:11px;font-weight:600;">Propofol</span> <strong id="dp-qc-v-5" style="font-size:15px;font-weight:800;">—</strong> <span id="dp-qc-s-5" style=
+                "font-size:11px;opacity:0.85;">—</span>
+            </div>
+
+            <div role="button" tabindex="0" id="dp-qc-7" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #CAC4D0;background:#F1F5F9;color:#49454F;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span style="font-size:11px;font-weight:600;">Paracétamol</span> <strong id="dp-qc-v-7" style="font-size:15px;font-weight:800;">—</strong> <span id="dp-qc-s-7" style=
+                "font-size:11px;opacity:0.85;">—</span>
+            </div>
+
+            <div role="button" tabindex="0" id="dp-qc-8" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #CAC4D0;background:#F1F5F9;color:#49454F;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span style="font-size:11px;font-weight:600;">Toradol</span> <strong id="dp-qc-v-8" style="font-size:15px;font-weight:800;">—</strong> <span id="dp-qc-s-8" style=
+                "font-size:11px;opacity:0.85;">—</span>
+            </div>
+
+            <div role="button" tabindex="0" id="dp-qc-10" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #FDE68A;background:#FEF3C7;color:#92400E;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span style="font-size:11px;font-weight:600;">Dexaméthasone</span> <strong id="dp-qc-v-10" style="font-size:15px;font-weight:800;">—</strong> <span id="dp-qc-s-10" style=
+                "font-size:11px;opacity:0.85;">—</span>
+            </div>
+
+            <div role="button" tabindex="0" id="dp-qc-11" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #FDE68A;background:#FEF3C7;color:#92400E;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span style="font-size:11px;font-weight:600;">Ondansétron</span> <strong id="dp-qc-v-11" style="font-size:15px;font-weight:800;">—</strong> <span id="dp-qc-s-11" style=
+                "font-size:11px;opacity:0.85;">—</span>
+            </div>
+        </div>
+
+        <div id="dp-weight-hint" style="font-size:11px;color:#79747E;margin-top:8px;">
+            Entrer le poids → toutes les doses se calculent automatiquement
+        </div>
+    </div>
+    <!-- SECTION: CURARES -->
+
+    <div id="dp-sec-curare" style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:#B3261E;">
+        — Curares &amp; Intubation —
+    </div>
+    <!-- Sux -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-1" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B3261E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F9DEDC;">
+                💉
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Suxaméthonium
+                </div>
+                <span id="dp-sub-1" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.D. · 50 mg/2 mL · 1,5–2 mg/kg</span>
+            </div>
+            <span id="dp-res-1" style="font-size:14px;font-weight:800;color:#B3261E;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-1" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-1" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="dp-detail-1" style="font-size:13px;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- Atracurium -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-2" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B3261E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F9DEDC;">
+                💉
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Atracurium
+                </div>
+                <span id="dp-sub-2" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.D. · 25 mg/2,5 mL · 0,25–0,5 mg/kg</span>
+            </div>
+            <span id="dp-res-2" style="font-size:14px;font-weight:800;color:#B3261E;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-2" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-2" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="dp-detail-2" style="font-size:13px;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- Rocuronium -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-3" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B3261E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F9DEDC;">
+                💉
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Rocuronium
+                </div>
+                <span id="dp-sub-3" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.D. · 10 mg/mL · Préparation &amp; Calculateur</span>
+            </div>
+            <span id="dp-res-3" style="font-size:14px;font-weight:800;color:#B3261E;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-3" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-3" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="roc-prep-lbl" style="font-size:10px;font-weight:800;color:#79747E;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">
+                Préparation seringue
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <div id="roc-box-lt20" style="flex:1;padding:14px;border-radius:12px;text-align:center;border:2px solid transparent;background:#F5F3FF;">
+                    <div style="font-size:24px;margin-bottom:6px;">
+                        🧒
+                    </div>
+
+                    <div id="roc-prep-lt20-label" style="font-size:12px;font-weight:700;text-transform:uppercase;margin-bottom:4px;color:#6750A4;">
+                        Enfant &lt; 20 kg
+                    </div>
+
+                    <div id="roc-prep-lt20-val" style="font-size:14px;font-weight:600;">
+                        Seringue 1 mL
+                    </div>
+
+                    <div id="roc-prep-lt20-note" style="font-size:11px;color:#79747E;margin-top:2px;">
+                        Tirer pur
+                    </div>
+                </div>
+
+                <div id="roc-box-gt20" style="flex:1;padding:14px;border-radius:12px;text-align:center;border:2px solid transparent;background:#F5F3FF;">
+                    <div style="font-size:24px;margin-bottom:6px;">
+                        🧑
+                    </div>
+
+                    <div id="roc-prep-gt20-label" style="font-size:12px;font-weight:700;text-transform:uppercase;margin-bottom:4px;color:#6750A4;opacity:0.7;">
+                        Enfant &gt; 20 kg
+                    </div>
+
+                    <div id="roc-prep-gt20-val" style="font-size:14px;font-weight:600;">
+                        Seringue 5 mL
+                    </div>
+
+                    <div id="roc-prep-gt20-note" style="font-size:11px;color:#79747E;margin-top:2px;">
+                        Tirer pur
+                    </div>
+                </div>
+            </div>
+
+            <div id="roc-prep-note" style=
+            "background:#FEF3C7;border-left:4px solid #B45309;padding:10px 12px;border-radius:0 12px 12px 0;margin-top:10px;font-size:12px;line-height:1.5;color:#78350F;margin-bottom:12px;">
+                💡 Concentration : <strong>10 mg/mL</strong> — ne pas diluer
+            </div>
+
+            <div id="roc-ref-lbl" style="font-size:10px;font-weight:800;color:#79747E;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">
+                Dosage de référence
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:10px 12px;border-radius:8px;">
+                    <div id="roc-ref-iv-title" style="font-size:11px;font-weight:700;color:#15803D;text-transform:uppercase;">
+                        💉 Induction IV
+                    </div>
+
+                    <div style="font-size:14px;font-weight:800;color:#15803D;">
+                        0,5 – 0,6 mg/kg
+                    </div>
+                </div>
+
+                <div style="background:#DBEAFE;border-left:4px solid #2563EB;padding:10px 12px;border-radius:8px;">
+                    <div id="roc-ref-inh-title" style="font-size:11px;font-weight:700;color:#1D4ED8;text-transform:uppercase;">
+                        🫁 Induction inhalatoire
+                    </div>
+
+                    <div style="font-size:14px;font-weight:800;color:#1D4ED8;">
+                        0,3 – 0,4 mg/kg
+                    </div>
+                </div>
+
+                <div style="background:#F9DEDC;border-left:4px solid #B3261E;padding:10px 12px;border-radius:8px;">
+                    <div id="roc-ref-rsi-title" style="font-size:11px;font-weight:700;color:#B3261E;text-transform:uppercase;">
+                        ⚡ Séquence rapide (RSI)
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-top:6px;">
+                        <div style="flex:1;background:#fff;padding:8px;border-radius:8px;text-align:center;">
+                            <div id="roc-rsi-lt11-label" style="font-size:10px;color:#79747E;">
+                                ≤ 11 ans
+                            </div>
+
+                            <div style="font-weight:800;color:#B3261E;">
+                                1 mg/kg
+                            </div>
+                        </div>
+
+                        <div style="flex:1;background:#fff;padding:8px;border-radius:8px;text-align:center;">
+                            <div id="roc-rsi-gt11-label" style="font-size:10px;color:#79747E;">
+                                ≥ 11 ans
+                            </div>
+
+                            <div style="font-weight:800;color:#B3261E;">
+                                1,2 mg/kg
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="roc-calc-lbl" style="font-size:10px;font-weight:800;color:#79747E;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">
+                Calculateur
+            </div>
+
+            <div id="roc-ind-label" style="font-size:12px;font-weight:600;color:#79747E;">
+                🎯 Indication
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                <div role="button" tabindex="0" id="roc-ind-iv" style=
+                "background:#6750A4;color:white;border:1px solid #6750A4;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;">
+                    💉 Induction IV<br />
+                    <span style="font-weight:400;font-size:10px;">0,5–0,6 mg/kg</span>
+                </div>
+
+                <div role="button" tabindex="0" id="roc-ind-inh" style=
+                "background:#fff;color:#6750A4;border:1px solid #E7E0EB;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;">
+                    🫁 Induction inh.<br />
+                    <span style="font-weight:400;font-size:10px;">0,3–0,4 mg/kg</span>
+                </div>
+
+                <div role="button" tabindex="0" id="roc-ind-rsi-lt" style=
+                "background:#fff;color:#6750A4;border:1px solid #E7E0EB;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;">
+                    ⚡ RSI ≤ 11 ans<br />
+                    <span style="font-weight:400;font-size:10px;">1 mg/kg</span>
+                </div>
+
+                <div role="button" tabindex="0" id="roc-ind-rsi-gt" style=
+                "background:#fff;color:#6750A4;border:1px solid #E7E0EB;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;">
+                    ⚡ RSI ≥ 11 ans<br />
+                    <span style="font-weight:400;font-size:10px;">1,2 mg/kg</span>
+                </div>
+            </div>
+
+            <div id="roc-res-box-3" style="border-radius:12px;padding:14px;margin-top:12px;text-align:center;border:1px solid #6750A4;display:none;background:#EADDFF;">
+                <div id="roc-res-lbl-3" style="font-size:11px;font-weight:700;color:#21005D;text-transform:uppercase;letter-spacing:0.6px;">
+                    DOSE CALCULÉE
+                </div>
+
+                <div id="roc-res-mg-3" style="font-size:24px;font-weight:800;margin:2px 0;color:#21005D;">
+                    —
+                </div>
+
+                <div id="roc-res-vol-3" style="font-size:13px;font-weight:600;color:#21005D;">
+                    —
+                </div>
+
+                <div id="roc-res-range-3" style="font-size:11px;color:#79747E;margin-top:4px;">
+                    —
+                </div>
+            </div>
+
+            <div id="roc-calc-note" style=
+            "background:#FEF3C7;border-left:4px solid #B45309;padding:10px 12px;border-radius:0 12px 12px 0;margin-top:10px;font-size:12px;line-height:1.5;color:#78350F;">
+                ⚠️ Vérifier toujours le poids et l'indication. Calculateur indicatif.
+            </div>
+        </div>
+    </div>
+    <!-- SECTION: ANALG -->
+
+    <div id="dp-sec-analg" style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:#1D4ED8;">
+        — Analgésie &amp; Sédation —
+    </div>
+    <!-- Fentanyl -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-4" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #1D4ED8;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DBEAFE;">
+                💊
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Fentanyl
+                </div>
+                <span id="dp-sub-4" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.L. · 1–3 mcg/kg</span>
+            </div>
+            <span id="dp-res-4" style="font-size:14px;font-weight:800;color:#1D4ED8;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-4" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-4" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="fent-prep-lbl" style="font-size:10px;font-weight:800;color:#79747E;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">
+                Préparation seringue
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <div id="fent-box-lt30" style="flex:1;padding:14px;border-radius:12px;text-align:center;background:#F5F3FF;border:2px solid #16A34A;">
+                    <div style="font-size:24px;margin-bottom:6px;">
+                        👶
+                    </div>
+
+                    <div id="fent-prep-lt30-label" style="font-size:12px;font-weight:700;text-transform:uppercase;margin-bottom:4px;color:#15803D;">
+                        Enfant &lt; 30 kg
+                    </div>
+
+                    <div id="fent-prep-lt30-val" style="font-size:14px;font-weight:600;">
+                        Seringue 10 mL
+                    </div>
+
+                    <div id="fent-prep-lt30-note" style="font-size:11px;color:#15803D;margin-top:2px;">
+                        10 mcg/mL · Standard
+                    </div>
+                </div>
+
+                <div id="fent-box-gt30" style="flex:1;padding:14px;border-radius:12px;text-align:center;background:#F5F3FF;border:2px solid #DC2626;">
+                    <div style="font-size:24px;margin-bottom:6px;">
+                        🧑
+                    </div>
+
+                    <div id="fent-prep-gt30-label" style="font-size:12px;font-weight:700;text-transform:uppercase;margin-bottom:4px;color:#DC2626;">
+                        Enfant &gt; 30 kg
+                    </div>
+
+                    <div id="fent-prep-gt30-val" style="font-size:14px;font-weight:600;">
+                        Seringue 5 mL
+                    </div>
+
+                    <div id="fent-prep-gt30-note" style="font-size:11px;color:#DC2626;margin-top:2px;">
+                        50 mcg/mL · ⚠️ Non standard
+                    </div>
+                </div>
+            </div>
+
+            <div id="fent-prep-note" style=
+            "background:#FEF3C7;border-left:4px solid #B45309;padding:10px 12px;border-radius:0 12px 12px 0;margin-top:10px;font-size:12px;line-height:1.5;color:#78350F;margin-bottom:12px;">
+                💡 Dilution standard : <strong>10 mcg/mL</strong> (&lt; 30 kg)<br />
+                ⚠️ Dilution 50 mcg/mL réservée &gt; 30 kg → <strong>Étiquette "Dilution non standard"</strong>
+            </div>
+
+            <div id="dp-detail-4" style="font-size:13px;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- Propofol -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-5" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B45309;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                💛
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Propofol
+                </div>
+                <span id="dp-sub-5" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.L. · 10 mg/mL · 1–3 mg/kg</span>
+            </div>
+            <span id="dp-res-5" style="font-size:14px;font-weight:800;color:#B45309;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-5" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-5" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="dp-detail-5" style="font-size:13px;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- Atropine -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-6" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #15803D;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DCFCE7;">
+                🟢
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Atropine
+                </div>
+                <span id="dp-sub-6" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.D. · 0,5 mg/mL · 20 mcg/kg</span>
+            </div>
+            <span id="dp-res-6" style="font-size:14px;font-weight:800;color:#15803D;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-6" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-6" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="dp-detail-6" style="font-size:13px;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- SECTION: POST-OP -->
+
+    <div id="dp-sec-postop" style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:#79747E;">
+        — Analgésie post-op &amp; Antibioprophylaxie —
+    </div>
+    <!-- Paracétamol -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-7" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #79747E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F1F5F9;">
+                💊
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Paracétamol
+                </div>
+                <span id="dp-sub-7" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.L. 15 min · 10 mg/mL · 15 mg/kg</span>
+            </div>
+            <span id="dp-res-7" style="font-size:14px;font-weight:800;color:#79747E;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-7" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-7" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="dp-detail-7" style="font-size:13px;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- Toradol -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-8" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #79747E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F1F5F9;">
+                💊
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Toradol <em style="font-weight:400;">(Kétorolac)</em>
+                </div>
+                <span id="dp-sub-8" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.D. · 30 mg/mL · 0,5 mg/kg</span>
+            </div>
+            <span id="dp-res-8" style="font-size:14px;font-weight:800;color:#79747E;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-8" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-8" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="dp-detail-8" style="font-size:13px;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- Céfuroxime -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-9" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #79747E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F1F5F9;">
+                💊
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Céfuroxime
+                </div>
+                <span id="dp-sub-9" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.L. · 750 mg/vial · 50 mg/kg (max 1500 mg)</span>
+            </div>
+            <span id="dp-res-9" style="font-size:14px;font-weight:800;color:#79747E;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-9" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-9" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="dp-detail-9" style="font-size:13px;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- SECTION: ANTIÉMÉTIQUES -->
+
+    <div id="dp-sec-antimet" style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:#B45309;">
+        — Antiémétiques &amp; Corticoïdes —
+    </div>
+    <!-- Dexaméthasone -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-10" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B45309;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                💛
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Dexaméthasone
+                </div>
+                <span id="dp-sub-10" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.L. 10 min · 4 mg/mL · 0,1 mg/kg</span>
+            </div>
+            <span id="dp-res-10" style="font-size:14px;font-weight:800;color:#B45309;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-10" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-10" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="dp-detail-10" style="font-size:13px;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- Ondansétron -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-11" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B45309;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                💛
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Ondansétron
+                </div>
+                <span id="dp-sub-11" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">I.V.L. · 2 mg/mL · 0,1 mg/kg</span>
+            </div>
+            <span id="dp-res-11" style="font-size:14px;font-weight:800;color:#B45309;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-11" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-11" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="dp-detail-11" style="font-size:13px;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- SECTION: DÉCURARISATION -->
+
+    <div id="dp-sec-decur" style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:#6750A4;">
+        — Décurarisation —
+    </div>
+    <!-- Sugammadex >2 ans -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-12" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #6750A4;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#EADDFF;">
+                🟣
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Sugammadex <em style="font-weight:400;">&gt; 2 ans</em>
+                </div>
+                <span id="dp-sub-12" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">200 mg/2 mL · 2–4–16 mg/kg selon niveau de bloc</span>
+            </div>
+            <span id="dp-arr-12" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-12" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="background:#B3261E;color:white;padding:12px;border-radius:12px;">
+                    <div id="sug-ptc0-title" style="font-size:11px;opacity:0.85;font-weight:700;text-transform:uppercase;">
+                        Bloc complet · PTC = 0
+                    </div>
+
+                    <div id="sug-ptc0-val" style="font-size:15px;font-weight:700;">
+                        16 mg/kg <span style="font-weight:400;font-size:12px;color:#ffdad6;">(avertir cadre)</span>
+                    </div>
+                </div>
+
+                <div style="background:#EADDFF;padding:12px;border-radius:12px;border-left:4px solid #6750A4;">
+                    <div id="sug-tof0-title" style="font-size:11px;font-weight:700;color:#21005D;text-transform:uppercase;">
+                        TOF = 0 · PTC &gt; 1–2
+                    </div>
+
+                    <div id="sug-tof0-val" style="font-size:15px;font-weight:700;color:#21005D;">
+                        4 mg/kg
+                    </div>
+                </div>
+
+                <div style="background:#FEF3C7;padding:12px;border-radius:12px;border-left:4px solid #B45309;">
+                    <div id="sug-tof2-title" style="font-size:11px;font-weight:700;color:#B45309;text-transform:uppercase;">
+                        TOF ≥ 2
+                    </div>
+
+                    <div id="sug-tof2-val" style="font-size:15px;font-weight:700;color:#B45309;">
+                        2 mg/kg
+                    </div>
+                </div>
+
+                <div style="background:#DCFCE7;padding:12px;border-radius:12px;border-left:4px solid #15803D;">
+                    <div id="sug-tof4-title" style="font-size:11px;font-weight:700;color:#15803D;text-transform:uppercase;">
+                        TOF 4/4 &gt; 90%
+                    </div>
+
+                    <div id="sug-tof4-val" style="font-size:13px;font-weight:700;color:#15803D;">
+                        ✅ Pas besoin de décurarisation
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Sugammadex <2 ans -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-13" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #6750A4;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#EADDFF;">
+                🟣
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Sugammadex <em style="font-weight:400;">&lt; 2 ans</em>
+                </div>
+                <span id="dp-sub-13" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">Précaution bloc profond · Attendre TOF ≥ 2</span>
+            </div>
+            <span id="dp-arr-13" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-13" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="background:#EADDFF;border-left:4px solid #6750A4;padding:12px;border-radius:12px;">
+                    <div id="sug-lt2-tof-title" style="font-size:12px;font-weight:700;color:#21005D;text-transform:uppercase;">
+                        Attendre TOF ≥ 2
+                    </div>
+
+                    <div id="sug-lt2-tof-val" style="font-size:15px;font-weight:700;color:#21005D;">
+                        2 mg/kg
+                    </div>
+                </div>
+
+                <div style="background:#B3261E;color:white;padding:12px;border-radius:12px;">
+                    <div id="sug-lt2-deep-title" style="font-size:11px;font-weight:700;color:#ffdad6;text-transform:uppercase;">
+                        ⚠️ Bloc profond
+                    </div>
+
+                    <div id="sug-lt2-deep-val" style="font-size:12px;opacity:0.9;">
+                        Selon avis cadre — risque de récurarisation en SSPI
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Calc Sugammadex -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-14" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #6750A4;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#EADDFF;">
+                🧮
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Calculateur Sugammadex
+                </div>
+                <span id="dp-sub-14" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">100 mg/mL · Dose selon niveau de bloc</span>
+            </div>
+            <span id="dp-res-14" style="font-size:14px;font-weight:800;color:#6750A4;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-14" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-14" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="sug-bloc-label" style="font-size:12px;font-weight:600;color:#79747E;">
+                📡 Niveau de bloc (TOF/PTC)
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                <div role="button" tabindex="0" id="sug-bloc-ptc0" style=
+                "background:#6750A4;color:white;border:1px solid #6750A4;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;">
+                    Bloc complet<br />
+                    <span style="font-weight:400;font-size:10px;">PTC = 0 → 16 mg/kg</span>
+                </div>
+
+                <div role="button" tabindex="0" id="sug-bloc-tof0" style=
+                "background:#fff;color:#6750A4;border:1px solid #E7E0EB;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;">
+                    TOF = 0<br />
+                    <span style="font-weight:400;font-size:10px;">PTC &gt; 1–2 → 4 mg/kg</span>
+                </div>
+
+                <div role="button" tabindex="0" id="sug-bloc-tof2" style=
+                "background:#fff;color:#6750A4;border:1px solid #E7E0EB;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;">
+                    TOF ≥ 2<br />
+                    <span style="font-weight:400;font-size:10px;">→ 2 mg/kg</span>
+                </div>
+
+                <div role="button" tabindex="0" id="sug-bloc-lt2" style=
+                "background:#fff;color:#6750A4;border:1px solid #E7E0EB;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;">
+                    &lt; 2 ans · TOF ≥ 2<br />
+                    <span style="font-weight:400;font-size:10px;">→ 2 mg/kg</span>
+                </div>
+            </div>
+
+            <div id="sug-res-box" style="border-radius:12px;padding:14px;margin-top:12px;text-align:center;border:1px solid #6750A4;display:none;background:#EADDFF;">
+                <div id="sug-res-lbl" style="font-size:11px;font-weight:700;color:#21005D;text-transform:uppercase;letter-spacing:0.6px;">
+                    SUGAMMADEX CALCULÉ
+                </div>
+
+                <div id="sug-res-mg" style="font-size:24px;font-weight:800;margin:2px 0;color:#21005D;">
+                    —
+                </div>
+
+                <div id="sug-res-vol" style="font-size:13px;font-weight:600;color:#21005D;">
+                    —
+                </div>
+
+                <div id="sug-res-note" style="color:#B3261E;font-weight:700;font-size:11px;margin-top:6px;">
+                </div>
+            </div>
+
+            <div id="sug-calc-note" style=
+            "background:#FEF3C7;border-left:4px solid #B45309;padding:10px 12px;border-radius:0 12px 12px 0;margin-top:10px;font-size:12px;line-height:1.5;color:#78350F;">
+                ⚠️ Sugammadex 200 mg/2 mL (100 mg/mL). Calculateur indicatif.
+            </div>
+        </div>
+    </div>
+    <!-- Délais de réadministration -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-15" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #6750A4;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#EADDFF;">
+                ⏱️
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Délais de réadministration
+                </div>
+                <span id="dp-sub-15" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">Après Sugammadex · Rocuronium / Vécuronium</span>
+            </div>
+            <span id="dp-arr-15" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-15" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="readmin-note" style="background:#FEF3C7;border-left:4px solid #B45309;padding:10px 12px;border-radius:0 12px 12px 0;font-size:12px;line-height:1.5;color:#78350F;">
+                ⚠️ Fonction rénale saine : CrCl ≥ 80 mL/min (Tableau 1 Bridion)
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;">
+                <thead>
+                    <tr>
+                        <th id="th-drug" style="background:#F5F3FF;color:#6750A4;padding:8px 6px;font-weight:700;text-align:left;border:1px solid #E7E0EB;">
+                            Produit
+                        </th>
+                        <th id="th-sug4ok" style="background:#DCFCE7;color:#15803D;padding:8px 4px;font-weight:700;text-align:center;border:1px solid #E7E0EB;font-size:10px;">
+                            Sug ≤ 4 mg/kg<br />
+                            Rein normal
+                        </th>
+                        <th id="th-sug4imp" style="background:#FEF3C7;color:#B45309;padding:8px 4px;font-weight:700;text-align:center;border:1px solid #E7E0EB;font-size:10px;">
+                            Sug ≤ 4 mg/kg<br />
+                            Rein modéré
+                        </th>
+                        <th id="th-sug16" style="background:#F9DEDC;color:#B3261E;padding:8px 4px;font-weight:700;text-align:center;border:1px solid #E7E0EB;font-size:10px;">
+                            Sug 16 mg/kg
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;font-weight:600;font-size:10.5px;">
+                            Rocuronium 1,2 mg/kg
+                        </td>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 4px;text-align:center;font-weight:700;color:#15803D;">
+                            5 min
+                        </td>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 4px;text-align:center;font-weight:700;color:#B45309;">
+                            5 min†
+                        </td>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 4px;text-align:center;font-weight:700;color:#B3261E;">
+                            24 h
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;font-weight:600;font-size:10.5px;">
+                            Rocuronium 0,6 mg/kg
+                        </td>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 4px;text-align:center;font-weight:700;color:#15803D;">
+                            4 h
+                        </td>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 4px;text-align:center;font-weight:700;color:#B45309;">
+                            24 h
+                        </td>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 4px;text-align:center;font-weight:700;color:#B3261E;">
+                            24 h
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;font-weight:600;font-size:10.5px;">
+                            Vécuronium 0,1 mg/kg
+                        </td>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 4px;text-align:center;font-weight:700;color:#15803D;">
+                            4 h
+                        </td>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 4px;text-align:center;font-weight:700;color:#B45309;">
+                            24 h
+                        </td>
+                        <td style="background:#fff;border:1px solid #E7E0EB;padding:8px 4px;text-align:center;font-weight:700;color:#B3261E;">
+                            24 h
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div id="readmin-footnote" style="font-size:10px;color:#79747E;margin-top:8px;font-style:italic;line-height:1.3;">
+                † Délai non inclus dans le RCP Bridion ; dose 1,2 mg/kg recommandée chez les patients insuffisants rénaux nécessitant un délai &lt; 24 h.
+            </div>
+        </div>
+    </div>
+    <!-- Néostigmine -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="dp-btn-16" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #6750A4;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#EADDFF;">
+                🟣
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Néostigmine <em style="font-weight:400;">(Alternative)</em>
+                </div>
+                <span id="dp-sub-16" style="font-size:11px;font-weight:400;color:#79747E;display:block;margin-top:2px;">0,04–0,07 mg/kg · Option A (combiné) ou B (séparé)</span>
+            </div>
+            <span id="dp-res-16" style="font-size:14px;font-weight:800;color:#6750A4;flex-shrink:0;text-align:right;min-width:90px;"></span> <span id="dp-arr-16" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="dp-pan-16" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="neo-condition" style="background:#F9DEDC;border-left:4px solid #B3261E;padding:10px 12px;border-radius:0 12px 12px 0;font-size:12px;line-height:1.5;color:#410E0B;">
+                ⚠️ Utilisable UNIQUEMENT si TOF ≥ 2 — inefficace sur bloc profond
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                <div style="background:#EADDFF;padding:10px;border-radius:12px;text-align:center;">
+                    <div id="neo-sug-label" style="font-size:10px;font-weight:700;color:#21005D;text-transform:uppercase;">
+                        Sugammadex
+                    </div>
+
+                    <div id="neo-sug-desc" style="font-size:11px;color:#1D1B20;">
+                        Préféré · Rapide
+                    </div>
+                </div>
+
+                <div style="background:#DBEAFE;padding:10px;border-radius:12px;text-align:center;">
+                    <div id="neo-neo-label" style="font-size:10px;font-weight:700;color:#1D4ED8;text-transform:uppercase;">
+                        Néostigmine
+                    </div>
+
+                    <div id="neo-neo-desc" style="font-size:11px;color:#1D1B20;">
+                        Alternative · Lent
+                    </div>
+                </div>
+            </div>
+
+            <div style="border-radius:12px;padding:12px;margin-top:12px;border:1px solid #BBF7D0;background:#DCFCE7;">
+                <div id="neo-compo-title" style="font-size:13px;font-weight:700;margin-bottom:8px;color:#15803D;">
+                    💊 Option A — Robinul®-Néostigmine (combiné)
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div style="background:#fff;padding:10px;border-radius:12px;text-align:center;">
+                        <div id="neo-neo-conc-label" style="font-size:10px;color:#79747E;margin-bottom:2px;">
+                            Néostigmine
+                        </div>
+
+                        <div style="font-size:16px;font-weight:800;color:#1D4ED8;">
+                            2,5 mg/mL
+                        </div>
+                    </div>
+
+                    <div style="background:#fff;padding:10px;border-radius:12px;text-align:center;">
+                        <div id="neo-gly-conc-label" style="font-size:10px;color:#79747E;margin-bottom:2px;">
+                            Glyco.
+                        </div>
+
+                        <div style="font-size:16px;font-weight:800;color:#6750A4;">
+                            0,5 mg/mL
+                        </div>
+                    </div>
+                </div>
+
+                <div id="neo-compo-note" style="font-size:11px;color:#15803D;text-align:center;margin-top:6px;">
+                    1 ampoule = 1 mL · Les deux agents combinés
+                </div>
+            </div>
+
+            <div style="border-radius:12px;padding:12px;margin-top:10px;border:1px solid #DDD6FE;background:#F5F3FF;">
+                <div id="neo-sep-title" style="font-size:13px;font-weight:700;margin-bottom:8px;color:#6750A4;">
+                    💊 Option B — Ampoules séparées
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div style="background:#fff;padding:10px;border-radius:12px;text-align:center;border:1px solid #DBEAFE;">
+                        <div style="font-size:9px;font-weight:700;color:#1D4ED8;">
+                            Neostig-Carinopharm®
+                        </div>
+
+                        <div style="font-size:16px;font-weight:800;color:#1D4ED8;">
+                            0,5 mg/mL
+                        </div>
+
+                        <div id="neo-sep-neo-label" style="font-size:9px;color:#79747E;">
+                            1 amp = 1 mL
+                        </div>
+                    </div>
+
+                    <div style="background:#fff;padding:10px;border-radius:12px;text-align:center;border:1px solid #DDD6FE;">
+                        <div style="font-size:9px;font-weight:700;color:#6750A4;">
+                            Robinul®
+                        </div>
+
+                        <div style="font-size:16px;font-weight:800;color:#6750A4;">
+                            0,2 mg/mL
+                        </div>
+
+                        <div id="neo-sep-gly-label" style="font-size:9px;color:#79747E;">
+                            1 amp = 1 mL
+                        </div>
+                    </div>
+                </div>
+
+                <div id="neo-sep-note" style="font-size:11px;color:#6750A4;text-align:center;margin-top:6px;">
+                    Deux seringues séparées
+                </div>
+            </div>
+
+            <div id="neo-result" style="display:none;">
+                <div style="font-size:11px;font-weight:800;color:#6750A4;text-transform:uppercase;letter-spacing:0.8px;padding:14px 0 8px;">
+                    Dose calculée
+                </div>
+
+                <div style="background:#EADDFF;border-radius:12px;padding:12px;border:1px solid #6750A4;">
+                    <div id="neo-result-opt-a-label" style="font-size:11px;font-weight:800;text-transform:uppercase;text-align:center;margin-bottom:8px;color:#21005D;">
+                        Option A (Seringue unique)
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div style="background:#fff;padding:8px;border-radius:8px;text-align:center;">
+                            <div style="font-size:10px;color:#79747E;">
+                                Néostigmine
+                            </div>
+
+                            <div id="neo-result-neo-mg" style="font-weight:700;color:#1D4ED8;">
+                                —
+                            </div>
+
+                            <div id="neo-result-neo-vol" style="font-size:11px;color:#6750A4;">
+                                —
+                            </div>
+                        </div>
+
+                        <div style="background:#fff;padding:8px;border-radius:8px;text-align:center;">
+                            <div style="font-size:10px;color:#79747E;">
+                                Glyco.
+                            </div>
+
+                            <div id="neo-result-gly-mg" style="font-weight:700;color:#6750A4;">
+                                —
+                            </div>
+
+                            <div id="neo-result-gly-vol" style="font-size:11px;color:#6750A4;">
+                                —
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="neo-result-total" style="font-size:13px;font-weight:800;color:#21005D;text-align:center;margin-top:10px;">
+                        —
+                    </div>
+                </div>
+
+                <div style="background:#EADDFF;border-radius:12px;padding:12px;margin-top:8px;border:1px solid #6750A4;">
+                    <div id="neo-result-opt-b-label" style="font-size:11px;font-weight:800;text-transform:uppercase;text-align:center;margin-bottom:8px;color:#21005D;">
+                        Option B (2 Seringues)
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div style="background:#fff;padding:8px;border-radius:8px;text-align:center;">
+                            <div style="font-size:10px;color:#79747E;">
+                                Néo. (0,5 mg/mL)
+                            </div>
+
+                            <div id="neo-result-sep-neo-vol" style="font-weight:700;color:#1D4ED8;">
+                                —
+                            </div>
+
+                            <div id="neo-result-sep-neo-mg" style="font-size:11px;color:#79747E;">
+                                —
+                            </div>
+                        </div>
+
+                        <div style="background:#fff;padding:8px;border-radius:8px;text-align:center;">
+                            <div style="font-size:10px;color:#79747E;">
+                                Glyco. (0,2 mg/mL)
+                            </div>
+
+                            <div id="neo-result-sep-gly-vol" style="font-weight:700;color:#6750A4;">
+                                —
+                            </div>
+
+                            <div id="neo-result-sep-gly-mg" style="font-size:11px;color:#79747E;">
+                                —
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="neo-calc-note" style=
+            "background:#FEF3C7;border-left:4px solid #B45309;padding:10px 12px;border-radius:0 12px 12px 0;margin-top:10px;font-size:12px;line-height:1.5;color:#78350F;">
+                ⚠️ Dose néostigmine : 0,04–0,07 mg/kg · Glycopyrronium : ~0,01 mg/kg. Calculateur indicatif.
+            </div>
+        </div>
+    </div>
+    <!-- DISCLAIMER -->
+
+    <div style="margin:16px 12px 0;background:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+        <div style="font-size:18px;flex-shrink:0;margin-top:1px;">
+            ⚠️
+        </div>
+
+        <div style="font-size:12px;color:#79747E;line-height:1.55;">
+            <span id="dp-disclaimer">HUG · Anesthésie Pédiatrique — Calculateur indicatif. Adapter à la clinique, au terrain et aux contre-indications. Ne remplace pas le jugement clinique.</span>
+        </div>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+'use strict';
+
+function init() {
+  var lang = 'fr';
+  var TOTAL = 16;
+  var SIMPLE = {
+    1:  { doseLo:1.5,  doseHi:2.0,  unit:'mg',  conc:25,   type:'range'  },
+    2:  { doseLo:0.25, doseHi:0.5,  unit:'mg',  conc:10,   type:'range'  },
+    4:  { doseLo:1,    doseHi:3,    unit:'mcg', conc:null, type:'range'  },
+    5:  { doseLo:1,    doseHi:3,    unit:'mg',  conc:10,   type:'range'  },
+    6:  { doseLo:20,   doseHi:20,   unit:'mcg', conc:500,  type:'single', cap:1000 },
+    7:  { doseLo:15,   doseHi:15,   unit:'mg',  conc:10,   type:'single', cap:1000 },
+    8:  { doseLo:0.5,  doseHi:0.5,  unit:'mg',  conc:30,   type:'single', cap:30 },
+    9:  { doseLo:50,   doseHi:50,   unit:'mg',  conc:null, type:'single', cap:1500 },
+    10: { doseLo:0.1,  doseHi:0.1,  unit:'mg',  conc:4,    type:'single', cap:8 },
+    11: { doseLo:0.1,  doseHi:0.1,  unit:'mg',  conc:2,    type:'single', cap:4 }
+  };
+  var T = {
+    fr: {
+      weightLabel:'⚖️ Poids de l\'enfant (kg)',weightHint:'Entrer le poids → toutes les doses se calculent automatiquement',noWeight:'Entrer le poids',result:'Dose calculée',formula:'Formule',disclaimer:'HUG · Anesthésie Pédiatrique — Calculateur indicatif. Adapter à la clinique, au terrain et aux contre-indications. Ne remplace pas le jugement clinique.',maxNote:'max',
+      fentPrepLbl:'Préparation seringue',fentPrepLt30:'Enfant < 30 kg',fentPrepGt30:'Enfant > 30 kg',fentPrepNote:'💡 Dilution standard : <strong>10 mcg/mL<\/strong> (< 30 kg)<br>⚠️ Dilution 50 mcg/mL réservée > 30 kg → <strong>Étiquette "Dilution non standard"<\/strong>',
+      rocPrepLbl:'Préparation seringue',rocRefLbl:'Dosage de référence',rocCalcLbl:'Calculateur',rocIndLbl:'🎯 Indication',rocRefIV:'💉 Induction IV',rocRefInh:'🫁 Induction inhalatoire',rocRefRSI:'⚡ Séquence rapide (RSI)',rocLt11:'≤ 11 ans',rocGt11:'≥ 11 ans',rocPrepLt20:'Enfant < 20 kg',rocPrepGt20:'Enfant > 20 kg',rocPrepNote:'💡 Concentration : <strong>10 mg/mL<\/strong> — ne pas diluer',rocCalcNote:'⚠️ Vérifier toujours le poids et l\'indication. Calculateur indicatif.',rocResLbl:'DOSE CALCULÉE',
+      sugBlocLbl:'📡 Niveau de bloc (TOF/PTC)',sugResLbl:'SUGAMMADEX CALCULÉ',sugCalcNote:'⚠️ Sugammadex 200 mg/2 mL (100 mg/mL). Calculateur indicatif.',sugPtc0:'Bloc complet · PTC = 0',sugTof0:'TOF = 0 · PTC > 1–2',sugTof2:'TOF ≥ 2',sugTof4:'TOF 4/4 > 90%',sugLt2Tof:'Attendre TOF ≥ 2',sugLt2Deep:'⚠️ Bloc profond',sugNotify:'⚠️ AVERTIR CADRE',
+      readminNote:'⚠️ Fonction rénale saine : CrCl ≥ 80 mL/min (Tableau 1 Bridion)',thDrug:'Produit',thSug4Ok:'Sug ≤ 4 mg/kg<br>Rein normal',thSug4Imp:'Sug ≤ 4 mg/kg<br>Rein modéré',thSug16:'Sug 16 mg/kg',readminFn:'† Délai non inclus dans le RCP Bridion ; dose 1,2 mg/kg recommandée chez les patients insuffisants rénaux nécessitant un délai < 24 h.',
+      neoCondition:'⚠️ Utilisable UNIQUEMENT si TOF ≥ 2 — inefficace sur bloc profond',neoSugLabel:'Sugammadex',neoSugDesc:'Préféré · Rapide',neoNeoLabel:'Néostigmine',neoNeoDesc:'Alternative · Lent',neoCompoTitle:'💊 Option A — Robinul®-Néostigmine (combiné)',neoSepTitle:'💊 Option B — Ampoules séparées',neoNeoConc:'Néostigmine',neoGlyConc:'Glyco.',neoCompoNote:'1 ampoule = 1 mL · Les deux agents combinés',neoSepNote:'Deux seringues séparées',neoCalcNote:'⚠️ Dose néostigmine : 0,04–0,07 mg/kg · Glycopyrronium : ~0,01 mg/kg. Calculateur indicatif.',neoOptA:'Option A (Seringue unique)',neoOptB:'Option B (2 Seringues)',neoVolTotalA:'Volume total (1 seringue) : '
+    },
+    en: {
+      weightLabel:'⚖️ Child\'s weight (kg)',weightHint:'Enter weight → all doses calculated automatically',noWeight:'Enter weight',result:'Calculated dose',formula:'Formula',disclaimer:'HUG · Paediatric Anaesthesia — Indicative calculator. Adapt to clinical picture and contraindications. Does not replace clinical judgement.',maxNote:'max',
+      fentPrepLbl:'Syringe preparation',fentPrepLt30:'Child < 30 kg',fentPrepGt30:'Child > 30 kg',fentPrepNote:'💡 Standard dilution: <strong>10 mcg/mL<\/strong> (< 30 kg)<br>⚠️ 50 mcg/mL reserved > 30 kg → <strong>Label "Non-standard dilution"<\/strong>',
+      rocPrepLbl:'Syringe preparation',rocRefLbl:'Dosing reference',rocCalcLbl:'Calculator',rocIndLbl:'🎯 Indication',rocRefIV:'💉 IV Induction',rocRefInh:'🫁 Inhalation induction',rocRefRSI:'⚡ Rapid Sequence (RSI)',rocLt11:'≤ 11 years',rocGt11:'≥ 11 years',rocPrepLt20:'Child < 20 kg',rocPrepGt20:'Child > 20 kg',rocPrepNote:'💡 Concentration: <strong>10 mg/mL<\/strong> — do not dilute',rocCalcNote:'⚠️ Always verify weight and indication. Calculator is indicative only.',rocResLbl:'CALCULATED DOSE',
+      sugBlocLbl:'📡 Block level (TOF/PTC)',sugResLbl:'CALCULATED SUGAMMADEX',sugCalcNote:'⚠️ Sugammadex 200 mg/2 mL (100 mg/mL). Calculator is indicative only.',sugPtc0:'Complete block · PTC = 0',sugTof0:'TOF = 0 · PTC > 1–2',sugTof2:'TOF ≥ 2',sugTof4:'TOF 4/4 > 90%',sugLt2Tof:'Wait for TOF ≥ 2',sugLt2Deep:'⚠️ Deep block',sugNotify:'⚠️ NOTIFY SENIOR',
+      readminNote:'⚠️ Healthy renal function: CrCl ≥ 80 mL/min (Bridion Table 1)',thDrug:'Drug',thSug4Ok:'Sug ≤ 4 mg/kg<br>Healthy renal',thSug4Imp:'Sug ≤ 4 mg/kg<br>Mild-mod impairment',thSug16:'Sug 16 mg/kg',readminFn:'† No specific waiting time in Bridion SmPC; 1.2 mg/kg rocuronium recommended for renally impaired patients requiring a wait < 24 h.',
+      neoCondition:'⚠️ ONLY usable if TOF ≥ 2 (moderate block) — ineffective on deep block',neoSugLabel:'Sugammadex',neoSugDesc:'Preferred · Fast',neoNeoLabel:'Neostigmine',neoNeoDesc:'Alternative · Slower',neoCompoTitle:'💊 Option A — Robinul®-Neostigmine (combined)',neoSepTitle:'💊 Option B — Separate ampoules',neoNeoConc:'Neostigmine',neoGlyConc:'Glyco.',neoCompoNote:'1 ampoule = 1 mL · Both agents combined',neoSepNote:'Two separate syringes',neoCalcNote:'⚠️ Neostigmine dose: 0.04–0.07 mg/kg · Glycopyrronium: ~0.01 mg/kg. Calculator is indicative only.',neoOptA:'Option A (Single syringe)',neoOptB:'Option B (2 Syringes)',neoVolTotalA:'Total volume (1 syringe): '
+    }
+  };
+  var selectedInd = 'iv';
+  var selectedBloc = 'ptc0';
+
+  function fmt(v, dec) {
+    if (dec === undefined) dec = 1;
+    var m = Math.pow(10, dec);
+    var r = Math.round(v * m) / m;
+    var s = String(r);
+    if (lang === 'fr') s = s.replace('.', ',');
+    return s;
+  }
+  function fmt2(v) { return fmt(v, 2); }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function getW() {
+    var v = parseFloat(document.getElementById('dp-weight').value);
+    return (isNaN(v) || v <= 0) ? null : v;
+  }
+
+  function calcAll() {
+    var w = getW();
+    var L = T[lang];
+    var dB = '<strong>' + L.result + ' :<\/strong> ';
+    var fB = '<br><span style="color:#79747E;font-size:11px;">' + L.formula + ' : ';
+
+    for (var n in SIMPLE) {
+      var d = SIMPLE[n];
+      var resEl = document.getElementById('dp-res-' + n);
+      var detEl = document.getElementById('dp-detail-' + n);
+      if (!resEl || !detEl) continue;
+      if (!w) { resEl.textContent = ''; detEl.innerHTML = '<span style="color:#79747E;">' + L.noWeight + '<\/span>'; continue; }
+      var dLo = w * d.doseLo;
+      var dHi = w * d.doseHi;
+      if (d.cap) { dLo = Math.min(dLo, d.cap); dHi = Math.min(dHi, d.cap); }
+      var conc = d.conc;
+      if (n === '4') { conc = w >= 30 ? 50 : 10; }
+      if (d.type === 'single') {
+        var doseStr = fmt(dLo) + ' ' + d.unit;
+        resEl.textContent = doseStr;
+        var volStr = conc ? ' → <strong>' + fmt2(dLo / conc) + ' mL<\/strong>' : '';
+        var capNote = (d.cap && w * d.doseLo >= d.cap) ? ' <span style="color:#B3261E;">(' + L.maxNote + ' ' + d.cap + ' ' + d.unit + ')<\/span>' : '';
+        detEl.innerHTML = dB + '<span style="font-size:16px;font-weight:800;">' + doseStr + '<\/span>' + volStr + capNote + fB + fmt(d.doseLo) + ' ' + d.unit + '/kg × ' + fmt(w) + ' kg<\/span>';
+      } else {
+        var doseRangeStr = fmt(dLo) + ' – ' + fmt(dHi) + ' ' + d.unit;
+        resEl.textContent = doseRangeStr;
+        var volLoS = conc ? fmt2(dLo / conc) : null;
+        var volHiS = conc ? fmt2(dHi / conc) : null;
+        var volRangeStr = volLoS ? ' → <strong>' + volLoS + ' – ' + volHiS + ' mL<\/strong>' : '';
+        detEl.innerHTML = dB + '<span style="font-size:15px;font-weight:800;">' + doseRangeStr + '<\/span>' + volRangeStr + fB + fmt(d.doseLo) + ' – ' + fmt(d.doseHi) + ' ' + d.unit + '/kg × ' + fmt(w) + ' kg<\/span>';
+      }
+    }
+
+    /* Fentanyl prep boxes */
+    var fb1 = document.getElementById('fent-box-lt30');
+    var fb2 = document.getElementById('fent-box-gt30');
+    if (w) {
+      fb1.style.opacity = w < 30 ? '1' : '0.4';
+      fb1.style.borderColor = w < 30 ? '#16A34A' : 'transparent';
+      fb2.style.opacity = w >= 30 ? '1' : '0.4';
+      fb2.style.borderColor = w >= 30 ? '#DC2626' : 'transparent';
+    } else {
+      fb1.style.opacity = '1'; fb1.style.borderColor = '#16A34A';
+      fb2.style.opacity = '1'; fb2.style.borderColor = '#DC2626';
+    }
+
+    /* Rocuronium prep boxes */
+    var b1 = document.getElementById('roc-box-lt20');
+    var b2 = document.getElementById('roc-box-gt20');
+    if (w) {
+      b1.style.opacity = w < 20 ? '1' : '0.4';
+      b1.style.borderColor = w < 20 ? '#6750A4' : 'transparent';
+      b2.style.opacity = w >= 20 ? '1' : '0.4';
+      b2.style.borderColor = w >= 20 ? '#6750A4' : 'transparent';
+    } else {
+      b1.style.opacity = '1'; b1.style.borderColor = 'transparent';
+      b2.style.opacity = '1'; b2.style.borderColor = 'transparent';
+    }
+
+    /* Rocuronium calculator */
+    var r3b = document.getElementById('roc-res-box-3');
+    var r3s = document.getElementById('dp-res-3');
+    if (w) {
+      var doses = {'iv':[0.5,0.6],'inh':[0.3,0.4],'rsi-lt':[1,1],'rsi-gt':[1.2,1.2]};
+      var dd = doses[selectedInd];
+      var lo = r1(w * dd[0]), hi = r1(w * dd[1]);
+      var fixed = dd[0] === dd[1];
+      var doseStr = fixed ? (fmt(lo) + ' mg') : (fmt(lo) + ' – ' + fmt(hi) + ' mg');
+      var volStr = '→ ' + fmt(r1(lo/10)) + (fixed ? '' : ' – ' + fmt(r1(hi/10))) + ' mL';
+      var rangeStr = (fixed ? fmt(dd[0]) : (fmt(dd[0]) + '–' + fmt(dd[1]))) + ' mg/kg × ' + fmt(w) + ' kg';
+      document.getElementById('roc-res-mg-3').textContent = doseStr;
+      document.getElementById('roc-res-vol-3').textContent = volStr + ' (10 mg/mL)';
+      document.getElementById('roc-res-range-3').textContent = rangeStr;
+      r3s.textContent = doseStr;
+      r3b.style.display = 'block';
+    } else { r3s.textContent = ''; r3b.style.display = 'none'; }
+
+    /* Sugammadex calculator */
+    var s14b = document.getElementById('sug-res-box');
+    var s14s = document.getElementById('dp-res-14');
+    if (w) {
+      var f = {'ptc0':16,'tof0':4,'tof2':2,'lt2':2}[selectedBloc];
+      var mg = r1(w * f);
+      document.getElementById('sug-res-mg').textContent = fmt(mg) + ' mg';
+      document.getElementById('sug-res-vol').textContent = '→ ' + fmt(r1(mg/100)) + ' mL (100 mg/mL)';
+      document.getElementById('sug-res-note').textContent = selectedBloc === 'ptc0' ? T[lang].sugNotify : '';
+      s14s.textContent = fmt(mg) + ' mg';
+      s14b.style.display = 'block';
+    } else { s14s.textContent = ''; s14b.style.display = 'none'; }
+
+    /* Neostigmine */
+    var n16s = document.getElementById('dp-res-16');
+    var n16b = document.getElementById('neo-result');
+    if (w) {
+      var neoLo = r1(w * 0.04), neoHi = r1(w * 0.07);
+      var glyLo = r1(neoLo * 0.2), glyHi = r1(neoHi * 0.2);
+      var vALo = r1(neoLo / 2.5), vAHi = r1(neoHi / 2.5);
+      document.getElementById('neo-result-neo-mg').textContent = fmt(neoLo) + ' – ' + fmt(neoHi) + ' mg';
+      document.getElementById('neo-result-neo-vol').textContent = fmt(vALo) + ' – ' + fmt(vAHi) + ' mL';
+      document.getElementById('neo-result-gly-mg').textContent = fmt(glyLo) + ' – ' + fmt(glyHi) + ' mg';
+      document.getElementById('neo-result-gly-vol').textContent = fmt(vALo) + ' – ' + fmt(vAHi) + ' mL';
+      document.getElementById('neo-result-total').textContent = T[lang].neoVolTotalA + fmt(vALo) + ' – ' + fmt(vAHi) + ' mL';
+      document.getElementById('neo-result-sep-neo-vol').textContent = fmt(r1(neoLo/0.5)) + ' – ' + fmt(r1(neoHi/0.5)) + ' mL';
+      document.getElementById('neo-result-sep-neo-mg').textContent = fmt(neoLo) + ' – ' + fmt(neoHi) + ' mg';
+      document.getElementById('neo-result-sep-gly-vol').textContent = fmt(r1(glyLo/0.2)) + ' – ' + fmt(r1(glyHi/0.2)) + ' mL';
+      document.getElementById('neo-result-sep-gly-mg').textContent = fmt(glyLo) + ' – ' + fmt(glyHi) + ' mg';
+      n16s.textContent = fmt(vALo) + ' – ' + fmt(vAHi) + ' mL';
+      n16b.style.display = 'block';
+    } else { n16s.textContent = ''; n16b.style.display = 'none'; }
+
+    updateQuick();
+  }
+
+  /* Quick dose cards (under weight field) */
+  function updateQuick() {
+    var w = getW();
+
+    /* Rocuronium RSI (rapid induction) — fixed chip */
+    document.getElementById('dp-qc-l-3').textContent = 'Rocuronium · RSI';
+    var v3 = document.getElementById('dp-qc-v-3');
+    var s3 = document.getElementById('dp-qc-s-3');
+    if (!w) { v3.textContent = '—'; s3.textContent = '—'; }
+    else {
+      var rsiLo = r1(w * 1);
+      var rsiHi = r1(w * 1.2);
+      v3.textContent = fmt(rsiLo) + ' mg';
+      s3.textContent = '≤11a: ' + fmt(r1(rsiLo/10)) + ' mL · ≥11a: ' + fmt(r1(rsiHi/10)) + ' mL';
+    }
+
+    /* Rocuronium IV induction chip */
+    var vIV = document.getElementById('dp-qc-v-roc-iv');
+    var sIV = document.getElementById('dp-qc-s-roc-iv');
+    if (!w) { vIV.textContent = '—'; sIV.textContent = '—'; }
+    else {
+      var ivLo = r1(w * 0.5), ivHi = r1(w * 0.6);
+      vIV.textContent = fmt(ivLo) + '–' + fmt(ivHi) + ' mg';
+      sIV.textContent = fmt(r1(ivLo/10)) + '–' + fmt(r1(ivHi/10)) + ' mL';
+    }
+
+    /* Rocuronium Inh induction chip */
+    var vInh = document.getElementById('dp-qc-v-roc-inh');
+    var sInh = document.getElementById('dp-qc-s-roc-inh');
+    if (!w) { vInh.textContent = '—'; sInh.textContent = '—'; }
+    else {
+      var inhLo = r1(w * 0.3), inhHi = r1(w * 0.4);
+      vInh.textContent = fmt(inhLo) + '–' + fmt(inhHi) + ' mg';
+      sInh.textContent = fmt(r1(inhLo/10)) + '–' + fmt(r1(inhHi/10)) + ' mL';
+    }
+
+    /* Other quick chips (fentanyl, propofol, etc.) */
+    var ids = [4,5,7,8,10,11];
+    for (var i = 0; i < ids.length; i++) {
+      var n = ids[i];
+      var vEl = document.getElementById('dp-qc-v-' + n);
+      var sEl = document.getElementById('dp-qc-s-' + n);
+      if (!w) { vEl.textContent = '—'; sEl.textContent = '—'; continue; }
+      var d = SIMPLE[n];
+      var dLo = w * d.doseLo, dHi = w * d.doseHi;
+      if (d.cap) { dLo = Math.min(dLo, d.cap); dHi = Math.min(dHi, d.cap); }
+      var c = d.conc;
+      if (n === 4) c = (w >= 30) ? 50 : 10;
+      var same = (dLo === dHi);
+      var v = same ? fmt(dLo) + ' ' + d.unit : fmt(dLo) + '–' + fmt(dHi) + ' ' + d.unit;
+      var s = c ? (same ? fmt2(dLo / c) : fmt2(dLo / c) + '–' + fmt2(dHi / c)) + ' mL' : '';
+      if (n === 4 && w >= 30) s += ' ⚠️ 50 mcg/mL';
+      vEl.textContent = v;
+      sEl.textContent = s;
+    }
+  }
+
+  function setLang(l) {
+    lang = l;
+    var L = T[l];
+    document.getElementById('dp-lang-fr').style.cssText = (l==='fr' ? 'padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#FFFFFF;color:#6750A4;' : 'padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:rgba(255,255,255,0.2);color:#FFFFFF;');
+    document.getElementById('dp-lang-en').style.cssText = (l==='en' ? 'padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#FFFFFF;color:#6750A4;' : 'padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:rgba(255,255,255,0.2);color:#FFFFFF;');
+    document.getElementById('dp-weight-label').textContent = L.weightLabel;
+    document.getElementById('dp-weight-hint').textContent = L.weightHint;
+    document.getElementById('dp-disclaimer').textContent = L.disclaimer;
+    document.getElementById('fent-prep-lbl').textContent = L.fentPrepLbl;
+    document.getElementById('fent-prep-lt30-label').textContent = L.fentPrepLt30;
+    document.getElementById('fent-prep-gt30-label').textContent = L.fentPrepGt30;
+    document.getElementById('fent-prep-note').innerHTML = L.fentPrepNote;
+    document.getElementById('roc-prep-lbl').textContent = L.rocPrepLbl;
+    document.getElementById('roc-ref-lbl').textContent = L.rocRefLbl;
+    document.getElementById('roc-calc-lbl').textContent = L.rocCalcLbl;
+    document.getElementById('roc-ind-label').textContent = L.rocIndLbl;
+    document.getElementById('roc-ref-iv-title').textContent = L.rocRefIV;
+    document.getElementById('roc-ref-inh-title').textContent = L.rocRefInh;
+    document.getElementById('roc-ref-rsi-title').textContent = L.rocRefRSI;
+    document.getElementById('roc-rsi-lt11-label').textContent = L.rocLt11;
+    document.getElementById('roc-rsi-gt11-label').textContent = L.rocGt11;
+    document.getElementById('roc-prep-lt20-label').textContent = L.rocPrepLt20;
+    document.getElementById('roc-prep-gt20-label').textContent = L.rocPrepGt20;
+    document.getElementById('roc-prep-note').innerHTML = L.rocPrepNote;
+    document.getElementById('roc-calc-note').textContent = L.rocCalcNote;
+    document.getElementById('roc-res-lbl-3').textContent = L.rocResLbl;
+    document.getElementById('sug-ptc0-title').textContent = L.sugPtc0;
+    document.getElementById('sug-tof0-title').textContent = L.sugTof0;
+    document.getElementById('sug-tof2-title').textContent = L.sugTof2;
+    document.getElementById('sug-tof4-title').textContent = L.sugTof4;
+    document.getElementById('sug-ptc0-val').innerHTML = '16 mg/kg <span style="font-weight:400;font-size:12px;color:#ffdad6;">(' + (l==='fr'?'avertir cadre':'notify senior') + ')<\/span>';
+    document.getElementById('sug-tof0-val').textContent = '4 mg/kg';
+    document.getElementById('sug-tof2-val').textContent = '2 mg/kg';
+    document.getElementById('sug-tof4-val').textContent = '✅ ' + (l==='fr'?'Pas besoin de décurarisation':'Reversal not needed');
+    document.getElementById('sug-lt2-tof-title').textContent = L.sugLt2Tof;
+    document.getElementById('sug-lt2-deep-title').textContent = L.sugLt2Deep;
+    document.getElementById('sug-bloc-label').textContent = L.sugBlocLbl;
+    document.getElementById('sug-res-lbl').textContent = L.sugResLbl;
+    document.getElementById('sug-calc-note').textContent = L.sugCalcNote;
+    document.getElementById('readmin-note').textContent = L.readminNote;
+    document.getElementById('th-drug').textContent = L.thDrug;
+    document.getElementById('th-sug4ok').innerHTML = L.thSug4Ok;
+    document.getElementById('th-sug4imp').innerHTML = L.thSug4Imp;
+    document.getElementById('th-sug16').innerHTML = L.thSug16;
+    document.getElementById('readmin-footnote').textContent = L.readminFn;
+    document.getElementById('neo-condition').textContent = L.neoCondition;
+    document.getElementById('neo-sug-label').textContent = L.neoSugLabel;
+    document.getElementById('neo-sug-desc').textContent = L.neoSugDesc;
+    document.getElementById('neo-neo-label').textContent = L.neoNeoLabel;
+    document.getElementById('neo-neo-desc').textContent = L.neoNeoDesc;
+    document.getElementById('neo-compo-title').textContent = L.neoCompoTitle;
+    document.getElementById('neo-sep-title').textContent = L.neoSepTitle;
+    document.getElementById('neo-neo-conc-label').textContent = L.neoNeoConc;
+    document.getElementById('neo-gly-conc-label').textContent = L.neoGlyConc;
+    document.getElementById('neo-compo-note').textContent = L.neoCompoNote;
+    document.getElementById('neo-sep-note').textContent = L.neoSepNote;
+    document.getElementById('neo-calc-note').textContent = L.neoCalcNote;
+    document.getElementById('neo-result-opt-a-label').textContent = L.neoOptA;
+    document.getElementById('neo-result-opt-b-label').textContent = L.neoOptB;
+    calcAll();
+  }
+
+  function bindAccordion(n) {
+    var btn = document.getElementById('dp-btn-' + n);
+    var pan = document.getElementById('dp-pan-' + n);
+    var arr = document.getElementById('dp-arr-' + n);
+    if (!btn || !pan) return;
+    btn.addEventListener('click', function() {
+      var isOpen = pan.style.display === 'block';
+      for (var i = 1; i <= TOTAL; i++) {
+        var p = document.getElementById('dp-pan-' + i);
+        var a = document.getElementById('dp-arr-' + i);
+        if (p) p.style.display = 'none';
+        if (a) { a.textContent = '▾'; }
+      }
+      if (!isOpen) {
+        pan.style.display = 'block';
+        if (arr) arr.textContent = '▴';
+      }
+    });
+  }
+  for (var i = 1; i <= TOTAL; i++) { bindAccordion(i); }
+
+  /* Quick cards → open the matching drug panel */
+  function openPanel(n) {
+    var pan = document.getElementById('dp-pan-' + n);
+    var btn = document.getElementById('dp-btn-' + n);
+    if (!pan || !btn) return;
+    if (pan.style.display !== 'block') btn.click();
+    if (btn.scrollIntoView) btn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* Map quick-chip id → panel id. All three Rocuronium chips open panel 3 */
+  var quickMap = { '3':3, 'roc-iv':3, 'roc-inh':3, '4':4, '5':5, '7':7, '8':8, '10':10, '11':11 };
+  Object.keys(quickMap).forEach(function(k) {
+    var el = document.getElementById('dp-qc-' + k);
+    if (el) el.addEventListener('click', function() { openPanel(quickMap[k]); });
+  });
+
+  document.getElementById('dp-weight').addEventListener('input', calcAll);
+  document.getElementById('dp-lang-fr').addEventListener('click', function() { setLang('fr'); });
+  document.getElementById('dp-lang-en').addEventListener('click', function() { setLang('en'); });
+
+  var rocIndIds = ['iv','inh','rsi-lt','rsi-gt'];
+  rocIndIds.forEach(function(id) {
+    document.getElementById('roc-ind-' + id).addEventListener('click', function() {
+      selectedInd = id;
+      rocIndIds.forEach(function(bid) {
+        document.getElementById('roc-ind-' + bid).style.cssText = bid === id ? 'background:#6750A4;color:white;border:1px solid #6750A4;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;' : 'background:#fff;color:#6750A4;border:1px solid #E7E0EB;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;';
+      });
+      calcAll();
+    });
+  });
+
+  var sugBlocIds = ['ptc0','tof0','tof2','lt2'];
+  sugBlocIds.forEach(function(id) {
+    document.getElementById('sug-bloc-' + id).addEventListener('click', function() {
+      selectedBloc = id;
+      sugBlocIds.forEach(function(bid) {
+        document.getElementById('sug-bloc-' + bid).style.cssText = bid === id ? 'background:#6750A4;color:white;border:1px solid #6750A4;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;' : 'background:#fff;color:#6750A4;border:1px solid #E7E0EB;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;';
+      });
+      calcAll();
+    });
+  });
+
+  window.setPatientData = function(data) {
+    if (!data) return false;
+    var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+    if (weight !== undefined && weight > 0) { document.getElementById('dp-weight').value = weight; } else { document.getElementById('dp-weight').value = ''; }
+    calcAll();
+    return true;
+  };
+
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() { try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; } catch (e) { return null; } }
+  window.addEventListener('hug-patient', function(e) { if (e && e.detail) window.setPatientData(e.detail); });
+  window.addEventListener('storage', function(e) { if (e.key === HUG_KEY) { var p = hugGet(); if (p) window.setPatientData(p); } });
+
+  setLang('fr');
+  calcAll();
+
+  var hugInit = hugGet();
+  if (hugInit) window.setPatientData(hugInit);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
