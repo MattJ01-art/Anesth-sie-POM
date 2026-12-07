@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6750A4"><title>Anesthésie POM</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:#F7F2FA;color:#1D1B20;padding-bottom:84px}
+.bar{position:sticky;top:0;z-index:10;background:#6750A4;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.bar h1{font-size:18px;margin:0;font-weight:600;flex:1}
+.chip{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:20px;padding:7px 12px;font-size:13px;cursor:pointer;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{max-width:760px;margin:0 auto;padding:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#6750A4;margin:22px 4px 8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:#fff;border:0;border-radius:18px;padding:14px;min-height:92px;text-align:left;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.tile:active{background:#EADDFF}.ic{font-size:26px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.12)}
+.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:12px;color:#49454F;padding:4px 18px;border-radius:16px;cursor:pointer}
+.tabs button span{font-size:22px;padding:2px 18px;border-radius:14px}
+.tabs button.on span{background:#EADDFF}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:none}
+.scrim.show{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#F7F2FA;border-radius:24px 24px 0 0;max-height:88vh;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s ease}
+.sheet.show{transform:none}
+.sh{display:flex;align-items:center;padding:14px 16px 8px}
+.sh b{flex:1;font-size:17px}
+.sh button{background:#E7E0EC;border:0;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.sb{overflow-y:auto;padding:4px 14px 24px;max-width:640px;width:100%;margin:0 auto}
+.sb a{display:block;background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:8px;color:#1D1B20;text-decoration:none;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.sb a:active{background:#EADDFF}
+.note{font-size:12px;color:#79747E;text-align:center;margin:20px 0}
+</style></head><body>
+<div class="bar"><h1>Anesthésie POM</h1><button class="chip" id="chip" data-open="pat">🧒 <span id="psum">Patient : non renseigné</span></button></div>
+<main>
+<div id="searchbox"><!-- Recherche des pages du site — sans compte, sans clé — Jimdo-safe -->
+<div id="sp-app" style="font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding:0">
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1)">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0">🔎</div>
+        <div><div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2">Rechercher une page</div><div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px">Mots, noms, numéros : dans toutes les pages</div></div>
+    </div>
+    <div style="padding:14px 16px 6px"><input id="sp-q" type="search" placeholder="Mot, nom ou numéro…" autocomplete="off" style="width:100%;box-sizing:border-box;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;font-size:16px;font-family:inherit;color:#1D1B20;background:#fff;outline:none"><div id="sp-n" style="font-size:11px;color:#79747E;margin:8px 4px 0;min-height:14px">Prêt : mot, nom ou numéro (?nom = diagnostic).</div></div>
+    <div id="sp-list" style="padding:0 12px"></div>
+</div>
+</div>
+<h2>Général &amp; Pédiatrie</h2><div class="grid">
+<button class="tile" data-k="0-0"><span class="ic">🧒</span><span>Anesthésie pédiatrique</span></button>
+<button class="tile" data-k="0-1"><span class="ic">📞</span><span>Annuaire pédiatrie</span></button>
+<button class="tile" data-k="0-2"><span class="ic">🩺</span><span>Consultation &amp; prémédication</span></button>
+<button class="tile" data-k="0-3"><span class="ic">🏥</span><span>Prise en charge</span></button>
+<button class="tile" data-k="0-4"><span class="ic">🚨</span><span>Urgences</span></button>
+<button class="tile" data-k="0-5"><span class="ic">💉</span><span>Anesthésie locale</span></button>
+</div>
+<h2>Gynéco-Obstétrique</h2><div class="grid">
+<button class="tile" data-k="1-0"><span class="ic">🤰</span><span>Gyneco-Obst</span></button>
+<button class="tile" data-k="1-1"><span class="ic">📞</span><span>Annuaire gynéco</span></button>
+<button class="tile" data-k="1-2"><span class="ic">🩺</span><span>Consultation</span></button>
+<button class="tile" data-k="1-3"><span class="ic">💉</span><span>Rachi &amp; péridurale</span></button>
+<button class="tile" data-k="1-4"><span class="ic">🚨</span><span>Urgences obstétriques</span></button>
+<button class="tile" data-k="1-5"><span class="ic">💊</span><span>Médicaments obstétriques</span></button>
+</div>
+<p class="note">Aperçu : les boutons de pages mènent aux pages à migrer. Recherche et profil patient sont ceux de votre site Jimdo.</p>
+</main>
+<div class="tabs"><button class="on" id="t-home"><span>🏠</span>Accueil</button><button id="t-search"><span>🔎</span>Recherche</button><button id="t-pat" data-open="pat"><span>🧒</span>Patient</button></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sh-cat"><div class="sh"><b id="cat-t"></b><button data-close>✕</button></div><div class="sb" id="cat-l"></div></div>
+<div class="sheet" id="sh-pat"><div class="sh"><b>Patient</b><button data-close>✕</button></div><div class="sb"><p>Profil patient disponible ici.</p></div></div>
+<script>
+(function(){
+  var B='https://anesthesietest.jimdofree.com/';
+  var cat={
+    '0-0':[['Anesthésie pédiatrique','anesthésie-pédiatrique/'],['Annuaire pédiatrie','anesthésie-pédiatrique/annuaire-pédiatrie-new/'],['Consultation & prémédication','anesthésie-pédiatrique/consultation-prémédication/']],
+    '0-1':[['Prise en charge','prise-en-charge/'],['Narcotrend','prise-en-charge/narcotrend-v2-new/'],['Examen neuro','prise-en-charge/examen-neuro-new/'],['Protocoles pédiatriques','prise-en-charge/protocoles-pédiatriques/']],
+    '0-2':[['Urgences','urgences/'],['Laryngospasme','urgences/laryngospasme/'],['Intubation difficile','urgences/intubation-difficile-new/'],['Pertes sanguines & transfusion','urgences/pertes-sanguines-transfusion-new/']],
+    '0-3':[['Anesthésie locale','anesthésie-locale/'],['Anesthésie caudale','anesthésie-locale/anesthésie-caudale/'],['PCEA / PCNA','anesthésie-locale/pcea-pcna/'],['Anesthésiques locaux','anesthésie-locale/anesthésiques-locaux/']],
+    '0-4':[['Chirurgie cardiaque','chir-cardiaque/'],['Médicaments cœur','chir-cardiaque/medicaments-coeur/'],['CHD','chir-cardiaque/chd/'],['PAC 6','chir-cardiaque/pac-6/']],
+    '0-5':[['Sédation','sédation/'],['Kétamine intranasale','sédation/kétamine-intranasal/'],['Fentanyl intranasale','sédation/fentanyl-intranasale/'],['Dexmédétomidine intranasale','sédation/dexmédétomidine-intranasal/']],
+    '1-0':[['Gyneco-Obst','gyneco-obst/'],['Annuaire gynéco','gyneco-obst/annuaire-gyneco/'],['Consultation','gyneco-obst/consultation/']],
+    '1-1':[['Prise en charge','prise-en-charge-1/'],['Protocoles gynéco','prise-en-charge-1/protocoles-gyneco/'],['Anesthésie obstétricale','prise-en-charge-1/anesthésie-obstétricale/'],['Césarienne','prise-en-charge-1/césarienne/']],
+    '1-2':[['Rachi & péridurale','rachi-et-peridural/'],['Rachi adjuvants','rachi-et-peridural/rachi-adjuvants/'],['Péridurale & alternatives','rachi-et-peridural/péridural-alternatives/'],['Céphalées post-partum','rachi-et-peridural/céphalées-post-partum/']],
+    '1-3':[['Urgences obstétriques','urgences-1/'],['Césarienne urgence','urgences-1/césarienne-urgence/'],['Anaphylaxie','urgences-1/anaphylaxie-en-obstétrique/'],['Pré-éclampsie','urgences-1/pré-éclampsie/']],
+    '1-4':[['Médicaments obstétriques','medicamemts-noradrénaline-nalador-pabal/'],['Noradrénaline','medicamemts-noradrénaline-nalador-pabal/protocole-noradrénaline/'],['Nalador','medicamemts-noradrénaline-nalador-pabal/nalador/'],['Pabal','medicamemts-noradrénaline-nalador-pabal/pabal/']],
+    '1-5':[['Autre','autre/'],['Livret de l’interne','autre/livret-de-l-intern-new/'],['Hypnose','autre/hypnose/'],['TCI simulator','tci-simmulator/']]
+  };
+  var scrim=document.getElementById('scrim'),catSheet=document.getElementById('sh-cat'),patSheet=document.getElementById('sh-pat');
+  function openSheet(s){scrim.className='scrim show';s.className=s.className+' sheet show'}
+  function closeSheets(){scrim.className='scrim';catSheet.className='sheet';patSheet.className='sheet'}
+  document.querySelectorAll('[data-open="pat"]').forEach(function(b){b.onclick=function(){openSheet(patSheet)}});
+  document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closeSheets});
+  scrim.onclick=closeSheets;
+  document.querySelectorAll('.tile').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-k'),items=cat[k]||[];document.getElementById('cat-t').textContent=b.innerText;var l=document.getElementById('cat-l');l.innerHTML='';items.forEach(function(x){var a=document.createElement('a');a.textContent=x[0];a.href=B+x[1];l.appendChild(a)});openSheet(catSheet)}});
+  document.getElementById('t-search').onclick=function(){document.getElementById('sp-q').scrollIntoView({behavior:'smooth'});document.getElementById('sp-q').focus()};
+  document.getElementById('t-home').onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
+})();
+</script>
+</body></html>
