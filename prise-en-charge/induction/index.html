@@ -1,9 +1,28 @@
-<!-- Doses Pédiatriques HUG — style ITG (Material 3) — Jimdo-safe -->
-<!-- Jimdo-safe: 0 <style>, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
-<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doses Pédiatriques HUG — Anesthésie Pédiatrique</title>
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+#dp-app { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 380px) {
+  /* Stack 2-column grids (quick-dose cards excluded) on very narrow screens */
+  #dp-app [style*="grid-template-columns:1fr 1fr"]:not(#dp-quick) {
+    grid-template-columns: 1fr !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Doses Pédiatriques HUG — style ITG (Material 3) -->
+<!-- 0 external dependencies, 0 external JS -->
 
 <div id="dp-app" style=
-"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.45;">
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.45;">
     <!-- TOP APP BAR -->
 
     <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
@@ -11,7 +30,7 @@
             💊
         </div>
 
-        <div style="flex:1;">
+        <div style="flex:1;min-width:0;">
             <div id="dp-top-title" style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
                 Doses Pédiatriques
             </div>
@@ -179,7 +198,7 @@
             </div>
 
             <div style="display:flex;gap:10px;">
-                <div id="roc-box-lt20" style="flex:1;padding:14px;border-radius:12px;text-align:center;border:2px solid transparent;background:#F5F3FF;">
+                <div id="roc-box-lt20" style="flex:1;min-width:0;padding:14px;border-radius:12px;text-align:center;border:2px solid transparent;background:#F5F3FF;">
                     <div style="font-size:24px;margin-bottom:6px;">
                         🧒
                     </div>
@@ -197,7 +216,7 @@
                     </div>
                 </div>
 
-                <div id="roc-box-gt20" style="flex:1;padding:14px;border-radius:12px;text-align:center;border:2px solid transparent;background:#F5F3FF;">
+                <div id="roc-box-gt20" style="flex:1;min-width:0;padding:14px;border-radius:12px;text-align:center;border:2px solid transparent;background:#F5F3FF;">
                     <div style="font-size:24px;margin-bottom:6px;">
                         🧑
                     </div>
@@ -252,7 +271,7 @@
                     </div>
 
                     <div style="display:flex;gap:8px;margin-top:6px;">
-                        <div style="flex:1;background:#fff;padding:8px;border-radius:8px;text-align:center;">
+                        <div style="flex:1;min-width:0;background:#fff;padding:8px;border-radius:8px;text-align:center;">
                             <div id="roc-rsi-lt11-label" style="font-size:10px;color:#79747E;">
                                 ≤ 11 ans
                             </div>
@@ -262,7 +281,7 @@
                             </div>
                         </div>
 
-                        <div style="flex:1;background:#fff;padding:8px;border-radius:8px;text-align:center;">
+                        <div style="flex:1;min-width:0;background:#fff;padding:8px;border-radius:8px;text-align:center;">
                             <div id="roc-rsi-gt11-label" style="font-size:10px;color:#79747E;">
                                 ≥ 11 ans
                             </div>
@@ -283,7 +302,7 @@
                 🎯 Indication
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+            <div id="roc-ind-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
                 <div role="button" tabindex="0" id="roc-ind-iv" style=
                 "background:#6750A4;color:white;border:1px solid #6750A4;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;">
                     💉 Induction IV<br />
@@ -363,7 +382,7 @@
             </div>
 
             <div style="display:flex;gap:10px;">
-                <div id="fent-box-lt30" style="flex:1;padding:14px;border-radius:12px;text-align:center;background:#F5F3FF;border:2px solid #16A34A;">
+                <div id="fent-box-lt30" style="flex:1;min-width:0;padding:14px;border-radius:12px;text-align:center;background:#F5F3FF;border:2px solid #16A34A;">
                     <div style="font-size:24px;margin-bottom:6px;">
                         👶
                     </div>
@@ -381,7 +400,7 @@
                     </div>
                 </div>
 
-                <div id="fent-box-gt30" style="flex:1;padding:14px;border-radius:12px;text-align:center;background:#F5F3FF;border:2px solid #DC2626;">
+                <div id="fent-box-gt30" style="flex:1;min-width:0;padding:14px;border-radius:12px;text-align:center;background:#F5F3FF;border:2px solid #DC2626;">
                     <div style="font-size:24px;margin-bottom:6px;">
                         🧑
                     </div>
@@ -721,7 +740,7 @@
                 📡 Niveau de bloc (TOF/PTC)
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+            <div id="sug-bloc-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
                 <div role="button" tabindex="0" id="sug-bloc-ptc0" style=
                 "background:#6750A4;color:white;border:1px solid #6750A4;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;font-family:inherit;">
                     Bloc complet<br />
@@ -793,7 +812,8 @@
                 ⚠️ Fonction rénale saine : CrCl ≥ 80 mL/min (Tableau 1 Bridion)
             </div>
 
-            <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;">
+            <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+            <table style="width:100%;min-width:300px;border-collapse:collapse;margin-top:10px;font-size:12px;">
                 <thead>
                     <tr>
                         <th id="th-drug" style="background:#F5F3FF;color:#6750A4;padding:8px 6px;font-weight:700;text-align:left;border:1px solid #E7E0EB;">
@@ -860,6 +880,7 @@
                     </tr>
                 </tbody>
             </table>
+            </div>
 
             <div id="readmin-footnote" style="font-size:10px;color:#79747E;margin-top:8px;font-style:italic;line-height:1.3;">
                 † Délai non inclus dans le RCP Bridion ; dose 1,2 mg/kg recommandée chez les patients insuffisants rénaux nécessitant un délai &lt; 24 h.
@@ -1463,3 +1484,6 @@ if (document.readyState === 'loading') {
 })();
 /*]]>*/
 </script>
+
+</body>
+</html>
