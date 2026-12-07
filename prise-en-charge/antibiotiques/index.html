@@ -1,1 +1,1151 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Antibiotiques — à compléter</title></head><body><h1>Antibiotiques</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antibiotiques Pédiatriques — HUG</title>
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+#atb-app { -webkit-tap-highlight-color: transparent; }
+/* Stack result grids on very narrow screens (matches both 1fr 1fr and 1fr 1fr 1fr inline grids) */
+@media (max-width: 380px) {
+  #atb-app [style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Antibiotiques Pédiatriques — InfusiCalc v3 design -->
+<!-- Accordion via id-based addEventListener, all styles inline -->
+<!-- Shared patient profile: reads weight from sessionStorage key hug_patient_v1 + hug-patient event -->
+
+<div id="atb-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;padding:0 0 24px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#1D1B20;line-height:1.5;box-sizing:border-box;overflow:hidden;">
+    <!-- HEADER -->
+
+    <div style="background:#6750A4;color:white;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            💊
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Antibiotiques Pédiatriques
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                Doses usuelles · Calculateur · CHMM/PAAU 2015
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="atb-lang-fr" style=
+            "background:#FFFFFF;color:#6750A4;border:none;border-radius:50px;padding:6px 14px;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">
+            FR</button> <button id="atb-lang-en" style=
+            "background:rgba(255,255,255,0.2);color:#FFFFFF;border:none;border-radius:50px;padding:6px 14px;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">
+            EN</button>
+        </div>
+    </div>
+    <!-- BANNER -->
+
+    <div style="background:#fff;border-radius:16px;margin:12px 12px 8px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,0.1);text-align:center;">
+        <div id="atb-banner-1" style="font-size:13px;font-weight:700;color:#6750A4;margin-bottom:2px;">
+            📋 Données à titre indicatif
+        </div>
+
+        <div id="atb-banner-2" style="font-size:12px;color:#49454F;">
+            Sélectionner un antibiotique · Entrer le poids · Calculer
+        </div>
+    </div>
+    <!-- WEIGHT INPUT -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);padding:14px 16px;">
+        <div id="atb-weight-label" style="font-size:11px;font-weight:700;letter-spacing:0.6px;color:#6750A4;text-transform:uppercase;margin-bottom:8px;">
+            ⚖️ Poids de l'enfant (kg)
+        </div>
+        <input id="atb-weight" type="number" min="1" max="100" placeholder="Ex : 20" style=
+        "width:100%;padding:12px 16px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:22px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center;font-family:'Google Sans',Roboto,sans-serif;" />
+        <div id="atb-weight-hint" style="font-size:11px;color:#79747E;margin-top:8px;">
+            Entrer le poids pour activer les calculateurs
+        </div>
+    </div>
+    <!-- ANTIBIOTIC ACCORDION SECTIONS -->
+    <!-- 1. CO-AMOXICILLINE -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-1" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-1">Co-Amoxicilline</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Augmentin®</span></span><span id="atb-arr-1" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-1" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-1-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-1-dose" style="font-size:13px;">
+                    <strong>50 mg/kg/dose</strong> toutes les 6 à 8h
+                </div>
+
+                <div id="atb-1-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 2,2 g/dose
+                </div>
+            </div>
+
+            <div id="atb-1-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;text-align:center;">
+                <div id="atb-1-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">
+                    Dose calculée
+                </div>
+
+                <div id="atb-1-result-val" style="font-size:26px;font-weight:800;color:white;margin-bottom:2px;">
+                    —
+                </div>
+
+                <div id="atb-1-result-range" style="font-size:12px;color:#c4b5fd;">
+                    —
+                </div>
+
+                <div id="atb-1-result-max" style="font-size:11px;color:#ddd6fe;margin-top:3px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 2. COTRIMOXAZOLE -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-2" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-2">Cotrimoxazole</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Bactrim®</span></span><span id="atb-arr-2" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-2" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:9px 12px;margin-bottom:8px;font-size:12px;color:#78350F;">
+                <span id="atb-2-cave">💡 1 amp 5mL = SMZ 80 mg/mL + TM 16 mg/mL · Dose exprimée en TM</span>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-2-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose (en TM)
+                </div>
+
+                <div id="atb-2-dose" style="font-size:13px;">
+                    <strong>3 mg/kg de TM</strong> = 1 mL/5 kg/dose · toutes les 12h
+                </div>
+
+                <div id="atb-2-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 160/800 mg/dose
+                </div>
+            </div>
+
+            <div id="atb-2-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;">
+                <div id="atb-2-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;text-align:center;">
+                    Dose calculée
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            TM
+                        </div>
+
+                        <div id="atb-2-tm" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            SMZ
+                        </div>
+
+                        <div id="atb-2-smz" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Volume
+                        </div>
+
+                        <div id="atb-2-vol" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+                </div>
+
+                <div id="atb-2-result-max" style="font-size:11px;color:#ddd6fe;text-align:center;margin-top:6px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 3. AMOXICILLINE -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-3" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-3">Amoxicilline</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Clamoxyl®</span></span><span id="atb-arr-3" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-3" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-3-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose standard
+                </div>
+
+                <div id="atb-3-dose" style="font-size:13px;">
+                    <strong>25 mg/kg/dose</strong> toutes les 6h
+                </div>
+
+                <div id="atb-3-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 1,5 g/dose
+                </div>
+            </div>
+
+            <div style="background:#F9DEDC;border-left:4px solid #B3261E;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-3-endo-label" style="font-size:12px;font-weight:700;color:#B3261E;margin-bottom:3px;">
+                    🫀 Prophylaxie endocardite
+                </div>
+
+                <div id="atb-3-endo" style="font-size:13px;">
+                    <strong>50 mg/kg</strong> · dose unique
+                </div>
+
+                <div id="atb-3-endo-max" style="font-size:12px;color:#B3261E;margin-top:3px;">
+                    Max : 1,5 g/dose
+                </div>
+            </div>
+
+            <div id="atb-3-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;">
+                <div id="atb-3-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;text-align:center;">
+                    Dose calculée
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-3-std-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Standard (25 mg/kg)
+                        </div>
+
+                        <div id="atb-3-std-val" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+
+                        <div id="atb-3-std-max" style="font-size:10px;color:#c4b5fd;margin-top:2px;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(220,38,38,0.25);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-3-endo-val-label" style="font-size:10px;color:#fca5a5;margin-bottom:2px;">
+                            Endocardite (50 mg/kg)
+                        </div>
+
+                        <div id="atb-3-endo-val" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+
+                        <div id="atb-3-endo-max-val" style="font-size:10px;color:#fca5a5;margin-top:2px;">
+                            —
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 4. CEFAZOLIN -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-4" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-4">Cefazolin</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Kefzol®</span></span><span id="atb-arr-4" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-4" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-4-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-4-dose" style="font-size:13px;">
+                    <strong>25 à 50 mg/kg/dose</strong> toutes les 8h
+                </div>
+
+                <div id="atb-4-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 2 g/dose
+                </div>
+            </div>
+
+            <div id="atb-4-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;">
+                <div id="atb-4-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;text-align:center;">
+                    Dose calculée
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-4-low-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Min (25 mg/kg)
+                        </div>
+
+                        <div id="atb-4-low-val" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-4-high-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Max (50 mg/kg)
+                        </div>
+
+                        <div id="atb-4-high-val" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+                </div>
+
+                <div id="atb-4-result-max" style="font-size:11px;color:#ddd6fe;text-align:center;margin-top:6px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 5. CLINDAMYCIN -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-5" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-5">Clindamycin</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Dalacin®</span></span><span id="atb-arr-5" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-5" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:9px 12px;margin-bottom:8px;font-size:12px;color:#78350F;">
+                <span id="atb-5-cave">⚠️ Cave : concentration dilution &lt;12 mg/mL ET vitesse de perf &lt;30 mg/min</span>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-5-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-5-dose" style="font-size:13px;">
+                    <strong>15 mg/kg/dose</strong> toutes les 12h
+                </div>
+
+                <div id="atb-5-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 600 mg/dose
+                </div>
+            </div>
+
+            <div id="atb-5-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;text-align:center;">
+                <div id="atb-5-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">
+                    Dose calculée
+                </div>
+
+                <div id="atb-5-result-val" style="font-size:26px;font-weight:800;color:white;margin-bottom:2px;">
+                    —
+                </div>
+
+                <div id="atb-5-result-range" style="font-size:12px;color:#c4b5fd;">
+                    —
+                </div>
+
+                <div id="atb-5-result-max" style="font-size:11px;color:#ddd6fe;margin-top:3px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 6. ERYTHROMYCINE -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-6" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-6">Erythromycine</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Erythrocin®</span></span><span id="atb-arr-6" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-6" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-6-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-6-dose" style="font-size:13px;">
+                    <strong>7,5 à 10 mg/kg/dose</strong> toutes les 12h
+                </div>
+
+                <div id="atb-6-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 4 g/j
+                </div>
+            </div>
+
+            <div id="atb-6-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;">
+                <div id="atb-6-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;text-align:center;">
+                    Dose calculée
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-6-low-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Min (7,5 mg/kg)
+                        </div>
+
+                        <div id="atb-6-low-val" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-6-high-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Max (10 mg/kg)
+                        </div>
+
+                        <div id="atb-6-high-val" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+                </div>
+
+                <div id="atb-6-result-max" style="font-size:11px;color:#ddd6fe;text-align:center;margin-top:6px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 7. FLOXAPEN -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-7" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-7">Floxapen</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Floxapen®</span></span><span id="atb-arr-7" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-7" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-7-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-7-dose" style="font-size:13px;">
+                    <strong>25 mg/kg/dose</strong> toutes les 6h
+                </div>
+
+                <div id="atb-7-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 33 mg/kg/dose
+                </div>
+            </div>
+
+            <div id="atb-7-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;text-align:center;">
+                <div id="atb-7-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">
+                    Dose calculée
+                </div>
+
+                <div id="atb-7-result-val" style="font-size:26px;font-weight:800;color:white;margin-bottom:2px;">
+                    —
+                </div>
+
+                <div id="atb-7-result-range" style="font-size:12px;color:#c4b5fd;">
+                    —
+                </div>
+
+                <div id="atb-7-result-max" style="font-size:11px;color:#ddd6fe;margin-top:3px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 8. GENTAMYCINE -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-8" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-8">Gentamycine</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Garamycine®</span></span><span id="atb-arr-8" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-8" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-8-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-8-dose" style="font-size:13px;">
+                    <strong>2 mg/kg/dose</strong> toutes les 8h
+                </div>
+
+                <div id="atb-8-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 80 mg/dose
+                </div>
+            </div>
+
+            <div id="atb-8-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;text-align:center;">
+                <div id="atb-8-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">
+                    Dose calculée
+                </div>
+
+                <div id="atb-8-result-val" style="font-size:26px;font-weight:800;color:white;margin-bottom:2px;">
+                    —
+                </div>
+
+                <div id="atb-8-result-range" style="font-size:12px;color:#c4b5fd;">
+                    —
+                </div>
+
+                <div id="atb-8-result-max" style="font-size:11px;color:#ddd6fe;margin-top:3px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 9. METRONIDAZOLE -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-9" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-9">Métronidazole</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Flagyl®</span></span><span id="atb-arr-9" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-9" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:9px 12px;margin-bottom:8px;font-size:12px;color:#78350F;">
+                <span id="atb-9-cave">⚠️ Cave : débit de perfusion &gt; 5 mL/minute</span>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-9-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-9-dose" style="font-size:13px;">
+                    <strong>10 mg/kg/dose</strong> toutes les 8h
+                </div>
+
+                <div id="atb-9-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 500 mg/dose
+                </div>
+            </div>
+
+            <div id="atb-9-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;text-align:center;">
+                <div id="atb-9-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">
+                    Dose calculée
+                </div>
+
+                <div id="atb-9-result-val" style="font-size:26px;font-weight:800;color:white;margin-bottom:2px;">
+                    —
+                </div>
+
+                <div id="atb-9-result-range" style="font-size:12px;color:#c4b5fd;">
+                    —
+                </div>
+
+                <div id="atb-9-result-max" style="font-size:11px;color:#ddd6fe;margin-top:3px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 10. PÉNICILLINE G -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-10" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-10">Pénicilline G</span></span> <span id="atb-arr-10" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-10" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-10-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-10-dose" style="font-size:13px;">
+                    <strong>12 500 à 25 000 unités/kg/dose</strong> toutes les 6h
+                </div>
+
+                <div id="atb-10-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    —
+                </div>
+            </div>
+
+            <div id="atb-10-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;">
+                <div id="atb-10-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;text-align:center;">
+                    Dose calculée
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-10-low-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Min (12 500 U/kg)
+                        </div>
+
+                        <div id="atb-10-low-val" style="font-size:14px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-10-high-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Max (25 000 U/kg)
+                        </div>
+
+                        <div id="atb-10-high-val" style="font-size:14px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 11. CEFTRIAXONE -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-11" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-11">Ceftriaxone</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Rocéphine®</span></span><span id="atb-arr-11" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-11" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-11-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-11-dose" style="font-size:13px;">
+                    <strong>25 à 50 mg/kg/dose</strong> toutes les 24h
+                </div>
+
+                <div id="atb-11-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 2 g/j
+                </div>
+            </div>
+
+            <div id="atb-11-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;">
+                <div id="atb-11-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;text-align:center;">
+                    Dose calculée
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-11-low-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Min (25 mg/kg)
+                        </div>
+
+                        <div id="atb-11-low-val" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-11-high-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Max (50 mg/kg)
+                        </div>
+
+                        <div id="atb-11-high-val" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+                    </div>
+                </div>
+
+                <div id="atb-11-result-max" style="font-size:11px;color:#ddd6fe;text-align:center;margin-top:6px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 12. IMIPENEM -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-12" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-12">Imipenem</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Tiénam®</span></span><span id="atb-arr-12" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-12" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:9px 12px;margin-bottom:8px;font-size:12px;color:#78350F;">
+                <span id="atb-12-cave">⚠️ Max 2 g/j si poids &lt; 40 kg</span>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-12-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-12-dose" style="font-size:13px;">
+                    <strong>15 mg/kg/dose</strong> toutes les 6h
+                </div>
+
+                <div id="atb-12-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 2 g/j si poids &lt; 40 kg
+                </div>
+            </div>
+
+            <div id="atb-12-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;text-align:center;">
+                <div id="atb-12-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">
+                    Dose calculée
+                </div>
+
+                <div id="atb-12-result-val" style="font-size:26px;font-weight:800;color:white;margin-bottom:2px;">
+                    —
+                </div>
+
+                <div id="atb-12-result-range" style="font-size:12px;color:#c4b5fd;">
+                    —
+                </div>
+
+                <div id="atb-12-result-max" style="font-size:11px;color:#ddd6fe;margin-top:3px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 13. VANCOMYCINE -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-13" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-13">Vancomycine</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Vancocin®</span></span><span id="atb-arr-13" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-13" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#F9DEDC;border-left:4px solid #B3261E;border-radius:0 12px 12px 0;padding:9px 12px;margin-bottom:8px;font-size:12px;color:#7F1D1D;">
+                <span id="atb-13-cave">⚠️ Concentration 5 mg/mL · Perfuser sur PSE en 60 min · Rincer tubulure avant et après</span>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-13-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose
+                </div>
+
+                <div id="atb-13-dose" style="font-size:13px;">
+                    <strong>20 mg/kg/dose</strong> toutes les 8h
+                </div>
+
+                <div id="atb-13-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 1 g/dose
+                </div>
+            </div>
+
+            <div id="atb-13-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;">
+                <div id="atb-13-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;text-align:center;">
+                    Dose calculée
+                </div>
+
+                <div style="text-align:center;margin-bottom:6px;">
+                    <div id="atb-13-result-val" style="font-size:26px;font-weight:800;color:white;">
+                        —
+                    </div>
+
+                    <div id="atb-13-result-range" style="font-size:12px;color:#c4b5fd;">
+                        —
+                    </div>
+                </div>
+
+                <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                    <div id="atb-13-vol-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                        Volume à préparer (5 mg/mL)
+                    </div>
+
+                    <div id="atb-13-vol-val" style="font-size:16px;font-weight:800;color:white;">
+                        —
+                    </div>
+                </div>
+
+                <div id="atb-13-result-max" style="font-size:11px;color:#ddd6fe;text-align:center;margin-top:6px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 14. CEFUROXINE -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <button id="atb-btn-14" style=
+        "width:100%;background:#fff;color:#6750A4;border:none;border-left:4px solid #6750A4;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;font-family:'Google Sans',Roboto,sans-serif;">
+        <span style="flex:1;min-width:0;"><span id="atb-lbl-14">Cefuroxine</span> <span style="font-size:11px;font-weight:400;color:#79747E;">Zinacef®</span></span><span id="atb-arr-14" style=
+        "font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="atb-pan-14" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-14-dose-label" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose d'entretien
+                </div>
+
+                <div id="atb-14-dose" style="font-size:13px;">
+                    <strong>25 mg/kg/dose</strong> toutes les 6 à 8h
+                </div>
+
+                <div id="atb-14-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 1,5 g/dose
+                </div>
+            </div>
+
+            <div style="background:#F9DEDC;border-left:4px solid #B3261E;border-radius:0 12px 12px 0;padding:11px 14px;margin-bottom:8px;">
+                <div id="atb-14-load-label" style="font-size:12px;font-weight:700;color:#B3261E;margin-bottom:3px;">
+                    ⚡ Dose de charge
+                </div>
+
+                <div id="atb-14-load" style="font-size:13px;">
+                    <strong>50 mg/kg/dose</strong>
+                </div>
+
+                <div id="atb-14-load-max" style="font-size:12px;color:#B3261E;margin-top:3px;">
+                    Max : 1,5 g/dose
+                </div>
+            </div>
+
+            <div id="atb-14-result" style="display:none;background:#4c1d95;border-radius:12px;padding:14px;margin-bottom:8px;">
+                <div id="atb-14-result-label" style="font-size:11px;color:#ddd6fe;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;text-align:center;">
+                    Dose calculée
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                    <div style="background:rgba(255,255,255,0.08);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-14-maint-label" style="font-size:10px;color:#ddd6fe;margin-bottom:2px;">
+                            Entretien (25 mg/kg)
+                        </div>
+
+                        <div id="atb-14-maint-val" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+
+                        <div id="atb-14-maint-max" style="font-size:10px;color:#c4b5fd;margin-top:2px;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(220,38,38,0.25);border-radius:8px;padding:9px;text-align:center;">
+                        <div id="atb-14-load-val-label" style="font-size:10px;color:#fca5a5;margin-bottom:2px;">
+                            Charge (50 mg/kg)
+                        </div>
+
+                        <div id="atb-14-load-val" style="font-size:16px;font-weight:800;color:white;">
+                            —
+                        </div>
+
+                        <div id="atb-14-load-max-val" style="font-size:10px;color:#fca5a5;margin-top:2px;">
+                            —
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- DISCLAIMER -->
+
+    <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;margin:12px 12px 0;font-size:12px;color:#78350F;font-weight:600;line-height:1.5;">
+        <span id="atb-disclaimer">⚠️ Données indicatives — CHMM/PAAU 2015. Vérifier les posologies avant administration. Ce calculateur ne remplace pas le jugement clinique.</span>
+    </div>
+</div>
+<!-- end #atb-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  var lang = 'fr';
+  var TOTAL = 14;
+  var openPanel = -1;
+
+  // ── Language strings ──────────────────────────────────────────────────────
+  var T = {
+    fr: {
+      banner1: '📋 Données à titre indicatif',
+      banner2: 'Sélectionner un antibiotique · Entrer le poids · Calculer',
+      weightLabel: '⚖️ Poids de l\'enfant (kg)',
+      weightHint: 'Entrer le poids pour activer les calculateurs',
+      resultLabel: 'Dose calculée',
+      disclaimer: '⚠️ Données indicatives — CHMM/PAAU 2015. Vérifier les posologies avant administration. Ce calculateur ne remplace pas le jugement clinique.',
+      maxLabel: 'Max :',
+      capLabel: '⚠️ Dose plafonnée au maximum',
+      names: ['Co-Amoxicilline','Cotrimoxazole','Amoxicilline','Cefazolin','Clindamycin','Erythromycine','Floxapen','Gentamycine','Métronidazole','Pénicilline G','Ceftriaxone','Imipenem','Vancomycine','Cefuroxine'],
+      caves: {
+        2: '💡 1 amp 5mL = SMZ 80 mg/mL + TM 16 mg/mL · Dose exprimée en TM',
+        5: '⚠️ Cave : concentration dilution <12 mg/mL ET vitesse de perf <30 mg/min',
+        9: '⚠️ Cave : débit de perfusion > 5 mL/minute',
+        12: '⚠️ Max 2 g/j si poids < 40 kg',
+        13: '⚠️ Concentration 5 mg/mL · Perfuser sur PSE en 60 min · Rincer tubulure avant et après'
+      },
+      std: 'Standard', load: 'Charge', maint: 'Entretien', endo: 'Endocardite',
+      volLabel: 'Volume à préparer (5 mg/mL)',
+      tmLabel: 'TM', smzLabel: 'SMZ', volTM: 'Volume'
+    },
+    en: {
+      banner1: '📋 Indicative data only',
+      banner2: 'Select an antibiotic · Enter weight · Calculate',
+      weightLabel: '⚖️ Child\'s weight (kg)',
+      weightHint: 'Enter weight to activate calculators',
+      resultLabel: 'Calculated dose',
+      disclaimer: '⚠️ Indicative data — CHMM/PAAU 2015. Verify dosages before administration. This calculator does not replace clinical judgement.',
+      maxLabel: 'Max:',
+      capLabel: '⚠️ Dose capped at maximum',
+      names: ['Co-Amoxicillin','Cotrimoxazole','Amoxicillin','Cefazolin','Clindamycin','Erythromycin','Floxapen','Gentamicin','Metronidazole','Penicillin G','Ceftriaxone','Imipenem','Vancomycin','Cefuroxime'],
+      caves: {
+        2: '💡 1 amp 5mL = SMZ 80mg/mL + TM 16mg/mL · Dose expressed as TM (trimethoprim)',
+        5: '⚠️ Cave: dilution concentration <12 mg/mL AND infusion rate <30 mg/min',
+        9: '⚠️ Cave: infusion rate > 5 mL/minute',
+        12: '⚠️ Max 2 g/day if weight < 40 kg',
+        13: '⚠️ Concentration 5 mg/mL · Infuse via syringe pump over 60 min · Flush line before and after'
+      },
+      std: 'Standard', load: 'Loading', maint: 'Maintenance', endo: 'Endocarditis',
+      volLabel: 'Volume to prepare (5 mg/mL)',
+      tmLabel: 'TM', smzLabel: 'SMZ', volTM: 'Volume'
+    }
+  };
+
+  function t(k) { return T[lang][k]; }
+  function sep() { return lang === 'fr' ? ',' : '.'; }
+  function fmt(v) { return String(Math.round(v * 10) / 10).replace('.', sep()); }
+  function cap(val, max) { return val > max ? max : val; }
+  function capMsg(val, max, unit) {
+    if (val > max) return T[lang].capLabel + ' (' + fmt(max) + ' ' + unit + ')';
+    return '';
+  }
+
+  // ── Calculator logic ───────────────────────────────────────────────────────
+  function calcAll() {
+    var w = parseFloat(document.getElementById('atb-weight').value);
+    if (!w || w <= 0) {
+      for (var i = 1; i <= TOTAL; i++) {
+        var r = document.getElementById('atb-' + i + '-result');
+        if (r) r.style.display = 'none';
+      }
+      return;
+    }
+
+    (function() {
+      var dose = cap(w * 50, 2200);
+      var raw  = w * 50;
+      document.getElementById('atb-1-result-val').textContent   = fmt(dose) + ' mg';
+      document.getElementById('atb-1-result-range').textContent = '50 mg/kg × ' + fmt(w) + ' kg';
+      document.getElementById('atb-1-result-max').textContent   = capMsg(raw, 2200, 'mg') || ('Max : 2' + sep() + '2 g/dose');
+      document.getElementById('atb-1-result').style.display = 'block';
+      document.getElementById('atb-1-result-label').textContent = t('resultLabel');
+    })();
+
+    (function() {
+      var tm  = cap(w * 3, 160);
+      var smz = cap(w * 15, 800);
+      var vol = cap(w / 5, 5);
+      document.getElementById('atb-2-tm').textContent  = fmt(tm)  + ' mg';
+      document.getElementById('atb-2-smz').textContent = fmt(smz) + ' mg';
+      document.getElementById('atb-2-vol').textContent = fmt(vol) + ' mL';
+      document.getElementById('atb-2-result-max').textContent = capMsg(w * 3, 160, 'mg TM') || ('Max : 160/800 mg/dose');
+      document.getElementById('atb-2-result').style.display = 'block';
+      document.getElementById('atb-2-result-label').textContent = t('resultLabel');
+    })();
+
+    (function() {
+      var std  = cap(w * 25, 1500);
+      var endo = cap(w * 50, 1500);
+      document.getElementById('atb-3-std-val').textContent       = fmt(std)  + ' mg';
+      document.getElementById('atb-3-std-max').textContent       = capMsg(w * 25, 1500, 'mg') || ('Max 1' + sep() + '5 g');
+      document.getElementById('atb-3-endo-val').textContent      = fmt(endo) + ' mg';
+      document.getElementById('atb-3-endo-max-val').textContent  = capMsg(w * 50, 1500, 'mg') || ('Max 1' + sep() + '5 g');
+      document.getElementById('atb-3-result').style.display = 'block';
+      document.getElementById('atb-3-result-label').textContent = t('resultLabel');
+      document.getElementById('atb-3-std-label').textContent = T[lang].std + ' (25 mg/kg)';
+      document.getElementById('atb-3-endo-val-label').textContent = T[lang].endo + ' (50 mg/kg)';
+    })();
+
+    (function() {
+      var lo = cap(w * 25, 2000);
+      var hi = cap(w * 50, 2000);
+      document.getElementById('atb-4-low-val').textContent  = fmt(lo) + ' mg';
+      document.getElementById('atb-4-high-val').textContent = fmt(hi) + ' mg';
+      document.getElementById('atb-4-result-max').textContent = capMsg(w * 50, 2000, 'mg') || ('Max : 2 g/dose');
+      document.getElementById('atb-4-result').style.display = 'block';
+      document.getElementById('atb-4-result-label').textContent = t('resultLabel');
+      document.getElementById('atb-4-low-label').textContent  = 'Min (25 mg/kg)';
+      document.getElementById('atb-4-high-label').textContent = 'Max (50 mg/kg)';
+    })();
+
+    (function() {
+      var dose = cap(w * 15, 600);
+      document.getElementById('atb-5-result-val').textContent   = fmt(dose) + ' mg';
+      document.getElementById('atb-5-result-range').textContent = '15 mg/kg × ' + fmt(w) + ' kg';
+      document.getElementById('atb-5-result-max').textContent   = capMsg(w * 15, 600, 'mg') || 'Max : 600 mg/dose';
+      document.getElementById('atb-5-result').style.display = 'block';
+      document.getElementById('atb-5-result-label').textContent = t('resultLabel');
+    })();
+
+    (function() {
+      var lo = w * 7.5;
+      var hi = w * 10;
+      document.getElementById('atb-6-low-val').textContent  = fmt(lo) + ' mg';
+      document.getElementById('atb-6-high-val').textContent = fmt(hi) + ' mg';
+      document.getElementById('atb-6-result-max').textContent = 'Max : 4 g/j (toutes les 12h)';
+      document.getElementById('atb-6-result').style.display = 'block';
+      document.getElementById('atb-6-result-label').textContent = t('resultLabel');
+      document.getElementById('atb-6-low-label').textContent  = 'Min (7' + sep() + '5 mg/kg)';
+      document.getElementById('atb-6-high-label').textContent = 'Max (10 mg/kg)';
+    })();
+
+    (function() {
+      var raw  = w * 25;
+      var dose = cap(raw, w * 33);
+      document.getElementById('atb-7-result-val').textContent   = fmt(dose) + ' mg';
+      document.getElementById('atb-7-result-range').textContent = '25 mg/kg × ' + fmt(w) + ' kg';
+      document.getElementById('atb-7-result-max').textContent   = 'Max : ' + fmt(w * 33) + ' mg (' + fmt(33) + ' mg/kg)';
+      document.getElementById('atb-7-result').style.display = 'block';
+      document.getElementById('atb-7-result-label').textContent = t('resultLabel');
+    })();
+
+    (function() {
+      var dose = cap(w * 2, 80);
+      document.getElementById('atb-8-result-val').textContent   = fmt(dose) + ' mg';
+      document.getElementById('atb-8-result-range').textContent = '2 mg/kg × ' + fmt(w) + ' kg';
+      document.getElementById('atb-8-result-max').textContent   = capMsg(w * 2, 80, 'mg') || 'Max : 80 mg/dose';
+      document.getElementById('atb-8-result').style.display = 'block';
+      document.getElementById('atb-8-result-label').textContent = t('resultLabel');
+    })();
+
+    (function() {
+      var dose = cap(w * 10, 500);
+      document.getElementById('atb-9-result-val').textContent   = fmt(dose) + ' mg';
+      document.getElementById('atb-9-result-range').textContent = '10 mg/kg × ' + fmt(w) + ' kg';
+      document.getElementById('atb-9-result-max').textContent   = capMsg(w * 10, 500, 'mg') || 'Max : 500 mg/dose';
+      document.getElementById('atb-9-result').style.display = 'block';
+      document.getElementById('atb-9-result-label').textContent = t('resultLabel');
+    })();
+
+    (function() {
+      var lo = w * 12500;
+      var hi = w * 25000;
+      document.getElementById('atb-10-low-val').textContent  = Math.round(lo).toLocaleString() + ' U';
+      document.getElementById('atb-10-high-val').textContent = Math.round(hi).toLocaleString() + ' U';
+      document.getElementById('atb-10-result').style.display = 'block';
+      document.getElementById('atb-10-result-label').textContent = t('resultLabel');
+      document.getElementById('atb-10-low-label').textContent  = 'Min (12 500 U/kg)';
+      document.getElementById('atb-10-high-label').textContent = 'Max (25 000 U/kg)';
+    })();
+
+    (function() {
+      var lo = cap(w * 25, 2000);
+      var hi = cap(w * 50, 2000);
+      document.getElementById('atb-11-low-val').textContent  = fmt(lo) + ' mg';
+      document.getElementById('atb-11-high-val').textContent = fmt(hi) + ' mg';
+      document.getElementById('atb-11-result-max').textContent = capMsg(w * 50, 2000, 'mg') || 'Max : 2 g/j';
+      document.getElementById('atb-11-result').style.display = 'block';
+      document.getElementById('atb-11-result-label').textContent = t('resultLabel');
+      document.getElementById('atb-11-low-label').textContent  = 'Min (25 mg/kg)';
+      document.getElementById('atb-11-high-label').textContent = 'Max (50 mg/kg)';
+    })();
+
+    (function() {
+      var maxDose = w < 40 ? 500 : 9999;
+      var dose = cap(w * 15, maxDose);
+      document.getElementById('atb-12-result-val').textContent   = fmt(dose) + ' mg';
+      document.getElementById('atb-12-result-range').textContent = '15 mg/kg × ' + fmt(w) + ' kg';
+      document.getElementById('atb-12-result-max').textContent   = w < 40
+        ? (capMsg(w * 15, 500, 'mg') || 'Max : 500 mg/dose (2 g/j · poids < 40 kg)')
+        : 'Poids ≥ 40 kg — appliquer posologie adulte';
+      document.getElementById('atb-12-result').style.display = 'block';
+      document.getElementById('atb-12-result-label').textContent = t('resultLabel');
+    })();
+
+    (function() {
+      var dose = cap(w * 20, 1000);
+      var vol  = Math.round(dose / 5 * 10) / 10;
+      document.getElementById('atb-13-result-val').textContent = fmt(dose) + ' mg';
+      document.getElementById('atb-13-result-range').textContent = '20 mg/kg × ' + fmt(w) + ' kg';
+      document.getElementById('atb-13-vol-val').textContent = fmt(vol) + ' mL';
+      document.getElementById('atb-13-result-max').textContent = capMsg(w * 20, 1000, 'mg') || 'Max : 1 g/dose';
+      document.getElementById('atb-13-result').style.display = 'block';
+      document.getElementById('atb-13-result-label').textContent = t('resultLabel');
+      document.getElementById('atb-13-vol-label').textContent = T[lang].volLabel;
+    })();
+
+    (function() {
+      var maint = cap(w * 25, 1500);
+      var load  = cap(w * 50, 1500);
+      document.getElementById('atb-14-maint-val').textContent     = fmt(maint) + ' mg';
+      document.getElementById('atb-14-maint-max').textContent     = capMsg(w * 25, 1500, 'mg') || ('Max 1' + sep() + '5 g');
+      document.getElementById('atb-14-load-val').textContent      = fmt(load)  + ' mg';
+      document.getElementById('atb-14-load-max-val').textContent  = capMsg(w * 50, 1500, 'mg') || ('Max 1' + sep() + '5 g');
+      document.getElementById('atb-14-result').style.display = 'block';
+      document.getElementById('atb-14-result-label').textContent = t('resultLabel');
+      document.getElementById('atb-14-maint-label').textContent   = T[lang].maint + ' (25 mg/kg)';
+      document.getElementById('atb-14-load-val-label').textContent = T[lang].load + ' (50 mg/kg)';
+    })();
+  }
+
+  document.getElementById('atb-weight').addEventListener('input', calcAll);
+
+  // ── Language switch ────────────────────────────────────────────────────────
+  function setLang(l) {
+    lang = l;
+    var frBtn = document.getElementById('atb-lang-fr');
+    var enBtn = document.getElementById('atb-lang-en');
+    frBtn.style.background = l === 'fr' ? '#FFFFFF' : 'rgba(255,255,255,0.2)';
+    frBtn.style.color      = l === 'fr' ? '#6750A4' : '#FFFFFF';
+    enBtn.style.background = l === 'en' ? '#FFFFFF' : 'rgba(255,255,255,0.2)';
+    enBtn.style.color      = l === 'en' ? '#6750A4' : '#FFFFFF';
+    updateLabels();
+    calcAll();
+  }
+
+  function updateLabels() {
+    var L = T[lang];
+    document.getElementById('atb-banner-1').textContent    = L.banner1;
+    document.getElementById('atb-banner-2').textContent    = L.banner2;
+    document.getElementById('atb-weight-label').textContent = L.weightLabel;
+    document.getElementById('atb-weight-hint').textContent  = L.weightHint;
+    document.getElementById('atb-disclaimer').textContent   = L.disclaimer;
+    for (var i = 1; i <= TOTAL; i++) {
+      var el = document.getElementById('atb-lbl-' + i);
+      if (el) el.textContent = L.names[i - 1];
+      var cave = document.getElementById('atb-' + i + '-cave');
+      if (cave && L.caves[i]) cave.textContent = L.caves[i];
+    }
+  }
+
+  // ── Accordion ──────────────────────────────────────────────────────────────
+  function bindAccordion(n) {
+    var btn = document.getElementById('atb-btn-' + n);
+    var pan = document.getElementById('atb-pan-' + n);
+    var arr = document.getElementById('atb-arr-' + n);
+    if (!btn || !pan) return;
+    btn.addEventListener('click', function() {
+      var isOpen = pan.style.display === 'block';
+      for (var i = 1; i <= TOTAL; i++) {
+        var p = document.getElementById('atb-pan-' + i);
+        var b = document.getElementById('atb-btn-' + i);
+        var a = document.getElementById('atb-arr-' + i);
+        if (p) p.style.display = 'none';
+        if (b) { b.style.background = '#fff'; b.style.color = '#6750A4'; b.style.borderLeft = '4px solid #6750A4'; }
+        if (a) a.textContent = '▼';
+      }
+      if (!isOpen) {
+        pan.style.display = 'block';
+        btn.style.background = '#EADDFF';
+        btn.style.color = '#21005D';
+        btn.style.borderLeft = '4px solid #21005D';
+        arr.textContent = '▲';
+        calcAll();
+      }
+    });
+  }
+
+  for (var i = 1; i <= TOTAL; i++) { bindAccordion(i); }
+
+  document.getElementById('atb-lang-fr').addEventListener('click', function() { setLang('fr'); });
+  document.getElementById('atb-lang-en').addEventListener('click', function() { setLang('en'); });
+
+  // ── SHARED PATIENT PROFILE ────────────────────────────────────────────────
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    document.getElementById('atb-weight').value = (pw > 0) ? pw : '';
+    calcAll();
+  }
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  applyProfile(hugGet());
+
+}); // DOMContentLoaded
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
