@@ -1,1 +1,922 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Équipement et constantes — à compléter</title></head><body><h1>Équipement et constantes</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Constantes &amp; Équipements — HUG Pédiatrie</title>
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+#jcv { -webkit-tap-highlight-color: transparent; }
+/* Stack 2-column grids below 380px so no column is too narrow */
+@media (max-width: 380px) {
+  #jcv [style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="jcv" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.45;">
+    <!-- TOPBAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">
+            🧒
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div id="jcv-tbtitle" style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Constantes &amp; Équipements
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                HUG · Pédiatrie · Paramètres par âge
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="jcv-bfr" onclick="jcvLang('fr')" style=
+            "padding:6px 14px;border-radius:50px;border:none;background:#FFFFFF;color:#6750A4;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;">
+            FR</button> <button id="jcv-ben" onclick="jcvLang('en')" style=
+            "padding:6px 14px;border-radius:50px;border:none;background:rgba(255,255,255,0.2);color:#FFFFFF;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;">
+            EN</button>
+        </div>
+    </div>
+    <!-- AGE CARD -->
+
+    <div style="background:#fff;margin:12px 12px 8px;border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="jcv-agtitle" style="font-size:11px;font-weight:700;letter-spacing:0.6px;color:#6750A4;text-transform:uppercase;margin-bottom:10px;">
+            🎂 Âge de l'enfant
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+                <div id="jcv-lyr" style="font-size:11px;font-weight:700;color:#6750A4;text-transform:uppercase;letter-spacing:0.5px;">
+                    Années
+                </div>
+                <input id="jcv-iy" type="number" min="0" max="18" placeholder="0" oninput="jcvCalc()" style=
+                "width:100%;padding:12px 16px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:22px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center;" />
+                <div id="jcv-uyr" style="font-size:11px;color:#79747E;text-align:center;font-weight:600;">
+                    ans
+                </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+                <div id="jcv-lmo" style="font-size:11px;font-weight:700;color:#6750A4;text-transform:uppercase;letter-spacing:0.5px;">
+                    Mois supplémentaires
+                </div>
+                <input id="jcv-im" type="number" min="0" max="11" placeholder="0" oninput="jcvClampM()" style=
+                "width:100%;padding:12px 16px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:22px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center;" />
+                <div id="jcv-umo" style="font-size:11px;color:#79747E;text-align:center;font-weight:600;">
+                    mois (0–11)
+                </div>
+            </div>
+        </div>
+
+        <div id="jcv-badge" style=
+        "display:inline-flex;align-items:center;gap:6px;background:#EADDFF;color:#21005D;border-radius:50px;padding:6px 16px;font-size:13px;font-weight:700;margin-bottom:10px;">
+            —
+        </div>
+        <!-- Sex toggle -->
+
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <div id="jcv-sxlbl" style="font-size:11px;font-weight:700;color:#6750A4;text-transform:uppercase;letter-spacing:0.5px;">
+                Sexe
+            </div>
+            <button id="jcv-bsxm" onclick="jcvSex('m')" style=
+            "padding:6px 16px;border-radius:50px;border:none;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;cursor:pointer;">♂
+            Garçon</button> <button id="jcv-bsxf" onclick="jcvSex('f')" style=
+            "padding:6px 16px;border-radius:50px;border:none;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;cursor:pointer;">♀
+            Fille</button>
+        </div>
+        <!-- Mesures réelles (patient profile data, now ABOVE the quick cards) -->
+
+        <div style="margin-bottom:12px;padding:12px 0;border-top:1px solid #E7E0EB;border-bottom:1px solid #E7E0EB;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div style="min-width:0;">
+                    <div id="jcv-lh" style="font-size:11px;font-weight:700;color:#6750A4;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">
+                        📏 Taille réelle
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <input id="jcv-ih" type="number" min="30" max="220" placeholder="cm" oninput="jcvCalc()" style=
+                        "flex:1;min-width:0;padding:10px 12px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:18px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center;" />
+                        <div style="font-size:11px;color:#79747E;font-weight:600;">
+                            cm
+                        </div>
+                    </div>
+                </div>
+
+                <div style="min-width:0;">
+                    <div id="jcv-lw" style="font-size:11px;font-weight:700;color:#6750A4;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">
+                        ⚖️ Poids réel
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <input id="jcv-iw" type="number" min="0.5" max="120" placeholder="kg" oninput="jcvCalc()" style=
+                        "flex:1;min-width:0;padding:10px 12px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:18px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center;" />
+                        <div style="font-size:11px;color:#79747E;font-weight:600;">
+                            kg
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="jcv-hh" style="font-size:11px;color:#79747E;margin-top:8px;">
+                Si vide, taille et poids sont estimés par l'âge.
+            </div>
+        </div>
+        <!-- Quick equipment cards (now BELOW the patient profile data) -->
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button onclick="jcvQuick(8)" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #86EFAC;background:#DCFCE7;color:#15803D;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font-family:'Google Sans',Roboto,sans-serif;-webkit-appearance:none;appearance:none;box-sizing:border-box;">
+            <span style="font-size:11px;font-weight:600;">🔦 Lame Laryngoscope</span> <strong id="jcv-qc-8" style="font-size:15px;font-weight:800;">—</strong></button> <button onclick="jcvQuick(9)"
+            style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #86EFAC;background:#DCFCE7;color:#15803D;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font-family:'Google Sans',Roboto,sans-serif;-webkit-appearance:none;appearance:none;box-sizing:border-box;">
+            <span style="font-size:11px;font-weight:600;">🫀 Tube Endotrachéal</span> <strong id="jcv-qc-9" style="font-size:15px;font-weight:800;">—</strong></button> <button onclick="jcvQuick(11)"
+            style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #86EFAC;background:#DCFCE7;color:#15803D;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font-family:'Google Sans',Roboto,sans-serif;-webkit-appearance:none;appearance:none;box-sizing:border-box;">
+            <span style="font-size:11px;font-weight:600;">😮 Masque Supra-Glottique</span> <strong id="jcv-qc-11" style="font-size:15px;font-weight:800;">—</strong></button> <button onclick=
+            "jcvQuick(16)" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #86EFAC;background:#DCFCE7;color:#15803D;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font-family:'Google Sans',Roboto,sans-serif;-webkit-appearance:none;appearance:none;box-sizing:border-box;">
+            <span style="font-size:11px;font-weight:600;">👺 Masque Facial</span> <strong id="jcv-qc-16" style="font-size:15px;font-weight:800;">—</strong></button> <button onclick="jcvQuick(17)"
+            style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #86EFAC;background:#DCFCE7;color:#15803D;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font-family:'Google Sans',Roboto,sans-serif;-webkit-appearance:none;appearance:none;box-sizing:border-box;">
+            <span style="font-size:11px;font-weight:600;">👅 Canule de Guedel</span> <strong id="jcv-qc-17" style="font-size:15px;font-weight:800;">—</strong></button> <button onclick="jcvQuick(18)"
+            style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #86EFAC;background:#DCFCE7;color:#15803D;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font-family:'Google Sans',Roboto,sans-serif;-webkit-appearance:none;appearance:none;box-sizing:border-box;">
+            <span style="font-size:11px;font-weight:600;">🌬️ Filtres &amp; Circuits</span> <strong id="jcv-qc-18" style="font-size:15px;font-weight:800;">—</strong></button> <button onclick=
+            "jcvQuick(19)" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #86EFAC;background:#DCFCE7;color:#15803D;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font-family:'Google Sans',Roboto,sans-serif;-webkit-appearance:none;appearance:none;box-sizing:border-box;">
+            <span style="font-size:11px;font-weight:600;">🎈 Ballon de ventilation</span> <strong id="jcv-qc-19" style="font-size:15px;font-weight:800;">—</strong></button> <button onclick=
+            "jcvQuick(12)" style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #FDE68A;background:#FEF3C7;color:#92400E;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font-family:'Google Sans',Roboto,sans-serif;-webkit-appearance:none;appearance:none;box-sizing:border-box;">
+            <span style="font-size:11px;font-weight:600;">🔸 SNG Aspiration</span> <strong id="jcv-qc-12" style="font-size:15px;font-weight:800;">—</strong></button> <button onclick="jcvQuick(14)"
+            style=
+            "padding:8px 12px;border-radius:12px;border:1px solid #FDE68A;background:#FEF3C7;color:#92400E;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font-family:'Google Sans',Roboto,sans-serif;-webkit-appearance:none;appearance:none;box-sizing:border-box;">
+            <span style="font-size:11px;font-weight:600;">💧 Sonde Vésicale</span> <strong id="jcv-qc-14" style="font-size:15px;font-weight:800;">—</strong></button>
+        </div>
+    </div>
+    <!-- SECTION: CONSTANTES VITALES -->
+
+    <div id="jcv-s1" style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:#6750A4;">
+        — Constantes vitales —
+    </div>
+    <!-- Items built by JS -->
+
+    <div id="jcv-items">
+    </div>
+    <!-- DISCLAIMER -->
+
+    <div id="jcv-disc" style=
+    "margin:10px 12px 0;background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;font-weight:600;line-height:1.5;">
+        ⚠️ HUG · Pédiatrie — Valeurs indicatives basées sur l'âge. Adapter systématiquement à la clinique du patient.
+    </div>
+</div>
+<!-- jcv -->
+<script>
+/* <![CDATA[ */
+(function(){
+'use strict';
+
+var lang='fr';
+var sex=null;
+var TOTAL=25;
+
+// ── COLOUR MAP (Material 3 adapted) ──────────────────────────
+var THEMES={
+  purple:{border:'#6750A4',icon:'#EADDFF',val:'#6750A4',pill:'#EADDFF',pillTxt:'#21005D',fn:'#E7E0EB'},
+  blue:  {border:'#1D4ED8',icon:'#DBEAFE',val:'#1D4ED8',pill:'#DBEAFE',pillTxt:'#1E3A5F',fn:'#E7E0EB'},
+  red:   {border:'#B3261E',icon:'#F9DEDC',val:'#B3261E',pill:'#F9DEDC',pillTxt:'#7F1D1D',fn:'#E7E0EB'},
+  green: {border:'#16A34A',icon:'#DCFCE7',val:'#15803D',pill:'#DCFCE7',pillTxt:'#14532D',fn:'#E7E0EB'},
+  amber: {border:'#B45309',icon:'#FEF3C7',val:'#B45309',pill:'#FEF3C7',pillTxt:'#78350F',fn:'#E7E0EB'}
+};
+
+// ── ITEMS DEFINITION ─────────────────────────────────────────
+var ITEMS=[
+  {n:1, ico:'⚖️',  lbl:'Poids',              sub:'kg',                         th:'purple', sec:1},
+  {n:2, ico:'📏',  lbl:'Taille',             sub:'cm',                         th:'purple', sec:1},
+  {n:3, ico:'💓',  lbl:'Fréq. Cardiaque',    sub:'/min',                       th:'blue',   sec:1},
+  {n:4, ico:'🫁',  lbl:'Fréq. Respiratoire', sub:'/min',                       th:'blue',   sec:1},
+  {n:5, ico:'🩺',  lbl:'TA Systolique',      sub:'mmHg',                       th:'red',    sec:1},
+  {n:6, ico:'🩺',  lbl:'TA Moyenne',         sub:'mmHg',                       th:'red',    sec:1},
+  {n:7, ico:'🩺',  lbl:'TA Diastolique',     sub:'mmHg',                       th:'red',    sec:1},
+  {n:8, ico:'🔦',  lbl:'Lame Laryngoscope',  sub:'Miller / Macintosh',         th:'green',  sec:2},
+  {n:9, ico:'🫀',  lbl:'Tube Endotrachéal',  sub:'Diamètre interne (mm)',      th:'green',  sec:2},
+  {n:10,ico:'📐',  lbl:'Tube Endotrachéal',  sub:'Longueur fixation (cm)',     th:'green',  sec:2},
+  {n:11,ico:'😮',  lbl:'Masque Supra-Glottique', sub:'Masque laryngé (taille)',th:'green',  sec:2},
+  {n:16,ico:'👺',  lbl:'Masque Facial',      sub:'Taille Ambu',                th:'green',  sec:2},
+  {n:17,ico:'👅',  lbl:'Canule de Guedel',   sub:'Taille / Couleur',           th:'green',  sec:2},
+  {n:18,ico:'🌬️', lbl:'Filtres &amp; Circuits',sub:'HME / Espace mort',        th:'green',  sec:2},
+  {n:19,ico:'🎈',  lbl:'Ballon de ventilation', sub:'Volume (L)',              th:'green',  sec:2},
+  {n:12,ico:'🔸',  lbl:'SNG Aspiration',     sub:'Salem (CH)',                 th:'amber',  sec:3},
+  {n:13,ico:'🍼',  lbl:'SNG Nutrition',      sub:'Freka (CH)',                 th:'amber',  sec:3},
+  {n:14,ico:'💧',  lbl:'Sonde Vésicale',     sub:'CH · 🌡️ avec thermomètre',  th:'amber',  sec:3},
+  {n:15,ico:'🩹',  lbl:'Drain Thoracique',   sub:'CH',                         th:'amber',  sec:3},
+  {n:20,ico:'🧪',  lbl:'Soluté de perfusion', sub:'Choix selon l\'âge',        th:'blue',   sec:4},
+  {n:25,ico:'🧷',  lbl:'Robinet &amp; rallonge', sub:'Perfusion',              th:'blue',   sec:4},
+  {n:21,ico:'🩸',  lbl:'Volume sanguin estimé', sub:'ml/kg · total',           th:'red',    sec:4},
+  {n:23,ico:'🔬',  lbl:'Hémoglobine / Hématocrite', sub:'g/L · %',             th:'red',    sec:4},
+  {n:22,ico:'📊',  lbl:'Ventilation (référence)', sub:'Vt · espace mort · CRF · VR', th:'blue', sec:4},
+  {n:24,ico:'🚰',  lbl:'Diurèse',            sub:'ml/kg/h',                    th:'blue',   sec:4}
+];
+
+var SEC_COL={1:'#6750A4',2:'#16A34A',3:'#B45309',4:'#1D4ED8'};
+var SEC_LBL={fr:{1:'— Constantes vitales —',2:'— Voies aériennes —',3:'— Sondes &amp; Drains —',4:'— Perfusion &amp; Physiologie —'},
+             en:{1:'— Vital signs —',2:'— Airway —',3:'— Tubes &amp; Drains —',4:'— Fluids &amp; Physiology —'}};
+
+// ── BUILD HTML ───────────────────────────────────────────────
+function buildItems(){
+  var html='';
+  var lastSec=1;
+  ITEMS.forEach(function(it){
+    if(it.sec!==lastSec){
+      html+='<div id="jcv-sec'+it.sec+'" style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:'+SEC_COL[it.sec]+'">'+SEC_LBL[lang][it.sec]+'<\/div>';
+      lastSec=it.sec;
+    }
+    var th=THEMES[it.th];
+    html+='<div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">';
+    // Button header
+    html+='<button id="jcv-btn'+it.n+'" onclick="jcvToggle('+it.n+')" style="width:100%;border:none;background:#fff;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:10px;font-family:\'Google Sans\',Roboto,sans-serif;text-align:left;border-left:4px solid '+th.border+'">';
+    html+='<div style="width:36px;height:36px;border-radius:50px;background:'+th.icon+';display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">'+it.ico+'<\/div>';
+    html+='<div style="flex:1;font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;min-width:0">'+it.lbl+'<span id="jcv-sub'+it.n+'" style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:2px">'+it.sub+'<\/span><\/div>';
+    html+='<div id="jcv-val'+it.n+'" style="font-size:14px;color:#79747E;font-weight:800;flex-shrink:0;margin-right:4px;text-align:right;min-width:70px">—<\/div>';
+    html+='<div id="jcv-arr'+it.n+'" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center">▾<\/div>';
+    html+='<\/button>';
+    // Body panel
+    html+='<div id="jcv-body'+it.n+'" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">';
+    if(it.n===17){
+      html+='<div id="jcv-badge17" style="margin-bottom:8px"><\/div>';
+    } else {
+      if(it.n===18){
+        html+='<div id="jcv-circuit18" style="margin-bottom:8px"><\/div>';
+      }
+      html+='<div id="jcv-pill'+it.n+'" style="display:inline-flex;align-items:baseline;gap:5px;border-radius:50px;padding:8px 20px;margin-bottom:10px;font-size:22px;font-weight:800;background:'+th.pill+';color:'+th.pillTxt+'">—<\/div>';
+    }
+    html+='<div id="jcv-fn'+it.n+'" style="font-size:13px;color:#49454F;line-height:1.6;background:#F7F2FA;border-radius:12px;padding:10px 12px;border-left:4px solid '+th.fn+'">—<\/div>';
+    html+='<\/div><\/div>';
+  });
+  document.getElementById('jcv-items').innerHTML=html;
+}
+
+buildItems();
+
+// ── TRANSLATIONS ─────────────────────────────────────────────
+var T={
+  fr:{
+    ageTitle:'🎂 Âge de l\'enfant',lblYears:'Années',lblMonths:'Mois supplémentaires',
+    unitYears:'ans',unitMonths:'mois (0–11)',
+    nn:'Nouveau-né',mo:'mois',yr1:'an',yrs:'ans',
+    disc:'⚠️ HUG · Pédiatrie — Valeurs indicatives basées sur l\'âge. Adapter systématiquement à la clinique du patient.',
+    formula:'Formule',
+    fnPoids:'< 1 an : interpolation NNS · ≥ 1 an : (âge × 2) + 8',
+    fnTaille:'< 1 an : interpolation · ≥ 1 an : (âge × 6) + 77',
+    fnETTd:'NN/3 mois : 3,5 · 9 mois : 4,0 · > 1 an : (âge/4 + 4) arrondi à 0,5',
+    fnETTl:'Diamètre × 3 (± 0,5 cm)',
+    fnLame:'< 2 ans : lame 1 · 2–7 ans : lame 2 · ≥ 8 ans : lame 3',
+    fnIGel:'< 5kg→1 · 5-10kg→1,5 · 10-20kg→2 · 20-30kg→2,5 · 30-50kg→3 · 50-70kg→4 · >70kg→5',
+    fnSNGA:'Référence clinique HUG par classe d\'âge',
+    fnSNGN:'âge (ans) + 4 (max 10 CH)',fnSVes:'âge (ans) + 6',
+    fnDrain:'4 × diamètre du tube endotrachéal',
+    fnFC:'Normes pédiatriques HUG par tranche d\'âge',
+    fnFR:'Normes pédiatriques HUG par tranche d\'âge',
+    fnTA:'Valeurs normatives par tranche d\'âge (percentile 50)',
+    fnMask:'Taille Ambu : < 6m→2 · 6m-3a→3 · Scolaire→4 · Ado→5',
+    fnGuedel:'Bleu(5cm) < 6m · Noir(6cm) 6m-3a · Blanc(7cm) 4-10a · Vert(8cm) Ado/F · Jaune(9cm) H',
+    fnFilter:'< 15kg: Néo (20cc) · 15-35kg: Péd (39cc) · > 35kg: Adulte (61cc)',
+    caveRae:'CAVE tube RAE : comparer fixation théorique avec la courbure du tube',
+    hesML:'Hésitation : comparer avec le pavillon de l\'oreille',
+    atcdInt:'Toujours vérifier ATCD d\'intubation',
+    lmaRare:'* Taille 5 exceptionnelle — rarement utilisée',
+    stdTag:'Patient standard',stdTitle:'Sonde vésicale classique',
+    cplxTag:'🌡️ Patient complexe',cplxTitle:'Sonde vésicale avec thermomètre',
+    thermoWho:'Patients complexes (cardiaques RACHS rouge et jaune, neurochir…) qui seront transférés aux USI.',
+    thermoStore:'Stockage : sas 1, au-dessus des SV classiques.',
+    thermoSizes:'Tailles disponibles : 8 à 14 CH',
+    thermoOk:'✓ Taille disponible pour ce patient :',
+    thermoNA:'⚠️ Taille calculée hors gamme (8–14 CH) : pas de sonde thermomètre disponible à cette taille.',
+    estTaille:'Taille estimée',realTaille:'Taille réelle',
+    oroLbl:'Oro',nasoLbl:'Naso',deadDetail:'Détail espace mort',circuitPed:'Circuit Pédiatrique',circuitAdu:'Circuit Adulte',poidsReel:'Poids réel',poidsEst:'Poids estimé',tailleReel:'Taille réelle',tailleEst:'Taille estimée',
+    sxLbl:'Sexe',sxBoy:'♂ Garçon',sxGirl:'♀ Fille',capNote:'⚠️ Plafonné à ',
+    wallTitle:'Tableau mural',wallDiff:'Écart avec la valeur calculée — vérifier avant usage',wallCol:'Colonne du tableau mural',
+    uncuffed:'Sans ballonnet',uncuffedF:'(âge/4) + 4,5',nnFix:'NN / préma : 6 + poids (kg)',
+    fnBallon:'Tableau mural : NN 0,5 L · 2 mois à 5 ans : 1 L · à partir de 6 ans : 1,5 L',
+    fnSol:'Tableau mural : NN RAG 1 % ou Iso 5 % · 2 mois à 5 ans Ringer Acétate G 1 % · à partir de 6 ans Ringer Acétate',
+    fnVS:'Tableau mural, volume sanguin estimé par kg',vsTotal:'Volume sanguin total',
+    fnVent:'Tableau mural, valeurs par kg',deadLbl:'Espace mort anatomique',crfLbl:'CRF',vrLbl:'Volume résiduel',
+    wallInh:'Case vide ou fusionnée du tableau : même valeur que le groupe',
+    filtreLbl:'Filtre',tuyauLbl:'Tuyau',
+    fnRob:'Tableau mural, accès veineux par âge',robLbl:'Robinet rallonge',ralLbl:'Rallonge perf',
+    fnHb:'Tableau mural, valeurs normales',hbLbl:'Hémoglobine',hctLbl:'Hématocrite',
+    fnDiur:'Tableau mural : 0,5–3 (unité imprimée « ml/h », lue comme ml/kg/h — à confirmer)',diurTot:'Soit environ',
+    sub1:'kg',sub2:'cm',sub3:'/min',sub4:'/min',sub5:'mmHg',sub6:'mmHg',sub7:'mmHg',
+    sub8:'Miller / Macintosh',sub9:'Diamètre interne (mm)',sub10:'Longueur fixation (cm)',
+    sub11:'Masque laryngé (taille)',sub12:'Salem (CH)',sub13:'Freka (CH)',sub14:'CH · 🌡️ avec thermomètre',sub15:'CH',
+    sub16:'Taille Ambu',sub17:'Taille / Couleur',sub18:'HME / Espace mort',sub19:'Volume (L)',
+    sub20:'Choix selon l\'âge',sub21:'ml/kg · total',sub22:'Vt · espace mort · CRF · VR',sub23:'g/L · %',sub24:'ml/kg/h',sub25:'Perfusion',
+    sec1:'— Constantes vitales —',sec2:'— Voies aériennes —',sec3:'— Sondes &amp; Drains —',sec4:'— Perfusion &amp; Physiologie —'
+  },
+  en:{
+    ageTitle:'🎂 Child\'s Age',lblYears:'Years',lblMonths:'Additional months',
+    unitYears:'years',unitMonths:'months (0–11)',
+    nn:'Newborn',mo:'months',yr1:'year',yrs:'years',
+    disc:'⚠️ HUG · Paediatrics — Indicative values based on age. Always adapt to clinical picture.',
+    formula:'Formula',
+    fnPoids:'< 1 yr: interpolated · ≥ 1 yr: (age × 2) + 8',
+    fnTaille:'< 1 yr: interpolated · ≥ 1 yr: (age × 6) + 77',
+    fnETTd:'NN/3 mo: 3.5 · 9 mo: 4.0 · > 1 yr: (age/4 + 4) rounded to 0.5',
+    fnETTl:'Diameter × 3 (± 0.5 cm)',
+    fnLame:'< 2 yr: blade 1 · 2–7 yr: blade 2 · ≥ 8 yr: blade 3',
+    fnIGel:'< 5kg→1 · 5-10kg→1.5 · 10-20kg→2 · 20-30kg→2.5 · 30-50kg→3 · 50-70kg→4 · >70kg→5',
+    fnSNGA:'HUG clinical reference by age group',
+    fnSNGN:'age (yr) + 4 (max 10 CH)',fnSVes:'age (yr) + 6',
+    fnDrain:'4 × endotracheal tube diameter',
+    fnFC:'HUG paediatric norms by age group',
+    fnFR:'HUG paediatric norms by age group',
+    fnTA:'Age-based normative values (50th percentile)',
+    fnMask:'Ambu size: < 6m→2 · 6m-3y→3 · School age→4 · Teen→5',
+    fnGuedel:'Blue(5cm) < 6m · Black(6cm) 6m-3y · White(7cm) 4-10y · Green(8cm) Teen/F · Yellow(9cm) M',
+    fnFilter:'< 15kg: Neo (20cc) · 15-35kg: Ped (39cc) · > 35kg: Adult (61cc)',
+    caveRae:'CAVE RAE tube: compare theoretical fixation with tube curvature',
+    hesML:'Hesitation: compare with ear pinna',
+    atcdInt:'Always check prior intubation history',
+    lmaRare:'* Size 5 exceptional — rarely used',
+    stdTag:'Standard patient',stdTitle:'Standard urinary catheter',
+    cplxTag:'🌡️ Complex patient',cplxTitle:'Urinary catheter with thermometer',
+    thermoWho:'Complex patients (cardiac RACHS red and yellow, neurosurgery…) who will be transferred to the ICU.',
+    thermoStore:'Storage: airlock 1, above the standard urinary catheters.',
+    thermoSizes:'Available sizes: 8 to 14 CH',
+    thermoOk:'✓ Size available for this patient:',
+    thermoNA:'⚠️ Calculated size out of range (8–14 CH): no thermometer catheter available in this size.',
+    estTaille:'Estimated height',realTaille:'Actual height',
+    oroLbl:'Oro',nasoLbl:'Naso',deadDetail:'Dead space detail',circuitPed:'Pediatric Circuit',circuitAdu:'Adult Circuit',poidsReel:'Actual weight',poidsEst:'Estimated weight',tailleReel:'Actual height',tailleEst:'Estimated height',
+    sxLbl:'Sex',sxBoy:'♂ Boy',sxGirl:'♀ Girl',capNote:'⚠️ Capped at ',
+    wallTitle:'Wall chart',wallDiff:'Differs from the calculated value — verify before use',wallCol:'Wall chart column',
+    uncuffed:'Uncuffed',uncuffedF:'(age/4) + 4.5',nnFix:'NB / preterm: 6 + weight (kg)',
+    fnBallon:'Wall chart: NB 0.5 L · 2 months to 5 years: 1 L · from 6 years: 1.5 L',
+    fnSol:'Wall chart: NB RAG 1 % or Iso 5 % · 2 months to 5 years Ringer Acetate G 1 % · from 6 years Ringer Acetate',
+    fnVS:'Wall chart, estimated blood volume per kg',vsTotal:'Total blood volume',
+    fnVent:'Wall chart, values per kg',deadLbl:'Anatomical dead space',crfLbl:'FRC',vrLbl:'Residual volume',
+    wallInh:'Empty or merged chart cell: same value as the group',
+    filtreLbl:'Filter',tuyauLbl:'Tubing',
+    fnRob:'Wall chart, IV access by age',robLbl:'Extension stopcock',ralLbl:'IV extension line',
+    fnHb:'Wall chart, normal values',hbLbl:'Haemoglobin',hctLbl:'Haematocrit',
+    fnDiur:'Wall chart: 0.5–3 (printed unit "ml/h", read as ml/kg/h — to be confirmed)',diurTot:'About',
+    sub1:'kg',sub2:'cm',sub3:'/min',sub4:'/min',sub5:'mmHg',sub6:'mmHg',sub7:'mmHg',
+    sub8:'Miller / Macintosh',sub9:'Internal diameter (mm)',sub10:'Fixation length (cm)',
+    sub11:'Laryngeal mask (size)',sub12:'Salem (CH)',sub13:'Freka (CH)',sub14:'CH · 🌡️ with thermometer',sub15:'CH',
+    sub16:'Ambu Size',sub17:'Size / Color',sub18:'HME / Dead space',sub19:'Volume (L)',
+    sub20:'Choice by age',sub21:'ml/kg · total',sub22:'Vt · dead space · FRC · RV',sub23:'g/L · %',sub24:'ml/kg/h',sub25:'IV access',
+    sec1:'— Vital signs —',sec2:'— Airway —',sec3:'— Tubes &amp; Drains —',sec4:'— Fluids &amp; Physiology —'
+  }
+};
+
+// ── HELPERS ──────────────────────────────────────────────────
+function g(id){return document.getElementById(id)}
+function s(id,txt){var e=g(id);if(e)e.textContent=txt}
+function sh(id,html){var e=g(id);if(e)e.innerHTML=html}
+function getAge(){
+  var y=parseInt(g('jcv-iy').value,10),m=parseInt(g('jcv-im').value,10);
+  if(isNaN(y)&&isNaN(m))return null;
+  return(isNaN(y)?0:Math.max(0,Math.min(18,y)))+(isNaN(m)?0:Math.max(0,Math.min(11,m)))/12;
+}
+function ageLabel(age){
+  var L=T[lang];
+  var tm=Math.round(age*12);
+  if(tm===0)return L.nn;
+  if(tm<12)return tm+' '+L.mo;
+  var yy=Math.floor(age),mm=Math.round((age-yy)*12);
+  var s=yy+' '+(yy<=1?L.yr1:L.yrs);
+  if(mm>0)s+=' '+mm+' '+L.mo;
+  return s;
+}
+
+// ── CALC FUNCTIONS ───────────────────────────────────────────
+function cPoids(a){
+  if(a===0)return 3.5;
+  if(a<1){var m=a*12;if(m<=3)return Math.round((3.5+m/3*2.5)*2)/2;if(m<=6)return Math.round((6+(m-3)/3*1.5)*2)/2;return Math.round((7.5+(m-6)/6*2.5)*2)/2;}
+  return Math.round(a*2+8);
+}
+function cTaille(a){
+  if(a===0)return 50;
+  if(a<1){var m=a*12;if(m<=3)return Math.round(50+m*3);if(m<=6)return Math.round(59+(m-3)*2);return Math.round(65+(m-6)*2);}
+  return Math.round(a*6+77);
+}
+function cVit(a){
+  if(a===0)     return{fr:'40 – 60',fc:'120 – 160',taS:'60 – 90', taM:'45 – 60', taD:'30 – 60'};
+  if(a<0.25)    return{fr:'40 – 60',fc:'120 – 160',taS:'65 – 95', taM:'45 – 65', taD:'35 – 65'};
+  if(a<1)       return{fr:'30 – 50',fc:'110 – 150',taS:'70 – 100',taM:'50 – 65', taD:'37 – 67'};
+  if(a<2)       return{fr:'24 – 40',fc:'100 – 150',taS:'80 – 110',taM:'50 – 65', taD:'40 – 70'};
+  if(a<3)       return{fr:'22 – 37',fc:'98 – 140', taS:'86 – 106',taM:'49 – 62', taD:'42 – 63'};
+  return              {fr:'20 – 28',fc:'80 – 120', taS:'89 – 112',taM:'58 – 69', taD:'46 – 72'};
+}
+function cETTdRaw(a){
+  if(a===0||a<0.25)return 3.5;
+  if(a<0.75)return 4.0;
+  return Math.round((a/4+4)*2)/2;
+}
+function capBySex(v){
+  if(sex==='f')return Math.min(v,6.5);
+  if(sex==='m')return Math.min(v,7.5);
+  return v;
+}
+function cETTd(a){
+  return capBySex(cETTdRaw(a));
+}
+function cLame(a){if(a<2)return'1';if(a<8)return'2';return'3';}
+function cIGel(p){if(p<5)return'1';if(p<10)return'1,5';if(p<20)return'2';if(p<30)return'2,5';if(p<50)return'3';if(p<70)return'4';return'5';}
+function cMask(a){if(a<0.5)return'2';if(a<3.5)return'3';if(a<11)return'4';return'5';}
+function cGued(a){
+  if(a<0.5) return{sz:'5 cm',c:'Bleu', bg:'#3B7FD4',txt:'#fff'};
+  if(a<3.5) return{sz:'6 cm',c:'Noir', bg:'#2A2A2A',txt:'#fff'};
+  if(a<11)  return{sz:'7 cm',c:'Blanc',bg:'#FFFFFF', txt:'#000',brd:'1px solid #ccc'};
+  if(a<16)  return{sz:'8 cm',c:'Vert', bg:'#2E8B57',txt:'#fff'};
+  return          {sz:'9 cm',c:'Jaune',bg:'#E8C840',txt:'#000'};
+}
+function cFilt(p){
+  if(p<15)  return{name:'Néonatal',  dead:'20 cc',detail:'Filtre (10 cc) + Coude (10 cc)'};
+  if(p<35)  return{name:'Pédiatrique',dead:'39 cc',detail:'Filtre (29 cc) + Coude (10 cc)'};
+  return          {name:'Adulte',    dead:'61 ml', detail:'Filtre coudé intégré (61 ml)'};
+}
+function cSNGA(a){if(a<1)return'8';if(a<2)return'8 – 10';if(a<3)return'10';return'12 – 14';}
+function cSNGN(a){if(a<2)return'5 – 6';if(a<3)return'6';if(a<5)return'7 – 8';return String(Math.min(Math.round(a+4),10));}
+function cSVes(a){if(a<2)return'6';if(a<3)return'8';if(a<5)return'10';return String(Math.round(a+6));}
+
+// ── WALL-CHART DATA ──────────────────────────────────────────
+var CH_COLS=['NN','2–6 mois','1 an','2–3 ans','4–5 ans','6–8 ans','8–10 ans','Ado'];
+var CH={
+  guedel:['Bleu','Noir','Blanc','Blanc','Blanc','Blanc','Blanc/Vert','Vert/Jaune'],
+  blade: ['Miller 1','Miller 1 · Macintosh 1','Macintosh 1-2','Macintosh 2','Macintosh 2','Macintosh 2','Macintosh 3','Macintosh 3-4'],
+  lame:  ['1','1','1-2','2','2','2','3','3-4'],
+  ett:   ['2,5-3,0','3,5','4','4,5','5','5,5-6,0','6,0-6,5','6,5-7,5'],
+  fix:   ['9-10','10-11','11,5-12','12-13,5','13,5-14','15,5-16','16-17','18-22'],
+  ml:    ['1','1-1,5','2','2','2','2,5','3','4-6'],
+  tuyau: ['Petit','Petit','Petit','Petit','Petit','Petit','Petit (-35)','Grand'],
+  ballon:['0,5','1','1','1','1','1,5','1,5','1,5'],
+  robinet:['Raccord T','Petit','Petit','Petit','Grand','Grand','Grand','Grand']
+};
+var CHS={
+  mask:    [[0,'1'],[1,'2'],[2,'2'],[5,'3'],[6,'3-4'],[7,'4-5']],
+  filtre:  [[0,'Petit'],[4,'Moyen'],[6,'Grand']],
+  rallonge:[[0,'Petit'],[4,'Grand']],
+  sol:     [[0,'RAG 1 % ou Iso 5 %'],[1,'Ringer Acétate G 1 %'],[5,'Ringer Acétate']]
+};
+function eqCol(a){
+  if(a<2/12)return 0;
+  if(a<7/12)return 1;
+  if(a<2)return 2;
+  if(a<4)return 3;
+  if(a<6)return 4;
+  if(a<8)return 5;
+  if(a<11)return 6;
+  return 7;
+}
+var PH_COLS=['Préma','NN','1 an','3 ans','5 ans','8 ans','10 ans'];
+var PH={
+  fc:['150','140','120','110','100','90','80'],
+  pa:['50/30','70/40','85/60','95/65','95/65','100/60','100/60'],
+  vs:[100,90,80,75,75,70,70]
+};
+var PHS={
+  hb:   [[0,'160'],[1,'110-160'],[2,'100-120'],[4,'110-130'],[6,'120-140']],
+  hct:  [[0,null],[1,'47-60'],[2,'33-42']],
+  fr:   [[0,null],[1,'40'],[2,'25-30'],[3,'20'],[6,'18']],
+  vt:   [[0,'8'],[1,'6-8'],[2,'6'],[3,'5-7']],
+  dead: [[0,'2,5'],[2,'2']],
+  crf:  [[0,'27'],[1,'30'],[6,'34']],
+  vr:   [[0,'20'],[6,'25-30']],
+  diur: [[0,'0,5-3']]
+};
+function phCol(a){
+  if(a<0.5)return 1;
+  if(a<2)return 2;
+  if(a<4)return 3;
+  if(a<6.5)return 4;
+  if(a<9)return 5;
+  return 6;
+}
+function pick(spec,i){
+  var cur=null,start=-1;
+  for(var k=0;k<spec.length;k++){if(spec[k][0]<=i){cur=spec[k][1];start=spec[k][0];}}
+  return {v:cur,inh:(cur!==null&&start!==i)};
+}
+function rng(sv){
+  if(sv===null||sv===undefined)return null;
+  var parts=String(sv).replace(/,/g,'.').split('-');
+  var lo=parseFloat(parts[0]);
+  if(isNaN(lo))return null;
+  var hi=parts.length>1?parseFloat(parts[1]):lo;
+  return [lo,isNaN(hi)?lo:hi];
+}
+function outOfRange(v,sv){
+  var r=rng(sv);
+  if(!r)return false;
+  return v<r[0]-0.001||v>r[1]+0.001;
+}
+function nums(sv){
+  var m=String(sv).replace(/,/g,'.').match(/\d+(?:\.\d+)?/g);
+  return m?m.map(parseFloat):[];
+}
+function outsideBand(chartTxt,bandTxt){
+  var c=nums(chartTxt),b=nums(bandTxt),i;
+  if(!c.length||b.length<2)return false;
+  for(i=0;i<c.length;i++){if(c[i]<b[0]-0.001||c[i]>b[1]+0.001)return true;}
+  return false;
+}
+function mlRange(sv,w){
+  var r=rng(sv);
+  if(!r)return '—';
+  return (r[0]===r[1])?(Math.round(w*r[0])+' mL'):(Math.round(w*r[0])+' – '+Math.round(w*r[1])+' mL');
+}
+function fmt1(x){
+  return String(Math.round(x*10)/10).replace('.',lang==='fr'?',':'.');
+}
+// ── NEIGHBOUR SIZES ──────────────────────────────────────────
+function chipNbr(x){
+  return '<span style="font-size:14px;font-weight:700;opacity:0.4">'+x+'<\/span>';
+}
+function sizeSep(){
+  return '<span style="font-size:11px;opacity:0.3;margin:0 6px">·<\/span>';
+}
+function neighborsHtml(val,list){
+  var i=-1,k;
+  for(k=0;k<list.length;k++){if(Math.abs(list[k]-val)<0.001){i=k;break;}}
+  if(i<0)return null;
+  var h='';
+  if(i>0)h+=chipNbr(fmt1(list[i-1]))+sizeSep();
+  h+='<span>'+fmt1(val)+'<\/span>';
+  if(i<list.length-1)h+=sizeSep()+chipNbr(fmt1(list[i+1]));
+  return h;
+}
+var LMA_SIZES=[1,1.5,2,2.5,3,4];
+function wallLine(colName,txt,warn,label,inh){
+  if(txt===null||txt===undefined)return '';
+  var L=T[lang];
+  var bg=warn?'#FEF3C7':'#F0FDF4',bd=warn?'#B45309':'#16A34A',col=warn?'#78350F':'#14532D';
+  return '<div style="margin-top:8px;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.5;background:'+bg+';border-left:4px solid '+bd+';color:'+col+'">📋 '+L.wallTitle+(label?' · '+label:'')+' ('+colName+') : <strong>'+txt+'<\/strong>'+(inh?'<br><span style="opacity:0.8">'+L.wallInh+'<\/span>':'')+(warn?'<br>⚠️ '+L.wallDiff:'')+'<\/div>';
+}
+function colNote(colName,inh){
+  return '<br><span style="color:#888;font-size:11px">'+T[lang].wallCol+' : '+colName+(inh?' · '+T[lang].wallInh:'')+'<\/span>';
+}
+
+// ── SET RESULT ───────────────────────────────────────────────
+function setR(n,valTxt,pillMain,pillUnit,fnHtml){
+  var valEl=g('jcv-val'+n);
+  if(valEl){valEl.textContent=valTxt;var th=THEMES[ITEMS.find(function(i){return i.n===n}).th];valEl.style.color=valTxt==='—'?'#79747E':th.val;valEl.style.fontSize=valTxt==='—'?'14px':'16px';valEl.style.fontWeight='800';}
+  var pillEl=g('jcv-pill'+n);
+  if(pillEl&&pillMain!==null)pillEl.innerHTML='<span>'+pillMain+'<\/span>'+(pillUnit?'<span style="font-size:13px;font-weight:600;opacity:0.75;margin-left:4px">'+pillUnit+'<\/span>':'');
+  var fnEl=g('jcv-fn'+n);
+  if(fnEl&&fnHtml!==null)fnEl.innerHTML=fnHtml;
+}
+function mkFn(formula,extra){
+  return '<strong>'+T[lang].formula+' :<\/strong> '+formula+(extra?'<br>'+extra:'');
+}
+
+// ── QUICK CARD UPDATER ───────────────────────────────────────
+function updateQuickCards(lame,ettD,igel,mask,gued,filt,eq,sngA,sves){
+  var el;
+  el=g('jcv-qc-8'); if(el) el.textContent='Lame '+lame;
+  el=g('jcv-qc-9'); if(el) el.textContent=fmt1(ettD)+' mm';
+  el=g('jcv-qc-11');if(el) el.textContent='T '+fmt1(parseFloat(String(igel).replace(',','.')));
+  el=g('jcv-qc-16');if(el) el.textContent='Ambu '+mask;
+  el=g('jcv-qc-17');if(el) el.textContent=gued.sz+' · '+gued.c;
+  el=g('jcv-qc-18');if(el) el.textContent=filt.name;
+  el=g('jcv-qc-19');if(el) el.textContent=CH.ballon[eq]+' L';
+  el=g('jcv-qc-12');if(el) el.textContent=sngA+' CH';
+  el=g('jcv-qc-14');if(el) el.textContent=sves+' CH';
+}
+function resetQuickCards(){
+  [8,9,11,16,17,18,19,12,14].forEach(function(n){
+    var el=g('jcv-qc-'+n);
+    if(el) el.textContent='—';
+  });
+}
+
+// ── MAIN CALC ────────────────────────────────────────────────
+window.jcvCalc=function(){
+  var age=getAge();
+  var L=T[lang];
+  var badge=g('jcv-badge');
+  if(age===null){
+    badge.textContent='—';badge.style.background='#EADDFF';badge.style.color='#21005D';
+    ITEMS.forEach(function(it){
+      var v=g('jcv-val'+it.n);if(v){v.textContent='—';v.style.color='#79747E';v.style.fontSize='14px';v.style.fontWeight='800';}
+      var p=g('jcv-pill'+it.n);if(p)p.innerHTML='<span style="color:#aaa;font-size:13px">Entrer l\'âge<\/span>';
+      var f=g('jcv-fn'+it.n);if(f)f.innerHTML='<span style="color:#aaa">—<\/span>';
+      if(it.n===17){var b=g('jcv-badge17');if(b)b.innerHTML='';}
+      if(it.n===18){var c=g('jcv-circuit18');if(c)c.innerHTML='';}
+    });
+    resetQuickCards();
+    return;
+  }
+  badge.textContent='🎂 '+ageLabel(age);badge.style.background='#6750A4';badge.style.color='#fff';
+
+  var realW=parseFloat(g('jcv-iw').value);
+  var p=(!isNaN(realW)&&realW>0)?realW:cPoids(age);
+  var t=cTaille(age),v=cVit(age);
+  var ettRaw=cETTdRaw(age),ettD=cETTd(age),ettCapped=(ettD<ettRaw);
+  var ettLo=Math.round((ettD*3-0.5)*2)/2,ettHi=Math.round((ettD*3+0.5)*2)/2;
+  var ettL=ettLo+' – '+ettHi;
+  var lame=cLame(age),igel=cIGel(p),mask=cMask(age),gued=cGued(age),filt=cFilt(p);
+  var sngA=cSNGA(age),sngN=cSNGN(age),sves=cSVes(age),drain=String(Math.round(ettD*4));
+  var ageNote='<span style="color:#888;font-size:11px">Référence : '+ageLabel(age)+'<\/span>';
+  var poidsLabel=(!isNaN(realW)&&realW>0)?(lang==='fr'?'Poids réel':'Actual weight'):(lang==='fr'?'Poids estimé':'Estimated weight');
+  var poidsNote='<span style="color:#888;font-size:11px">'+poidsLabel+' : '+p+' kg<\/span>';
+  var eq=eqCol(age),eqName=CH_COLS[eq];
+  var ph=phCol(age),phName=PH_COLS[ph];
+
+  // 1 Poids
+  var sub1El=g('jcv-sub1');
+  if(sub1El)sub1El.textContent=(!isNaN(realW)&&realW>0)?(lang==='fr'?'kg · réel':'kg · actual'):'kg';
+  setR(1,p+' kg',p,(!isNaN(realW)&&realW>0)?'kg ✓':'kg',
+    (!isNaN(realW)&&realW>0)
+      ?'<strong style="color:#15803D">✓ '+L.poidsReel+' : '+p+' kg<\/strong>'
+      :mkFn(L.fnPoids));
+  // 2 Taille
+  var realH=parseFloat(g('jcv-ih').value);
+  var tailleDisplay=(!isNaN(realH)&&realH>0)?realH:t;
+  var sub2El=g('jcv-sub2');
+  if(sub2El)sub2El.textContent=(!isNaN(realH)&&realH>0)?(lang==='fr'?'cm · réelle':'cm · actual'):'cm';
+  setR(2,tailleDisplay+' cm',tailleDisplay,(!isNaN(realH)&&realH>0)?'cm ✓':'cm',
+    (!isNaN(realH)&&realH>0)
+      ?'<strong style="color:#15803D">✓ '+L.tailleReel+' : '+tailleDisplay+' cm<\/strong>'
+      :mkFn(L.fnTaille));
+  // 3 FC
+  setR(3,v.fc,v.fc,'/min',mkFn(L.fnFC)+'<br>'+ageNote+wallLine(phName,PH.fc[ph]+' /min',outsideBand(PH.fc[ph],v.fc)));
+  // 4 FR
+  var frC=pick(PHS.fr,ph);
+  setR(4,v.fr,v.fr,'/min',mkFn(L.fnFR)+'<br>'+ageNote+(frC.v!==null?wallLine(phName,frC.v+' /min',outsideBand(frC.v,v.fr),'',frC.inh):''));
+  // 5 TA Syst
+  var paN=nums(PH.pa[ph]);
+  var paWarn=outsideBand(paN[0],v.taS)||outsideBand(paN[1],v.taD);
+  setR(5,v.taS,v.taS,'mmHg',mkFn(L.fnTA)+'<br>'+ageNote+wallLine(phName,PH.pa[ph]+' mmHg',paWarn));
+  // 6 TA Moy
+  setR(6,v.taM,v.taM,'mmHg',mkFn(L.fnTA)+'<br>'+ageNote);
+  // 7 TA Diast
+  setR(7,v.taD,v.taD,'mmHg',mkFn(L.fnTA)+'<br>'+ageNote+wallLine(phName,PH.pa[ph]+' mmHg',paWarn));
+  // 8 Lame
+  setR(8,lame,'Lame '+lame,'',mkFn(L.fnLame)+wallLine(eqName,CH.blade[eq],outOfRange(parseFloat(lame),CH.lame[eq])));
+  // 9 ETT diam
+  var ettdNote=mkFn(L.fnETTd);
+  if(age>=1)ettdNote+='<div style="margin-top:8px;background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:8px 12px;font-size:12px;font-weight:700;color:#78350F;line-height:1.4">⚠️ '+L.atcdInt+'<\/div>';
+  if(ettCapped){
+    ettdNote+='<br><strong style="color:#B3261E">'+L.capNote+' '+ettD+' mm ('+(sex==='f'?L.sxGirl:L.sxBoy)+')<\/strong>';
+  }
+  if(age>=2){
+    var ettUnc=capBySex(Math.round((age/4+4.5)*2)/2);
+    ettdNote+='<br><span style="color:#49454F;font-size:12px">'+L.uncuffed+' : '+L.uncuffedF+' = <strong>'+ettUnc+' mm<\/strong><\/span>';
+  }
+  ettdNote+=wallLine(eqName,CH.ett[eq]+' mm',outOfRange(ettD,CH.ett[eq]));
+  var ettMax=(sex==='f')?6.5:7.5;
+  var ettPill='';
+  if(ettD-0.5>=2)ettPill+=chipNbr(fmt1(ettD-0.5))+sizeSep();
+  ettPill+='<span>'+fmt1(ettD)+'<\/span>';
+  if(ettD+0.5<=ettMax+0.001)ettPill+=sizeSep()+chipNbr(fmt1(ettD+0.5));
+  setR(9,ettD+' mm',ettPill,'mm',ettdNote);
+  // 10 ETT long
+  var hForIns=(!isNaN(realH)&&realH>0)?realH:t;
+  var hSrc=(!isNaN(realH)&&realH>0)?(L.realTaille+': '+realH+' cm'):(L.estTaille+': '+t+' cm');
+  var oro=Math.round(hForIns/10)+5,naso=Math.round(hForIns/10)+7;
+  var ettlHtml=mkFn(L.fnETTl)+
+    '<div style="display:flex;gap:8px;margin-top:8px">'+
+      '<div style="flex:1;min-width:0;background:#DCFCE7;padding:10px;border-radius:12px;border-left:4px solid #16A34A">'+
+        '<div style="font-size:11px;font-weight:700;color:#14532D;margin-bottom:2px">👄 '+L.oroLbl+'<\/div>'+
+        '<div style="font-size:18px;font-weight:800;color:#14532D">'+oro+' cm<\/div>'+
+      '<\/div>'+
+      '<div style="flex:1;min-width:0;background:#DBEAFE;padding:10px;border-radius:12px;border-left:4px solid #1D4ED8">'+
+        '<div style="font-size:11px;font-weight:700;color:#1E3A5F;margin-bottom:2px">👃 '+L.nasoLbl+'<\/div>'+
+        '<div style="font-size:18px;font-weight:800;color:#1E3A5F">'+naso+' cm<\/div>'+
+      '<\/div>'+
+    '<\/div>'+
+    '<div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 10px;border-radius:0 12px 12px 0;margin-top:8px;font-size:11px;color:#78350F">⚠️ <strong>'+L.caveRae+'<\/strong><\/div>'+
+    '<div style="font-size:11px;color:#888;margin-top:6px">ℹ️ '+hSrc+'<\/div>';
+  if(eq===0){
+    ettlHtml+='<div style="font-size:12px;color:#49454F;margin-top:6px">'+L.nnFix+' = <strong>'+(Math.round((6+p)*2)/2)+' cm<\/strong><\/div>';
+  }
+  ettlHtml+=wallLine(eqName,CH.fix[eq]+' cm',outOfRange(oro,CH.fix[eq])||outOfRange(ettD*3,CH.fix[eq]));
+  setR(10,ettL+' cm',ettL,'cm',ettlHtml);
+  // 11 ML
+  var igelN=parseFloat(String(igel).replace(',','.'));
+  var igelPill,igelRare='';
+  if(igelN===5){
+    igelPill='<span>5<\/span><span style="font-size:11px;font-weight:700;opacity:0.55;margin-left:3px">*<\/span>';
+    igelRare='<br><span style="color:#B45309;font-size:12px">'+L.lmaRare+'<\/span>';
+  } else {
+    igelPill=neighborsHtml(igelN,LMA_SIZES)||fmt1(igelN);
+  }
+  setR(11,'T '+fmt1(igelN),(lang==='fr'?'Masque ':'Mask ')+igelPill,'',
+    mkFn(L.fnIGel)+igelRare+'<br>'+poidsNote+'<br><span style="color:#888;font-size:11px">'+L.hesML+'<\/span>'+
+    wallLine(eqName,CH.ml[eq],outOfRange(igelN,CH.ml[eq])));
+  // 16 Masque facial
+  var mkC=pick(CHS.mask,eq);
+  setR(16,'T '+mask,'Ambu '+mask,'',mkFn(L.fnMask)+'<br>'+ageNote+wallLine(eqName,mkC.v,outOfRange(parseFloat(mask),mkC.v),'',mkC.inh));
+  // 17 Guedel
+  var gBadge=g('jcv-badge17');
+  if(gBadge){gBadge.innerHTML='<div style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:50px;font-weight:700;font-size:14px;background:'+gued.bg+';color:'+gued.txt+';'+(gued.brd?'border:'+gued.brd:'')+';margin-bottom:8px;text-shadow:'+(gued.txt==='#fff'?'0 1px 2px rgba(0,0,0,0.2)':'none')+'"><span>'+gued.sz+'<\/span> · <span>'+gued.c+'<\/span><\/div>';}
+  var gvalEl=g('jcv-val17');if(gvalEl){gvalEl.textContent=gued.sz;gvalEl.style.color='#15803D';gvalEl.style.fontSize='16px';gvalEl.style.fontWeight='800';}
+  var gfnEl=g('jcv-fn17');if(gfnEl)gfnEl.innerHTML=mkFn(L.fnGuedel)+wallLine(eqName,CH.guedel[eq],CH.guedel[eq].split('/').indexOf(gued.c)===-1);
+  // 18 Filters
+  var filtFn=mkFn(L.fnFilter)+
+    '<div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:10px 12px;border-radius:12px;margin-top:6px">'+
+      '<div style="font-size:10px;font-weight:800;color:#14532D;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:2px">'+L.deadDetail+'<\/div>'+
+      '<div style="font-size:16px;font-weight:800;color:#14532D">'+filt.detail+'<\/div>'+
+    '<\/div>';
+  var fiC=pick(CHS.filtre,eq),tuC=CH.tuyau[eq];
+  var tuWarn=(tuC.indexOf('(-35')===-1)&&((tuC.indexOf('Grand')===0)!==(p>35));
+  filtFn+=wallLine(eqName,fiC.v,false,L.filtreLbl,fiC.inh)+wallLine(eqName,tuC,tuWarn,L.tuyauLbl);
+  setR(18,filt.name,filt.dead,'',filtFn);
+  // Circuit badge
+  var cEl=g('jcv-circuit18');
+  if(cEl){
+    var cBg=p<=35?'#1D4ED8':'#79747E';
+    var cTxt=p<=35?('🔵 '+L.circuitPed):('⚫ '+L.circuitAdu);
+    cEl.innerHTML='<div style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:50px;font-weight:700;font-size:12px;color:#fff;background:'+cBg+';margin-bottom:6px">'+cTxt+'<\/div>';
+  }
+  // 19 Ballon
+  setR(19,CH.ballon[eq]+' L',CH.ballon[eq],'L',mkFn(L.fnBallon)+colNote(eqName));
+  // 12 SNG asp
+  setR(12,sngA+' CH',sngA,'CH',mkFn(L.fnSNGA)+'<br>'+ageNote);
+  // 13 SNG nut
+  setR(13,sngN+' CH',sngN,'CH',mkFn(L.fnSNGN));
+  // 14 Sonde vés
+  var svesN=parseInt(sves,10);
+  var thermoOk=(svesN>=8&&svesN<=14);
+  var big=function(txt,col){return '<div style="font-size:26px;font-weight:800;color:'+col+';white-space:nowrap;line-height:1">'+txt+'<\/div>';};
+  var stdBox=
+    '<div style="background:#DBEAFE;border:2px solid #1D4ED8;border-radius:16px;padding:12px 14px;margin-bottom:10px">'+
+      '<div style="display:inline-block;background:#1D4ED8;color:#fff;font-size:10px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;border-radius:50px;padding:3px 12px;margin-bottom:8px">'+L.stdTag+'<\/div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'+
+        '<div style="min-width:0"><div style="font-size:13px;font-weight:700;color:#1E3A5F">💧 '+L.stdTitle+'<\/div>'+
+        '<div style="font-size:11px;color:#1E3A5F;opacity:0.8;margin-top:2px">'+L.fnSVes+' · '+Math.floor(age)+' + 6<\/div><\/div>'+
+        big(sves+' CH','#1D4ED8')+
+      '<\/div>'+
+    '<\/div>';
+  var cplxBox=
+    '<div style="background:#F9DEDC;border:2.5px solid #B3261E;border-radius:16px;padding:12px 14px">'+
+      '<div style="display:inline-block;background:#B3261E;color:#fff;font-size:10px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;border-radius:50px;padding:3px 12px;margin-bottom:8px">'+L.cplxTag+'<\/div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'+
+        '<div style="font-size:13px;font-weight:700;color:#7F1D1D;min-width:0">'+L.cplxTitle+'<\/div>'+
+        big(thermoOk?sves+' CH':'—','#B3261E')+
+      '<\/div>'+
+      '<div style="font-size:12px;color:#7F1D1D;line-height:1.5;margin-top:6px">'+L.thermoWho+'<br>📦 '+L.thermoStore+'<br><strong>'+L.thermoSizes+'<\/strong><\/div>'+
+      (thermoOk?'':'<div style="font-size:11px;font-weight:700;color:#fff;background:#B3261E;border-radius:8px;padding:6px 10px;margin-top:6px">'+L.thermoNA+'<\/div>')+
+    '<\/div>';
+  var pl14=g('jcv-pill14');if(pl14)pl14.style.display='none';
+  setR(14,sves+' CH',null,'',stdBox+cplxBox);
+  // 15 Drain
+  setR(15,drain+' CH',drain,'CH',mkFn(L.fnDrain)+'<br><span style="color:#888;font-size:11px">4 × '+ettD+' = '+drain+' CH<\/span>');
+  // 20 Soluté
+  var soC=pick(CHS.sol,eq);
+  setR(20,soC.v,soC.v,'',mkFn(L.fnSol)+colNote(eqName,soC.inh));
+  // 25 Robinet
+  var raC=pick(CHS.rallonge,eq);
+  setR(25,CH.robinet[eq],CH.robinet[eq],'',mkFn(L.fnRob)+
+    '<br><strong>'+L.robLbl+' : '+CH.robinet[eq]+'<\/strong>'+
+    '<br><strong>'+L.ralLbl+' : '+raC.v+'<\/strong>'+colNote(eqName,raC.inh));
+  // 21 Volume sanguin
+  var vsKg=PH.vs[ph],vsTot=Math.round(p*vsKg);
+  setR(21,'≈ '+vsTot+' mL',vsKg,'ml/kg',mkFn(L.fnVS)+
+    '<br><strong>'+L.vsTotal+' : ≈ '+vsTot+' mL<\/strong> ('+vsKg+' ml/kg × '+p+' kg)<br>'+poidsNote+colNote(phName));
+  // 23 Hb/Hct
+  var hbC=pick(PHS.hb,ph),hcC=pick(PHS.hct,ph);
+  setR(23,hbC.v?(hbC.v+' g/L'):'—',hbC.v?hbC.v:'—','g/L',mkFn(L.fnHb)+
+    '<br><strong>'+L.hbLbl+' : '+hbC.v+' g/L<\/strong>'+
+    '<br><strong>'+L.hctLbl+' : '+(hcC.v?hcC.v+' %':'—')+'<\/strong>'+colNote(phName,hbC.inh||hcC.inh));
+  // 22 Ventilation
+  var vtC=pick(PHS.vt,ph),deC=pick(PHS.dead,ph),crC=pick(PHS.crf,ph),vrC=pick(PHS.vr,ph);
+  var vtMl=mlRange(vtC.v,p);
+  setR(22,vtMl,vtC.v,'ml/kg',mkFn(L.fnVent)+
+    '<br><strong>Vt : '+vtMl+'<\/strong> ('+vtC.v+' ml/kg × '+p+' kg)'+
+    '<br>'+L.deadLbl+' : '+deC.v+' ml/kg ≈ '+mlRange(deC.v,p)+
+    '<br>'+L.crfLbl+' : '+crC.v+' ml/kg ≈ '+mlRange(crC.v,p)+
+    '<br>'+L.vrLbl+' : '+vrC.v+' ml/kg ≈ '+mlRange(vrC.v,p)+
+    '<br>'+poidsNote+colNote(phName,vtC.inh||deC.inh||crC.inh||vrC.inh));
+  // 24 Diurèse
+  var diC=pick(PHS.diur,ph),diR=rng(diC.v);
+  var diMl=(diR[0]===diR[1])?(fmt1(p*diR[0])+' mL/h'):(fmt1(p*diR[0])+' – '+fmt1(p*diR[1])+' mL/h');
+  setR(24,diC.v+' ml/kg/h',diC.v,'ml/kg/h',mkFn(L.fnDiur)+
+    '<br><strong>'+L.diurTot+' '+diMl+'<\/strong> ('+diC.v+' ml/kg/h × '+p+' kg)<br>'+poidsNote+colNote(phName,diC.inh));
+
+  // ── UPDATE QUICK CARDS ─────────────────────────────────
+  updateQuickCards(lame,ettD,igel,mask,gued,filt,eq,sngA,sves);
+};
+
+// ── ACCORDION ────────────────────────────────────────────────
+window.jcvToggle=function(n){
+  var body=g('jcv-body'+n),arr=g('jcv-arr'+n);
+  if(!body)return;
+  var open=body.style.display!=='none';
+  ITEMS.forEach(function(it){
+    var b=g('jcv-body'+it.n),a=g('jcv-arr'+it.n);
+    if(b)b.style.display='none';if(a)a.textContent='▾';
+  });
+  if(!open){body.style.display='block';if(arr)arr.textContent='▴';}
+};
+
+// ── QUICK CARD OPEN (always open + scroll) ───────────────────
+window.jcvQuick=function(n){
+  var body=g('jcv-body'+n);
+  if(!body)return;
+  ITEMS.forEach(function(it){
+    var b=g('jcv-body'+it.n),a=g('jcv-arr'+it.n);
+    if(b)b.style.display='none';if(a)a.textContent='▾';
+  });
+  body.style.display='block';
+  var arr=g('jcv-arr'+n);if(arr)arr.textContent='▴';
+  var btn=g('jcv-btn'+n);
+  if(btn&&btn.scrollIntoView){try{btn.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){btn.scrollIntoView();}}
+};
+
+// ── PRESETS (kept for compat, unused by UI) ──────────────────
+window.jcvPre=function(y,m){
+  g('jcv-iy').value=y;g('jcv-im').value=m;jcvCalc();
+};
+
+// ── CLAMP MONTHS ─────────────────────────────────────────────
+window.jcvClampM=function(){
+  var v=parseInt(g('jcv-im').value,10);
+  if(!isNaN(v)&&v>11)g('jcv-im').value=11;
+  jcvCalc();
+};
+
+// ── SEX TOGGLE ───────────────────────────────────────────────
+function updateSexButtons(){
+  var bm=g('jcv-bsxm'),bf=g('jcv-bsxf');
+  if(bm){
+    bm.style.background=sex==='m'?'#1D4ED8':'#EADDFF';
+    bm.style.color=sex==='m'?'#fff':'#21005D';
+  }
+  if(bf){
+    bf.style.background=sex==='f'?'#B3261E':'#EADDFF';
+    bf.style.color=sex==='f'?'#fff':'#21005D';
+  }
+}
+window.jcvSex=function(sx){
+  sex=(sex===sx)?null:sx;
+  updateSexButtons();
+  jcvCalc();
+};
+
+// ── LANGUAGE ─────────────────────────────────────────────────
+window.jcvLang=function(l){
+  lang=l;
+  var L=T[l];
+  var fr=g('jcv-bfr'),en=g('jcv-ben');
+  fr.style.background=l==='fr'?'#FFFFFF':'rgba(255,255,255,0.2)';
+  fr.style.color=l==='fr'?'#6750A4':'#FFFFFF';
+  en.style.background=l==='en'?'#FFFFFF':'rgba(255,255,255,0.2)';
+  en.style.color=l==='en'?'#6750A4':'#FFFFFF';
+  s('jcv-agtitle',L.ageTitle);s('jcv-lyr',L.lblYears);s('jcv-lmo',L.lblMonths);
+  s('jcv-uyr',L.unitYears);s('jcv-umo',L.unitMonths);s('jcv-disc',L.disc);
+  s('jcv-sxlbl',L.sxLbl);s('jcv-bsxm',L.sxBoy);s('jcv-bsxf',L.sxGirl);
+  var s1=g('jcv-sec1'),s2=g('jcv-sec2'),s3=g('jcv-sec3'),s4=g('jcv-sec4');
+  if(s1)s1.innerHTML=L.sec1;
+  if(s2)s2.innerHTML=L.sec2;
+  if(s3)s3.innerHTML=L.sec3;
+  if(s4)s4.innerHTML=L.sec4;
+  ITEMS.forEach(function(it){
+    var el=g('jcv-sub'+it.n);var k='sub'+it.n;
+    if(el&&L[k])el.textContent=L[k];
+  });
+  jcvCalc();
+};
+
+// ── ANDROID INTEROP ──────────────────────────────────────────
+window.setPatientData=function(data){
+  if(!data)return false;
+  if(data.ageYears!=null)g('jcv-iy').value=data.ageYears;
+  if(data.ageMonths!=null)g('jcv-im').value=data.ageMonths;
+  if(data.height!=null)g('jcv-ih').value=data.height;
+  if(data.weight!=null)g('jcv-iw').value=data.weight;
+  if(data.sex==='m'||data.sex==='f'||data.sex===null){sex=data.sex;updateSexButtons();}
+  jcvCalc();return true;
+};
+
+var HUG_KEY='hug_patient_v1';
+function hugGet(){
+  try{return JSON.parse(sessionStorage.getItem(HUG_KEY))||null;}
+  catch(e){return null;}
+}
+window.addEventListener('hug-patient',function(e){
+  if(e&&e.detail)window.setPatientData(e.detail);
+});
+window.addEventListener('storage',function(e){
+  if(e.key===HUG_KEY){var p=hugGet();if(p)window.setPatientData(p);}
+});
+
+// ── INIT ─────────────────────────────────────────────────────
+updateSexButtons();
+jcvCalc();
+var hugInit=hugGet();
+if(hugInit)window.setPatientData(hugInit);
+
+})();
+/*]]>*/
+</script>
+
+</body>
+</html>
