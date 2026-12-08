@@ -20,6 +20,8 @@
     var day = document.getElementById('hpm-dd');
     var month = document.getElementById('hpm-dm');
     var year = document.getElementById('hpm-dy');
+    var ageYears = document.getElementById('hpm-iy');
+    var ageMonths = document.getElementById('hpm-im');
     var male = document.getElementById('hpm-bm');
     var female = document.getElementById('hpm-bf');
 
@@ -41,13 +43,32 @@
           [day, month, year].forEach(dispatchFieldEvents);
           return;
         }
-        var parts = date.value.split('-');
-        year.value = parts[0];
-        month.value = parts[1];
-        day.value = parts[2];
-        // The age calculator listens to the legacy date fields. Fire both
-        // event types so its recalculation still runs with the native picker.
+
+        var parts = date.value.split('-').map(Number);
+        var birthYear = parts[0];
+        var birthMonth = parts[1];
+        var birthDay = parts[2];
+        day.value = String(birthDay).padStart(2, '0');
+        month.value = String(birthMonth).padStart(2, '0');
+        year.value = String(birthYear);
+
+        // Keep the original birthday handler/widgets in sync, then explicitly
+        // update the shared age fields so calculators receive the calculated age.
         [day, month, year].forEach(dispatchFieldEvents);
+        var now = new Date();
+        var years = now.getFullYear() - birthYear;
+        var months = now.getMonth() + 1 - birthMonth;
+        if (now.getDate() < birthDay) months--;
+        if (months < 0) {
+          years--;
+          months += 12;
+        }
+        if (ageYears && ageMonths) {
+          ageYears.value = String(Math.max(0, years));
+          ageMonths.value = String(Math.max(0, months));
+          dispatchFieldEvents(ageYears);
+          dispatchFieldEvents(ageMonths);
+        }
       });
     }
 
