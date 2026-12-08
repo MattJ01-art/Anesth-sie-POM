@@ -1,7 +1,6 @@
 /* Shared floating navigation for Anesthésie POM GitHub Pages.
  * Include this script on each page to add Home and Back controls.
- * On the homepage it also restores the complete section catalog and keeps
- * category sheets clear of the floating pill. */
+ * The homepage category catalog is also built here. */
 (function () {
   'use strict';
   if (document.getElementById('hug-floating-nav')) return;
@@ -16,7 +15,8 @@
     '#hug-floating-nav .hug-home:hover{background:#55418f}',
     '@media(max-width:420px){#hug-floating-nav{gap:3px;padding:6px}#hug-floating-nav a,#hug-floating-nav button{min-height:44px;padding:0 14px;font-size:13px}}',
     'body{padding-bottom:max(78px,calc(68px + env(safe-area-inset-bottom)))}',
-    '#sh-cat.sheet,#sh-pat.sheet{position:fixed;left:12px;right:12px;width:auto;max-width:640px;margin:0 auto;bottom:calc(86px + env(safe-area-inset-bottom));z-index:50;display:flex;flex-direction:column;max-height:calc(88vh - 86px - env(safe-area-inset-bottom));overflow:hidden;border-radius:24px;box-shadow:0 12px 36px rgba(29,27,32,.24)}',
+    '#sh-cat.sheet,#sh-pat.sheet{position:fixed;left:12px;right:12px;width:auto;max-width:640px;margin:0 auto;bottom:calc(86px + env(safe-area-inset-bottom));z-index:50;display:flex;flex-direction:column;max-height:calc(88vh - 86px - env(safe-area-inset-bottom));overflow:hidden;border-radius:24px;box-shadow:0 12px 36px rgba(29,27,32,.24);visibility:hidden;pointer-events:none;transform:translateY(calc(100% + 24px));transition:transform .25s ease,visibility 0s linear .25s}',
+    '#sh-cat.sheet.show,#sh-pat.sheet.show{visibility:visible;pointer-events:auto;transform:translateY(0);transition:transform .25s ease,visibility 0s}',
     '#sh-cat .sb,#sh-pat .sb{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:24px}',
     '.scrim{opacity:0;transition:opacity .25s ease}',
     '.scrim.show{opacity:1}'
@@ -38,6 +38,12 @@
   back.setAttribute('aria-label', 'Retour à la page précédente');
   back.innerHTML = '<span aria-hidden="true">←</span><span>Retour</span>';
   back.addEventListener('click', function () {
+    // Back on the homepage is intentionally a no-op; going back could leave
+    // the site and display an empty page in browsers with an external history.
+    var currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    var homePath = new URL(homeUrl, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+    if (currentPath === homePath) return;
+
     var sameSite = false;
     if (document.referrer) {
       try { sameSite = new URL(document.referrer).origin === window.location.origin; }
@@ -71,7 +77,7 @@
     {sec:'obs',icon:'🤰',title:'Gynéco-Obst — Annuaire & Consultation',pages:[['Gynéco-Obst','gyneco-obst/'],['Annuaire Gynéco','gyneco-obst/annuaire-gyneco/'],['Consultation','gyneco-obst/consultation/']]},
     {sec:'obs',icon:'📋',title:'Prise en charge obstétricale',pages:[['Prise en charge','prise-en-charge-1/'],['Jeûne préopératoire','prise-en-charge-1/jeune-preoperatoire/'],['Protocoles Gynéco','prise-en-charge-1/protocoles-gyneco/'],['Anesthésie Obstétricale','prise-en-charge-1/anesthesie-obstetricale/'],['Césarienne','prise-en-charge-1/cesarienne/'],['Curarisation','prise-en-charge-1/curarisation/'],['Antibioprophylaxie','prise-en-charge-1/antibioprophylaxie-gyneco/']]},
     {sec:'obs',icon:'⚡',title:'SWIFT',pages:[['SWIFT','swift/']]},
-    {sec:'obs',icon:'🩺',title:'Rachi et Péridurale',pages:[['Rachi et Péridurale','rachi-et-peridural/'],['Rachi adjuvants','rachi-et-peridural/rachi-adjuvants/'],['Péridurale et alternatives','rachi-et-peridural/peridural-alternatives/'],['CI / Risques','rachi-et-peridural/ci-risques-alr/'],['Péridurale déambulatoire','rachi-et-peridural/peridurale-deambulatoire/'],['Péridurale thoracique','rachi-et-peridural/peridurale-thoracique/'],['Céphalées post-partum','rachi-et-peridural/cephalees-post-partum/'],['Brèche','rachi-et-peridural/breche/']]},
+    {sec:'obs',icon:'🩺',title:'Rachi et Péridurale',pages:[['Rachi et Péridurale','rachi-et-peridural/'],['Rachi adjuvants','rachi-et-peridural/rachi-adjuvants/'],['Péridurale et alternatives','rachi-et-peridural/peridurale-alternatives/'],['CI / Risques','rachi-et-peridural/ci-risques-alr/'],['Péridurale déambulatoire','rachi-et-peridural/peridurale-deambulatoire/'],['Péridurale thoracique','rachi-et-peridural/peridurale-thoracique/'],['Céphalées post-partum','rachi-et-peridural/cephalees-post-partum/'],['Brèche','rachi-et-peridural/breche/']]},
     {sec:'obs',icon:'🚨',title:'Urgences obstétriques',pages:[['Urgences','urgences-1/'],['Césarienne urgence','urgences-1/cesarienne-urgence/'],['Anaphylaxie obstétrique','urgences-1/anaphylaxie-en-obstetrique/'],['Pré-éclampsie','urgences-1/pre-eclampsie/'],['Hémorragie massive','urgences-1/hemorragie-massive/'],['Pertes sanguines','urgences-1/pertes-sanguines-transfusion/'],['Réanimation néonatale','urgences-1/reanimation-neonatale/'],['RCP femme enceinte','urgences-1/rcp-femme-enceinte/'],['RCP adulte','urgences-1/rcp-adulte/']]},
     {sec:'obs',icon:'💊',title:'Médicaments obstétriques',pages:[['Noradrénaline / Nalador / Pabal','medicamemts-noradrenaline-nalador-pabal/'],['Noradrénaline','medicamemts-noradrenaline-nalador-pabal/protocole-noradrenaline/'],['Nalador','medicamemts-noradrenaline-nalador-pabal/nalador/'],['Pabal','medicamemts-noradrenaline-nalador-pabal/pabal/']]},
     {sec:'obs',icon:'📚',title:'Autre',pages:[['Autre','autre/'],['Livret de l’Interne','autre/livret-de-l-intern-new/'],['Hypnose','autre/hypnose/']]},
