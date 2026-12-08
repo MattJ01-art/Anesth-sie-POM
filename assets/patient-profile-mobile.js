@@ -1,14 +1,32 @@
 /* Mobile-friendly patient-profile presentation tweaks.
- * Keep birthday calculation in the original patient-profile handlers; this
- * helper must not replace the manual day/month/year fields or dispatch events
- * into the age inputs. */
+ * DOB calculation and shared patient broadcasts remain owned by the original
+ * patient-profile code in index.html. */
 (function () {
   'use strict';
 
   function init() {
+    var patientSheet = document.getElementById('sh-pat');
+    var dobRow = patientSheet && patientSheet.querySelector('.dob');
+    var staleDatePicker = document.getElementById('hpm-date-fluid');
+
+    // Keep the original day/month/year fields visible; do not replace them
+    // with the experimental native date field from an earlier helper version.
+    if (staleDatePicker) staleDatePicker.remove();
+    if (dobRow) dobRow.style.display = '';
+
+    // Some mobile browsers apply a green autofill/text color to form controls.
+    // Force readable dark text without changing input values or event handlers.
+    if (patientSheet) {
+      var inputs = patientSheet.querySelectorAll('input');
+      Array.prototype.forEach.call(inputs, function (input) {
+        input.style.setProperty('color', '#1D1B20', 'important');
+        input.style.setProperty('-webkit-text-fill-color', '#1D1B20', 'important');
+        input.style.setProperty('caret-color', '#1D1B20', 'important');
+      });
+    }
+
     var male = document.getElementById('hpm-bm');
     var female = document.getElementById('hpm-bf');
-
     function symbolsOnly() {
       if (male) {
         male.setAttribute('aria-label', 'Male');
