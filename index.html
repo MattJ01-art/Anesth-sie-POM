@@ -83,16 +83,17 @@ q.addEventListener('input',function(){
 <script>
 /* =========================================================
    Multi-patient profile logic
-   - Stores list of patients + activeId in localStorage
-   - Chip row: click to switch, "+ Nouveau" to add
-   - Auto-migrates old single-patient storage (anesthPatient) → P1
-   - Header chip always shows the actual active patient
+   - Stores list of patients + activeId in localStorage (anesthPatients)
+   - Mirrors ACTIVE patient to legacy key (anesthPatient) for calculators
+   - Dispatches patientUpdated CustomEvent with flat shape
+   - Chips row: click to switch, "+ Nouveau" to add
+   - Auto-migrates old single-patient storage → P1
    - DOB: type 01101971 → auto-advances DD→MM→YYYY
    ========================================================= */
 (function(){
 'use strict';
 var STORE     = 'anesthPatients';
-var OLD_STORE = 'anesthPatient';
+var OLD_STORE = 'anesthPatient';   // legacy flat key for calculators
 var LANG_KEY  = 'anesthLang';
 var $ = function(id){ return document.getElementById(id); };
 
@@ -133,7 +134,6 @@ function loadState() {
       if (parsed && Array.isArray(parsed.list)) { state = parsed; return; }
     } catch (e) {}
   }
-  // Migrate legacy single-patient data
   var old = null;
   try { old = localStorage.getItem(OLD_STORE); } catch (e) {}
   if (old) {
@@ -265,6 +265,29 @@ function saveCurrentToPatient() {
   persist();
 }
 
+/* Mirror active patient to legacy anesthPatient key so existing
+   calculators that read localStorage.getItem('anesthPatient') work. */
+function mirrorLegacyStorage() {
+  var p = activePatient();
+  var hasData = !!(p && (p.label || p.years || p.months || p.dob ||
+                         p.sex || p.height || p.weight));
+  try {
+    if (hasData) {
+      localStorage.setItem(OLD_STORE, JSON.stringify({
+        label:  p.label  || '',
+        years:  p.years  || 0,
+        months: p.months || 0,
+        dob:    p.dob    || '',
+        sex:    p.sex    || '',
+        height: p.height || '',
+        weight: p.weight || ''
+      }));
+    } else {
+      localStorage.removeItem(OLD_STORE);
+    }
+  } catch (e) {}
+}
+
 /* ---------------- age helpers ---------------- */
 function calcAgeFromDob() {
   var d = parseInt(dd.value, 10),
@@ -304,22 +327,18 @@ function updateSummary() {
   var hasData = !!(p && (p.label || p.years || p.months || p.dob ||
                          p.sex || p.height || p.weight));
 
-  // Header chip — actual active patient
   if (hasData && p && p.label)      chip.textContent = 'Patient : ' + p.id + ' · ' + p.label;
   else if (hasData && p)            chip.textContent = 'Patient : ' + p.id;
   else                              chip.textContent = 'Patient : non renseigné';
 
-  // Sheet title
   if (p && p.label) titleEl.textContent = 'Patient ' + p.id + ' · ' + p.label;
   else if (p)       titleEl.textContent = 'Patient ' + p.id;
   else              titleEl.textContent = (currentLang === 'en' ? 'Patient profile' : 'Profil patient');
 
-  // Sex badge
   badge.textContent = sex === 'M' ? '♂' : sex === 'F' ? '♀' : '—';
   bm.classList.toggle('selected', sex === 'M');
   bf.classList.toggle('selected', sex === 'F');
 
-  // Banner
   var parts = [];
   if (p) parts.push(p.id);
   if (p && p.label) parts.push(p.label);
@@ -333,6 +352,7 @@ function updateSummary() {
   try {
     window.dispatchEvent(new CustomEvent('patientUpdated', { detail: hasData ? p : null }));
   } catch (e) {}
+  mirrorLegacyStorage();   // keep anesthPatient in sync for calculators
 }
 
 function updateAll() {
@@ -377,7 +397,6 @@ dy.addEventListener('input', function(){
   sanitize(dy, 4);
   updateAll();
 });
-dd.addEventListener('keydown', function(e){});
 dm.addEventListener('keydown', function(e){
   if (e.key === 'Backspace' && dm.value === '') dd.focus();
 });
