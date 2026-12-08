@@ -2,6 +2,18 @@
 (function () {
   'use strict';
 
+  function dispatchFieldEvents(field) {
+    ['input', 'change'].forEach(function (type) {
+      var event;
+      try { event = new Event(type, { bubbles: true }); }
+      catch (e) {
+        event = document.createEvent('Event');
+        event.initEvent(type, true, true);
+      }
+      field.dispatchEvent(event);
+    });
+  }
+
   function init() {
     var dateLabel = document.getElementById('lbl-dob') || document.getElementById('hpm-ldob');
     var dobRow = document.querySelector('.dob');
@@ -17,7 +29,7 @@
       date.id = 'hpm-date-fluid';
       date.setAttribute('aria-label', dateLabel.textContent.replace(/^\s*🎂\s*/, '').trim());
       date.setAttribute('autocomplete', 'bday');
-      date.style.cssText = 'display:block;width:100%;min-height:44px;margin:6px 0 8px;padding:10px 12px;border:2px solid #DDD6FE;border-radius:12px;background:#fff;color:#1D1B20;font:inherit;font-size:16px;box-sizing:border-box;';
+      date.style.cssText = 'display:block;width:100%;min-height:44px;margin:6px 0 8px;padding:10px 12px;border:2px solid #DDD6FE;border-radius:12px;background:#fff;color:#1D1B20;font:inherit;font-size:16px;';
       var today = new Date();
       date.max = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
       dobRow.parentNode.insertBefore(date, dobRow);
@@ -26,16 +38,16 @@
       date.addEventListener('change', function () {
         if (!date.value) {
           day.value = month.value = year.value = '';
+          [day, month, year].forEach(dispatchFieldEvents);
           return;
         }
         var parts = date.value.split('-');
         year.value = parts[0];
         month.value = parts[1];
         day.value = parts[2];
-        var event;
-        try { event = new Event('input', { bubbles: true }); }
-        catch (e) { event = document.createEvent('Event'); event.initEvent('input', true, true); }
-        year.dispatchEvent(event);
+        // The age calculator listens to the legacy date fields. Fire both
+        // event types so its recalculation still runs with the native picker.
+        [day, month, year].forEach(dispatchFieldEvents);
       });
     }
 
