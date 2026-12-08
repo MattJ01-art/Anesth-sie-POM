@@ -13,7 +13,8 @@
     '#hug-floating-nav .hug-home{background:#6750a4;color:#fff;font-weight:700}',
     '#hug-floating-nav .hug-home:hover{background:#55418f}',
     '@media(max-width:420px){#hug-floating-nav{gap:3px;padding:6px}#hug-floating-nav a,#hug-floating-nav button{min-height:44px;padding:0 14px;font-size:13px}}',
-    'body{padding-bottom:max(78px,calc(68px + env(safe-area-inset-bottom)))}'
+    'body{padding-bottom:max(78px,calc(68px + env(safe-area-inset-bottom)))}',
+    '#sh-cat{bottom:calc(82px + env(safe-area-inset-bottom));max-height:calc(85vh - 82px);overflow-y:auto;-webkit-overflow-scrolling:touch}'
   ].join('\n');
   document.head.appendChild(style);
 
