@@ -49,14 +49,13 @@
   nav.appendChild(back);
   document.body.appendChild(nav);
 
-  // Rebuild homepage category tiles from the complete catalog.
   var pedGrid = document.getElementById('ped-grid');
   var obsGrid = document.getElementById('obs-grid');
   var catSheet = document.getElementById('sh-cat');
   if (!pedGrid || !obsGrid || !catSheet) return;
 
   var groups = [
-    {sec:'ped',icon:'🧒',title:'Anesthésie pédiatrique',pages:[['Anesthésie pédiatrique','anesthesie-pediatrique/'],['Annuaire Pédiatrie','anesthesie-pediatrique/annuaire-pediatrie-new/'],['Consultation et Prémédication','anesthesie-pediatrique/consultation-premedication/']]},
+    {sec:'ped',icon:'🧒',title:'Anesthésie pédiatrique — Annuaire & Consultation',pages:[['Anesthésie pédiatrique','anesthesie-pediatrique/'],['Annuaire Pédiatrie','anesthesie-pediatrique/annuaire-pediatrie-new/'],['Consultation et Prémédication','anesthesie-pediatrique/consultation-premedication/']]},
     {sec:'ped',icon:'🧠',title:'Neuromonitoring',pages:[['Narcotrend V2','prise-en-charge/narcotrend-v2-new/'],['Examen Neuro','prise-en-charge/examen-neuro-new/']]},
     {sec:'ped',icon:'📋',title:'Prise En Charge',pages:[['Prise En Charge','prise-en-charge/'],['Protocoles Pédiatriques','prise-en-charge/protocoles-pediatriques/'],['Induction','prise-en-charge/induction/'],['Equipement et Constantes','prise-en-charge/equipement-constantes/'],['Antibiotiques','prise-en-charge/antibiotiques/'],['Préparation Bébé 5 kg','prise-en-charge/preparation-bebe-5kg/'],['Compensation Hydrique','prise-en-charge/compensation-hydrique-perioperatoire-new/'],['Antalgie Post op','prise-en-charge/antalgie-post-op-new/'],['PAED','prise-en-charge/paed/'],['Antalgie','prise-en-charge/antalgie/']]},
     {sec:'ped',icon:'🗂️',title:'Organisation',pages:[['ISA de Garde','organisation/isa-de-garde/'],['IRM','organisation/irm/']]},
@@ -69,7 +68,7 @@
     {sec:'ped',icon:'🧮',title:'Calculateur',pages:[['Convertisseur','convertisseur-calculateur/'],['DrugDose','convertisseur-calculateur/drugdose/'],['Morphine / Hydromorphone','convertisseur-calculateur/conversion-morphine-hydromorphone/'],['OpioCalc','convertisseur-calculateur/opiocalc/']]},
     {sec:'ped',icon:'📈',title:'Narcotrend',pages:[['Info Narcotrend','info-narcotrend/'],['Installation','info-narcotrend/installation-narcotrend/'],['Galerie DSA','info-narcotrend/galerie-images-dsa/'],['Littérature EEG','info-narcotrend/litterature-eeg/']]},
     {sec:'ped',icon:'🧪',title:'Labo',pages:[['Labo','labo/'],['TEG','labo/teg/'],['TEG Waveform','labo/teg-waveform-new/'],['Calculateur NO','labo/calculateur-no/'],['Blood Gas','labo/blood-gas/'],['NIRS','labo/nirs/'],['Massimo O3','labo/massimo-o3/']]},
-    {sec:'obs',icon:'🤰',title:'Gynéco-Obst',pages:[['Gynéco-Obst','gyneco-obst/'],['Annuaire Gynéco','gyneco-obst/annuaire-gyneco/'],['Consultation','gyneco-obst/consultation/']]},
+    {sec:'obs',icon:'🤰',title:'Gynéco-Obst — Annuaire & Consultation',pages:[['Gynéco-Obst','gyneco-obst/'],['Annuaire Gynéco','gyneco-obst/annuaire-gyneco/'],['Consultation','gyneco-obst/consultation/']]},
     {sec:'obs',icon:'📋',title:'Prise en charge obstétricale',pages:[['Prise en charge','prise-en-charge-1/'],['Jeûne préopératoire','prise-en-charge-1/jeune-preoperatoire/'],['Protocoles Gynéco','prise-en-charge-1/protocoles-gyneco/'],['Anesthésie Obstétricale','prise-en-charge-1/anesthesie-obstetricale/'],['Césarienne','prise-en-charge-1/cesarienne/'],['Curarisation','prise-en-charge-1/curarisation/'],['Antibioprophylaxie','prise-en-charge-1/antibioprophylaxie-gyneco/']]},
     {sec:'obs',icon:'⚡',title:'SWIFT',pages:[['SWIFT','swift/']]},
     {sec:'obs',icon:'🩺',title:'Rachi et Péridurale',pages:[['Rachi et Péridurale','rachi-et-peridural/'],['Rachi adjuvants','rachi-et-peridural/rachi-adjuvants/'],['Péridurale et alternatives','rachi-et-peridural/peridural-alternatives/'],['CI / Risques','rachi-et-peridural/ci-risques-alr/'],['Péridurale déambulatoire','rachi-et-peridural/peridurale-deambulatoire/'],['Péridurale thoracique','rachi-et-peridural/peridurale-thoracique/'],['Céphalées post-partum','rachi-et-peridural/cephalees-post-partum/'],['Brèche','rachi-et-peridural/breche/']]},
@@ -85,7 +84,7 @@
     catSheet.classList.remove('show');
   }
   function openCategory(group) {
-    document.getElementById('cat-t').textContent = group.title;
+    document.getElementById('cat-t').textContent = group.title.replace(/ — Annuaire & Consultation$/, '');
     var list = document.getElementById('cat-l');
     list.replaceChildren();
     group.pages.forEach(function (page) {
