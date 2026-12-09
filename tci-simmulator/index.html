@@ -1396,7 +1396,20 @@ Ce:a.SIM.Ce,t:a.SIM.t,cum:a.SIM.cumInfUg,boluses:a.SIM.boluses.length,log:e[null
 window.__TCI_TEST.hd=function(e){return u[null==e?m:e].SIM.history.map(function(e){return[e.t,e.cp,e.ce,e.rate]})},window.__TCI_TEST.hist=function(e){
 var t=u[null==e?m:e].SIM.history;return{n:t.length,first:t.length?t[0].t:null,last:t.length?t[t.length-1].t:null}})}()}catch(e){
 a("tci-err","#FEE2E2","#7F1D1D","Erreur : "+(e&&e.message?e.message:e)+" | "+String(e&&e.stack||"").split("\n").slice(0,3).join(" > ").replace(/https?:[^ )]*/g,"").slice(0,240))
-}}();
+}
+(function(){
+var hide=function(id){var e=document.getElementById(id);if(e)e.style.setProperty("display","none","important");};
+hide("menuBtn");hide("drawer");hide("overlay");
+var sum=document.getElementById("wfSum");
+if(sum)sum.addEventListener("click",function(ev){
+var t=ev.target;while(t&&t!==sum&&t.tagName!=="BUTTON")t=t.parentNode;
+var chips=document.getElementById("wfChips");
+if(!t||!chips||chips.firstChild!==t)return;
+var wiz=document.getElementById("wfWiz");
+if(wiz&&wiz.style.display!=="none"){var s0=document.getElementById("wfS0");if(s0)s0.click();setTimeout(function(){var d=document.getElementById("wfDrug");if(d&&d.scrollIntoView)d.scrollIntoView({behavior:"smooth",block:"center"});},80);}
+});
+})();
+}();
 /*]]>*/
 </script>
 
