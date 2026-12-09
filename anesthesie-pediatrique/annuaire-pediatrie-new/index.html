@@ -1,1 +1,382 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Annuaire pédiatrie — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Annuaire Pédiatrique HUG — APSI</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches other repo widgets) */
+#pp-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs must be at least 16px → prevents iOS auto-zoom on focus
+   (overrides the widget's inline 14px on the search field) */
+@media (max-width: 640px) {
+  #pp-app input[type="search"],
+  #pp-app input[type="text"],
+  #pp-app input[type="number"],
+  #pp-app select,
+  #pp-app textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones: tighten key-numbers chips */
+@media (max-width: 380px) {
+  #pp-app .pp-keynum { padding: 5px 9px; font-size: 10.5px; }
+  #pp-app .pp-keynum strong { font-size: 12px; }
+  #pp-app .pp-topbar-title { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Annuaire Pédiatrique HUG — style ITG (Material 3) — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style>, 0 class=, 0 onclick, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+
+<div id="pp-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.45;">
+    <!-- TOP APP BAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">
+            📞
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div class="pp-topbar-title" style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Annuaire Pédiatrique
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                HUG · Département APSI · Division d'Anesthésiologie
+            </div>
+        </div>
+    </div>
+    <!-- KEY NUMBERS -->
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px 4px;">
+        <div class="pp-keynum" style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #BAE6FD;display:flex;flex-direction:column;gap:2px;background:#E0F2FE;color:#0369A1;">
+            <span>Urgences SAUP</span> <strong>24 551</strong>
+        </div>
+
+        <div class="pp-keynum" style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #D0BCFF;display:flex;flex-direction:column;gap:2px;background:#EADDFF;color:#21005D;">
+            <span>Assistant de garde</span> <strong>32 030</strong>
+        </div>
+
+        <div class="pp-keynum" style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #FEF08A;display:flex;flex-direction:column;gap:2px;background:#FEF9C3;color:#854D0E;">
+            <span>LIHT ligne rouge</span> <strong>22 100</strong>
+        </div>
+
+        <div class="pp-keynum" style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #FCA5A5;display:flex;flex-direction:column;gap:2px;background:#FEE2E2;color:#991B1B;">
+            <span>Sécurité</span> <strong>177</strong>
+        </div>
+    </div>
+    <!-- SEARCH + OPEN/CLOSE -->
+
+    <div style="padding:10px 16px 6px;">
+        <input id="pp-q" type="search" placeholder="Rechercher un service, un nom ou un numéro…" autocomplete="off" style=
+        "width:100%;box-sizing:border-box;padding:10px 14px;border:2px solid #CAC4D0;border-radius:12px;font-family:inherit;font-size:14px;color:#1D1B20;background:#FFFFFF;outline:none;" />
+        <div style="display:flex;gap:8px;margin-top:8px;">
+            <button id="pp-openall" type="button" style=
+            "flex:1;border:none;background:#EADDFF;color:#21005D;border-radius:50px;padding:8px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">▾ Tout ouvrir</button>
+            <button id="pp-closeall" type="button" style=
+            "flex:1;border:none;background:#E7E0EB;color:#49454F;border-radius:50px;padding:8px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">▴ Tout fermer</button>
+        </div>
+    </div>
+
+    <div id="pp-list" style="padding:0 12px;">
+    </div>
+
+    <div id="pp-none" style="display:none;margin:12px 16px;padding:14px;border-radius:12px;background:#fff;text-align:center;font-size:13px;color:#49454F;">
+        Aucun résultat.
+    </div>
+
+    <div style="text-align:center;font-size:11px;color:#79747E;padding:14px;">
+        HUG APSI · Annuaire pédiatrique · Usage clinique uniquement
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+    var P = 'pp-';
+    var K = { pri: '#6750A4', priC: '#EADDFF', onPriC: '#21005D' };
+    function el(id) { return document.getElementById(id); }
+
+    // ── Données : catégories = sections, contacts = items ──
+    // Chaque contact : {n: nom, t: tag, tb: bg, tf: fg, tel: [...], note: '...' ou extra: [[label, tel],...]}
+    var DATA = [
+      { id: 'entrees', icon: '🏥', title: 'Pédiatrie Entrées', sub: 'Accueil, SAUP, bureaux médecins, IAG', color: '#BA1A1A', tint: '#FEE2E2', items: [
+        { n: 'Accueil-Informations', t: 'Urgence', tb: 'rgba(186,26,26,0.12)', tf: '#991B1B', tel: ['24 000'] },
+        { n: 'Urgences (SAUP)', t: 'Urgence', tb: 'rgba(186,26,26,0.12)', tf: '#991B1B', tel: ['24 551', '33 164'] },
+        { n: 'Bureaux des médecins', t: 'Médecins', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['24 517', '24 586'] },
+        { n: 'IAG pédiatrie', t: 'Médecins', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['24 548', '34 237'] }
+      ]},
+      { id: 'unites', icon: '🛏️', title: 'Unités de soins', sub: 'Orthopédie, Chirurgie, HJ, Médecine, Néonatalogie, USI…', color: '#2563EB', tint: '#EFF6FF', items: [
+        { n: 'Orthopédie', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['53 654', '53 694', '39 963'] },
+        { n: 'Chirurgie / IRH', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['24684', '39960'] },
+        { n: 'Hôpital de Jour HJ', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['24 655', '32 809', '32 808'] },
+        { n: 'Policlinique (RDV ped)', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['23 089'] },
+        { n: 'HDJ Polyhémato (UOHA)', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['24 741', '35 437'] },
+        { n: 'Unité Développement', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['24 362', '50 525', '39 962'] },
+        { n: 'BBA1', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['24 766', '53 690'] },
+        { n: 'Médecine A1 / IRH', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['53 683', '23 083', '35 436'] },
+        { n: 'Médecine A2 (Pédopys)', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['23 085'] },
+        { n: 'Médecine B2', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['53 602', '53 697', '39 961'] },
+        { n: 'Unité métabolique', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['24 554'] },
+        { n: 'Néonatalogie', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['24360', '22 750', '50 225'] },
+        { n: 'USI Box-couloir / IRH', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['24 510', '24 513', '34 242'] }
+      ]},
+      { id: 'sites', icon: '🏛️', title: 'Sites extérieurs', sub: 'IRM, Scanner, Cathétérisme, Écho, Radio, Plâtres, Magasin', color: '#0D9488', tint: '#F0FDFA', items: [
+        { n: 'Salle injection médicale', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['25 231'] },
+        { n: 'IRM Ped', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['25 220'] },
+        { n: 'Scanner', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['27 052'] },
+        { n: 'Salle de cathétérisme N°16', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['27 082'], note: 'secrétariat 27 200' },
+        { n: 'Echo cardiaque ped', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['53 664'] },
+        { n: 'Radio Oncologie', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['27 105'] },
+        { n: 'Salle de plâtres', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['34 607', '23 140'] },
+        { n: 'Magasin pédiatrie (cave)', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['25 402'] }
+      ]},
+      { id: 'tech', icon: '🔧', title: 'Services techniques', sub: 'Maintenance, Transport, Frigoristes, Informatique', color: '#D97706', tint: '#FFFBEB', items: [
+        { n: 'Sébastien Duranteau', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['33 355'] },
+        { n: 'Olivier Macquart', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['36 092'] },
+        { n: 'Atelier maintenance Biomed', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['26 940'] },
+        { n: 'Transporteur respirateur', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['26 882'] },
+        { n: 'Frigoristes', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['24 040'], note: 'DANI 32 165' },
+        { n: 'Informatique / DPA', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['32 223'] }
+      ]},
+      { id: 'transp', icon: '🚚', title: 'Transporteurs', sub: 'Centrale, IRM, Pneumatiques', color: '#059669', tint: '#ECFDF5', items: [
+        { n: 'Centrale', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['51 541'] },
+        { n: 'IRM ped', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['34 515'] },
+        { n: 'Pneumatiques Bloc Ped', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['1211'], note: 'code' }
+      ]},
+      { id: 'divers', icon: '📌', title: 'Divers', sub: 'Pharmacie, Urgences tech, Radio, Physio, Gaz, ECG, Cafétéria, Télécom', color: '#5B4BFF', tint: '#EEECFF', items: [
+        { n: 'Pharmacie', t: 'Pharma', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['23 960', '23 961', '0797430105'] },
+        { n: 'Urgences Techniques', t: 'Urgence', tb: 'rgba(186,26,26,0.12)', tf: '#991B1B', tel: ['22 133', '25220'] },
+        { n: 'Technicien Radio ped / secretariat', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['32 537', '27 020'] },
+        { n: 'Radio thorax en salle', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['27 024', '27 020'] },
+        { n: 'Physio ped', t: 'Médecins', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['33 532', '24 557', '36 055'] },
+        { n: 'Centrale des gaz', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['26 875'] },
+        { n: 'Infirmière ECG', t: 'Médecins', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['34 247'] },
+        { n: 'Cafétéria', t: 'Divers', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['38 461'] },
+        { n: 'Télécom', t: 'Tech', tb: 'rgba(3,105,161,0.12)', tf: '#0369A1', tel: ['22131'] }
+      ]},
+      { id: 'anesth', icon: '⚕️', title: 'Anesthésiologie', sub: 'Médecins — numéros personnels et pro', color: '#8B5CF6', tint: '#F3E8FF', items: [
+        { n: 'Dr Vutskits Laszlo', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', extra: [['Perso', '079 375 74 41'], ['Domicile', '0033 450 43 86 65'], ['GSM pro', '079 55 33 462']] },
+        { n: 'Dre Bonhomme Fanny', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', extra: [['Perso', '079 583 13 96'], ['Domicile', '022 782 15 92'], ['GSM pro', '079 55 32 175']] },
+        { n: 'Dre Falciola Véronique', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', extra: [['Perso', '076 690 98 86'], ['GSM pro', '079 55 32 934']] },
+        { n: 'Dre Kratzer Marie', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', extra: [['Perso', '076 517 85 04'], ['GSM pro', '079 55 32 074']] },
+        { n: 'Dre Beckmann Tal', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', extra: [['Perso', '078 861 79 89'], ['GSM pro', '079 55 32 147']] },
+        { n: 'Dre Gisselbaek', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['39 737'] },
+        { n: 'Dr Koegel', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['32 116'], note: 'BIP' },
+        { n: 'Dr Ponthus', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['32 053'], note: 'BIP' },
+        { n: 'Interne Piguet', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['32 030'], note: 'BIP' },
+        { n: 'Chef de clinique BOU', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['33 501'], note: 'BIP' },
+        { n: 'IRUS Lechappé', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['32 227'], note: 'BIP' },
+        { n: 'ISA Garde 24h/24h', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['32 768'], note: 'BIP' },
+        { n: 'ISA Douleur', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['34 175'], note: 'BIP' },
+        { n: 'ISA RX', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['34 177'], note: 'BIP' },
+        { n: 'IRES coordination', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['32 778'], note: 'BIP' },
+        { n: 'Aide Ped', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['34 176'], note: 'BIP' },
+        { n: 'Salle de réveil', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['53 703', '32 753'], note: 'BIP' },
+        { n: 'Check point', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['33 689', '24 652'], note: 'BIP' },
+        { n: 'DANI', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['32 165'], note: 'BIP' },
+        { n: 'LIHT Urg', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['22 100'], note: 'BIP' },
+        { n: 'Rx en salle', t: 'Unité', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['27 024'], note: 'BIP' }
+      ]},
+      { id: 'garde', icon: '🩺', title: 'Assistant de garde & ISA', sub: 'Garde 19h, Chef de clinique, IRUS, ISA, IRES, Aides', color: '#059669', tint: '#ECFDF5', items: [
+        { n: "Assistant de garde jusqu'à 19h", t: 'Garde', tb: 'rgba(186,26,26,0.12)', tf: '#991B1B', tel: ['32 030'] },
+        { n: 'Chef de clinique BOU', t: 'Médecin', tb: 'rgba(27,94,154,0.12)', tf: '#1B5E9A', tel: ['33 501'] },
+        { n: 'IRUS Vincent Lechappe', t: 'ISA', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['32 227'] },
+        { n: 'ISA Garde 24h/24h', t: 'Garde', tb: 'rgba(186,26,26,0.12)', tf: '#991B1B', tel: ['32 768'] },
+        { n: 'ISA Douleur', t: 'ISA', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['34 175'] },
+        { n: 'ISA IRM / KT Cœur / Scanner', t: 'ISA', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['34 177'] },
+        { n: 'IRES coordination', t: 'ISA', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['32 778'] },
+        { n: 'Aide Ped', t: 'Aide', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['34 178'] },
+        { n: 'Aide BOU dès 19h et WE-Fériés', t: 'Garde', tb: 'rgba(186,26,26,0.12)', tf: '#991B1B', tel: ['34 036'] },
+        { n: 'Dilek . Magasin', t: 'Magasin', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['32 223'] }
+      ]},
+      { id: 'bloc', icon: '🏨', title: 'Bloc de Pédiatrie', sub: "Salles d'opération, SAS, réveil, plâtres, bureaux", color: '#D97706', tint: '#FFFBEB', items: [
+        { n: 'Salle de réveil', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['53 703', '51 098', '32 753'] },
+        { n: 'Check point', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['33 669', '24 652'] },
+        { n: 'Responsable bloc op', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['24 653', '33 687'] },
+        { n: 'Secrétariat bloc op (Ferrucio)', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['31 160'] },
+        { n: 'SAS anest salles 1-2', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['24 434'] },
+        { n: 'SAS anest salles 3-4', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['24 436'] },
+        { n: 'Salle Op 1', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['58 013'] },
+        { n: 'Salle Op 2', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['58 014'] },
+        { n: 'Salle Op 3', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['58 015'] },
+        { n: 'Salle Op 6', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['58 017'] },
+        { n: 'Salle Op 5', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['58 018'] },
+        { n: 'Local des aides', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['25 438'] },
+        { n: 'Salle de plâtres bloc ped', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['24 652'] },
+        { n: 'Bureau Anesthésistes', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['25 441'] },
+        { n: 'Entrée du bloc op', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['58 010'] },
+        { n: 'Couloir entrée', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['58 011'] },
+        { n: 'Couloir bloc', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['58 012'] },
+        { n: 'Salle de repos', t: 'Bloc', tb: 'rgba(217,119,6,0.12)', tf: '#9A3412', tel: ['24 651'] },
+        { n: 'Vélo noir 845 / Marron 493', t: 'Divers', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', note: 'Bureau infirmier 3ème : 25 486' }
+      ]},
+      { id: 'labos', icon: '🧪', title: 'Laboratoires', sub: 'Transfusion, LIHT, BATLAB, Chimie, Hémostase, Gaz, Sécurité', color: '#8B5CF6', tint: '#F3E8FF', items: [
+        { n: 'Urgences transfus. Vitales', t: 'Labo', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['22 100'], note: 'et TARABOX' },
+        { n: 'LIHT et DUV', t: 'Labo', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['24 979'] },
+        { n: 'Labo BATLAB', t: 'Labo', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['21 800'] },
+        { n: 'Chimie clinique jour', t: 'Labo', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['27 340', '27 342'] },
+        { n: 'Chimie clinique nuit', t: 'Labo', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['27 359'] },
+        { n: 'Hémostase speciale 5ème BDL', t: 'Labo', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['29 750'] },
+        { n: 'Machine à gaz et TEG', t: 'Labo', tb: 'rgba(67,56,202,0.12)', tf: '#4338CA', tel: ['29 117'] },
+        { n: 'Sécurité', t: 'Urgence', tb: 'rgba(186,26,26,0.12)', tf: '#991B1B', tel: ['177'] }
+      ]}
+    ];
+
+    // ── Helpers de rendu ──
+    function telChip(x) {
+      return '<span style="font-weight:600;color:#1B5E9A;background:#D3E5FF;padding:1px 10px;border-radius:50px;display:inline-block;margin:2px 4px 2px 0;font-family:\'DM Mono\',Consolas,monospace;font-size:13px;">' + x + '<\/span>';
+    }
+
+    function itemBody(it) {
+      var h = '<div style="display:flex;flex-direction:column;gap:4px;">';
+      if (it.extra && it.extra.length) {
+        for (var i = 0; i < it.extra.length; i++) {
+          h += '<div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:9px;background:#FFFFFF;border:1px solid #E7E0EB;">' +
+               '<div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;font-family:\'DM Mono\',Consolas,monospace;">' + it.extra[i][0] + '<\/div>' +
+               '<div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">' + telChip(it.extra[i][1]) + '<\/div><\/div>';
+        }
+      } else if (it.tel && it.tel.length) {
+        var chips = '';
+        for (var j = 0; j < it.tel.length; j++) chips += telChip(it.tel[j]);
+        h += '<div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:9px;background:#FFFFFF;border:1px solid #E7E0EB;">' +
+             '<div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;font-family:\'DM Mono\',Consolas,monospace;">Tél.<\/div>' +
+             '<div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">' + chips + '<\/div><\/div>';
+      } else {
+        h += '<div style="padding:7px 10px;font-size:12px;color:#79747E;font-style:italic;">Non renseigné<\/div>';
+      }
+      if (it.note) {
+        h += '<div style="font-size:11px;color:#79747E;padding:2px 4px;">' + it.note + '<\/div>';
+      }
+      h += '<\/div>';
+      return h;
+    }
+
+    // ── Build ──
+    function build() {
+      var html = '';
+      for (var k = 0; k < DATA.length; k++) {
+        var d = DATA[k];
+        var body = '';
+        for (var i = 0; i < d.items.length; i++) {
+          var it = d.items[i];
+          var pid = P + 'p-' + d.id + '-' + i;
+          var isLast = (i === d.items.length - 1);
+          body += '<div style="border-bottom:' + (isLast ? 'none' : '1px solid #E7E0EB') + ';">' +
+            '<button id="' + pid + '-b" type="button" aria-expanded="false" style="width:100%;border:none;background:transparent;cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:10px;text-align:left;font-family:inherit;-webkit-tap-highlight-color:transparent;">' +
+            '<div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:' + d.color + ';"><\/div>' +
+            '<span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;min-width:0;">' + it.n + '<\/span>' +
+            '<span style="padding:2px 9px;border-radius:9999px;font-size:10.5px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.4px;background:' + it.tb + ';color:' + it.tf + ';flex-shrink:0;">' + it.t + '<\/span>' +
+            '<span id="' + pid + '-a" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▶<\/span>' +
+            '<\/button>' +
+            '<div id="' + pid + '-p" style="display:none;background:#F7F2FA;padding:6px 12px 12px;">' + itemBody(it) + '<\/div>' +
+            '<\/div>';
+        }
+        html += '<div id="' + P + 's-' + d.id + '-w" style="background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden">' +
+          '<button id="' + P + 's-' + d.id + '-b" type="button" style="width:100%;border:none;background:#fff;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;border-left:4px solid ' + d.color + ';-webkit-tap-highlight-color:transparent;">' +
+          '<div style="width:36px;height:36px;border-radius:50px;background:' + d.tint + ';display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">' + d.icon + '<\/div>' +
+          '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3">' + d.title + '<\/div>' +
+          '<div style="font-size:11px;color:#49454F;margin-top:2px;line-height:1.35">' + d.sub + '<\/div><\/div>' +
+          '<span id="' + P + 's-' + d.id + '-a" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾<\/span><\/button>' +
+          '<div id="' + P + 's-' + d.id + '-p" style="display:none;padding:6px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF">' + body + '<\/div><\/div>';
+      }
+      el(P + 'list').innerHTML = html;
+    }
+
+    function setOpen(id, open) {
+      var pnl = el(P + 's-' + id + '-p'), arr = el(P + 's-' + id + '-a');
+      if (pnl) pnl.style.display = open ? 'block' : 'none';
+      if (arr) arr.textContent = open ? '▴' : '▾';
+    }
+    function isOpen(id) {
+      var pnl = el(P + 's-' + id + '-p');
+      return pnl && pnl.style.display === 'block';
+    }
+    function setItemOpen(btnId, open) {
+      var b = el(btnId + '-p'), a = el(btnId + '-a');
+      if (b) b.style.display = open ? 'block' : 'none';
+      if (a) { a.textContent = open ? '▼' : '▶'; a.style.color = open ? '#5B4BFF' : '#79747E'; }
+    }
+
+    // ── Wire ──
+    function wire() {
+      var SECS = [];
+      for (var k = 0; k < DATA.length; k++) {
+        var d = DATA[k];
+        (function(id) {
+          var btn = el(P + 's-' + id + '-b');
+          if (btn) btn.addEventListener('click', function () { setOpen(id, !isOpen(id)); });
+        })(d.id);
+
+        var txt = (d.title + ' ' + d.sub).toLowerCase();
+        for (var i = 0; i < d.items.length; i++) {
+          (function(btnId) {
+            var b = el(btnId + '-b');
+            if (b) b.addEventListener('click', function () {
+              var pnl = el(btnId + '-p');
+              var open = pnl && pnl.style.display === 'block';
+              setItemOpen(btnId, !open);
+            });
+          })(P + 'p-' + d.id + '-' + i);
+
+          var it = d.items[i];
+          txt += ' ' + it.n.toLowerCase() + ' ' + (it.t || '').toLowerCase();
+          if (it.tel) txt += ' ' + it.tel.join(' ').toLowerCase();
+          if (it.extra) {
+            for (var e = 0; e < it.extra.length; e++) txt += ' ' + it.extra[e][1].toLowerCase();
+          }
+          if (it.note) txt += ' ' + it.note.toLowerCase();
+        }
+        SECS.push({ id: d.id, text: txt });
+      }
+
+      el(P + 'openall').addEventListener('click', function () {
+        for (var i = 0; i < SECS.length; i++) setOpen(SECS[i].id, true);
+      });
+      el(P + 'closeall').addEventListener('click', function () {
+        for (var i = 0; i < SECS.length; i++) setOpen(SECS[i].id, false);
+      });
+
+      el(P + 'q').addEventListener('input', function () {
+        var q = el(P + 'q').value.toLowerCase().replace(/^\s+|\s+$/g, ''), found = 0;
+        for (var i = 0; i < SECS.length; i++) {
+          var m = (q === '') || SECS[i].text.indexOf(q) !== -1;
+          el(P + 's-' + SECS[i].id + '-w').style.display = m ? 'block' : 'none';
+          if (q !== '' && m) { setOpen(SECS[i].id, true); found++; }
+          if (q === '') setOpen(SECS[i].id, false);
+        }
+        el(P + 'none').style.display = (q !== '' && found === 0) ? 'block' : 'none';
+      });
+    }
+
+    build();
+    wire();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
