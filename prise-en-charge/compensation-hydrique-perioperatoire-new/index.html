@@ -1,1 +1,611 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compensation hydrique périopératoire — à compléter</title></head><body><h1>Compensation hydrique périopératoire</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compensation Hydrique Périopératoire — HUG Pédiatrie</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches repo widgets) */
+#fl-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs and selects ≥ 16px → prevents iOS auto-zoom on focus.
+   !important overrides the widget's own 15px / 13px inline rules. */
+@media (max-width: 640px) {
+  #fl-app input[type="number"],
+  #fl-app input[type="text"],
+  #fl-app input[type="search"],
+  #fl-app select,
+  #fl-app textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title shrink so it fits 2 lines max */
+  #fl-app > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+  }
+  #fl-app > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Nav pills tighter */
+  #fl-app #nav-overview,
+  #fl-app #nav-calculator {
+    padding: 7px 14px !important;
+    font-size: 12px !important;
+  }
+
+  /* Main-result cards: reduce font of large numbers slightly */
+  #fl-app #fl-result [style*="font-size:26px"] {
+    font-size: 22px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Compensation Hydrique Périopératoire — Pédiatrie — v2 (contenu corrigé) -->
+<!-- Exception assumée : window.setPatientData (pont natif WebView) -->
+
+<div id="fl-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.5;">
+    <!-- HEADER -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            💧
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Compensation Hydrique Périopératoire
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                Pédiatrie — Entretien 4-2-1 · Déficit de jeûne · Pertes chirurgicales · Pertes sanguines
+            </div>
+        </div>
+    </div>
+    <!-- NAV -->
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0;margin-bottom:4px;">
+        <button id="nav-overview" style=
+        "padding:8px 18px;border:none;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;background:#6750A4;color:#FFFFFF;font-family:'Google Sans',Roboto,sans-serif;">Aperçu</button>
+        <button id="nav-calculator" style=
+        "padding:8px 18px;border:none;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Calculateur</button>
+    </div>
+    <!-- ═══════════════ OVERVIEW ═══════════════ -->
+
+    <div id="sec-overview" style="display:block;">
+        <!-- ── CARD 1 : MOTEUR PRINCIPAL 4-2-1 ── -->
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:12px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Moteur principal — Règle 4-2-1 (Holliday–Segar)
+            </div>
+
+            <p style="font-size:13px;color:#49454F;line-height:1.65;margin-bottom:8px;">
+                Moteur <strong>par défaut</strong> du calculateur. Calcule le débit d'entretien par paliers de poids, base de tout dosage individualisé.
+            </p>
+
+            <div style="background:#F7F2FA;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:13px;font-weight:700;color:#6750A4;text-align:center;border:1.5px dashed #CAC4D0;">
+                4 mL/kg/h (0–10 kg) + 2 mL/kg/h (10–20 kg) + 1 mL/kg/h (&gt;20 kg)
+            </div>
+
+            <p style="font-size:13px;color:#49454F;line-height:1.65;margin-top:8px;">
+                Sert également à calculer le <strong>déficit de jeûne</strong> : débit horaire × heures sans liquides clairs.
+            </p>
+
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;margin-top:10px;">
+                <div style="font-size:12px;color:#78350F;line-height:1.65;">
+                    <strong>Néonatal / très petit poids (&lt; 3 kg, premiers jours de vie) :</strong> la règle 4-2-1 n'a pas été validée à cette échelle. Utiliser le protocole néonatal dédié (apports
+                    glucosés adaptés au jour de vie, surveillance glycémique rapprochée) plutôt que cet outil.
+                </div>
+            </div>
+        </div>
+        <!-- ── CARD 2 : APPROCHE SIMPLIFIÉE AWMF ── -->
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Mode alternatif — 10 mL/kg/h de VEL balancée
+            </div>
+
+            <div style="background:#F0FDF4;border:2px solid #16A34A;border-radius:12px;padding:12px 14px;margin-bottom:10px;">
+                <div style="font-size:12px;font-weight:700;color:#15803D;letter-spacing:0.4px;margin-bottom:6px;">
+                    🟢 Mode distinct — pas une modification du 4-2-1
+                </div>
+
+                <div style="font-size:26px;font-weight:800;color:#15803D;line-height:1.1;">
+                    10 mL/kg/h
+                </div>
+
+                <div style="font-size:12px;color:#166534;line-height:1.6;margin-top:6px;">
+                    Perfusion de base <strong>« tout-en-un »</strong> de solution électrolytique balancée, complétée par des bolus de 10 mL/kg au besoin, sans calcul individualisé du déficit ou des
+                    pertes.
+                </div>
+            </div>
+
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;">
+                <div style="font-size:12px;color:#78350F;line-height:1.65;">
+                    <strong>Précision sur la source :</strong> la S1-Leitlinie AWMF (Sümpelmann et al.) propose ce débit de 10 mL/kg/h comme <strong>perfusion de base par défaut, quelle que soit
+                    l'ampleur de la chirurgie</strong> — pas seulement pour les cas mineurs — en remplacement du calcul 4-2-1 + déficit + pertes. C'est une <strong>approche alternative</strong> qui
+                    coexiste avec l'approche modulaire (4-2-1 + trauma tissulaire), plus largement enseignée ailleurs (Sümpelmann 2011, ESPA). Les deux ne sont pas équivalentes : vérifier laquelle
+                    est le standard retenu à HUG avant de figer ce widget sur l'une ou l'autre.
+                </div>
+            </div>
+        </div>
+        <!-- ── CARD 3 : MODULES ADDITIFS ── -->
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Modules additifs — superposés au 4-2-1 (chirurgie longue / complexe)
+            </div>
+
+            <p style="font-size:13px;color:#49454F;line-height:1.65;margin-bottom:10px;">
+                Ces modules s'ajoutent au débit 4-2-1 comme <strong>lignes séparées et visibles</strong> — jamais fusionnées en un seul nombre.
+            </p>
+
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:10px;">
+                <div style="font-size:12px;font-weight:700;color:#78350F;letter-spacing:0.3px;margin-bottom:4px;">
+                    Module 1 — Déficit de jeûne
+                </div>
+
+                <div style="font-size:12px;color:#78350F;line-height:1.65;">
+                    Déficit = débit 4-2-1 × heures sans liquides clairs. Remplacement fractionnel : 50 % en heure 1, puis 25 % / 25 % en heures 2–3.
+                </div>
+            </div>
+
+            <div style="background:#F5F3FF;border-left:4px solid #7C3AED;border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:10px;">
+                <div style="font-size:12px;font-weight:700;color:#5B21B6;letter-spacing:0.3px;margin-bottom:4px;">
+                    Module 2 — Pertes chirurgicales
+                </div>
+
+                <div style="font-size:12px;color:#5B21B6;line-height:1.65;">
+                    Selon le traumatisme tissulaire : <strong>2 / 4 / 6 mL/kg/h</strong> (minime / modérée / sévère). Présent dès l'heure 1.
+                </div>
+            </div>
+
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;">
+                <div style="font-size:12px;color:#78350F;line-height:1.65;">
+                    <strong>Pourquoi pas 3/5/7 ?</strong> Cette échelle est celle utilisée en pratique adulte. La table pédiatrique de référence (Sümpelmann, Berry) retient <strong>2/4/6
+                    mL/kg/h</strong> — appliquer les valeurs adultes surestime systématiquement les pertes chez l'enfant.
+                </div>
+            </div>
+        </div>
+        <!-- ── CARD 4 : PERTES SANGUINES ── -->
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Module 3 — Pertes sanguines (ligne séparée)
+            </div>
+
+            <p style="font-size:13px;color:#49454F;line-height:1.65;margin-bottom:10px;">
+                Le volume sanguin circulant est proportionnellement plus petit et la marge de tolérance plus étroite que chez l'adulte : une perte identique en mL pèse davantage chez l'enfant.
+            </p>
+
+            <div style="background:#FFF1F0;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:10px;">
+                <div style="font-size:13px;color:#7A1113;line-height:1.7;">
+                    <strong>Cristalloïde balancé</strong> — ratio ~2–3 : 1<br />
+                    <strong>Colloïde ou produits sanguins</strong> — ratio 1 : 1
+                </div>
+            </div>
+
+            <div style="background:#F7F2FA;border-radius:12px;padding:12px 14px;font-size:12px;color:#49454F;line-height:1.7;border:1.5px dashed #CAC4D0;">
+                Le volume sanguin estimé (VSE) varie fortement avec l'âge (~90 mL/kg chez le nouveau-né, ~80 mL/kg chez le nourrisson, ~70 mL/kg au-delà). Vérifier le seuil transfusionnel local
+                (typiquement Hb &lt; 70 g/L chez l'enfant sain, plus haut si cardiopathie ou instabilité) et le protocole d'hémorragie massive pédiatrique.
+            </div>
+        </div>
+        <!-- ── CARD 5 : LOGIQUE DE DÉCISION ── -->
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Logique de décision — deux questions préalables
+            </div>
+
+            <div style="background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:13px;color:#1D1B20;line-height:1.65;">
+                <strong>Q1 —</strong> La procédure est-elle <strong>mineure et courte</strong> (&lt;1 h, traumatisme tissulaire minime) ?
+            </div>
+
+            <div style="background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:#1D1B20;line-height:1.65;">
+                <strong>Q2 —</strong> Le patient est-il à <strong>risque élevé</strong> (déshydratation, maladie, chirurgie majeure, &lt; 3 kg) ?
+            </div>
+
+            <div style="background:#F0FDF4;border:2px solid #16A34A;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#166534;line-height:1.6;">
+                <strong>Q1 = Oui et Q2 = Non</strong> → l'option 10 mL/kg/h est acceptable comme alternative simplifiée. Le taux 4-2-1 reste affiché en référence.
+            </div>
+
+            <div style="background:#F5F3FF;border:2px solid #7C3AED;border-radius:12px;padding:12px 14px;font-size:13px;color:#5B21B6;line-height:1.6;">
+                <strong>Q1 = Non ou Q2 = Oui</strong> → le calcul complet <strong>4-2-1 + déficit + pertes chirurgicales</strong> est requis ; le débit forfaitaire n'est pas conçu pour ces
+                situations.
+            </div>
+        </div>
+        <!-- ── CARD 6 : SOLUTION & JEÛNE ── -->
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Solution, jeûne &amp; déficit préexistant
+            </div>
+
+            <ul style="padding-left:18px;font-size:13px;line-height:1.75;color:#49454F;">
+                <li style="margin-bottom:8px;">
+                    <strong>Solution :</strong> électrolytique <strong>isotonique équilibrée avec 1–2,5 % de glucose</strong>, privilégiée par rapport aux solutions hypotoniques (risque historique
+                    d'hyponatrémie sévère). Recommandation de consensus (AWMF, Sümpelmann 2017). Seuls les enfants à risque accru d'hypoglycémie (nouveau-nés, jeûne prolongé) nécessitent un apport
+                    glucosé systématique et une surveillance glycémique.
+                </li>
+
+                <li style="margin-bottom:8px;">
+                    <strong>Minimisation du jeûne :</strong> liquides clairs jusqu'à <strong>1 h</strong> avant l'intervention (consensus APAGBI/ESPA/ADARPEF 2018) — pas un jeûne prolongé, mal toléré
+                    chez l'enfant (risque d'hypoglycémie, d'irritabilité, d'hypotension à l'induction).
+                </li>
+
+                <li>
+                    <strong>Déficit préexistant</strong> (ex. déshydratation liée à une maladie) : à corriger <strong>avant l'induction</strong> si possible, par bolus répétés de <strong>10–20
+                    mL/kg</strong> de solution isotonique équilibrée <strong>sans glucose ajouté</strong>, titrés à l'effet hémodynamique, en évitant la surcharge.
+                </li>
+            </ul>
+        </div>
+        <!-- ── CARD 7 : TRACABILITÉ ── -->
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Principe — chaque terme reste visible
+            </div>
+
+            <ul style="padding-left:18px;font-size:13px;line-height:1.75;color:#49454F;">
+                <li style="margin-bottom:6px;">
+                    <strong>Entretien 4-2-1</strong> — continu, dépend du poids, présent à chaque heure.
+                </li>
+
+                <li style="margin-bottom:6px;">
+                    <strong>Déficit</strong> — ponctuel, remplacé en tête, nul après l'heure 3.
+                </li>
+
+                <li style="margin-bottom:6px;">
+                    <strong>Pertes chirurgicales</strong> — continu, dès l'heure 1, paliers 2/4/6.
+                </li>
+
+                <li>
+                    <strong>Pertes sanguines</strong> — indépendant, compensé au fil de la mesure, jamais moyenné.
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- ═══════════════ CALCULATOR ═══════════════ -->
+
+    <div id="sec-calculator" style="display:none;">
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:12px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Calculateur de Compensation Hydrique — Pédiatrie
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:10px 13px;margin-bottom:12px;font-size:12px;color:#49454F;line-height:1.55;">
+                📋 Répondez aux questions de décision : le mode (simplifié ou complet) est déterminé automatiquement.
+            </div>
+
+            <div style="background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+                <div style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:8px;">
+                    Questions de décision
+                </div>
+
+                <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                    Q1 — Procédure mineure et courte (&lt;1 h, traumatisme minime) ?
+                </div>
+                <select id="fl-q1-minor" style=
+                "width:100%;padding:10px 12px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#1D1B20;margin-bottom:10px;font-family:'Google Sans',Roboto,sans-serif;">
+                    <option value="no">
+                        Non — procédure longue ou complexe
+                    </option>
+                    <option value="yes">
+                        Oui — procédure mineure et courte
+                    </option>
+                </select>
+                <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                    Q2 — Patient à risque élevé (déshydratation, maladie, chirurgie majeure, &lt; 3 kg) ?
+                </div>
+                <select id="fl-q2-risk" style=
+                "width:100%;padding:10px 12px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#1D1B20;font-family:'Google Sans',Roboto,sans-serif;">
+                    <option value="no">
+                        Non — patient stable, faible risque
+                    </option>
+                    <option value="yes">
+                        Oui — patient à risque élevé
+                    </option>
+                </select>
+            </div>
+
+            <div id="fl-modeBanner" style=
+            "border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13px;font-weight:700;line-height:1.6;background:#F5F3FF;border:2px solid #7C3AED;color:#5B21B6;">
+                ⚠️ Mode complet requis : 4-2-1 + déficit + pertes chirurgicales
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Poids (kg)
+            </div>
+            <input id="fl-weight" type="number" min="0.1" step="0.1" placeholder="Poids" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;box-sizing:border-box;outline:none;font-family:'Google Sans',Roboto,sans-serif;" />
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Heures sans liquides clairs
+            </div>
+            <input id="fl-npoHours" type="number" min="0" max="24" step="0.5" placeholder="Ex. 1" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;box-sizing:border-box;outline:none;font-family:'Google Sans',Roboto,sans-serif;" />
+            <div id="fl-childTraumaField" style="display:none;">
+                <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                    Sévérité du traumatisme chirurgical (pertes 2–4–6)
+                </div>
+                <select id="fl-childTrauma" style=
+                "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#1D1B20;margin-bottom:12px;font-family:'Google Sans',Roboto,sans-serif;">
+                    <option value="2">
+                        Minime — hernie, hydrocèle, amygdalectomie (2 mL/kg/h)
+                    </option>
+                    <option value="4">
+                        Modérée — appendicectomie, hernie étranglée (4 mL/kg/h)
+                    </option>
+                    <option value="6">
+                        Sévère — laparotomie majeure, thoracotomie (6 mL/kg/h)
+                    </option>
+                </select>
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Pertes sanguines estimées (mL) — optionnel
+            </div>
+            <input id="fl-blood" type="number" min="0" step="5" placeholder="Ex. 50" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;box-sizing:border-box;outline:none;font-family:'Google Sans',Roboto,sans-serif;" />
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <button id="fl-calcBtn" style=
+                "flex:2;padding:13px 18px;border:none;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;background:#6750A4;color:#fff;font-family:'Google Sans',Roboto,sans-serif;">▶
+                Calculer</button> <button id="fl-resetBtn" style=
+                "flex:1;padding:13px 18px;border:none;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">↺
+                Reset</button>
+            </div>
+
+            <div id="fl-result" style=
+            "display:none;background:#FEF7FF;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:14px 16px;margin-top:12px;font-size:13px;line-height:1.8;color:#1D1B20;">
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end #fl-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+
+  function boot() {
+
+  function el(id) { return document.getElementById(id); }
+
+  function maintenanceRate(weight) {
+    if (weight <= 10) return weight * 4;
+    if (weight <= 20) return 40 + (weight - 10) * 2;
+    return 60 + (weight - 20) * 1;
+  }
+
+  function card(bg, shadow, labelColor, label, value, unit, note, noteColor) {
+    return '<div style="background:' + bg + ';border-radius:12px;padding:14px 16px;margin-bottom:8px;box-shadow:0 2px 6px ' + shadow + ';">'
+      + '<div style="font-size:10px;font-weight:bold;color:' + labelColor + ';letter-spacing:0.8px;margin-bottom:4px;">' + label + '<\/div>'
+      + '<div style="font-size:26px;font-weight:bold;color:#FFFFFF;line-height:1.1;">' + value + '<span style="font-size:13px;font-weight:bold;margin-left:4px;">' + unit + '<\/span><\/div>'
+      + '<div style="font-size:10px;color:' + noteColor + ';margin-top:4px;line-height:1.4;">' + note + '<\/div>'
+      + '<\/div>';
+  }
+
+  function showSection(target) {
+    var secs = ['sec-overview', 'sec-calculator'];
+    for (var i = 0; i < secs.length; i++) { el(secs[i]).style.display = 'none'; }
+    el(target).style.display = 'block';
+    var overviewActive = target === 'sec-overview';
+    el('nav-overview').style.background = overviewActive ? '#6750A4' : '#EADDFF';
+    el('nav-overview').style.color = overviewActive ? '#FFFFFF' : '#21005D';
+    el('nav-calculator').style.background = !overviewActive ? '#6750A4' : '#EADDFF';
+    el('nav-calculator').style.color = !overviewActive ? '#FFFFFF' : '#21005D';
+  }
+  el('nav-overview').addEventListener('click', function() { showSection('sec-overview'); });
+  el('nav-calculator').addEventListener('click', function() { showSection('sec-calculator'); });
+
+  function isFullMode() {
+    var isMinor = el('fl-q1-minor').value === 'yes';
+    var isHighRisk = el('fl-q2-risk').value === 'yes';
+    return !isMinor || isHighRisk;
+  }
+
+  function updateMode() {
+    var full = isFullMode();
+    var banner = el('fl-modeBanner');
+    if (full) {
+      banner.innerHTML = '⚠️ Mode complet requis : 4-2-1 + déficit + pertes chirurgicales';
+      banner.style.background = '#F5F3FF';
+      banner.style.borderColor = '#7C3AED';
+      banner.style.color = '#5B21B6';
+    } else {
+      banner.innerHTML = '🟢 Mode simplifié disponible : 10 mL/kg/h acceptable (4-2-1 affiché en référence)';
+      banner.style.background = '#F0FDF4';
+      banner.style.borderColor = '#16A34A';
+      banner.style.color = '#15803D';
+    }
+    el('fl-childTraumaField').style.display = full ? 'block' : 'none';
+  }
+
+  el('fl-q1-minor').addEventListener('change', updateMode);
+  el('fl-q2-risk').addEventListener('change', updateMode);
+  updateMode();
+
+  el('fl-calcBtn').addEventListener('click', function() {
+    var r = el('fl-result');
+    var weight = parseFloat(el('fl-weight').value) || 0;
+    var npoHours = parseFloat(el('fl-npoHours').value) || 0;
+    var blood = parseFloat(el('fl-blood').value) || 0;
+
+    if (weight <= 0) {
+      r.style.display = 'block';
+      r.innerHTML = '<span style="color:#BA1A1A;font-weight:bold;">\u26A0\uFE0F Veuillez saisir un poids valide.<\/span>';
+      return;
+    }
+    if (weight < 3) {
+      r.style.display = 'block';
+      r.innerHTML = '<span style="color:#BA1A1A;font-weight:bold;">\u26A0\uFE0F Poids &lt; 3 kg : hors du champ de cet outil. Utiliser le protocole néonatal dédié (apports glucosés selon le jour de vie, surveillance glycémique).<\/span>';
+      return;
+    }
+
+    var warn = '';
+    if (npoHours > 4) {
+      warn += '<div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin-top:10px;font-size:12px;color:#78350F;line-height:1.55;">\u26A0\uFE0F ' + npoHours + ' h sans liquides clairs : sous protocole 1 h (ESPA/APAGBI/ADARPEF), cette durée est inhabituelle. Si elle correspond au dernier <strong>repas<\/strong> plutôt qu\'au dernier liquide clair, le déficit affiché est surestimé.<\/div>';
+    }
+
+    var maint = maintenanceRate(weight);
+    var deficit = maint * npoHours;
+    var full = isFullMode();
+    var html;
+
+    var bloodBlock = '';
+    if (blood > 0) {
+      bloodBlock = card('#BA1A1A', 'rgba(186,26,26,0.22)', '#FFDAD6',
+        'Pertes sanguines — ' + blood.toFixed(0) + ' mL mesurés',
+        (blood * 2.5).toFixed(0), 'mL',
+        'Cristalloïde balancé, ratio ~2,5 : 1 \u2014 ou 1 : 1 en colloïde / produits sanguins. Vérifier le seuil transfusionnel local.',
+        '#FFDAD6');
+    }
+
+    /* ══ MODE SIMPLIFIÉ : 10 mL/kg/h + 4-2-1 en référence ══ */
+    if (!full) {
+      var bg = weight * 10;
+      html = '<strong>Résultat — Enfant · Procédure mineure / courte<\/strong><br><br>'
+        + '<strong>Poids :<\/strong> ' + weight.toFixed(1) + ' kg<br>'
+        + '<strong>Heures sans liquides clairs :<\/strong> ' + npoHours + ' h<br><br>'
+
+        + card('#6750A4', 'rgba(103,80,164,0.22)', '#EADDFF',
+            'Taux physiologique réel — 4-2-1 (référence)',
+            maint.toFixed(1), 'mL/h',
+            'Entretien Holliday\u2013Segar — toujours affiché pour référence clinique', '#EADDFF')
+
+        + card('#16A34A', 'rgba(22,163,74,0.22)', '#DCFCE7',
+            'Raccourci empirique — 10 mL/kg/h (appliqué)',
+            bg.toFixed(0), 'mL/h',
+            'Tout-en-un : entretien + déficit résiduel + pertes mineures', '#DCFCE7')
+
+        + bloodBlock
+
+        + '<div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;font-size:12px;color:#78350F;line-height:1.55;">'
+        + '<strong>ⓘ Ces deux valeurs ne sont pas concurrentes.<\/strong> La première est le taux physiologique réel (4-2-1) ; la seconde est un raccourci pratique pour cas brefs. Le 4-2-1 reste affiché pour référence clinique.'
+        + '<\/div>';
+
+    /* ══ MODE COMPLET : 4-2-1 + déficit + pertes + sang ══ */
+    } else {
+      var traumaPerKg = parseFloat(el('fl-childTrauma').value) || 2;
+      var losses = weight * traumaPerKg;
+      var h1 = maint + deficit * 0.5 + losses;
+      var h2 = maint + deficit * 0.25 + losses;
+      var h3 = maint + deficit * 0.25 + losses;
+      var h4 = maint + losses;
+      var sevLabel = traumaPerKg === 2 ? 'Minime' : (traumaPerKg === 4 ? 'Modérée' : 'Sévère');
+
+      html = '<strong>Résultat — Enfant · Chirurgie longue / complexe<\/strong><br><br>'
+        + '<strong>Poids :<\/strong> ' + weight.toFixed(1) + ' kg<br>'
+        + '<strong>Heures sans liquides clairs :<\/strong> ' + npoHours + ' h<br><br>'
+
+        + '<div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 10px 10px 0;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#1D1B20;line-height:1.6;">'
+        + '<strong>Ligne 1 — Entretien 4-2-1 :<\/strong> <span style="font-size:16px;font-weight:bold;color:#6750A4;">' + maint.toFixed(1) + ' mL/h<\/span>'
+        + '<\/div>'
+
+        + '<div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 10px 10px 0;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#78350F;line-height:1.6;">'
+        + '<strong>Ligne 2 — Déficit de jeûne (' + npoHours + ' h) :<\/strong> <span style="font-size:16px;font-weight:bold;color:#B45309;">' + deficit.toFixed(0) + ' mL<\/span>'
+        + '<div style="font-size:12px;color:#78350F;margin-top:6px;line-height:1.65;">'
+        + 'Remplacement fractionnel :<br>'
+        + '\u2013 Heure 1 : 50 % = <strong>' + (deficit * 0.5).toFixed(0) + ' mL<\/strong><br>'
+        + '\u2013 Heure 2 : 25 % = <strong>' + (deficit * 0.25).toFixed(0) + ' mL<\/strong><br>'
+        + '\u2013 Heure 3 : 25 % = <strong>' + (deficit * 0.25).toFixed(0) + ' mL<\/strong>'
+        + '<\/div><\/div>'
+
+        + '<div style="background:#F5F3FF;border-left:4px solid #7C3AED;border-radius:0 10px 10px 0;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#5B21B6;line-height:1.6;">'
+        + '<strong>Ligne 3 — Pertes chirurgicales (' + sevLabel + ', ' + traumaPerKg + ' mL/kg/h) :<\/strong> <span style="font-size:16px;font-weight:bold;color:#7C3AED;">' + losses.toFixed(1) + ' mL/h<\/span>'
+        + '<\/div>'
+
+        + bloodBlock
+
+        + '<div style="background:#7C3AED;border-radius:12px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 6px rgba(124,58,237,0.22);">'
+        + '<div style="font-size:10px;font-weight:bold;color:#EDE9FE;letter-spacing:0.8px;margin-bottom:4px;">Débit horaire — Heure 1<\/div>'
+        + '<div style="font-size:26px;font-weight:bold;color:#FFFFFF;line-height:1.1;">' + h1.toFixed(0) + '<span style="font-size:13px;font-weight:bold;margin-left:4px;">mL<\/span><\/div>'
+        + '<div style="font-size:10px;color:#EDE9FE;margin-top:4px;line-height:1.4;">Entretien + 50 % déficit + pertes<\/div>'
+        + '<\/div>'
+
+        + '<div style="background:#F5F3FF;border:2px solid #7C3AED;border-radius:12px;padding:12px 14px;font-size:13px;color:#5B21B6;line-height:1.75;">'
+        + '<strong>Détail horaire :<\/strong><br>'
+        + '\u2013 Heure 1 (entretien + 50 % déficit + pertes) : <strong>' + h1.toFixed(0) + ' mL<\/strong><br>'
+        + '\u2013 Heure 2 (entretien + 25 % déficit + pertes) : <strong>' + h2.toFixed(0) + ' mL<\/strong><br>'
+        + '\u2013 Heure 3 (entretien + 25 % déficit + pertes) : <strong>' + h3.toFixed(0) + ' mL<\/strong><br>'
+        + '\u2013 Heure 4+ (entretien + pertes) : <strong>' + h4.toFixed(0) + ' mL/h<\/strong>'
+        + '<\/div>';
+    }
+
+    html += warn;
+    html += '<br><div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;font-size:12px;color:#78350F;line-height:1.55;">\u26A0\uFE0F Estimations indicatives. Ajuster selon le contexte clinique, la tolérance hémodynamique et les protocoles locaux HUG.<\/div>';
+
+    r.style.display = 'block';
+    r.innerHTML = html;
+  });
+
+  el('fl-resetBtn').addEventListener('click', function() {
+    el('fl-q1-minor').value = 'no';
+    el('fl-q2-risk').value = 'no';
+    el('fl-weight').value = '';
+    el('fl-npoHours').value = '';
+    el('fl-blood').value = '';
+    el('fl-childTrauma').value = '2';
+    updateMode();
+    var r = el('fl-result'); r.innerHTML = ''; r.style.display = 'none';
+  });
+
+  // ── External Data Bridge ──────────────────────────────────
+  window.setPatientData = function(data) {
+    if (data && data.weight) {
+      el('fl-weight').value = data.weight;
+      el('fl-calcBtn').click();
+    }
+  };
+
+  // ── SHARED PATIENT PROFILE ─────────────────────────────────
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    el('fl-weight').value = (pw > 0) ? pw : '';
+    if (pw > 0) { el('fl-calcBtn').click(); }
+    else {
+      var r = el('fl-result'); if (r) { r.innerHTML = ''; r.style.display = 'none'; }
+    }
+  }
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  applyProfile(hugGet());
+
+  } // end boot
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
