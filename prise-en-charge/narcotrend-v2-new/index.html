@@ -1,1 +1,1056 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Narcotrend — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EEG Decision Tree — HUG Anesthésie</title>
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+#eeg-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 640px) {
+  #eeg-app input, #eeg-app select, #eeg-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #eeg-app { padding: 14px !important; }
+  #eeg-app #eeg-title    { font-size: 14px !important; }
+  #eeg-app #eeg-subtitle { font-size: 10px !important; }
+  #eeg-app #age-card,
+  #eeg-app #eeg-main,
+  #eeg-app #timeline-card { padding: 13px 14px !important; }
+  #eeg-app #eeg-tabs button { padding: 7px 10px !important; font-size: 11px !important; }
+  #eeg-app #age-young, #eeg-app #age-mid, #eeg-app #age-teen,
+  #eeg-app #age-adult, #eeg-app #age-old {
+    padding: 6px 10px !important; font-size: 11px !important;
+  }
+  #eeg-app [style*="flex:1 1 calc(50%"] { flex-basis: 100% !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- EEG / Anesthetic Drug Dosing Decision Tree -->
+<!-- Yes/no decision tree (Fig.3/4 of de Heer & Weber, Minerva Anestesiol 2023;89:351-8) + realistic simulated DSA spectrograms -->
+<!-- All dynamic content (theory, drug menu, stepper) is injected via innerHTML into #eeg-main; events use addEventListener only -->
+
+<div id="eeg-app" style=
+"font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;width:100%;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);box-sizing:border-box;">
+    <div id="bs-banner" style=
+    "display:none;align-items:center;gap:10px;background:#410002;color:#ffd7d2;padding:12px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;font-weight:bold;line-height:1.5;">
+        <span id="bs-banner-text" style="flex:1;min-width:0;"></span> <button id="bs-dismiss" style=
+        "flex-shrink:0;background:rgba(255,255,255,0.16);color:#ffd7d2;border:none;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer;">Dismiss</button>
+    </div>
+
+    <div style="background:#0d6efd;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;">
+            <svg viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentcolor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3.5a3.5 3.5 0 0 0-3.2 5 3.5 3.5 0 0 0-1.3 6.6A3.5 3.5 0 0 0 8 20h1v-7H7"></path>
+            <path d="M15 3.5a3.5 3.5 0 0 1 3.2 5 3.5 3.5 0 0 1 1.3 6.6A3.5 3.5 0 0 1 16 20h-1v-7h2"></path>
+            <path d="M9 13c0-1.7 1.3-3 3-3s3-1.3 3-3"></path>
+            <path d="M9 7c0 1.7 1.3 3 3 3"></path></svg>
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div id="eeg-title" style="font-size:16px;font-weight:bold;color:white;">
+                Anesthetic Drug Dosing Decision Tree
+            </div>
+
+            <div id="eeg-subtitle" style="font-size:11px;opacity:0.85;color:white;margin-top:2px;">
+                EEG Waveform Interpreter
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="eeg-lang-en" style="background:rgba(255,255,255,0.9);color:#0d6efd;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;">EN</button>
+            <button id="eeg-lang-fr" style="background:rgba(255,255,255,0.3);color:white;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;">FR</button>
+        </div>
+    </div>
+
+    <div id="eeg-tabs" style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;">
+        <button id="tab-tree" style="flex-shrink:0;padding:8px 14px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;white-space:nowrap;">Decision tree</button>
+        <button id="tab-light" style="flex-shrink:0;padding:8px 14px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;white-space:nowrap;">Lightening</button>
+        <button id="tab-deep" style="flex-shrink:0;padding:8px 14px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;white-space:nowrap;">Deepening</button>
+        <button id="tab-nox" style="flex-shrink:0;padding:8px 14px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;white-space:nowrap;">Noxious stimulation</button>
+        <button id="tab-life" style="flex-shrink:0;padding:8px 14px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;white-space:nowrap;">Across ages</button>
+        <button id="tab-inf" style="flex-shrink:0;padding:8px 14px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;white-space:nowrap;">Infants 0–6 mo</button>
+    </div>
+
+    <div id="age-card" style="background:white;border-radius:10px;padding:16px 18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div id="age-label" style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+            Patient age
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="age-young" style="padding:7px 13px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;">&lt; 6 months</button>
+            <button id="age-mid" style="padding:7px 13px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;">6 mo – 8 y</button>
+            <button id="age-teen" style="padding:7px 13px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;">8 – 18 y</button>
+            <button id="age-adult" style="padding:7px 13px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;">18 – 65 y</button>
+            <button id="age-old" style="padding:7px 13px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;">&gt; 65 y</button>
+        </div>
+
+        <div id="age-note" style="font-size:12px;color:#666;margin-top:10px;line-height:1.6;"></div>
+    </div>
+
+    <div id="timeline-card" style="background:white;border-radius:10px;padding:16px 18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div id="timeline-label" style="flex:1;min-width:0;font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;">
+                Recent interpretations
+            </div>
+            <button id="timeline-reset" style="flex-shrink:0;padding:5px 12px;border:none;border-radius:20px;cursor:pointer;font-size:11px;font-weight:bold;color:#333;background:#e9ecef;">↺ New case</button>
+        </div>
+
+        <div id="timeline-empty" style="font-size:12.5px;color:#888;"></div>
+
+        <div id="timeline-row" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;"></div>
+    </div>
+
+    <div id="eeg-main" style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;"></div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  var COL = { prop:'#0d6efd', vol:'#198754', ket:'#9333ea', dex:'#e05c00' };
+  var NAMES = {
+    prop:{en:'Propofol',fr:'Propofol'}, vol:{en:'Volatile Anesthetics',fr:'Anesthésiques volatils'},
+    ket:{en:'Ketamine',fr:'Kétamine'}, dex:{en:'Dexmedetomidine',fr:'Dexmédétomidine'} };
+  var SHORT = {
+    prop:{en:'Propofol',fr:'Propofol'}, vol:{en:'Volatile',fr:'Volatil'},
+    ket:{en:'Ketamine',fr:'Kétamine'}, dex:{en:'Dexmedetomidine',fr:'Dexmédétomidine'} };
+  var SV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var ICON = {
+    prop: SV + '<path d="M14 5l5 5"><\/path><path d="M6 13l8-8 5 5-8 8H6z"><\/path><path d="M5 21l3-3"><\/path><\/svg>',
+    vol:  SV + '<path d="M3 12c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"><\/path><path d="M3 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"><\/path><\/svg>',
+    ket:  '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"><\/path><\/svg>',
+    dex:  SV + '<path d="M7 4a7 7 0 1 0 10 9A8 8 0 1 1 7 4z"><\/path><\/svg>' };
+
+  var NEUTRAL = {en:"Pattern doesn't match a defined stage. Recheck the DSA trace and monitor gain, then reassess.",fr:"Le motif ne correspond à aucun stade défini. Revérifiez le tracé DSA et le gain du moniteur, puis réévaluez."};
+  var INVALID = {en:"Invalid combination or no selection. Please recheck the EEG waveform.",fr:"Combinaison invalide ou aucune sélection. Veuillez revérifier l'onde EEG."};
+  var TREES = {
+    vol:{maxFreq:30,nodes:{
+      n1:{bands:['delta'],gain:1,q:{en:'Is delta (δ 0.5–4 Hz) activity the ONLY thing present?',fr:"L'activité delta (δ 0,5–4 Hz) est-elle la SEULE présente ?"},yes:'e1',no:'n2'},
+      n2:{bands:['delta','theta','alpha'],young:1,q:{en:'Are delta, theta (θ 4–8 Hz) AND alpha (α 8–12 Hz) all present?',fr:'Delta, thêta (θ 4–8 Hz) ET alpha (α 8–12 Hz) sont-ils tous présents ?'},yes:'e2',no:'n3'},
+      n3:{bands:['delta','alpha'],young:1,q:{en:'Are delta AND alpha present, WITHOUT beta?',fr:'Delta ET alpha sont-ils présents, SANS bêta ?'},yes:'e3',no:'n4'},
+      n4:{bands:['delta','alpha','beta'],young:1,q:{en:'Are delta, alpha AND beta (β 12–30 Hz) all present?',fr:'Delta, alpha ET bêta (β 12–30 Hz) sont-ils tous présents ?'},yes:'e4',no:'n5'},
+      n5:{bands:['delta','beta'],young:1,q:{en:'Are ONLY delta AND beta present, with NO alpha?',fr:'SEULS delta ET bêta sont-ils présents, SANS alpha ?'},yes:'e5',no:'n6'},
+      n6:{bands:['burst'],young:1,q:{en:'Is burst suppression visible on the EEG?',fr:"Le Burst Suppression est-il visible sur l'EEG ?"},yes:'e6',no:'e7'},
+      e1:{cls:'deep',text:{en:'Very deep anesthesia — delta activity only. Decrease Volatile Anesthetic by 20%.',fr:"Anesthésie très profonde — activité delta seule. Réduire l'anesthésique volatil de 20 %."}},
+      e2:{cls:'deep',text:{en:'Very deep anesthesia — theta expression present (typical at ≥1 MAC). Decrease Volatile Anesthetic by 10%.',fr:"Anesthésie très profonde — expression thêta présente (typique à ≥1 MAC). Réduire l'anesthésique volatil de 10 %."}},
+      e3:{cls:'ok',text:{en:'Adequate anesthesia — delta and alpha activity. Maintain current Volatile Anesthetic dosage.',fr:"Anesthésie adéquate — activité delta et alpha. Maintenir la dose actuelle d'anesthésique volatil."}},
+      e4:{cls:'ok',text:{en:'Adequate anesthesia — delta, alpha and beta activity. Maintain current Volatile Anesthetic dosage.',fr:"Anesthésie adéquate — activité delta, alpha et bêta. Maintenir la dose actuelle d'anesthésique volatil."}},
+      e5:{cls:'light',text:{en:'Light anesthesia or emergence — delta and beta only, no alpha. Increase Volatile Anesthetic by 10%.',fr:"Anesthésie légère ou émergence — delta et bêta seuls, sans alpha. Augmenter l'anesthésique volatil de 10 %."}},
+      e6:{cls:'deep',bs:1,text:{en:'Burst suppression — anesthetic-induced coma. Decrease Volatile Anesthetic by 30% and reassess hemodynamics.',fr:"Burst suppression — coma d'origine anesthésique. Réduire l'anesthésique volatil de 30 % et réévaluer l'hémodynamique."}},
+      e7:{cls:'neutral',text:NEUTRAL}}},
+    prop:{maxFreq:30,nodes:{
+      n1:{bands:['delta'],gain:1,q:{en:'Is delta (δ 0.5–4 Hz) activity the ONLY thing present?',fr:"L'activité delta (δ 0,5–4 Hz) est-elle la SEULE présente ?"},yes:'e1',no:'n2'},
+      n2:{bands:['delta','alpha'],young:1,q:{en:'Are delta AND alpha present, WITHOUT beta?',fr:'Delta ET alpha sont-ils présents, SANS bêta ?'},yes:'e2',no:'n3'},
+      n3:{bands:['delta','alpha','beta'],young:1,q:{en:'Are delta, alpha AND beta all present?',fr:'Delta, alpha ET bêta sont-ils tous présents ?'},yes:'e3',no:'n4'},
+      n4:{bands:['delta','beta'],young:1,q:{en:'Are ONLY delta AND beta present, with NO alpha?',fr:'SEULS delta ET bêta sont-ils présents, SANS alpha ?'},yes:'e4',no:'n5'},
+      n5:{bands:['burst'],young:1,q:{en:'Is burst suppression visible on the EEG?',fr:"Le Burst Suppression est-il visible sur l'EEG ?"},yes:'e5',no:'e6'},
+      e1:{cls:'deep',text:{en:'Very deep anesthesia — delta activity only. Decrease Propofol by 10%.',fr:'Anesthésie très profonde — activité delta seule. Réduire le propofol de 10 %.'}},
+      e2:{cls:'ok',text:{en:'Adequate anesthesia — delta and alpha activity. Maintain current Propofol dosage.',fr:'Anesthésie adéquate — activité delta et alpha. Maintenir la dose actuelle de propofol.'}},
+      e3:{cls:'ok',text:{en:'Adequate anesthesia — delta, alpha and beta activity. Maintain current Propofol dosage.',fr:'Anesthésie adéquate — activité delta, alpha et bêta. Maintenir la dose actuelle de propofol.'}},
+      e4:{cls:'light',text:{en:'Light anesthesia or emergence — delta and beta only, no alpha. Increase Propofol by 10%.',fr:'Anesthésie légère ou émergence — delta et bêta seuls, sans alpha. Augmenter le propofol de 10 %.'}},
+      e5:{cls:'deep',bs:1,text:{en:'Burst suppression — anesthetic-induced coma. Decrease Propofol by 20% and reassess hemodynamics.',fr:"Burst suppression — coma d'origine anesthésique. Réduire le propofol de 20 % et réévaluer l'hémodynamique."}},
+      e6:{cls:'neutral',text:NEUTRAL}}},
+    ket:{maxFreq:50,nodes:{
+      n1:{bands:['gamma'],gain:1,q:{en:'Are gamma waves (30–100 Hz) present?',fr:'Des ondes gamma (30–100 Hz) sont-elles présentes ?'},yes:'n2',no:'n3'},
+      n2:{bands:['gamma','delta'],q:{en:'Is a Gamma-Delta Burst pattern ALSO present (alternating gamma and slow delta)?',fr:'Un motif Gamma Delta Burst est-il ÉGALEMENT présent (alternance de gamma et delta lent) ?'},yes:'e3',no:'e1'},
+      n3:{bands:['gamma','delta'],q:{en:'Is a Gamma-Delta Burst pattern present (alternating gamma and slow delta)?',fr:'Un motif Gamma Delta Burst est-il présent (alternance de gamma et delta lent) ?'},yes:'e2',no:'e4'},
+      e1:{cls:'light',text:{en:'Dissociative state with analgesia and mild sedation (subanesthetic/low dose). Gamma waves reflect heightened cortical activity. Consider increasing dose if deeper anesthesia is needed.',fr:"État dissociatif avec analgésie et sédation légère (dose faible ou subanesthésique). Les ondes gamma reflètent une activité corticale accrue. Envisagez d'augmenter la dose si une anesthésie plus profonde est nécessaire."}},
+      e2:{cls:'deep',text:{en:'Deeper dissociative anesthesia. Gamma-Delta Burst pattern indicates intermittent cortical suppression. Maintain or slightly decrease Ketamine dosage.',fr:'Anesthésie dissociative plus profonde. Le motif Gamma Delta Burst indique une suppression corticale intermittente. Maintenir ou réduire légèrement la dose de kétamine.'}},
+      e3:{cls:'neutral',text:{en:'Mixed dissociative pattern. Transitional state between light and deeper dissociative anesthesia. Assess clinical context and adjust Ketamine dose accordingly.',fr:'Motif dissociatif mixte. État de transition entre une anesthésie dissociative légère et plus profonde. Évaluer le contexte clinique et ajuster la dose de kétamine en conséquence.'}},
+      e4:{cls:'neutral',text:INVALID}}},
+    dex:{maxFreq:20,nodes:{
+      n1:{bands:['alpha','delta'],gain:1,spindle:1,q:{en:'Are Alpha Spindles with Delta Waves present (light sedation pattern)?',fr:'Des Alpha Spindles avec ondes delta sont-elles présentes (motif de sédation légère) ?'},yes:'n2',no:'n3'},
+      n2:{bands:['delta'],q:{en:'Are predominant Delta Waves ALSO present (deeper sedation)?',fr:'Des ondes delta prédominantes sont-elles ÉGALEMENT présentes (sédation plus profonde) ?'},yes:'e3',no:'e1'},
+      n3:{bands:['delta'],q:{en:'Are predominant Delta Waves present (deep sedation pattern)?',fr:'Des ondes delta prédominantes sont-elles présentes (motif de sédation profonde) ?'},yes:'e2',no:'e4'},
+      e1:{cls:'ok',text:{en:'Light, arousable sedation (resembles stage 2 NREM sleep). Alpha Spindles with Delta Waves indicate adequate sedation at lower doses. Maintain current Dexmedetomidine infusion rate.',fr:'Sédation légère et réversible (ressemble au stade 2 du sommeil non-REM). Alpha Spindles avec ondes delta indiquent une sédation adéquate à faibles doses. Maintenir la perfusion actuelle de dexmédétomidine.'}},
+      e2:{cls:'deep',text:{en:'Deep sedation (predominant Delta Waves). Reflects widespread cortical and thalamic inhibition. Consider decreasing Dexmedetomidine infusion rate if lighter sedation is desired.',fr:'Sédation profonde (ondes delta prédominantes). Reflète une inhibition corticale et thalamique généralisée. Envisagez de réduire la perfusion de dexmédétomidine si une sédation plus légère est souhaitée.'}},
+      e3:{cls:'neutral',text:{en:'Transitional sedation. Shifting from light to deep sedation. Monitor clinical response and adjust Dexmedetomidine infusion rate as needed.',fr:'Sédation de transition. Passage de la sédation légère à la sédation profonde. Surveiller la réponse clinique et ajuster la perfusion de dexmédétomidine selon les besoins.'}},
+      e4:{cls:'neutral',text:INVALID}}}
+  };
+  var HINT_YOUNG = {en:'Reminder: frontal alpha and beta oscillations are typically absent before 6 months of age (frontal myelination begins at 3–4 months). Their absence here may be developmentally normal rather than a sign of inadequate anesthesia — delta and theta oscillations are already present at birth and remain the most reliable signal at this age.',fr:"Rappel : les oscillations alpha et bêta frontales sont typiquement absentes avant 6 mois (la myélinisation frontale débute à 3-4 mois). Leur absence ici peut être normale sur le plan développemental plutôt qu'un signe d'anesthésie insuffisante — les oscillations delta et thêta sont déjà présentes à la naissance et restent le signal le plus fiable à cet âge."};
+  var HINT_GAIN = {en:"Reminder: EEG power rises significantly from infancy to about 8 years old before declining with age. Double-check the monitor's gain setting so the spectral pattern is displayed accurately.",fr:"Rappel : la puissance EEG augmente nettement de la petite enfance jusqu'à environ 8 ans avant de décliner avec l'âge. Vérifiez le réglage du gain du moniteur pour un affichage précis du spectre."};
+  var HINT_TEEN = {en:'Power stays high through adolescence and then declines progressively with age. Check the monitor gain; the decision-tree percentages were derived in adults.',fr:"La puissance reste élevée pendant l'adolescence puis décline progressivement avec l'âge. Vérifiez le gain du moniteur ; les pourcentages de l'arbre décisionnel proviennent de données adultes."};
+  var HINT_ADULT = {en:'Adult reference group: the decision tree was built for these patients. Expect power to decline gradually with age.',fr:"Groupe adulte de référence : l'arbre décisionnel a été construit pour ces patients. La puissance décline progressivement avec l'âge."};
+  var HINT_OLD = {en:'EEG power and frontal alpha/beta are lower in older patients, and physiological "brain age" differs between people of the same age. A weak alpha can be normal — rely on the trend, check the monitor gain, and remember that anesthetic requirements are often lower.',fr:"La puissance EEG et l'alpha/bêta frontal sont plus faibles chez le sujet âgé, et l'« âge cérébral » physiologique varie entre personnes du même âge. Un alpha faible peut être normal — se fier à la tendance, vérifier le gain du moniteur et se rappeler que les besoins en anesthésique sont souvent plus bas."};
+  var AGE_NAME = {young:{en:'< 6 months',fr:'< 6 mois'},mid:{en:'6 months – 8 years',fr:'6 mois – 8 ans'},teen:{en:'8 – 18 years',fr:'8 – 18 ans'},adult:{en:'18 – 65 years',fr:'18 – 65 ans'},old:{en:'> 65 years',fr:'> 65 ans'}};
+
+  function P(a,b,c,d){ return {k:'p', s:{en:a,fr:c}, t:{en:b,fr:d}}; }
+  function D(id,la,lf,ps){ return {k:'d', id:id, l:{en:la,fr:lf}, ps:ps}; }
+  var SECT = [
+   {id:'pv', col:'#0d6efd', l:{en:'Propofol and Volatile Anesthetics Waveforms',fr:'Ondes du propofol et des anesthésiques volatils'}, items:[
+    P('Burst Suppression (0.5–2 Hz):','Indicates very deep anesthesia, often seen with high doses of Propofol or excessive Volatile Anesthetic dosing.','Burst Suppression (0,5–2 Hz) :',"Indique une anesthésie très profonde, souvent observée avec des doses élevées de propofol ou un surdosage d'anesthésiques volatils."),
+    D('bs','Burst Suppression Details','Détails du Burst Suppression',[
+      ['','Burst suppression is an EEG pattern characterized by alternating periods of high-voltage activity (bursts) and isoelectric quiescence (suppressions). Commonly observed during deep general anesthesia, hypothermia, and conditions such as coma.','',"Le Burst Suppression est un motif EEG caractérisé par des périodes alternées d'activité à haute tension et de quiescence isoélectrique. Couramment observé lors d'anesthésies profondes, d'hypothermie et dans des conditions comme le coma. Mécanisme clé : réduction du taux métabolique cérébral couplée aux canaux potassiques régulés par l'ATP, modulant les neurones pyramidaux corticaux via les interneurones à parvalbumine (PV)."],
+      ['','Key mechanism: reduction in cerebral metabolic rate, coupled with ATP-gated potassium channels. Isoflurane-induced burst suppression correlates with synchronous activities of excitatory pyramidal neurons, bidirectionally regulated by inhibitory parvalbumin (PV) interneurons.','','']]),
+    P('Delta Alone (0.5–4 Hz):','Common in very deep anesthetic states for both Propofol and Volatile Anesthetics.','Delta seul (0,5–4 Hz) :','Courant dans les états anesthésiques très profonds.'),
+    P('Delta (0.5–4 Hz):','Present in deep anesthesia; may appear with other waves.','Delta (0,5–4 Hz) :',"Présent dans une anesthésie profonde ; peut apparaître avec d'autres ondes."),
+    D('dw','Delta Wave Mechanisms','Mécanismes des ondes delta',[
+      ['','Delta wave patterns (0.5–4 Hz) are primarily mediated by GABA-A receptor actions. Halogenated gases increase GABA-A channel open probability by prolonging the slow open-time phase. Propofol increases it by shortening the slow closed-time phase. Both anesthetics also influence K2P channels, contributing to neuron hyperpolarization and reduced excitability.','',"Les gaz halogénés augmentent la probabilité d'ouverture des canaux GABA-A en prolongeant la phase lente du temps d'ouverture. Le propofol l'augmente en raccourcissant la phase lente du temps de fermeture. Les deux influencent aussi les canaux K2P, contribuant à l'hyperpolarisation neuronale et à une excitabilité réduite."]]),
+    P('Theta (4–8 Hz):','Seen in deeper anesthesia with Volatile Anesthetics, often alongside Delta and Alpha.','Thêta (4–8 Hz) :','Observé dans une anesthésie plus profonde avec les anesthésiques volatils, souvent avec delta et alpha.'),
+    P('Alpha (8–12 Hz):','Indicates adequate anesthesia when paired with Delta.','Alpha (8–12 Hz) :',"Indique une anesthésie adéquate lorsqu'associé à delta."),
+    D('ad','Alpha-Delta Wave Patterns',"Motifs d'ondes alpha-delta",[
+      ['','Both halogenated gases and propofol enhance GABA-A receptor activity → increased inhibitory post-synaptic currents, neuronal hyperpolarization, suppression of cortical activity → alpha (8–13 Hz) and delta (0.5–4 Hz) patterns. K2P channel activation stabilizes resting membrane potential and enhances GABAergic inhibitory effects.','',"Les gaz halogénés et le propofol renforcent l'activité des récepteurs GABA-A → courants post-synaptiques inhibiteurs accrus, hyperpolarisation neuronale, suppression de l'activité corticale → motifs alpha (8–13 Hz) et delta (0,5–4 Hz). Les canaux K2P stabilisent le potentiel de membrane au repos et renforcent les effets inhibiteurs GABAergiques."]]),
+    D('dta','Delta, Theta, and Alpha Waves','Ondes delta, thêta et alpha',[
+      ['','Alpha (8–13 Hz): adequate anesthesia, thalamocortical synchronization. Theta (4–8 Hz): deepening anesthesia. Delta (0.5–4 Hz): deep anesthesia, profound cortical inhibition. Phase-amplitude coupling between slow delta and faster alpha rhythms coordinates neuronal activity across brain regions. Additional receptors: K2P channels (hyperpolarization), NMDA (inhibited), nicotinic AChR (inhibited), glycine receptors (potentiated).','',"Alpha (8–13 Hz) : anesthésie adéquate, synchronisation thalamocorticale. Thêta (4–8 Hz) : approfondissement de l'anesthésie. Delta (0,5–4 Hz) : anesthésie profonde, inhibition corticale profonde. Le couplage phase-amplitude entre delta lent et alpha rapide coordonne l'activité neuronale. Récepteurs additionnels : canaux K2P, NMDA (inhibés), nicotiniques (inhibés), glycine (potentialisés)."]]),
+    P('Beta (12–30 Hz):','Suggests lighter anesthesia or emergence when prominent.','Bêta (12–30 Hz) :',"Suggère une anesthésie légère ou un réveil lorsqu'elle est dominante."),
+    P('Delta Loss:','Suggests awakening or insufficient dosing.','Perte de delta :','Suggère un réveil ou un dosage insuffisant.')]},
+   {id:'kt', col:'#9333ea', l:{en:'Ketamine Waveforms',fr:'Ondes de la kétamine'}, items:[
+    P('Gamma Waves (30–100 Hz):','Associated with dissociative anesthesia; may indicate lighter sedation.','Ondes gamma (30–100 Hz) :','Associées à une anesthésie dissociative ; peuvent indiquer une sédation légère.'),
+    P('Gamma Delta Burst:','Alternating high-frequency gamma and slow delta waves, suggesting deeper dissociative states.','Gamma Delta Burst :',"Alternance d'ondes gamma à haute fréquence et d'ondes delta lentes, suggérant des états dissociatifs plus profonds."),
+    D('ke','Key EEG Patterns','Motifs EEG clés',[
+      ['Gamma (30–100 Hz):','At subanesthetic/low doses — high-frequency, low-amplitude oscillations reflecting dissociative state with analgesia and mild sedation.','Ondes gamma (30–100 Hz) :','À doses faibles — oscillations à haute fréquence reflétant un état dissociatif avec analgésie et sédation légère.'],
+      ['Gamma-Delta Bursts:','At higher doses — alternating gamma (30–100 Hz) and slow delta (0.5–4 Hz) bursts. Deeper dissociation with intermittent cortical suppression, preserving responsiveness unlike GABAergic burst suppression.','Gamma Delta Burst :','À doses élevées — rafales alternées de gamma (30–100 Hz) et delta (0,5–4 Hz). Dissociation plus profonde avec suppression corticale intermittente.']]),
+    D('kr','Receptor-Level Mechanisms','Mécanismes au niveau des récepteurs',[
+      ['NMDA Antagonism:','Low doses → inhibits GABAergic interneurons → disinhibits pyramidal neurons → gamma oscillations. Higher doses → broader NMDA blockade → delta waves via network suppression.','Antagonisme NMDA :','Faible dose → inhibe les interneurones GABAergiques → désinhibition des neurones pyramidaux → oscillations gamma. Dose élevée → blocage NMDA plus large → ondes delta via suppression du réseau.'],
+      ['Thalamocortical Disruption:','Higher doses → thalamic hyperpolarization via T-type calcium channels → intermittent delta oscillations alternating with gamma bursts.','Perturbation thalamocorticale :','Dose élevée → hyperpolarisation thalamique via canaux calciques de type T → oscillations delta intermittentes alternant avec des rafales gamma.'],
+      ['HCN Channel Inhibition:','Inhibits HCN1 channels → hyperpolarizes neurons → enhances slow delta waves at higher doses.','Inhibition des canaux HCN :','Inhibe HCN1 → hyperpolarise les neurones → renforce les ondes delta à doses élevées. Absence de potentialisation GABA-A → pas de Burst Suppression.'],
+      ['Secondary:','Weak nicotinic AChR antagonism + dopaminergic/serotonergic modulation enhance gamma. No GABA-A potentiation → no burst suppression.','','']])]},
+   {id:'dt', col:'#e05c00', l:{en:'Dexmedetomidine Waveforms',fr:'Ondes de la dexmédétomidine'}, items:[
+    P('Alpha Spindles and Delta Waves:','Resembles light sleep-like sedation, typical of lower doses.','Alpha Spindles et ondes delta :','Ressemble à une sédation légère semblable au sommeil, typique des doses faibles.'),
+    P('Delta Waves (0.5–4 Hz):','Dominant in deep sedation states.','Ondes delta (0,5–4 Hz) :','Dominantes dans les états de sédation profonde.'),
+    D('de','Key EEG Patterns','Motifs EEG clés',[
+      ['Alpha Spindles + Delta (Light):','Lower doses → stage 2 NREM-like pattern. Alpha spindles (8–12 Hz) superimposed on slow delta waves (0.5–4 Hz) → light, arousable sedation.','Alpha Spindles + delta (légère) :','Faibles doses → motif stade 2 NREM. Alpha Spindles (8–12 Hz) superposés à des ondes delta (0,5–4 Hz) → sédation légère et réversible.'],
+      ['Delta (Deep):','Higher doses → predominantly delta (0.5–4 Hz) → widespread cortical/thalamic inhibition similar to deep NREM sleep, without GABAergic burst suppression.','Delta (profonde) :','Doses élevées → delta prédominant (0,5–4 Hz) → inhibition corticale/thalamique généralisée similaire au sommeil NREM profond, sans Burst Suppression.']]),
+    D('dr','Receptor-Level Mechanisms','Mécanismes au niveau des récepteurs',[
+      ['α2-Adrenergic Agonism:','Acts on α2 receptors (Gi/o-coupled GPCRs) in locus coeruleus, thalamus, cortex → inhibits adenylyl cyclase, opens GIRK K⁺ channels (hyperpolarization), inhibits Ca²⁺ channels.','Agonisme α2-adrénergique :',"Agit sur les récepteurs α2 (GPCRs Gi/o) dans le locus coeruleus, thalamus et cortex → inhibe l'adénylate cyclase, ouvre les canaux GIRK (hyperpolarisation), inhibe les canaux Ca²⁺."],
+      ['Locus Coeruleus Inhibition:','Suppresses LC firing → decreased noradrenergic tone → EEG shifts from high-frequency awake state to synchronized alpha spindles and delta waves (sleep-like arousal reduction).','Inhibition du locus coeruleus :',"Supprime l'activité du LC → diminue le tonus noradrénergique → EEG passe vers Alpha Spindles synchronisés et ondes delta."],
+      ['Thalamocortical Modulation:','GIRK-mediated thalamic hyperpolarization → T-type Ca²⁺ channel bursting → alpha spindles (8–12 Hz) at low doses; stronger inhibition → delta oscillations (0.5–4 Hz) at high doses.','Modulation thalamocorticale :','Hyperpolarisation via GIRK → rafales de canaux Ca²⁺ de type T → Alpha Spindles (8–12 Hz) à faibles doses ; inhibition accrue → delta (0,5–4 Hz) à doses élevées.'],
+      ['Secondary:','Reduced noradrenergic input → indirectly enhances GABAergic cortical/thalamic inhibition. No direct NMDA/GABA-A effects → no burst suppression or gamma activity.','Effets secondaires :',"Absence d'effets directs NMDA/GABA-A → pas de Burst Suppression ni d'activité gamma."]])]}
+  ];
+
+  var DB_MIN = -25, DB_MAX = 10;
+  var BASE_STD = { a: -26, b: 28, tau: 12 };
+  var BASE_KET = { a: -22, b: 10, tau: 10 };
+  var PATTERNS = {
+    delta: { base: BASE_STD, comps: [{ lo: 0, hi: 3, sL: 1, sR: 1.3, amp: 15 }] },
+    dta: { base: BASE_STD, comps: [{ lo: 0, hi: 3.5, sL: 1, sR: 1.6, amp: 16 }, { lo: 3.5, hi: 9.5, sL: 1.5, sR: 3.3, amp: 20 }] },
+    da: { base: BASE_STD, comps: [{ lo: 0, hi: 3, sL: 1, sR: 1.4, amp: 15 }, { lo: 10.5, hi: 12.5, sL: 1, sR: 1.3, amp: 18 }, { lo: 13, hi: 17, sL: 3, sR: 6, amp: 6 }] },
+    dab: { base: BASE_STD, comps: [{ lo: 0, hi: 3.5, sL: 1, sR: 1.1, amp: 15 }, { lo: 12, hi: 16, sL: 2.3, sR: 4.5, amp: 25 }, { lo: 22, hi: 26, sL: 4, sR: 5, amp: 7 }] },
+    db: { base: BASE_STD, comps: [{ lo: 0, hi: 3.5, sL: 1, sR: 1.1, amp: 15 }, { lo: 15, hi: 20, sL: 1.8, sR: 3.5, amp: 24 }] },
+    spindle: { base: BASE_STD, spindle: true, comps: [{ lo: 0, hi: 3, sL: 1, sR: 1.8, amp: 5 }, { lo: 11.5, hi: 13.5, sL: 1.1, sR: 1.4, amp: 10, mask: true }] },
+    gammadelta: { base: BASE_KET, comps: [{ lo: 0, hi: 3.5, sL: 0.8, sR: 1, amp: 26, mod: -0.12 }, { lo: 28, hi: 42, sL: 3, sR: 3.5, amp: 12, mod: 0.4 }] },
+    gamma: { base: BASE_KET, comps: [{ lo: 0, hi: 3.5, sL: 0.8, sR: 1, amp: 15, mod: 0.05 }, { lo: 25, hi: 45, sL: 3, sR: 5, amp: 14, mod: 0.1 }] },
+    burst: { burst: true }
+  };
+
+  function mulberry32(a) { return function() { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hashStr(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function jetRGB(t) {
+    t = Math.max(0, Math.min(1, t));
+    function c(x) { return Math.max(0, Math.min(1, 1.5 - Math.abs(x))); }
+    return [Math.round(255 * c(4 * t - 3)), Math.round(255 * c(4 * t - 2)), Math.round(255 * c(4 * t - 1))];
+  }
+  function patternKey(bands, spindle) {
+    function has(b) { return bands.indexOf(b) !== -1; }
+    if (has('burst')) return 'burst';
+    if (spindle) return 'spindle';
+    if (has('gamma')) return has('delta') ? 'gammadelta' : 'gamma';
+    if (has('theta')) return 'dta';
+    if (has('beta')) return has('alpha') ? 'dab' : 'db';
+    if (has('alpha')) return 'da';
+    return 'delta';
+  }
+  function bandShape(f, c) {
+    var d = f < c.lo ? (c.lo - f) / c.sL : (f > c.hi ? (f - c.hi) / c.sR : 0);
+    return Math.exp(-0.5 * d * d);
+  }
+
+  var AGE_ADJ = {
+    young: { off:-3, tau:0.8, hi:0.35, lo:1 }, mid: { off:5, tau:1.3, hi:1.15, lo:1.1 }, teen: { off:3.5, tau:1.25, hi:1.1, lo:1.05 },
+    adult: { off:0, tau:1, hi:1, lo:1 }, old: { off:-3, tau:0.8, hi:0.6, lo:0.8 } };
+  function drawSpectrogram(key, maxFreq, lang, age) {
+    var AJ = AGE_ADJ[age] || AGE_ADJ.adult;
+    var fr = lang === 'fr';
+    var rand = mulberry32(hashStr(key + '|' + maxFreq + '|' + (age || '')));
+    function gauss() { var u = 1 - rand(), v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    function smooth(n, win) {
+      var raw = [], out = [], i, k, s;
+      for (i = 0; i < n + win; i++) raw.push(gauss());
+      for (i = 0; i < n; i++) { s = 0; for (k = 0; k < win; k++) s += raw[i + k]; out.push(s / Math.sqrt(win)); }
+      return out;
+    }
+    var P = PATTERNS[key] || PATTERNS.delta;
+    var W = 340, H = 200, L = 34, R = 52, T = 8, B = 26, S = 2;
+    var plotW = W - L - R, plotH = H - T - B;
+    var canvas = document.createElement('canvas');
+    canvas.width = W * S; canvas.height = H * S;
+    var ctx = canvas.getContext('2d');
+    ctx.scale(S, S);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    var nC = P.burst ? 252 : 170, nR = P.burst ? 150 : 100;
+    var off = document.createElement('canvas');
+    off.width = nC; off.height = nR;
+    var octx = off.getContext('2d');
+    var img = octx.createImageData(nC, nR);
+    var c, r, i, f, v, idx, rgb;
+    function put(cc, rr, val) {
+      rgb = jetRGB((val - DB_MIN) / (DB_MAX - DB_MIN));
+      idx = (rr * nC + cc) * 4;
+      img.data[idx] = rgb[0]; img.data[idx + 1] = rgb[1]; img.data[idx + 2] = rgb[2]; img.data[idx + 3] = 255;
+    }
+
+    if (P.burst) {
+      var bAmp = [];
+      for (c = 0; c < nC; c++) bAmp.push(0);
+      c = 1;
+      while (c < nC) {
+        c += 3 + Math.floor(rand() * 5) + (rand() < 0.15 ? 6 + Math.floor(rand() * 8) : 0);
+        if (c < nC) {
+          var a = 0.65 + rand() * 0.5;
+          bAmp[c] = a;
+          if (rand() < 0.3 && c + 1 < nC) bAmp[c + 1] = a * 0.6;
+        }
+      }
+      for (c = 0; c < nC; c++) {
+        for (r = 0; r < nR; r++) {
+          f = maxFreq * (1 - (r + 0.5) / nR);
+          v = -22 + 10 * Math.exp(-f / 6) + gauss() * 1.2;
+          if (bAmp[c] > 0) v = Math.max(v, bAmp[c] * (7 - 0.6 * f) + gauss() * 1.5);
+          put(c, r, v);
+        }
+      }
+    } else {
+      var mA = smooth(nC, 8), shift = smooth(nC, 10), mask = null;
+      if (P.spindle) {
+        mask = [];
+        for (c = 0; c < nC; c++) mask.push(0);
+        var pos = Math.floor(nC * 0.1) + Math.floor(rand() * 4);
+        while (pos < nC) {
+          var len = 3 + Math.floor(rand() * 4), sa = 0.75 + rand() * 0.4;
+          for (var q = 0; q < len && pos + q < nC; q++) mask[pos + q] = sa * ((q === 0 || q === len - 1) ? 0.55 : 1);
+          pos += len + 5 + Math.floor(rand() * 6);
+        }
+      }
+      for (c = 0; c < nC; c++) {
+        var colOff = gauss() * 0.8, art = rand() < 0.012 ? 5 + rand() * 5 : 0;
+        for (r = 0; r < nR; r++) {
+          f = maxFreq * (1 - (r + 0.5) / nR);
+          v = P.base.a + AJ.off + P.base.b * Math.exp(-f / (P.base.tau * AJ.tau));
+          for (i = 0; i < P.comps.length; i++) {
+            var cp = P.comps[i];
+            var amp = cp.amp * (cp.lo >= 6 ? AJ.hi : AJ.lo) * (1 + (cp.mod !== undefined ? cp.mod : 0.07) * mA[c]);
+            if (cp.mask) amp *= mask[c];
+            v += amp * bandShape(f - (cp.lo > 0 ? shift[c] * 0.35 : 0), cp);
+          }
+          v += colOff + gauss() * 1.9;
+          if (art) v += art * Math.exp(-f / (maxFreq * 0.6));
+          put(c, r, v);
+        }
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, L, T, plotW, plotH);
+
+    ctx.strokeStyle = '#444'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + plotH); ctx.lineTo(L + plotW, T + plotH); ctx.stroke();
+    ctx.fillStyle = '#222'; ctx.font = '9px Arial'; ctx.textAlign = 'right';
+    var step = maxFreq <= 30 ? 5 : 10, v2, y;
+    for (v2 = 0; v2 <= maxFreq; v2 += step) {
+      y = T + plotH - (v2 / maxFreq) * plotH;
+      ctx.beginPath(); ctx.moveTo(L - 3, y); ctx.lineTo(L, y); ctx.stroke();
+      ctx.fillText(String(v2), L - 5, y + 3);
+    }
+    ctx.save(); ctx.translate(8, T + plotH / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText(fr ? 'Fr\u00E9quence (Hz)' : 'Frequency (Hz)', 0, 0); ctx.restore();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#444';
+    ctx.fillText(fr ? 'Temps \u2192' : 'Time \u2192', L + plotW / 2, H - 8);
+
+    var cx = L + plotW + 10, cw = 10;
+    for (y = 0; y < plotH; y++) {
+      rgb = jetRGB(1 - y / plotH);
+      ctx.fillStyle = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+      ctx.fillRect(cx, T + y, cw, 1.2);
+    }
+    ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = '8px Arial';
+    var dbTicks = [10, 0, -10, -20];
+    for (i = 0; i < dbTicks.length; i++) {
+      y = T + plotH * (1 - (dbTicks[i] - DB_MIN) / (DB_MAX - DB_MIN));
+      ctx.fillText(String(dbTicks[i]), cx + cw + 3, y + 3);
+    }
+    ctx.save(); ctx.translate(W - 5, T + plotH / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.fillText(fr ? 'Puissance (dB)' : 'Power (dB)', 0, 0); ctx.restore();
+
+    return canvas.toDataURL('image/jpeg', 0.92);
+  }
+
+  var BAND_NAMES = {
+    delta: { en: 'Delta 0.5\u20134 Hz', fr: 'Delta 0,5\u20134 Hz' },
+    theta: { en: 'Theta 4\u20138 Hz', fr: 'Th\u00EAta 4\u20138 Hz' },
+    alpha: { en: 'Alpha 8\u201312 Hz', fr: 'Alpha 8\u201312 Hz' },
+    beta:  { en: 'Beta 12\u201330 Hz', fr: 'B\u00EAta 12\u201330 Hz' },
+    gamma: { en: 'Gamma 30\u2013100 Hz', fr: 'Gamma 30\u2013100 Hz' }
+  };
+  function bandCaption(bands, spindle, lang) {
+    if (bands.indexOf('burst') !== -1) {
+      return lang === 'fr'
+        ? 'Burst suppression \u2014 salves haute tension altern\u00E9es avec silence iso\u00E9lectrique'
+        : 'Burst suppression \u2014 high-voltage bursts alternating with isoelectric silence';
+    }
+    var parts = [];
+    for (var i = 0; i < bands.length; i++) { if (BAND_NAMES[bands[i]]) parts.push(BAND_NAMES[bands[i]][lang]); }
+    var s = parts.join(' \u00B7 ');
+    if (spindle) s += lang === 'fr' ? ' (fuseaux intermittents)' : ' (intermittent spindles)';
+    return s;
+  }
+
+  var specCache = {};
+  function bandIcon(bands, maxFreq, spindle, lang, age) {
+    lang = lang || 'en';
+    var key = patternKey(bands, spindle);
+    var ck = key + '|' + maxFreq + '|' + lang + '|' + (age || '');
+    if (!specCache[ck]) specCache[ck] = drawSpectrogram(key, maxFreq || 30, lang, age);
+    return '<div>' +
+      '<img src="' + specCache[ck] + '" alt="DSA" style="width:100%;max-width:340px;border-radius:10px;display:block;box-shadow:0 1px 4px rgba(0,0,0,0.18);">' +
+      '<div style="font-size:11px;color:#666;margin-top:6px;line-height:1.5;">' + bandCaption(bands, spindle, lang) +
+      '<br><span style="opacity:0.7;">' + (lang === 'fr' ? 'Spectrogramme simul\u00E9 \u2014 \u00E0 titre illustratif' : 'Simulated spectrogram \u2014 illustrative only') + '<\/span>' +
+      (age ? '<br><span style="opacity:0.7;">' + (lang === 'fr' ? 'Adapt\u00E9 \u00E0 l\u2019\u00E2ge : ' : 'Adapted to age: ') + AGE_NAME[age][lang] + '<\/span>' : '') + '<\/div>' +
+    '<\/div>';
+  }
+
+  var DB2_MIN = -20, DB2_MAX = 25;
+  function K(rows) { var o = []; for (var i = 0; i < rows.length; i++) o.push({ t:rows[i][0], d:rows[i][1], dh:rows[i][2], a:rows[i][3], f:rows[i][4], s:rows[i][5], o:rows[i][6] }); return o; }
+  function kfAt(kf, t, key) {
+    var n = kf.length, i, u;
+    if (t <= kf[0].t) return kf[0][key];
+    if (t >= kf[n - 1].t) return kf[n - 1][key];
+    for (i = 0; i < n - 1; i++) {
+      if (t >= kf[i].t && t < kf[i + 1].t) { u = (t - kf[i].t) / (kf[i + 1].t - kf[i].t); u = u * u * (3 - 2 * u); return kf[i][key] + (kf[i + 1][key] - kf[i][key]) * u; }
+    }
+    return kf[n - 1][key];
+  }
+  var CASES = {
+    light: { col:'#d97706', t0:117, t1:130, maxF:25, ticks:[117,120,123,127,130], noise:2.8, trace:false,
+      kf:K([[117,12,2.5,17,9.5,7,2],[123,11,2.5,15,10,6,2],[124.3,10,2.5,12,10.6,5,1],[124.9,3,2.2,0,11,0,-3],[130,1,2,0,11,0,-5]]),
+      marks:[{t:117.7,l:'MAC 1.2'},{t:125.5,l:'0.45'},{t:127.8,l:'0.23'},{t:129.3,l:'0.15'}], art:[],
+      ann:[{t:124.7,f:11,dx:-78,dy:-20,en:'Alpha dropout',fr:'Perte alpha'}] },
+    deep: { col:'#0d6efd', t0:150, t1:183, maxF:25, ticks:[150,158,167,175,183], noise:2.8, trace:true,
+      kf:K([[150,5,2.5,6,11.5,1,0],[158,4,2.5,4,12,0,-1],[166.5,5,2.5,5,11.6,0,0],[169,8,2.8,9,10.6,2,1],[174,11,3,14,9.6,5,2],[183,13,3,18,8.8,6,2]]),
+      marks:[], art:[167,173.5],
+      ann:[{t:158,f:12,dx:-24,dy:-30,en:'Lightest',fr:'Plus léger'},{t:178,f:9.2,dx:-38,dy:-34,en:'Alpha ↓Hz, ↑power',fr:'Alpha ↓Hz, ↑puissance'}] },
+    nox: { col:'#c2185b', t0:258, t1:273, maxF:30, ticks:[258,261,264,267,270,273], noise:3.4, trace:true,
+      kf:K([[258,12,2.5,14,9,1,1],[265.4,12,2.5,14,9,1,1],[266.4,13,3,11,9,1,1],[267.2,18,4.5,2,9.5,0,1],[267.8,18,4.5,0,9.5,0,1],[269,14,3.2,8,9.2,1,1],[270.6,12,2.6,13,9,1,1],[273,12,2.5,14,9,1,1]]),
+      marks:[{t:265.35,l:''},{t:265.5,l:''},{t:267.55,l:''},{t:267.7,l:''}], art:[],
+      ann:[{t:267.7,f:9.5,dx:-100,dy:-34,en:'Alpha dropout + delta arousal',fr:'Perte alpha + éveil delta'}] }
+  };
+  var TABS = { life:{en:'Across ages',fr:'Selon l’âge'}, inf:{en:'Infants 0–6 mo',fr:'Nourrissons 0–6 mois'}, tree:{en:'Decision tree',fr:'Arbre décisionnel'}, light:{en:'Lightening',fr:'Allègement'}, deep:{en:'Deepening',fr:'Approfondissement'}, nox:{en:'Noxious stimulation',fr:'Stimulation nociceptive'} };
+  var TABCOL = { life:'#198754', inf:'#0891b2', tree:'#0d6efd', light:'#d97706', deep:'#0d6efd', nox:'#c2185b' };
+
+  function drawCase(id, lang) {
+    var C = CASES[id], fr = lang === 'fr', rand = mulberry32(hashStr('case|' + id));
+    function gauss() { var u = 1 - rand(), v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    function smooth(n, w) { var raw = [], out = [], i, k, s; for (i = 0; i < n + w; i++) raw.push(gauss()); for (i = 0; i < n; i++) { s = 0; for (k = 0; k < w; k++) s += raw[i + k]; out.push(s / Math.sqrt(w)); } return out; }
+    var W = 340, H1 = 196, H2 = C.trace ? 124 : 0, L = 34, R = 52, T = 16, B = 26, S = 2;
+    var plotW = W - L - R, plotH = H1 - T - B, dt = C.t1 - C.t0;
+    var cv = document.createElement('canvas'); cv.width = W * S; cv.height = (H1 + H2) * S;
+    var ctx = cv.getContext('2d'); ctx.scale(S, S); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H1 + H2);
+    var nC = 200, nR = 110, off = document.createElement('canvas'); off.width = nC; off.height = nR;
+    var octx = off.getContext('2d'), img = octx.createImageData(nC, nR), c, r, f, v, t, rgb, idx, i;
+    var wob = smooth(nC, 8), amp2 = smooth(nC, 6), vals = [];
+    for (c = 0; c < nC; c++) {
+      t = C.t0 + (c + 0.5) / nC * dt;
+      var d = kfAt(C.kf, t, 'd'), dh = kfAt(C.kf, t, 'dh'), a = kfAt(C.kf, t, 'a'), af = kfAt(C.kf, t, 'f') + wob[c] * 0.35, s = kfAt(C.kf, t, 's'), o = kfAt(C.kf, t, 'o');
+      var colOff = gauss() * 0.9, art = 0;
+      for (i = 0; i < C.art.length; i++) { if (Math.abs(t - C.art[i]) < dt / nC * 0.9) art = 14; }
+      vals.push([t, d, a]);
+      for (r = 0; r < nR; r++) {
+        f = C.maxF * (1 - (r + 0.5) / nR);
+        v = -14 + 26 * Math.exp(-f / 9) + o;
+        v += d * bandShape(f, { lo:0, hi:dh, sL:1, sR:1.3 });
+        v += a * (1 + 0.1 * amp2[c]) * bandShape(f, { lo:af - 0.6, hi:af + 0.6, sL:1.2, sR:1.6 });
+        v += s * bandShape(f, { lo:12, hi:14, sL:3, sR:4.5 });
+        v += colOff + gauss() * (C.noise + 1.4 * f / C.maxF);
+        if (art) v += art * (0.6 + 0.4 * Math.exp(-f / 12));
+        rgb = jetRGB((v - DB2_MIN) / (DB2_MAX - DB2_MIN)); idx = (r * nC + c) * 4;
+        img.data[idx] = rgb[0]; img.data[idx + 1] = rgb[1]; img.data[idx + 2] = rgb[2]; img.data[idx + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, L, T, plotW, plotH);
+    function X(tt) { return L + (tt - C.t0) / dt * plotW; }
+    function Y(ff) { return T + plotH - ff / C.maxF * plotH; }
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.fillStyle = '#222'; ctx.font = '8px Arial'; ctx.textAlign = 'center';
+    for (i = 0; i < C.marks.length; i++) {
+      ctx.beginPath(); ctx.moveTo(X(C.marks[i].t), T); ctx.lineTo(X(C.marks[i].t), T + plotH); ctx.stroke();
+      if (C.marks[i].l) ctx.fillText(C.marks[i].l, X(C.marks[i].t), T - 4);
+    }
+    ctx.strokeStyle = '#444'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + plotH); ctx.lineTo(L + plotW, T + plotH); ctx.stroke();
+    ctx.fillStyle = '#222'; ctx.font = '9px Arial'; ctx.textAlign = 'right';
+    var step = 5, y, k;
+    for (k = 0; k <= C.maxF; k += step) { y = Y(k); ctx.beginPath(); ctx.moveTo(L - 3, y); ctx.lineTo(L, y); ctx.stroke(); ctx.fillText(String(k), L - 5, y + 3); }
+    ctx.save(); ctx.translate(8, T + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(fr ? 'Fréquence (Hz)' : 'Frequency (Hz)', 0, 0); ctx.restore();
+    ctx.textAlign = 'center';
+    for (k = 0; k < C.ticks.length; k++) { ctx.beginPath(); ctx.moveTo(X(C.ticks[k]), T + plotH); ctx.lineTo(X(C.ticks[k]), T + plotH + 3); ctx.stroke(); ctx.fillText(String(C.ticks[k]), X(C.ticks[k]), T + plotH + 12); }
+    ctx.fillStyle = '#444'; ctx.fillText(fr ? 'Temps (minutes)' : 'Time (minutes)', L + plotW / 2, H1 - 3);
+    var cx = L + plotW + 10, cw = 10;
+    for (y = 0; y < plotH; y++) { rgb = jetRGB(1 - y / plotH); ctx.fillStyle = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')'; ctx.fillRect(cx, T + y, cw, 1.2); }
+    ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = '8px Arial';
+    var dbT = [20, 10, 0, -10, -20];
+    for (i = 0; i < dbT.length; i++) ctx.fillText(String(dbT[i]), cx + cw + 3, T + plotH * (1 - (dbT[i] - DB2_MIN) / (DB2_MAX - DB2_MIN)) + 3);
+    ctx.save(); ctx.translate(W - 5, T + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(fr ? 'Puissance (dB)' : 'Power (dB)', 0, 0); ctx.restore();
+    ctx.font = 'bold 9px Arial';
+    for (i = 0; i < C.ann.length; i++) {
+      var an = C.ann[i], txt = fr ? an.fr : an.en, px = X(an.t), py = Y(an.f), bw = ctx.measureText(txt).width + 8;
+      var bx = Math.max(L + 2, Math.min(L + plotW - bw - 2, px + an.dx)), by = Math.max(T + 2, py + an.dy);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx + bw / 2, by + 13); ctx.lineTo(px, py); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(bx, by, bw, 13);
+      ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 4, by + 10);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 2.2, 0, 6.3); ctx.fill();
+    }
+    if (C.trace) {
+      var T2 = H1 + 8, h2 = H2 - 8 - 30, nS = 120, dots = [], j;
+      function Y2(db) { return T2 + h2 - Math.max(0, Math.min(30, db)) / 30 * h2; }
+      var dS = [], aS = [];
+      for (j = 0; j < nS; j++) {
+        t = C.t0 + (j + 0.5) / nS * dt;
+        dS.push(15 + (kfAt(C.kf, t, 'd') - 12) * 1.1); aS.push(10 + kfAt(C.kf, t, 'a') * 0.5);
+      }
+      ctx.strokeStyle = '#444'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(L, T2); ctx.lineTo(L, T2 + h2); ctx.lineTo(L + plotW, T2 + h2); ctx.stroke();
+      ctx.fillStyle = '#222'; ctx.font = '9px Arial'; ctx.textAlign = 'right';
+      for (k = 0; k <= 30; k += 10) { ctx.beginPath(); ctx.moveTo(L - 3, Y2(k)); ctx.lineTo(L, Y2(k)); ctx.stroke(); ctx.fillText(String(k), L - 5, Y2(k) + 3); }
+      ctx.textAlign = 'center';
+      for (k = 0; k < C.ticks.length; k++) { ctx.beginPath(); ctx.moveTo(X(C.ticks[k]), T2 + h2); ctx.lineTo(X(C.ticks[k]), T2 + h2 + 3); ctx.stroke(); ctx.fillText(String(C.ticks[k]), X(C.ticks[k]), T2 + h2 + 12); }
+      ctx.fillStyle = '#444'; ctx.fillText(fr ? 'Temps (minutes)' : 'Time (minutes)', L + plotW / 2, T2 + h2 + 24);
+      ctx.save(); ctx.translate(8, T2 + h2 / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(fr ? 'Puissance (dB)' : 'Power (dB)', 0, 0); ctx.restore();
+      var series = [{ s:dS, c:'#1f4fd8', n:'Delta' }, { s:aS, c:'#d62828', n:'Alpha' }], sv, ns;
+      for (k = 0; k < 2; k++) {
+        sv = series[k].s; ns = [];
+        for (j = 0; j < nS; j++) ns.push(sv[j] + gauss() * 1.7);
+        ctx.fillStyle = series[k].c; ctx.globalAlpha = 0.55;
+        for (j = 0; j < nS; j++) { ctx.beginPath(); ctx.arc(L + (j + 0.5) / nS * plotW, Y2(ns[j]), 1, 0, 6.3); ctx.fill(); }
+        ctx.globalAlpha = 1; ctx.strokeStyle = series[k].c; ctx.lineWidth = 1.8; ctx.beginPath();
+        for (j = 0; j < nS; j++) {
+          var m = 0, cnt = 0, q; for (q = -4; q <= 4; q++) { if (j + q >= 0 && j + q < nS) { m += ns[j + q]; cnt++; } }
+          if (j === 0) ctx.moveTo(L + (j + 0.5) / nS * plotW, Y2(m / cnt)); else ctx.lineTo(L + (j + 0.5) / nS * plotW, Y2(m / cnt));
+        }
+        ctx.stroke();
+        ctx.fillStyle = series[k].c; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'left'; ctx.fillText(series[k].n, L + plotW + 8, T2 + 10 + k * 12);
+      }
+    }
+    return cv.toDataURL('image/jpeg', 0.92);
+  }
+
+  var SPECTRA = [
+    { c:'#e8590c', l:'1.2 MAC', lx:2.9, ly:14, p:[[0,-14],[0.6,10],[1.3,18],[2.5,12],[4,8.5],[6.5,7.3],[8,9],[9,10.7],[10.5,7],[12,2],[15,-3],[18,-6],[20,-7.5],[22,-9],[25,-13]] },
+    { c:'#40c057', l:'0.45 MAC', lx:2.6, ly:4.5, p:[[0,-14],[0.6,0],[1.3,4.3],[3,1],[5,-1.5],[8,-1],[10,0.5],[12,4.3],[14,2],[16,-1],[18,-4],[20,-7],[22,-9],[25,-12]] },
+    { c:'#22b8cf', l:'0.23 MAC', lx:13.5, ly:-0.8, p:[[0,-14],[0.6,-1],[1.3,0.5],[3,-4],[5,-8],[8,-7.5],[10,-5],[13,-3],[15,-3.5],[17,-5],[20,-7.5],[23,-10],[25,-12.5]] },
+    { c:'#1c7ed6', l:'0.15 MAC', lx:10.5, ly:-12.8, p:[[0,-14],[0.6,-2],[1.1,0],[3,-5],[5,-8.5],[8,-8.5],[9.5,-10],[12,-8],[15,-8.5],[17,-8],[20,-7.3],[22,-9],[25,-13.5]] }
+  ];
+  function pAt(p, x) {
+    var i, u;
+    for (i = 0; i < p.length - 1; i++) { if (x >= p[i][0] && x <= p[i + 1][0]) { u = (x - p[i][0]) / (p[i + 1][0] - p[i][0]); u = (1 - Math.cos(u * Math.PI)) / 2; return p[i][1] + (p[i + 1][1] - p[i][1]) * u; } }
+    return p[p.length - 1][1];
+  }
+  function drawSpectra(lang) {
+    var fr = lang === 'fr', W = 340, H = 200, L = 36, R = 10, T = 8, B = 28, S = 2, plotW = W - L - R, plotH = H - T - B;
+    var cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+    var ctx = cv.getContext('2d'); ctx.scale(S, S); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    function X(x) { return L + x / 25 * plotW; }
+    function Y(y) { return T + plotH - (y + 20) / 40 * plotH; }
+    var k, x, i;
+    ctx.strokeStyle = '#444'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + plotH); ctx.lineTo(L + plotW, T + plotH); ctx.stroke();
+    ctx.fillStyle = '#222'; ctx.font = '9px Arial'; ctx.textAlign = 'right';
+    for (k = -20; k <= 20; k += 10) { ctx.beginPath(); ctx.moveTo(L - 3, Y(k)); ctx.lineTo(L, Y(k)); ctx.stroke(); ctx.fillText(String(k), L - 5, Y(k) + 3); }
+    ctx.textAlign = 'center';
+    for (k = 0; k <= 25; k += 5) { ctx.beginPath(); ctx.moveTo(X(k), T + plotH); ctx.lineTo(X(k), T + plotH + 3); ctx.stroke(); ctx.fillText(String(k), X(k), T + plotH + 12); }
+    ctx.fillStyle = '#444'; ctx.fillText(fr ? 'Fréquence (Hz)' : 'Frequency (Hz)', L + plotW / 2, H - 4);
+    ctx.save(); ctx.translate(9, T + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(fr ? 'Puissance (dB)' : 'Power (dB)', 0, 0); ctx.restore();
+    for (i = SPECTRA.length - 1; i >= 0; i--) {
+      ctx.strokeStyle = SPECTRA[i].c; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (x = 0; x <= 25; x += 0.1) { if (x === 0) ctx.moveTo(X(x), Y(pAt(SPECTRA[i].p, x))); else ctx.lineTo(X(x), Y(pAt(SPECTRA[i].p, x))); }
+      ctx.stroke();
+      ctx.fillStyle = SPECTRA[i].c; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'left'; ctx.fillText(SPECTRA[i].l, X(SPECTRA[i].lx), Y(SPECTRA[i].ly));
+    }
+    return cv.toDataURL('image/jpeg', 0.92);
+  }
+
+  var caseCache = {};
+  function caseImg(key, lang) {
+    var ck = key + '|' + lang;
+    if (!caseCache[ck]) caseCache[ck] = key === 'spectra' ? drawSpectra(lang) : drawCase(key, lang);
+    return caseCache[ck];
+  }
+
+  var CT = {
+   light: {
+    title:{en:'Lightening — emergence from anesthesia',fr:"Allègement — réveil de l'anesthésie"},
+    sum:{en:'As the hypnotic drug washes out (volatile agent or propofol), EEG amplitude falls, frequencies rise, and the delta + alpha pattern disappears.',fr:"Quand l'hypnotique s'élimine (agent volatil ou propofol), l'amplitude de l'EEG diminue, les fréquences augmentent et le motif delta + alpha disparaît."},
+    cap:{en:'Simulated DSA — modelled on a real emergence example with a volatile agent (black lines = MAC measurement times). The same sequence is seen with propofol as its concentration falls.',fr:"DSA simulé — d'après un exemple réel de réveil avec un agent volatil (lignes noires = moments de mesure de la MAC). La même séquence s'observe avec le propofol lorsque sa concentration baisse."},
+    cap2:{en:'Simulated power spectra at four MAC levels (volatile example, same time points)',fr:'Spectres de puissance simulés à quatre niveaux de MAC (exemple volatil, mêmes instants)'},
+    see:[
+     {en:'Deep state: strong delta (0.5–4 Hz) plus a clear alpha band around 9–10 Hz (here ≈1.2 MAC of a volatile agent).',fr:'État profond : delta intense (0,5–4 Hz) et bande alpha nette vers 9–10 Hz (ici ≈1,2 MAC d’un agent volatil).'},
+     {en:'Lightening: the alpha band drifts to higher frequency and loses power; delta weakens.',fr:'Allègement : la bande alpha monte en fréquence et perd en puissance ; le delta s’affaiblit.'},
+     {en:'Abrupt change (here ≈124.5 min): the alpha oscillation drops out and overall power falls — the screen turns blue.',fr:'Changement brusque (ici ≈124,5 min) : l’oscillation alpha disparaît et la puissance globale chute — l’écran vire au bleu.'},
+     {en:'Spectra: at 1.2 MAC a large delta peak and an alpha peak (~9 Hz); at 0.45 MAC delta shrinks and alpha shifts to ~12 Hz; at ≤0.23 MAC the spectrum is flat.',fr:'Spectres : à 1,2 MAC un grand pic delta et un pic alpha (~9 Hz) ; à 0,45 MAC le delta diminue et l’alpha passe à ~12 Hz ; à ≤0,23 MAC le spectre est plat.'}],
+    why:{en:'A falling hypnotic concentration (volatile or propofol) reduces GABA-A–mediated inhibition, so thalamocortical alpha synchrony and slow-wave dominance dissolve: amplitudes shrink and frequencies increase.',fr:"Une baisse de concentration de l'hypnotique (volatil ou propofol) réduit l'inhibition GABA-A : la synchronisation alpha thalamocorticale et la dominance des ondes lentes se dissolvent, les amplitudes diminuent et les fréquences augmentent."},
+    act:{en:'Loss of alpha and delta means the patient is approaching responsiveness. If emergence is not intended, check drug delivery (vaporizer, circuit and end-tidal concentration for volatiles; pump, line and target/infusion rate for propofol). If it is intended, this pattern is consistent with waking. Always combine with clinical signs.',fr:"La perte d'alpha et de delta indique que le patient approche de la réactivité. Si le réveil n'est pas voulu, vérifier l'administration (vaporisateur, circuit et concentration télé-expiratoire pour les volatils ; pousse-seringue, ligne et cible/débit pour le propofol). S'il est voulu, ce motif est compatible avec le réveil. Toujours corréler à la clinique."}},
+   deep: {
+    title:{en:'Deepening — increasing anesthetic depth',fr:"Approfondissement — augmentation de la profondeur d'anesthésie"},
+    sum:{en:'As the anesthetic effect increases (volatile agent or propofol), alpha re-emerges, grows stronger and slows down, while delta power rises.',fr:"Quand l'effet anesthésique augmente (agent volatil ou propofol), l'alpha réapparaît, se renforce et ralentit, tandis que la puissance delta augmente."},
+    cap:{en:'Simulated DSA — modelled on a real example of re-deepening after a light phase. The same trend is seen when propofol concentration is increased.',fr:"DSA simulé — d'après un exemple réel de ré-approfondissement après une phase légère. La même tendance s'observe lorsque la concentration de propofol augmente."},
+    see:[
+     {en:'Light phase: weak, diffuse alpha around 10–12 Hz and little delta — close to emergence, with a low anesthetic effect.',fr:'Phase légère : alpha faible et diffus vers 10–12 Hz, peu de delta — proche du réveil, avec un faible effet anesthésique.'},
+     {en:'Narrow vertical bright bands are brief transients (handling, events) — not EEG activity; ignore them when reading the trend.',fr:'Les fines bandes verticales claires sont des transitoires brefs (manipulations, événements) — pas de l’activité EEG ; à ignorer pour lire la tendance.'},
+     {en:'Deepening: the alpha peak frequency falls toward ~9 Hz while its power rises; delta power rises too (trace below).',fr:'Approfondissement : la fréquence du pic alpha descend vers ~9 Hz pendant que sa puissance augmente ; la puissance delta augmente aussi (tracé ci-dessous).'}],
+    why:{en:'A higher effect-site concentration of the hypnotic (volatile or propofol) strengthens GABA-A inhibition: rhythms become slower and larger — the mirror image of emergence.',fr:"Une concentration effet-site plus élevée de l'hypnotique (volatil ou propofol) renforce l'inhibition GABA-A : les rythmes deviennent plus lents et plus amples — l'image miroir du réveil."},
+    act:{en:'Aim for the stable delta + alpha pattern ("adequate" in the decision tree). Delta only, theta, or burst suppression means you have gone deeper than needed. Re-read the EEG after each change and confirm the new state with the decision tree.',fr:"Viser le motif stable delta + alpha (« adéquat » dans l'arbre décisionnel). Delta seul, thêta ou burst suppression signifie une anesthésie plus profonde que nécessaire. Relire l'EEG après chaque modification et confirmer le nouvel état avec l'arbre décisionnel."}},
+   nox: {
+    title:{en:'Noxious stimulation — alpha dropout and delta arousal',fr:'Stimulation nociceptive — perte alpha et éveil delta'},
+    sum:{en:'With an unchanged hypnotic dose or concentration (volatile or propofol), surgical stimulation abolishes the ~9 Hz alpha band while delta power increases.',fr:"À dose ou concentration d'hypnotique inchangée (volatil ou propofol), la stimulation chirurgicale abolit la bande alpha (~9 Hz) alors que la puissance delta augmente."},
+    cap:{en:'Simulated DSA — modelled on a real example (black double lines = event markers)',fr:"DSA simulé — d'après un exemple réel (doubles lignes noires = repères de l'événement)"},
+    see:[
+     {en:'Before: stable delta plus an alpha band at ~9 Hz.',fr:'Avant : delta stable et bande alpha à ~9 Hz.'},
+     {en:'During/after the markers: the alpha band vanishes ("alpha dropout") and delta becomes brighter and extends higher (0.5–4 Hz) — "delta arousal".',fr:'Pendant/après les repères : la bande alpha disparaît (« alpha dropout ») et le delta devient plus intense et monte plus haut (0,5–4 Hz) — « éveil delta ».'},
+     {en:'Power traces: delta rises (≈15 → 22 dB) while alpha falls (≈17 → 10 dB), then both recover within a few minutes.',fr:'Tracés de puissance : le delta monte (≈15 → 22 dB) pendant que l’alpha chute (≈17 → 10 dB), puis les deux reviennent en quelques minutes.'}],
+    why:{en:'Noxious input disrupts thalamocortical alpha synchrony while cortical slow activity increases — a paradoxical arousal pattern that can occur even when the hypnotic dose or concentration has not changed.',fr:"L'entrée nociceptive perturbe la synchronisation alpha thalamocorticale alors que l'activité lente corticale augmente — un éveil paradoxal pouvant survenir même sans changement de dose ou de concentration de l'hypnotique."},
+    act:{en:'This points to inadequate antinociception rather than a hypnotic that is too light. Consider analgesia according to clinical judgment and local protocol instead of simply increasing the hypnotic, and reassess after the stimulus. A single reading of "delta + alpha" in the decision tree would miss this — watch the trend.',fr:"Cela évoque une antinociception insuffisante plutôt qu'un hypnotique trop léger. Envisager une analgésie selon le jugement clinique et le protocole local plutôt que d'augmenter simplement l'hypnotique, puis réévaluer après le stimulus. Une lecture ponctuelle « delta + alpha » dans l'arbre décisionnel passerait à côté — surveiller la tendance."}}
+  };
+
+  function renderTabs() {
+    var ids = ['tree','light','deep','nox','life','inf'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $('tab-' + ids[i]), on = st.tab === ids[i];
+      el.textContent = TABS[ids[i]][st.lang];
+      el.style.background = on ? TABCOL[ids[i]] : 'white'; el.style.borderColor = on ? TABCOL[ids[i]] : '#ddd'; el.style.color = on ? 'white' : '#444';
+    }
+  }
+  function setTab(tab) {
+    st.tab = tab;
+    $('age-card').style.display = tab === 'tree' ? 'block' : 'none';
+    $('timeline-card').style.display = tab === 'tree' ? 'block' : 'none';
+    renderTabs(); renderMain();
+  }
+  function renderCase() {
+    if (st.tab === 'life') { renderLife(); return; }
+    if (st.tab === 'inf') { renderInf(); return; }
+    var id = st.tab, C = CASES[id], X = CT[id], lg = st.lang, h = '';
+    var cap = 'font-size:11px;color:#666;margin:6px 0 14px;line-height:1.5;';
+    var sec = 'font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;';
+    var im = 'width:100%;max-width:340px;border-radius:10px;display:block;box-shadow:0 1px 4px rgba(0,0,0,0.18);';
+    h += '<div style="margin-bottom:12px;"><span style="background:' + C.col + ';color:white;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:bold;display:inline-block;line-height:1.4;">' + X.title[lg] + '<\/span><\/div>';
+    h += '<div style="background:#f0f4ff;border-left:4px solid ' + C.col + ';border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.6;color:#222;margin-bottom:14px;">' + X.sum[lg] + '<\/div>';
+    h += '<img src="' + caseImg(id, lg) + '" alt="DSA" style="' + im + '"><div style="' + cap + '">' + X.cap[lg] + '<\/div>';
+    if (id === 'light') h += '<img src="' + caseImg('spectra', lg) + '" alt="Spectra" style="' + im + '"><div style="' + cap + '">' + X.cap2[lg] + '<\/div>';
+    if (C.trace) h += '<div style="' + cap + 'margin-top:-8px;">' + (lg === 'fr' ? 'Panneau du bas : puissance delta (bleu) et alpha (rouge) au cours du temps.' : 'Lower panel: delta (blue) and alpha (red) power over time.') + '<\/div>';
+    h += '<div style="' + sec + '">' + (lg === 'fr' ? 'Ce que l’on voit' : 'What you see') + '<\/div><div style="font-size:13px;line-height:1.7;color:#222;">';
+    for (var i = 0; i < X.see.length; i++) h += '<div style="display:flex;gap:8px;margin:4px 0;"><span style="color:' + C.col + ';font-weight:bold;">•<\/span><span>' + X.see[i][lg] + '<\/span><\/div>';
+    h += '<\/div><div style="' + sec + '">' + (lg === 'fr' ? 'Pourquoi' : 'Why') + '<\/div><div style="font-size:13px;line-height:1.7;color:#222;">' + X.why[lg] + '<\/div>';
+    h += '<div style="' + sec + '">' + (lg === 'fr' ? 'À considérer' : 'What to consider') + '<\/div><div style="font-size:13px;line-height:1.7;color:#222;background:#fff3cd;border-left:4px solid #ffc107;border-radius:8px;padding:10px 12px;">' + X.act[lg] + '<\/div>';
+    h += '<div style="font-size:11px;color:#888;margin-top:14px;line-height:1.5;">' + (lg === 'fr' ? 'Outil pédagogique : spectrogrammes simulés, ne remplace pas le jugement clinique ni les protocoles locaux.' : 'Educational tool: simulated spectrograms; does not replace clinical judgment or local protocols.') + '<\/div>';
+    $('eeg-main').innerHTML = h;
+  }
+
+  var LIFE = [
+    { t:{en:'3 years',fr:'3 ans'}, n:{en:'very high power; broad alpha–beta band reaching ~20 Hz',fr:'puissance très élevée ; large bande alpha–bêta jusqu’à ~20 Hz'}, base:[-2,20,12], d:12, dh:4, ab:[9,17,1.5,4,11] },
+    { t:{en:'14 years',fr:'14 ans'}, n:{en:'still very high; strongest alpha–beta (≈10–16 Hz)',fr:'encore très élevée ; alpha–bêta le plus marqué (≈10–16 Hz)'}, base:[-6,21,11], d:12, dh:4, ab:[9,17,1.5,4,13] },
+    { t:{en:'30 years',fr:'30 ans'}, n:{en:'lower power; focused alpha–beta band, blue above ~25 Hz',fr:'puissance plus basse ; bande alpha–bêta ciblée, bleu au-dessus de ~25 Hz'}, base:[-14,24,10], d:13, dh:3.5, ab:[10,16,1.5,3,17] },
+    { t:{en:'57 years — "young brain"',fr:'57 ans — « cerveau jeune »'}, n:{en:'alpha and power still preserved',fr:'alpha et puissance encore préservés'}, base:[-14,22,12], d:12, dh:3.5, ab:[8,12,2,3,10] },
+    { t:{en:'56 years — "old brain"',fr:'56 ans — « cerveau âgé »'}, n:{en:'weak alpha; power concentrated in delta',fr:'alpha faible ; puissance concentrée dans le delta'}, base:[-18,24,8], d:7, dh:3, ab:null },
+    { t:{en:'81 years',fr:'81 ans'}, n:{en:'very low power; mostly delta, dark blue above ~15 Hz',fr:'puissance très basse ; surtout du delta, bleu foncé au-dessus de ~15 Hz'}, base:[-20,22,6], d:9, dh:3, ab:null }
+  ];
+  function drawLife(i, lang) {
+    var Q = LIFE[i], fr = lang === 'fr', rand = mulberry32(hashStr('life|' + i));
+    function gauss() { var u = 1 - rand(), v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    var W = 170, H = 150, L = 22, R = 4, T = 4, B = 16, S = 2, pw = W - L - R, ph = H - T - B, maxF = 35, nC = 120, nR = 90;
+    var cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+    var ctx = cv.getContext('2d'); ctx.scale(S, S); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    var off = document.createElement('canvas'); off.width = nC; off.height = nR;
+    var octx = off.getContext('2d'), img = octx.createImageData(nC, nR), c, r, f, v, rgb, idx, aw = Math.floor(nC * 0.08);
+    for (c = 0; c < nC; c++) {
+      var co = gauss() * 0.7;
+      for (r = 0; r < nR; r++) {
+        f = maxF * (1 - (r + 0.5) / nR);
+        if (c < aw) v = Q.base[0] + 6 + Q.base[1] * Math.exp(-f / (Q.base[2] * 2.2));
+        else {
+          v = Q.base[0] + Q.base[1] * Math.exp(-f / Q.base[2]) + Q.d * bandShape(f, { lo:0, hi:Q.dh, sL:1, sR:1.3 });
+          if (Q.ab) v += Q.ab[4] * bandShape(f, { lo:Q.ab[0], hi:Q.ab[1], sL:Q.ab[2], sR:Q.ab[3] });
+        }
+        v += co + gauss() * 1.1;
+        rgb = jetRGB((v - DB2_MIN) / (DB2_MAX - DB2_MIN)); idx = (r * nC + c) * 4;
+        img.data[idx] = rgb[0]; img.data[idx + 1] = rgb[1]; img.data[idx + 2] = rgb[2]; img.data[idx + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, L, T, pw, ph);
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(L + pw * 0.08, T); ctx.lineTo(L + pw * 0.08, T + ph); ctx.stroke();
+    ctx.strokeStyle = '#444'; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + ph); ctx.lineTo(L + pw, T + ph); ctx.stroke();
+    ctx.fillStyle = '#222'; ctx.font = '8px Arial'; ctx.textAlign = 'right';
+    var k, y; for (k = 0; k <= 30; k += 10) { y = T + ph - k / maxF * ph; ctx.beginPath(); ctx.moveTo(L - 2, y); ctx.lineTo(L, y); ctx.stroke(); ctx.fillText(String(k), L - 3, y + 3); }
+    ctx.textAlign = 'center'; ctx.fillStyle = '#444'; ctx.fillText((fr ? 'Temps' : 'Time') + ' →  (Hz ↑)', L + pw / 2, H - 4);
+    return cv.toDataURL('image/jpeg', 0.92);
+  }
+  function drawLegend(lang) {
+    var fr = lang === 'fr', W = 340, H = 28, S = 2, cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+    var ctx = cv.getContext('2d'); ctx.scale(S, S); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    for (var x = 0; x < 260; x++) { var rgb = jetRGB(x / 260); ctx.fillStyle = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')'; ctx.fillRect(40 + x, 4, 1.2, 10); }
+    ctx.fillStyle = '#222'; ctx.font = '9px Arial'; ctx.textAlign = 'right'; ctx.fillText(fr ? 'faible' : 'low', 36, 13);
+    ctx.textAlign = 'left'; ctx.fillText(fr ? 'élevée' : 'high', 304, 13);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#444'; ctx.fillText(fr ? 'Puissance relative (échelle commune)' : 'Relative power (common scale)', 170, 26);
+    return cv.toDataURL('image/jpeg', 0.92);
+  }
+  var INF = [
+    [-17,14,3,17,2,8,4.5,0,0,0,0], [-18,14,3,17,2,6,4,0,0,0,0], [-17,15,4,18,2.5,8,5.5,0,0,0,0],
+    [-12,22,14,12,3,0,0,4,5,11,3], [-9,20,14,12,3,0,0,5,6,12,4], [-7,19,15,12,3,0,0,5,6,13,4]
+  ];
+  var IMIN = -20, IMAX = 15;
+  function drawInfant(i, small, lang) {
+    var P = INF[i], fr = lang === 'fr', rand = mulberry32(hashStr('inf|' + i));
+    function gauss() { var u = 1 - rand(), v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    var W = small ? 108 : 340, H = small ? 84 : 190, L = small ? 20 : 34, R = small ? 4 : 52, T = 6, B = small ? 14 : 26, S = 2;
+    var pw = W - L - R, ph = H - T - B, nC = 150, nR = 100;
+    var cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+    var ctx = cv.getContext('2d'); ctx.scale(S, S); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    var off = document.createElement('canvas'); off.width = nC; off.height = nR;
+    var octx = off.getContext('2d'), img = octx.createImageData(nC, nR), c, r, f, v, rgb, idx, k, y;
+    for (c = 0; c < nC; c++) {
+      var co = gauss() * 0.9;
+      for (r = 0; r < nR; r++) {
+        f = 30 * (1 - (r + 0.5) / nR);
+        v = P[0] + P[1] * Math.exp(-f / P[2]) + P[3] * bandShape(f, { lo:0, hi:P[4], sL:1, sR:0.9 });
+        if (P[5]) v += P[5] * bandShape(f, { lo:2, hi:P[6] - 1, sL:1.5, sR:2.5 });
+        if (P[7]) v += P[7] * bandShape(f, { lo:P[8], hi:P[9], sL:2, sR:P[10] });
+        v += co + gauss() * 1.7;
+        rgb = jetRGB((v - IMIN) / (IMAX - IMIN)); idx = (r * nC + c) * 4;
+        img.data[idx] = rgb[0]; img.data[idx + 1] = rgb[1]; img.data[idx + 2] = rgb[2]; img.data[idx + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, L, T, pw, ph);
+    ctx.strokeStyle = '#444'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + ph); ctx.lineTo(L + pw, T + ph); ctx.stroke();
+    ctx.fillStyle = '#222'; ctx.font = small ? '7px Arial' : '9px Arial'; ctx.textAlign = 'right';
+    var st2 = small ? 15 : 5;
+    for (k = 0; k <= 30; k += st2) { y = T + ph - k / 30 * ph; ctx.beginPath(); ctx.moveTo(L - 2, y); ctx.lineTo(L, y); ctx.stroke(); ctx.fillText(String(k), L - 3, y + 3); }
+    ctx.textAlign = 'center';
+    if (!small) {
+      for (k = 0; k <= 5; k++) { var x = L + k / 5 * pw; ctx.beginPath(); ctx.moveTo(x, T + ph); ctx.lineTo(x, T + ph + 3); ctx.stroke(); ctx.fillText(String(k), x, T + ph + 12); }
+      ctx.fillStyle = '#444'; ctx.fillText(fr ? 'Temps (min)' : 'Time (min)', L + pw / 2, H - 3);
+      ctx.save(); ctx.translate(8, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(fr ? 'Fréquence (Hz)' : 'Frequency (Hz)', 0, 0); ctx.restore();
+      var cx = L + pw + 10;
+      for (y = 0; y < ph; y++) { rgb = jetRGB(1 - y / ph); ctx.fillStyle = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')'; ctx.fillRect(cx, T + y, 10, 1.2); }
+      ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = '8px Arial';
+      var dd = [10, 0, -10, -20]; for (k = 0; k < dd.length; k++) ctx.fillText(String(dd[k]), cx + 13, T + ph * (1 - (dd[k] - IMIN) / (IMAX - IMIN)) + 3);
+      ctx.save(); ctx.translate(W - 5, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(fr ? 'Puissance (dB)' : 'Power (dB)', 0, 0); ctx.restore();
+    } else { ctx.fillStyle = '#444'; ctx.font = 'bold 8px Arial'; ctx.fillText((i + 1) + (fr ? ' mois' : ' mo'), L + pw / 2, H - 3); }
+    return cv.toDataURL('image/jpeg', 0.92);
+  }
+
+  CT.life = {
+    title:{en:'Across the ages — how the EEG changes with age',fr:"Selon l'âge — évolution de l'EEG au fil de la vie"},
+    sum:{en:'Under anesthesia, EEG power is highest in childhood and adolescence, then falls with age; alpha–beta activity fades and delta dominates in older patients.',fr:"Sous anesthésie, la puissance EEG est maximale pendant l'enfance et l'adolescence, puis diminue avec l'âge ; l'activité alpha–bêta s'estompe et le delta domine chez le sujet âgé."},
+    see:[
+     {en:'3 and 14 years: very high power, a broad and intense alpha–beta band, and colour persisting up to 25–30 Hz.',fr:'3 et 14 ans : puissance très élevée, bande alpha–bêta large et intense, et couleur persistante jusqu’à 25–30 Hz.'},
+     {en:'30 years: lower overall power and a more focused alpha–beta band; high frequencies are already blue.',fr:'30 ans : puissance globale plus basse et bande alpha–bêta plus ciblée ; les hautes fréquences sont déjà bleues.'},
+     {en:'57 vs 56 years: similar chronological age but very different patterns — a "young brain" keeps alpha and power, an "old brain" shows weak alpha and mostly delta. Physiological brain age matters more than the birth date.',fr:'57 vs 56 ans : âge chronologique proche mais motifs très différents — un « cerveau jeune » garde alpha et puissance, un « cerveau âgé » montre un alpha faible et surtout du delta. L’âge physiologique du cerveau compte plus que la date de naissance.'},
+     {en:'81 years: very low power, delta only, dark blue above ~15 Hz.',fr:'81 ans : puissance très basse, delta seul, bleu foncé au-dessus de ~15 Hz.'}],
+    why:{en:'Age-related changes in cortical and thalamocortical structure and connectivity reduce the amplitude and the frequency content of the EEG, under anesthesia as in wakefulness.',fr:"Les modifications liées à l'âge de la structure et de la connectivité corticale et thalamocorticale réduisent l'amplitude et le contenu fréquentiel de l'EEG, sous anesthésie comme à l'éveil."},
+    act:{en:'Adapt your expectations to the patient: do not apply absolute power or alpha thresholds. In older patients a weak alpha can be normal — rely on the trend, check the monitor gain, and remember that anesthetic requirements are often lower. In children, power is high, so verify the gain as well. The age selector in the interpreter applies these adjustments to the example spectrograms.',fr:"Adapter les attentes au patient : ne pas appliquer de seuils absolus de puissance ou d'alpha. Chez le sujet âgé, un alpha faible peut être normal — se fier à la tendance, vérifier le gain du moniteur et se rappeler que les besoins en anesthésique sont souvent plus bas. Chez l'enfant, la puissance est élevée : vérifier aussi le gain. Le sélecteur d'âge de l'interpréteur applique ces ajustements aux spectrogrammes d'exemple."}
+  };
+  CT.inf = {
+    title:{en:'Infants 0–6 months — emergence of frontal alpha/beta',fr:"Nourrissons 0–6 mois — apparition de l'alpha/bêta frontal"},
+    sum:{en:'In the first 3 months frontal power is almost entirely delta; from ~4 months faster activity rises progressively and fills in the 5–20 Hz range.',fr:"Pendant les 3 premiers mois la puissance frontale est presque uniquement delta ; dès ~4 mois l'activité plus rapide augmente progressivement et comble la gamme 5–20 Hz."},
+    cap:{en:'Simulated frontal spectrogram, 0–30 Hz over 5 minutes of anesthesia maintenance — modelled on published infant data (tap a month below).',fr:"Spectrogramme frontal simulé, 0–30 Hz sur 5 minutes d'entretien de l'anesthésie — d'après des données publiées chez le nourrisson (touchez un mois ci-dessous)."},
+    see:[
+     {en:'1–3 months: dark blue above ~8 Hz. Only delta (red, 0–2 Hz) and a little slow activity (green, ~3–5 Hz) stand out — no alpha or beta.',fr:'1–3 mois : bleu foncé au-dessus de ~8 Hz. Seuls le delta (rouge, 0–2 Hz) et un peu d’activité lente (vert, ~3–5 Hz) ressortent — ni alpha ni bêta.'},
+     {en:'4 months: a marked broadband rise — orange up to ~10 Hz, yellow-green toward 15–20 Hz.',fr:'4 mois : forte hausse à large bande — orange jusqu’à ~10 Hz, jaune-vert vers 15–20 Hz.'},
+     {en:'5–6 months: power keeps rising and reaches higher frequencies. The alpha range (8–12 Hz) is high but appears as a broad plateau rather than the sharp, narrow peak seen in older children and adults.',fr:'5–6 mois : la puissance continue d’augmenter et atteint des fréquences plus élevées. La gamme alpha (8–12 Hz) est élevée mais forme un plateau large plutôt que le pic étroit et net des enfants plus grands et des adultes.'}],
+    why:{en:'Frontal alpha/beta oscillations depend on thalamocortical and frontal maturation (myelination starts around 3–4 months), so they are absent early and emerge gradually.',fr:"Les oscillations alpha/bêta frontales dépendent de la maturation thalamocorticale et frontale (la myélinisation débute vers 3–4 mois) : elles sont absentes au début et apparaissent progressivement."},
+    act:{en:'Before ~4 months do not expect or require frontal alpha/beta: judge depth on delta/theta, and an absent alpha is not evidence of insufficient anesthesia. From ~4–6 months alpha–beta appears and the delta + alpha logic starts to apply, with wide individual variability. The percentages in the decision tree come from adult data — treat them as orientation only in infants and children.',fr:"Avant ~4 mois, ne pas attendre ni exiger d'alpha/bêta frontal : juger la profondeur sur le delta/thêta ; un alpha absent n'est pas la preuve d'une anesthésie insuffisante. À partir de ~4–6 mois l'alpha–bêta apparaît et la logique delta + alpha commence à s'appliquer, avec une grande variabilité individuelle. Les pourcentages de l'arbre décisionnel proviennent de données adultes — à considérer comme une simple orientation chez le nourrisson et l'enfant."}
+  };
+  function textBlocks(X, col, lg) {
+    var sec = 'font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;';
+    var h = '<div style="' + sec + '">' + (lg === 'fr' ? 'Ce que l’on voit' : 'What you see') + '<\/div><div style="font-size:13px;line-height:1.7;color:#222;">';
+    for (var i = 0; i < X.see.length; i++) h += '<div style="display:flex;gap:8px;margin:4px 0;"><span style="color:' + col + ';font-weight:bold;">•<\/span><span>' + X.see[i][lg] + '<\/span><\/div>';
+    h += '<\/div><div style="' + sec + '">' + (lg === 'fr' ? 'Pourquoi' : 'Why') + '<\/div><div style="font-size:13px;line-height:1.7;color:#222;">' + X.why[lg] + '<\/div>';
+    h += '<div style="' + sec + '">' + (lg === 'fr' ? 'À considérer' : 'What to consider') + '<\/div><div style="font-size:13px;line-height:1.7;color:#222;background:#fff3cd;border-left:4px solid #ffc107;border-radius:8px;padding:10px 12px;">' + X.act[lg] + '<\/div>';
+    return h + '<div style="font-size:11px;color:#888;margin-top:14px;line-height:1.5;">' + (lg === 'fr' ? 'Outil pédagogique : spectrogrammes simulés, ne remplace pas le jugement clinique ni les protocoles locaux.' : 'Educational tool: simulated spectrograms; does not replace clinical judgment or local protocols.') + '<\/div>';
+  }
+  var imgS = 'width:100%;max-width:340px;border-radius:10px;display:block;box-shadow:0 1px 4px rgba(0,0,0,0.18);';
+  function head(X, col) {
+    return '<div style="margin-bottom:12px;"><span style="background:' + col + ';color:white;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:bold;display:inline-block;line-height:1.4;">' + X.title[st.lang] + '<\/span><\/div>' +
+      '<div style="background:#f0f4ff;border-left:4px solid ' + col + ';border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.6;color:#222;margin-bottom:14px;">' + X.sum[st.lang] + '<\/div>';
+  }
+  var lifeCache = {};
+  function renderLife() {
+    var lg = st.lang, X = CT.life, col = TABCOL.life, h = head(X, col), i;
+    h += '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;">';
+    for (i = 0; i < LIFE.length; i++) {
+      var ck = i + '|' + lg; if (!lifeCache[ck]) lifeCache[ck] = drawLife(i, lg);
+      h += '<div style="flex:1 1 calc(50% - 10px);min-width:140px;max-width:170px;"><div style="font-size:12px;font-weight:bold;color:#222;margin-bottom:4px;">' + LIFE[i].t[lg] + '<\/div>' +
+           '<img src="' + lifeCache[ck] + '" alt="" style="width:100%;border-radius:8px;display:block;box-shadow:0 1px 3px rgba(0,0,0,0.18);"><div style="font-size:10.5px;color:#666;margin-top:3px;line-height:1.4;">' + LIFE[i].n[lg] + '<\/div><\/div>';
+    }
+    h += '<\/div>';
+    var lk = 'leg|' + lg; if (!lifeCache[lk]) lifeCache[lk] = drawLegend(lg);
+    h += '<img src="' + lifeCache[lk] + '" alt="" style="' + imgS + 'box-shadow:none;margin:12px 0 0;">';
+    $('eeg-main').innerHTML = h + textBlocks(X, col, lg);
+  }
+  var infCache = {};
+  function renderInf() {
+    var lg = st.lang, X = CT.inf, col = TABCOL.inf, h = head(X, col), i;
+    h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">';
+    for (i = 0; i < 6; i++) {
+      var on = st.inf === i + 1;
+      h += '<button data-a="inf" data-m="' + (i + 1) + '" style="padding:6px 14px;border-radius:20px;border:2px solid ' + (on ? col : '#ddd') + ';background:' + (on ? col : 'white') + ';color:' + (on ? 'white' : '#444') + ';font-size:12px;font-weight:bold;cursor:pointer;">' + (i + 1) + (lg === 'fr' ? ' mois' : ' mo') + '<\/button>';
+    }
+    h += '<\/div>';
+    var bk = 'b' + st.inf + '|' + lg; if (!infCache[bk]) infCache[bk] = drawInfant(st.inf - 1, false, lg);
+    h += '<img src="' + infCache[bk] + '" alt="" style="' + imgS + '"><div style="font-size:11px;color:#666;margin:6px 0 12px;line-height:1.5;">' + X.cap[lg] + '<\/div>';
+    h += '<div style="display:flex;flex-wrap:wrap;gap:6px;">';
+    for (i = 0; i < 6; i++) {
+      var sk = 's' + i + '|' + lg; if (!infCache[sk]) infCache[sk] = drawInfant(i, true, lg);
+      h += '<button data-a="inf" data-m="' + (i + 1) + '" style="padding:0;border:2px solid ' + (st.inf === i + 1 ? col : 'transparent') + ';border-radius:8px;background:none;cursor:pointer;line-height:0;"><img src="' + infCache[sk] + '" alt="" style="width:104px;border-radius:6px;display:block;"><\/button>';
+    }
+    h += '<\/div>' + textBlocks(X, col, lg);
+    h += '<button data-a="goyoung" style="width:100%;margin-top:14px;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:' + col + ';">' + (lg === 'fr' ? 'Régler l’âge < 6 mois dans l’interpréteur' : 'Set age < 6 months in the interpreter') + '<\/button>';
+    $('eeg-main').innerHTML = h;
+  }
+
+  var UI = {
+    sel:{en:'Select Anesthetic Agent',fr:'Sélectionner le médicament anesthésique'},
+    theory:{en:'Waveform Theory',fr:'Théorie des ondes'}, det:{en:'Waveform Details',fr:'Détails des ondes'},
+    menu:{en:'↩ Menu',fr:'↩ Menu'}, yes:{en:'Yes',fr:'Oui'}, no:{en:'No',fr:'Non'},
+    prev:{en:'‹ Previous question',fr:'‹ Question précédente'}, interp:{en:'Interpretation',fr:'Interprétation'},
+    again:{en:'↻ New reading',fr:'↻ Nouvelle lecture'}, fix:{en:'‹ Correct last answer',fr:'‹ Corriger la dernière réponse'},
+    title:{en:'Anesthetic Drug Dosing Decision Tree',fr:'Arbre décisionnel de dosage des médicaments anesthésiques'},
+    sub:{en:'EEG Waveform Interpreter',fr:'Interprète des ondes EEG'},
+    age:{en:'Patient age',fr:'Âge du patient'}, young:{en:'< 6 months',fr:'< 6 mois'},
+    mid:{en:'6 mo – 8 y',fr:'6 mois – 8 ans'}, teen:{en:'8 – 18 y',fr:'8 – 18 ans'}, adult:{en:'18 – 65 y',fr:'18 – 65 ans'}, old:{en:'> 65 y',fr:'> 65 ans'},
+    tl:{en:'Recent interpretations',fr:'Interprétations récentes'}, tlE:{en:'No interpretations yet this session.',fr:'Aucune interprétation pour cette session.'},
+    nc:{en:'↺ New case',fr:'↺ Nouveau cas'}, dis:{en:'Dismiss',fr:'Ignorer'} };
+  var st = { lang:'en', age:null, drug:null, cur:null, hist:[], log:[], bsAck:false, open:{}, tab:'tree', inf:1 };
+  function $(id) { return document.getElementById(id); }
+  function tr(o) { return o[st.lang]; }
+
+  var BTN = 'padding:6px 12px;margin:0 4px 6px 0;border:2px solid #ddd;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:#333;background:#e9ecef;';
+  var LBL = 'font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;';
+
+  function paras(ps) {
+    var h = '';
+    for (var i = 0; i < ps.length; i++) {
+      var s = ps[i][st.lang === 'en' ? 0 : 2], t = ps[i][st.lang === 'en' ? 1 : 3];
+      if (!t) continue;
+      h += '<p style="margin:6px 0;">' + (s ? '<strong>' + s + '<\/strong> ' : '') + t + '<\/p>';
+    }
+    return h;
+  }
+  function renderTheory() {
+    var h = '<div style="font-weight:bold;font-size:14px;color:#0d6efd;margin-bottom:8px;">' + tr(UI.det) + '<\/div>';
+    for (var i = 0; i < SECT.length; i++) {
+      var S = SECT[i];
+      h += '<button data-a="tg" data-i="' + S.id + '" style="' + BTN + '">' + tr(S.l) + '<\/button>';
+      if (!st.open[S.id]) continue;
+      h += '<div style="background:#f0f4ff;border-radius:8px;padding:12px 14px;margin:8px 0;font-size:13px;line-height:1.7;color:#222;border-left:3px solid ' + S.col + ';">';
+      for (var j = 0; j < S.items.length; j++) {
+        var it = S.items[j];
+        if (it.k === 'p') {
+          h += '<p style="margin:6px 0;"><strong>' + tr(it.s) + '<\/strong> ' + tr(it.t) + '<\/p>';
+        } else {
+          h += '<button data-a="tg" data-i="' + it.id + '" style="' + BTN.replace('margin:0 4px 6px 0', 'margin:4px 4px 4px 0') + '">' + tr(it.l) + '<\/button>';
+          if (st.open[it.id]) h += '<div style="background:white;border-radius:6px;padding:10px 12px;margin:8px 0;font-size:13px;line-height:1.7;border:1px solid #dde5ff;">' + paras(it.ps) + '<\/div>';
+        }
+      }
+      h += '<\/div>';
+    }
+    return h;
+  }
+
+  function renderMain() {
+    if (st.tab !== 'tree') { renderCase(); return; }
+    var m = $('eeg-main'), h = '', k;
+    if (!st.drug) {
+      h += '<div style="' + LBL + 'margin-bottom:12px;">' + tr(UI.sel) + '<\/div>';
+      h += '<button data-a="theory" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;margin:0 0 8px;border:2px solid #ddd;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:#333;background:#e9ecef;">' +
+           '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"><\/path><path d="M8 7h8"><\/path><path d="M8 11h8"><\/path><\/svg><span>' + tr(UI.theory) + '<\/span><\/button>';
+      if (st.open.theory) h += '<div style="margin-top:8px;">' + renderTheory() + '<\/div>';
+      h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">';
+      var order = ['prop','vol','ket','dex'];
+      for (var i = 0; i < order.length; i++) {
+        k = order[i];
+        h += '<button data-a="open" data-d="' + k + '" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 calc(50% - 10px);padding:14px 10px;border:none;border-radius:8px;cursor:pointer;font-size:15px;font-weight:bold;color:white;background:' + COL[k] + ';">' + ICON[k] + '<span>' + tr(NAMES[k]) + '<\/span><\/button>';
+      }
+      m.innerHTML = h + '<\/div>';
+      return;
+    }
+    var color = COL[st.drug], tree = TREES[st.drug], node = tree.nodes[st.cur], en = st.lang === 'en';
+    h += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;"><span style="background:' + color + ';color:white;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:bold;">' + tr(NAMES[st.drug]) + '<\/span>' +
+         '<button data-a="exit" style="margin-left:auto;padding:5px 12px;border:none;border-radius:20px;cursor:pointer;font-size:12px;font-weight:bold;color:#333;background:#e9ecef;">' + tr(UI.menu) + '<\/button><\/div>';
+    if (node.text) {
+      var box = { deep:['#fff3cd','#ffc107','#7a4800'], ok:['#d1fae5','#198754','#0a3d20'], light:['#f8d7da','#dc3545','#842029'], neutral:['#e9ecef','#6c757d','#444'] }[node.cls];
+      h += '<div style="' + LBL + '">' + tr(UI.interp) + '<\/div>' +
+           '<div style="background:' + box[0] + ';border-left:4px solid ' + box[1] + ';border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.6;color:' + box[2] + ';margin-bottom:12px;">' + tr(node.text) + '<\/div>' +
+           '<div style="display:flex;gap:10px;"><button data-a="again" style="flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:' + color + ';">' + tr(UI.again) + '<\/button>' +
+           '<button data-a="prev" style="flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:#333;background:#e9ecef;">' + tr(UI.fix) + '<\/button><\/div>';
+    } else {
+      h += '<div style="' + LBL + '">Question ' + (st.hist.length + 1) + '<\/div>' +
+           '<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px;">' + bandIcon(node.bands, tree.maxFreq, node.spindle, st.lang, st.age) +
+           '<div style="font-size:15px;font-weight:bold;color:#1a1a2e;">' + tr(node.q) + '<\/div><\/div>';
+      var hs = 'background:#f8f9fa;border-radius:6px;padding:10px 12px;margin:0 0 12px;font-size:12.5px;line-height:1.6;border:1px solid #e9ecef;color:#444;';
+      if (node.young && st.age === 'young') h += '<div style="' + hs + '">' + tr(HINT_YOUNG) + '<\/div>';
+      if (node.young && st.age === 'old') h += '<div style="' + hs + '">' + tr(HINT_OLD) + '<\/div>';
+      if (node.gain && st.age === 'mid') h += '<div style="' + hs + '">' + tr(HINT_GAIN) + '<\/div>';
+      if (node.gain && st.age === 'teen') h += '<div style="' + hs + '">' + tr(HINT_TEEN) + '<\/div>';
+      h += '<div style="display:flex;gap:10px;"><button data-a="yes" style="flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:' + color + ';">' + tr(UI.yes) + '<\/button>' +
+           '<button data-a="no" style="flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:#333;background:#e9ecef;">' + tr(UI.no) + '<\/button><\/div>';
+      if (st.hist.length) h += '<button data-a="prev" style="width:100%;padding:9px 16px;margin-top:8px;cursor:pointer;font-size:13px;font-weight:bold;color:#333;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;">' + tr(UI.prev) + '<\/button>';
+    }
+    m.innerHTML = h;
+  }
+
+  function renderAge() {
+    var ids = { young:'age-young', mid:'age-mid', teen:'age-teen', adult:'age-adult', old:'age-old' };
+    for (var k in ids) {
+      var el = $(ids[k]), on = st.age === k;
+      el.style.background = on ? '#0d6efd' : 'white'; el.style.borderColor = on ? '#0d6efd' : '#ddd'; el.style.color = on ? 'white' : '#444';
+    }
+    $('age-note').textContent = st.age === 'young' ? tr(HINT_YOUNG) : st.age === 'mid' ? tr(HINT_GAIN) : st.age === 'teen' ? tr(HINT_TEEN) : st.age === 'adult' ? tr(HINT_ADULT) : st.age === 'old' ? tr(HINT_OLD) : '';
+  }
+  function renderBanner() {
+    var b = $('bs-banner'), last = null;
+    for (var i = 0; i < st.log.length; i++) { if (st.log[i].bs) { last = st.log[i]; break; } }
+    if (last && !st.bsAck) {
+      b.style.display = 'flex';
+      var d = SHORT[last.drug][st.lang];
+      $('bs-banner-text').textContent = st.lang === 'en'
+        ? '⚠ Burst suppression detected (' + d + ', ' + last.time + ') — anesthetic-induced coma pattern, associated with hemodynamic instability and delirium/cognitive-decline risk.'
+        : "⚠ Burst suppression détecté (" + d + ', ' + last.time + ") — motif de coma d'origine anesthésique, associé à une instabilité hémodynamique et à un risque de délire/déclin cognitif.";
+    } else { b.style.display = 'none'; }
+  }
+  function renderTimeline() {
+    $('timeline-empty').textContent = st.log.length ? '' : tr(UI.tlE);
+    var h = '';
+    for (var i = 0; i < st.log.length; i++) {
+      var e = st.log[i];
+      h += '<div style="display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;background:#f8f9fa;border:1px solid #e9ecef;font-size:11px;min-width:128px;flex-shrink:0;">' +
+           '<span style="font-weight:bold;color:#666;">' + e.time + '<\/span>' +
+           '<span style="font-weight:bold;color:#1a1a2e;">' + SHORT[e.drug][st.lang] + (e.bs ? ' ⚠' : '') + '<\/span>' +
+           '<span style="color:#666;">' + e.text[st.lang].split('.')[0] + '.<\/span><\/div>';
+    }
+    $('timeline-row').innerHTML = h;
+  }
+  function setLanguage(lang) {
+    st.lang = lang;
+    var a = lang === 'en';
+    $('eeg-title').textContent = tr(UI.title); $('eeg-subtitle').textContent = tr(UI.sub);
+    $('eeg-lang-en').style.background = a ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)';
+    $('eeg-lang-en').style.color = a ? '#0d6efd' : 'white';
+    $('eeg-lang-fr').style.background = a ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.9)';
+    $('eeg-lang-fr').style.color = a ? 'white' : '#0d6efd';
+
+    $('age-label').textContent = tr(UI.age);
+    var ageMap = { young:'age-young', mid:'age-mid', teen:'age-teen', adult:'age-adult', old:'age-old' };
+    for (var ak in ageMap) $(ageMap[ak]).textContent = tr(UI[ak]);
+    $('timeline-label').textContent = tr(UI.tl);
+    $('timeline-reset').textContent = tr(UI.nc);
+    $('bs-dismiss').textContent = tr(UI.dis);
+
+    renderTabs();
+    renderAge();
+    renderBanner();
+    renderTimeline();
+    renderMain();
+  }
+
+  ['tree','light','deep','nox','life','inf'].forEach(function(t){
+    var b = $('tab-' + t);
+    if (b) b.addEventListener('click', function(){ setTab(t); });
+  });
+
+  ['young','mid','teen','adult','old'].forEach(function(a){
+    var b = $('age-' + a);
+    if (b) b.addEventListener('click', function(){
+      st.age = (st.age === a) ? null : a;
+      renderAge();
+      if (st.tab === 'tree') renderMain();
+    });
+  });
+
+  $('eeg-lang-en').addEventListener('click', function(){ setLanguage('en'); });
+  $('eeg-lang-fr').addEventListener('click', function(){ setLanguage('fr'); });
+
+  $('timeline-reset').addEventListener('click', function(){
+    st.log = []; st.drug = null; st.cur = null; st.hist = []; st.bsAck = false;
+    renderMain(); renderTimeline(); renderBanner();
+  });
+
+  $('bs-dismiss').addEventListener('click', function(){
+    st.bsAck = true; renderBanner();
+  });
+
+  $('eeg-main').addEventListener('click', function(ev){
+    var t = ev.target;
+    while (t && t !== this && !(t.dataset && t.dataset.a)) t = t.parentNode;
+    if (!t || t === this || !t.dataset || !t.dataset.a) return;
+    var act = t.dataset.a;
+
+    if (act === 'theory') { st.open.theory = !st.open.theory; renderMain(); return; }
+    if (act === 'tg') {
+      var id = t.dataset.i;
+      st.open[id] = !st.open[id];
+      renderMain(); return;
+    }
+    if (act === 'open') {
+      st.drug = t.dataset.d;
+      st.cur = 'n1';
+      st.hist = [];
+      renderMain(); return;
+    }
+    if (act === 'exit') {
+      st.drug = null; st.cur = null; st.hist = [];
+      renderMain(); return;
+    }
+    if (act === 'yes' || act === 'no') {
+      var curNode = TREES[st.drug].nodes[st.cur];
+      st.hist.push({ cur: st.cur, ans: act });
+      st.cur = curNode[act];
+      var nextNode = TREES[st.drug].nodes[st.cur];
+      if (nextNode && nextNode.text) {
+        var now = new Date();
+        var tm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+        st.log.unshift({ drug: st.drug, bs: !!nextNode.bs, time: tm, text: nextNode.text });
+        if (nextNode.bs) st.bsAck = false;
+        renderTimeline(); renderBanner();
+      }
+      renderMain(); return;
+    }
+    if (act === 'prev') {
+      var last = st.hist.pop();
+      if (last) {
+        var wentTo = TREES[st.drug].nodes[last.cur][last.ans];
+        var target = TREES[st.drug].nodes[wentTo];
+        if (target && target.text && st.log.length && st.log[0].text === target.text) {
+          st.log.shift();
+          renderTimeline(); renderBanner();
+        }
+        st.cur = last.cur;
+        renderMain();
+      }
+      return;
+    }
+    if (act === 'again') { st.cur = 'n1'; st.hist = []; renderMain(); return; }
+    if (act === 'goyoung') { st.age = 'young'; setTab('tree'); renderAge(); return; }
+    if (act === 'inf') {
+      var m = parseInt(t.dataset.m, 10);
+      if (m) { st.inf = m; renderMain(); }
+      return;
+    }
+  });
+
+  setLanguage('en');
+  setTab('tree');
+
+}); /* end DOMContentLoaded */
+})(); /* end IIFE */
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
