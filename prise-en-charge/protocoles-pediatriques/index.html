@@ -1,1 +1,1578 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protocoles pédiatriques — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Protocoles Pédiatriques HUG — Anesthésie</title>
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px */
+#pp-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs must be ≥ 16px → prevents iOS auto-zoom on focus
+   (overrides inline 14px on the search field) */
+@media (max-width: 640px) {
+  #pp-app input[type="search"],
+  #pp-app input[type="text"],
+  #pp-app input[type="number"],
+  #pp-app select,
+  #pp-app textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones: shrink chrome, allow proc header tags to fit */
+@media (max-width: 380px) {
+  #pp-app > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) { font-size: 18px !important; }
+  #pp-app > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) { font-size: 11px !important; }
+
+  /* Section labels tighter */
+  #pp-app > div[style*="text-transform:uppercase"] { padding: 12px 16px 4px !important; }
+
+  /* Proc row tags: slightly tighter to avoid squeezing the name */
+  #pp-app #pp-sl-orl [style*="font-size:10px"],
+  #pp-app #pp-sl-ortho [style*="font-size:10px"],
+  #pp-app #pp-sl-uro [style*="font-size:10px"],
+  #pp-app #pp-sl-chir [style*="font-size:10px"],
+  #pp-app #pp-sl-dent [style*="font-size:10px"] {
+    padding: 2px 6px !important;
+    font-size: 9.5px !important;
+  }
+
+  /* Body row labels (Préméd./Induction/…) tighten */
+  #pp-app [style*="width:72px"][style*="font-size:9.5px"] { width: 60px !important; font-size: 9px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Protocoles Pédiatriques HUG — style ITG (Material 3) — Jimdo-safe -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+
+<div id="pp-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.45;">
+    <!-- TOP APP BAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">
+            🧒
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Protocoles Pédiatriques
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                HUG · Anesthésie · Guide par spécialité
+            </div>
+        </div>
+    </div>
+    <!-- SEARCH -->
+
+    <div style="padding:12px 16px 6px;">
+        <input id="pp-search" type="search" placeholder="Rechercher une procédure…" autocomplete="off" style=
+        "width:100%;box-sizing:border-box;padding:10px 14px;border:2px solid #CAC4D0;border-radius:12px;font-family:inherit;font-size:14px;color:#1D1B20;background:#FFFFFF;outline:none;" />
+    </div>
+    <!-- SECTION LABEL: ACCUEIL -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:#6750A4;">
+        — Accueil —
+    </div>
+    <!-- SAS CARD -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;border-left:4px solid #6750A4;">
+        <div style="background:linear-gradient(135deg,#EADDFF,#F5F3FF);border-bottom:1px solid #E7E0EB;padding:12px 14px;display:flex;align-items:center;gap:12px;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:rgba(255,255,255,0.7);">
+                🚪
+            </div>
+
+            <div>
+                <div style="font-size:14px;font-weight:700;color:#21005D;line-height:1.3;">
+                    Accueil SAS — Bloc opératoire
+                </div>
+
+                <div style="font-size:11px;color:#6750A4;margin-top:1px;">
+                    Sign-In · Prémédication · Contact parents
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid #E7E0EB;align-items:flex-start;">
+            <div style="font-size:15px;flex-shrink:0;width:22px;text-align:center;">
+                💬
+            </div>
+
+            <div style="font-size:12.5px;color:#1D1B20;line-height:1.55;">
+                <strong>Moment anxiogène</strong> — prendre le temps de répondre aux questions. Être rassurant.
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid #E7E0EB;align-items:flex-start;">
+            <div style="font-size:15px;flex-shrink:0;width:22px;text-align:center;">
+                ✅
+            </div>
+
+            <div style="font-size:12.5px;color:#1D1B20;line-height:1.55;">
+                <strong>Sign-In :</strong> expliquer que vous connaissez le dossier mais que vous faites un <strong>contrôle de sécurité</strong> avant d'entrer au bloc.
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid #E7E0EB;align-items:flex-start;">
+            <div style="font-size:15px;flex-shrink:0;width:22px;text-align:center;">
+                📱
+            </div>
+
+            <div style="font-size:12.5px;color:#1D1B20;line-height:1.55;">
+                <strong>Confirmer le n° de téléphone</strong> avec les parents.
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;padding:10px 14px;align-items:flex-start;">
+            <div style="font-size:15px;flex-shrink:0;width:22px;text-align:center;">
+                💊
+            </div>
+
+            <div style="font-size:12.5px;color:#1D1B20;line-height:1.55;">
+                <strong>Confirmer avec l'infirmier :</strong> prémédication donnée ✓ et <strong>heure exacte</strong> d'administration.
+            </div>
+        </div>
+    </div>
+    <!-- SECTION LABEL: SPÉCIALITÉS -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:#6750A4;">
+        — Spécialités —
+    </div>
+    <!-- ══════════ ORL ══════════ -->
+
+    <div id="pp-sc-orl" style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div id="pp-sb-orl" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;border-left:4px solid #B3261E;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F9DEDC;">
+                👂
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    ORL
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    DTT · Végétations · Amygdalectomie · Tympanoplastie · Strabisme
+                </div>
+            </div>
+            <span id="pp-sa-orl" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="pp-sl-orl" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <!-- DTT -->
+
+            <div id="pp-sb-dtt" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#B3261E;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    DTT — Drains Trans-Tympaniques
+                </div>
+                <span style="background:rgba(21,128,61,0.12);color:#15803D;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">Inh</span> <span style=
+                "background:rgba(103,80,164,0.12);color:#6750A4;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">Court</span> <span id="pp-pa-dtt" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-dtt" style="display:none;padding:10px 14px 14px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:0 8px 8px 0;padding:8px 11px;font-size:11.5px;color:#78350F;line-height:1.55;margin-bottom:8px;">
+                    <strong>⚠️ IVRS fréquente</strong> — vérifier absence d'épisode infectieux aigu. Trouver la meilleure fenêtre opératoire.
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Standard <strong>+ Ventolin / Nasivine</strong> si enrhumé
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Inhalatoire</strong> dans la grande majorité des cas
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Masque facial en <strong>respiration spontanée</strong> vs AI<br />
+                            <span style="color:#79747E;font-size:11px;">Courte durée — pas d'intubation</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <span style="color:#B45309;font-weight:600;">Per-op :</span> Fentanyl (geste très stimulant)<br />
+                            <span style="color:#B45309;font-weight:600;">Post-op :</span> AINS + Paracétamol
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- VÉGÉTATIONS -->
+
+            <div id="pp-sb-vege" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#B3261E;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Végétations / Adénoïdectomies
+                </div>
+                <span style="background:rgba(217,119,6,0.12);color:#B45309;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">IOT</span> <span style=
+                "background:rgba(103,80,164,0.12);color:#6750A4;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">Court</span> <span id="pp-pa-vege" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-vege" style="display:none;padding:10px 14px 14px;border-bottom:1px solid #E7E0EB;">
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Standard + <strong>Ventolin / Nasivine</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Inhalatoire ou IV
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>AGT tube oral préformé</strong> (ballonnet dès taille 4)<br />
+                            <span style="color:#79747E;font-size:11px;">Fixation au milieu, scotch juste sous la lèvre</span><br />
+                            <span style="color:#79747E;font-size:11px;">Distance arcade : <strong>taille (cm)/10 + 5 cm</strong> — éviter tube trop petit : si courbure pas assez loin → <strong>risque
+                            d'extubation accidentelle per-op</strong></span><br />
+                            <span style="color:#79747E;font-size:11px;">Mettre packing en place</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Curare
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <span style="color:#B3261E;font-weight:700;">⚠️ Courte durée → risque curarisation résiduelle</span><br />
+                            <span style="color:#B45309;font-weight:600;">Induction inh :</span> <strong>demi-dose</strong> 0.25–0.3 mg/kg Tracurium ou Rocuronium<br />
+                            <span style="color:#B45309;font-weight:600;">Induction IV :</span> Rocuronium dose standard<br />
+                            Si résiduelle → <strong>Bridion</strong> en fin d'intervention
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <span style="color:#B45309;font-weight:600;">Per-op :</span> Fentanyl<br />
+                            <span style="color:#B45309;font-weight:600;">Post-op :</span> Paracétamol + AINS (avec accord ORL)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            PONV
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Dexaméthasone <strong>0.1 mg/kg</strong> + Zofran <strong>0.1 mg/kg</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Réveil
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Vidange gastrique</strong> avant extubation (même si packing en place)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- AMYGDALECTOMIE -->
+
+            <div id="pp-sb-amyg" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#B3261E;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Tonsillectomie / Amygdalectomie
+                </div>
+                <span style="background:rgba(217,119,6,0.12);color:#B45309;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">IOT</span> <span id="pp-pa-amyg" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-amyg" style="display:none;padding:10px 14px 14px;border-bottom:1px solid #E7E0EB;">
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Clonidine 4 mcg/kg</strong> (max 150 mcg)<br />
+                            Dafalgan 15 mg/kg · Ventolin 2 pushs<br />
+                            <span style="color:#79747E;font-size:11px;">⛔ Pas de Dormicum</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Inhalatoire ou IV (cf. végétations)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Tube oral préformé RAE (cf. végétations)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <span style="color:#B45309;font-weight:600;">Per-op :</span> Fentanyl à l'induction + <strong>Morphine per-op max 0.1 mg/kg total</strong><br />
+                            <span style="color:#B45309;font-weight:600;">Post-op :</span> Paracétamol 15 mg/kg<br />
+                            AINS : au plus tôt 6h post-op, <strong>accord ORL après visite post-op uniquement</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            PONV
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Dexaméthasone + Zofran
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Réveil
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Demander à l'ORL de faire <strong>vidange gastrique</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- TYMPANOPLASTIE -->
+
+            <div id="pp-sb-tymp" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#B3261E;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Tympanoplastie / Implant cochléaire
+                </div>
+                <span style="background:rgba(217,119,6,0.12);color:#B45309;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">IOT</span> <span id="pp-pa-tymp" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-tymp" style="display:none;padding:10px 14px 14px;border-bottom:1px solid #E7E0EB;">
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Standard
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Inhalatoire ou IV
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Tube standard · <strong>Scotcher du côté opposé</strong> au site opératoire
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Neuro
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <span style="color:#B3261E;font-weight:700;">⚠️ Neuromonitoring nerf facial</span><br />
+                            <span style="color:#B45309;font-weight:600;">Inh :</span> toute petite dose curare pour intubation<br />
+                            <span style="color:#B45309;font-weight:600;">IV :</span> Rocuronium → décurariser au <strong>Sugammadex</strong> si besoin
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            PONV
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Dexaméthasone + Zofran ± AIVOC Propofol <span style="color:#B3261E;font-weight:700;">(Narcotrend obligatoire)</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Infiltration AL par ORL + Paracétamol / AINS
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- STRABISME -->
+
+            <div id="pp-sb-strab" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#B3261E;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Cure de Strabisme
+                </div>
+                <span style="background:rgba(37,99,235,0.12);color:#1D4ED8;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">ML</span> <span id="pp-pa-strab" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-strab" style="display:none;padding:10px 14px 14px;">
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Standard
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Inhalatoire vs IV
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Masque laryngé</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            PONV
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Dexaméthasone + Zofran ± TIVA Propofol <span style="color:#B3261E;font-weight:700;">(Narcotrend obligatoire)</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Paracétamol / AINS
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ══════════ ORTHOPÉDIE ══════════ -->
+
+    <div id="pp-sc-ortho" style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div id="pp-sb-ortho" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;border-left:4px solid #1D4ED8;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DBEAFE;">
+                🦴
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Orthopédie
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    Scoliose · Ténotomie Achille (pieds bots)
+                </div>
+            </div>
+            <span id="pp-sa-ortho" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="pp-sl-ortho" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <!-- SCOLIOSE -->
+
+            <div id="pp-sb-scolio" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#1D4ED8;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Scoliose
+                </div>
+                <span style="background:rgba(220,38,38,0.12);color:#B91C1C;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">IV</span> <span style=
+                "background:rgba(217,119,6,0.12);color:#B45309;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">IOT</span> <span style=
+                "background:rgba(13,148,136,0.12);color:#0F766E;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">ALR</span> <span id="pp-pa-scolio" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-scolio" style="display:none;padding:10px 14px 14px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:0 8px 8px 0;padding:8px 11px;font-size:11.5px;color:#78350F;line-height:1.55;margin-bottom:8px;">
+                    <strong>⚠️ Scoliose</strong> — vérifier fonctions pulmonaires et bilan cardio pré-op selon sévérité.
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            EMLA + Paracétamol + <strong>Lexotanil</strong> selon âge<br />
+                            <span style="color:#79747E;font-size:11px;">Pas de Tarabox. Groupage à l'induction après pose artère</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Principalement <strong>IV</strong> (option inh si enfant très angoissé)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>IOT</strong> — comfeel sur visage avant fixation tube · Rallonge annelée<br />
+                            <span style="color:#79747E;font-size:11px;">Compresses 10×10 roulées calées entre molaires (PEM per-op)</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Équipement
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            2 VVP (VVC si capital veineux limité) · Cathéter artériel · SV · <strong>Narcotrend</strong> (pas BIS) · Prone View · ± Cell saver
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Maintien
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <span style="color:#B3261E;font-weight:700;">IV uniquement — Narcotrend obligatoire (pas de BIS)</span><br />
+                            Programmer les PSE <strong>Mindray</strong> en AIVOC :<br />
+                            · Propofol AIVOC<br />
+                            · Sufentanil AIVOC<br />
+                            <span style="color:#79747E;font-size:11px;">⛔ Pas de Kétamine · Pas de Dexmédétomidine — altèrent le signal du neuromonitoring per-op</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Hémodyn.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Dissection → TAM basse (↓ saignement)<br />
+                            Redressement colonne → <strong>TAM ≥ 80–90 mmHg</strong> (ischémies moelle)<br />
+                            <span style="color:#79747E;font-size:11px;">Si besoins répétés de bolus → PSE BabyNA ou Phényléphrine 50 mcg/ml</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Réveil
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <span style="color:#B3261E;font-weight:700;">⚠️ Risque réveil PROLONGÉ</span><br />
+                            Arrêter Sufentanil <strong>1h avant</strong> le réveil · Réduire cibles Propofol sur Narcotrend<br />
+                            Charger Morphine max <strong>0.1 mg/kg total</strong> dans l'heure précédant le réveil
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            AINS + Paracétamol + <strong>Sirdalud systématique</strong> Hydromorphone per os systematique
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#CCFBF1;border:1px solid rgba(13,148,136,0.2);border-radius:8px;padding:9px 11px;">
+                    <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:#0F766E;margin-bottom:5px;">
+                        🔵 ALR — Bloc Érecteur du Rachis (bilatéral, début d'intervention)
+                    </div>
+
+                    <div style="font-size:12px;color:#1D1B20;line-height:1.55;">
+                        <strong>Ropivacaïne 0.2%</strong> — <span style="font-family:'DM Mono',Consolas,monospace;color:#0F766E;font-weight:700;">1 ml/kg total, max 80 ml</span> <span style=
+                        "font-size:10px;color:#79747E;">(= 2 mg/kg total)</span>
+                    </div>
+
+                    <div style="font-size:12px;color:#1D1B20;line-height:1.55;">
+                        <strong>Clonidine</strong> diluée 15 mcg/ml — <span style="font-family:'DM Mono',Consolas,monospace;color:#0F766E;font-weight:700;">2 mcg/kg total, max 150 mcg</span>
+                    </div>
+
+                    <div style="font-size:11px;color:#79747E;margin-top:4px;">
+                        Répartir en 4 seringues LuerLock · Ex. enfant 60 kg → 15 ml Ropi (30 mg) + 2 ml Clonidine (30 mcg) par seringue · Infiltration cicatrice fin intervention (chirurgien) — max 1
+                        mg/kg supplémentaire Ropivacaïne
+                    </div>
+                </div>
+            </div>
+            <!-- TÉNOTOMIE -->
+
+            <div id="pp-sb-teno" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#1D4ED8;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Ténotomie Tendon d'Achille (Pieds bots)
+                </div>
+                <span style="background:rgba(21,128,61,0.12);color:#15803D;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">Inh</span> <span style=
+                "background:rgba(103,80,164,0.12);color:#6750A4;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">Court</span> <span id="pp-pa-teno" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-teno" style="display:none;padding:10px 14px 14px;">
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:0 8px 8px 0;padding:8px 11px;font-size:11.5px;color:#14532D;line-height:1.55;margin-bottom:8px;">
+                    <strong>Bébé &lt;3 mois</strong> — courte durée (10 min/pied) + plâtre fin d'intervention. Surveillance apnée post-op.
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Aucune</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Inhalatoire</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Masque facial spontané ou AI
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Petite dose Fentanyl per-op + Paracétamol
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Post-op
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            SSPI · <strong>Nuit à l'hôpital</strong> (surveillance apnée si &lt;3 mois)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ══════════ UROLOGIE ══════════ -->
+
+    <div id="pp-sc-uro" style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div id="pp-sb-uro" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;border-left:4px solid #0F766E;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#CCFBF1;">
+                🫘
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Urologie
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    Circoncision · Hypospade · Hernie inguinale · Pyéloplastie
+                </div>
+            </div>
+            <span id="pp-sa-uro" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="pp-sl-uro" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <!-- CIRCONCISION -->
+
+            <div id="pp-sb-circ" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#0F766E;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Circoncision
+                </div>
+                <span style="background:rgba(37,99,235,0.12);color:#1D4ED8;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">ML</span> <span style=
+                "background:rgba(13,148,136,0.12);color:#0F766E;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">ALR</span> <span id="pp-pa-circ" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-circ" style="display:none;padding:10px 14px 14px;border-bottom:1px solid #E7E0EB;">
+                <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Standard
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Inhalatoire ou IV selon âge
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Masque laryngé</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Maintien
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Sévoflurane vs PSE Propofol (<span style="color:#B3261E;font-weight:700;">Narcotrend obligatoire</span>)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            AINS + Paracétamol
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#CCFBF1;border:1px solid rgba(13,148,136,0.2);border-radius:8px;padding:9px 11px;">
+                    <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:#0F766E;margin-bottom:5px;">
+                        🔵 ALR — Bloc Pudendal
+                    </div>
+
+                    <div style="font-size:12px;color:#1D1B20;line-height:1.55;">
+                        <strong>Ropivacaïne 0.2%</strong> — <span style="font-family:'DM Mono',Consolas,monospace;color:#0F766E;font-weight:700;">0.2 ml/kg/côté (max 5 ml/côté)</span>
+                    </div>
+
+                    <div style="font-size:12px;color:#1D1B20;line-height:1.55;">
+                        <strong>Clonidine pure, non diluée</strong> — <span style="font-family:'DM Mono',Consolas,monospace;color:#0F766E;font-weight:700;">1 mcg/kg dans chaque seringue (total 2
+                        mcg/kg max)</span>
+                    </div>
+                </div>
+            </div>
+            <!-- HYPOSPADE -->
+
+            <div id="pp-sb-hypo" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#0F766E;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Hypospade
+                </div>
+                <span style="background:rgba(37,99,235,0.12);color:#1D4ED8;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">ML</span> <span style=
+                "background:rgba(13,148,136,0.12);color:#0F766E;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">ALR</span> <span id="pp-pa-hypo" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-hypo" style="display:none;padding:10px 14px 14px;border-bottom:1px solid #E7E0EB;">
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Standard
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Inhalatoire vs IV selon âge
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>ML</strong> la plupart du temps<br />
+                            <span style="color:#79747E;font-size:11px;">Si intervention très complexe et longue (&gt;3h prévue) → IOT</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Maintien
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Sévoflurane vs PSE Propofol (<span style="color:#B3261E;font-weight:700;">Narcotrend obligatoire</span>)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            ALR
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Caudale continue</strong> ou <strong>Bloc pudendal single shot</strong><br />
+                            <span style="color:#79747E;font-size:11px;">Demander au chirurgien si besoin d'un cathé de péri en post-op</span><br />
+                            <span style="color:#79747E;font-size:11px;">Si <strong>pas</strong> besoin de cathé de péri en post-op → le <strong>bloc pudendal est plus efficace</strong> qu'une caudale
+                            single shot</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Paracétamol / AINS ± PCEA
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- HERNIE URO -->
+
+            <div id="pp-sb-herni-uro" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#0F766E;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Hernie Inguinale (Uro)
+                </div>
+                <span style="background:rgba(37,99,235,0.12);color:#1D4ED8;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">ML</span> <span style=
+                "background:rgba(13,148,136,0.12);color:#0F766E;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">ALR</span> <span id="pp-pa-herni-uro" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-herni-uro" style="display:none;padding:10px 14px 14px;border-bottom:1px solid #E7E0EB;">
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Standard
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Inhalatoire vs IV selon âge
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>ML</strong> (même si laparoscopie controlatérale mentionnée sur programme — bref coup de scopie à travers le canal inguinal pour vérifier l'absence de hernie
+                            controlatérale)<br />
+                            <span style="color:#79747E;font-size:11px;">Tout petit bébé → voir cadre : IOT vs lunette sévo spontanée</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Maintien
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Sévoflurane vs PSE Propofol (<span style="color:#B3261E;font-weight:700;">Narcotrend obligatoire</span>)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            ALR
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Bloc ilio-inguinal · Caudale single shot chez les tout petits
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Paracétamol / AINS
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- PYÉLOPLASTIE -->
+
+            <div id="pp-sb-pyelo" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#0F766E;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Pyéloplastie
+                </div>
+                <span style="background:rgba(217,119,6,0.12);color:#B45309;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">IOT</span> <span style=
+                "background:rgba(13,148,136,0.12);color:#0F766E;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">ALR</span> <span id="pp-pa-pyelo" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-pyelo" style="display:none;padding:10px 14px 14px;">
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Standard
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Inhalatoire vs IV selon âge
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>IOT</strong> — rétropéritonéoscopie en semi décubitus latéral
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Maintien
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Sévoflurane vs PSE Propofol (<span style="color:#B3261E;font-weight:700;">Narcotrend obligatoire</span>)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            ALR
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Bloc paravertébral single shot</strong> en début d'intervention
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ══════════ CHIRURGIE GÉNÉRALE ══════════ -->
+
+    <div id="pp-sc-chir" style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div id="pp-sb-chir" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;border-left:4px solid #B45309;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                🔪
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Chirurgie Générale
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    NUSS · Kasaï / Cholangiographie
+                </div>
+            </div>
+            <span id="pp-sa-chir" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="pp-sl-chir" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <!-- NUSS -->
+
+            <div id="pp-sb-nuss" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#B45309;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Intervention de NUSS
+                </div>
+                <span style="background:rgba(220,38,38,0.12);color:#B91C1C;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">IV</span> <span style=
+                "background:rgba(217,119,6,0.12);color:#B45309;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">IOT</span> <span style=
+                "background:rgba(13,148,136,0.12);color:#0F766E;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">ALR</span> <span id="pp-pa-nuss" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-nuss" style="display:none;padding:10px 14px 14px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:0 8px 8px 0;padding:8px 11px;font-size:11.5px;color:#78350F;line-height:1.55;margin-bottom:8px;">
+                    <strong>⚠️ Adolescents très stressés</strong> — prescrire prémédication même s'ils disent ne pas en vouloir.
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            EMLA + Paracétamol + <strong>Lexotanil</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>IV</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>IOT standard</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Équipement
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>2 VVP</strong> — pas besoin d'artère ni de sonde vésicale
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Maintien
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Sévoflurane vs PSE Propofol (<span style="color:#B3261E;font-weight:700;">Narcotrend obligatoire</span>)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <span style="color:#B45309;font-weight:600;">Post-op :</span> Paracétamol + AINS + <strong>Sirdalud 3×/j systématique</strong> + Hydromorphone per os
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#CCFBF1;border:1px solid rgba(13,148,136,0.2);border-radius:8px;padding:9px 11px;">
+                    <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:#0F766E;margin-bottom:5px;">
+                        🔵 ALR — Bloc Érecteur du Rachis (bilatéral, début d'intervention)
+                    </div>
+
+                    <div style="font-size:12px;color:#1D1B20;line-height:1.55;">
+                        <strong>Ropivacaïne 0.2%</strong> — <span style="font-family:'DM Mono',Consolas,monospace;color:#0F766E;font-weight:700;">20 ml/côté</span>
+                    </div>
+
+                    <div style="font-size:12px;color:#1D1B20;line-height:1.55;">
+                        <strong>Dexaméthasone IV</strong> pour potentialisation ALR
+                    </div>
+
+                    <div style="font-size:11px;color:#79747E;margin-top:4px;">
+                        Cryothérapie per-op par le chirurgien
+                    </div>
+                </div>
+            </div>
+            <!-- KASAÏ -->
+
+            <div id="pp-sb-kasai" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#B45309;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Kasaï / Cholangiographie
+                </div>
+                <span style="background:rgba(21,128,61,0.12);color:#15803D;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">Inh</span> <span style=
+                "background:rgba(217,119,6,0.12);color:#B45309;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">IOT</span> <span id="pp-pa-kasai" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-kasai" style="display:none;padding:10px 14px 14px;">
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:0 8px 8px 0;padding:8px 11px;font-size:11.5px;color:#14532D;line-height:1.55;margin-bottom:8px;">
+                    <strong>Chirurgie néonatale</strong> — atrésie des voies biliaires. Retarder la greffe de foie de plusieurs mois à années.
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Aucune</strong> (bébé &lt;3 mois)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Inhalatoire</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>IOT</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Équipement
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Selon discussion chirurgiens — ± équipement complet dès l'induction<br />
+                            Si <strong>gros doute sur le diagnostic</strong> : les chirurgiens peuvent demander de faire la <strong>cholangiographie d'abord</strong>, avant de poursuivre avec un
+                            équipement plus invasif<br />
+                            VVC · ± artère · SV · ± péridurale si crase en ordre
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Maintien
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Sévoflurane
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Paracétamol + PCA Morphine vs PCEA L-Bupi <strong>0.625%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ══════════ SOINS DENTAIRES ══════════ -->
+
+    <div id="pp-sc-dent" style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div id="pp-sb-dent" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;border-left:4px solid #6750A4;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#EADDFF;">
+                🦷
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Soins Dentaires
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    Intubation nasale · Packing · Formule tube
+                </div>
+            </div>
+            <span id="pp-sa-dent" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="pp-sl-dent" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="pp-sb-dent-p" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 22px;cursor:pointer;">
+                <div style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#6750A4;">
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#1D1B20;">
+                    Soins Dentaires sous AG
+                </div>
+                <span style="background:rgba(217,119,6,0.12);color:#B45309;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">IOT</span> <span style=
+                "background:rgba(21,128,61,0.12);color:#15803D;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;flex-shrink:0;">Inh</span> <span id="pp-pa-dent-p" style=
+                "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="pp-pb-dent-p" style="display:none;padding:10px 14px 14px;">
+                <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:0 8px 8px 0;padding:8px 11px;font-size:11.5px;color:#78350F;line-height:1.55;margin-bottom:8px;">
+                    <strong>⚠️ Population à risque de transgression du jeûn</strong> — être très précis sur les heures. Pour liquides clairs : <strong>eau (± sirop) uniquement</strong>, rien d'autre.
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Préméd.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Standard
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Induction
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>Inhalatoire</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            VAS
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            <strong>INT (intubation nasotrachéale)</strong>
+                            <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:0 6px 6px 0;padding:7px 10px;font-size:11px;margin-top:6px;color:#78350F;">
+                                <strong>⚠️ Courbure du tube très loin</strong> → si enfoncé jusqu'à la courbure = <strong>intubation sélective</strong><br />
+                                Tube oral : <strong>taille(cm)/10 + 5 cm</strong><br />
+                                Tube nasal : <strong>taille(cm)/10 + 7 cm</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Install.
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Selon schéma salle 6 · <span style="color:#B3261E;font-weight:700;">⛔ Pas de rallonge annelée</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Maintien
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Sévoflurane (TIVA uniquement avec Narcotrend)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            PONV
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Dexaméthasone + Zofran
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Réveil
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            S'assurer que le <strong>packing soit enlevé</strong> et que le dentiste ait fait <strong>vidange gastrique</strong> (SNG) avant le réveil<br />
+                            <span style="color:#79747E;font-size:11px;">Remettre patient sur la table et enlever la têtière avant réveil</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #E7E0EB;">
+                        <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#79747E;flex-shrink:0;width:72px;padding-top:2px;">
+                            Antalgie
+                        </div>
+
+                        <div style="font-size:12px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                            Paracétamol / AINS
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- DISCLAIMER -->
+
+    <div style="margin:16px 12px 0;background:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+        <div style="font-size:18px;flex-shrink:0;margin-top:1px;">
+            ⚠️
+        </div>
+
+        <div style="font-size:12px;color:#79747E;line-height:1.55;">
+            HUG · Anesthésie Pédiatrique — Guide résident. Adapter à la clinique, au terrain et aux contre-indications. Ne remplace pas le jugement clinique.
+        </div>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+'use strict';
+
+function init() {
+    var SPECS = ['orl','ortho','uro','chir','dent'];
+
+    function togSpec(id) {
+        var list = document.getElementById('pp-sl-' + id);
+        var arr  = document.getElementById('pp-sa-' + id);
+        if (!list) return;
+        var open = list.style.display === 'block';
+        list.style.display = open ? 'none' : 'block';
+        if (arr) arr.textContent = open ? '▾' : '▴';
+    }
+
+    for (var si = 0; si < SPECS.length; si++) {
+        (function(id) {
+            var btn = document.getElementById('pp-sb-' + id);
+            if (btn) btn.addEventListener('click', function() { togSpec(id); });
+        })(SPECS[si]);
+    }
+
+    var PROCS = ['dtt','vege','amyg','tymp','strab','scolio','teno','circ','hypo','herni-uro','pyelo','nuss','kasai','dent-p'];
+
+    function togProc(id) {
+        var body = document.getElementById('pp-pb-' + id);
+        var arr  = document.getElementById('pp-pa-' + id);
+        if (!body) return;
+        var open = body.style.display === 'block';
+        body.style.display = open ? 'none' : 'block';
+        if (arr) arr.textContent = open ? '▾' : '▴';
+    }
+
+    for (var pi = 0; pi < PROCS.length; pi++) {
+        (function(id) {
+            var btn = document.getElementById('pp-sb-' + id);
+            if (btn) btn.addEventListener('click', function() { togProc(id); });
+        })(PROCS[pi]);
+    }
+
+    var searchInp = document.getElementById('pp-search');
+    if (searchInp) {
+        searchInp.addEventListener('input', function() {
+            var q = this.value.toLowerCase().trim();
+            for (var i = 0; i < SPECS.length; i++) {
+                var specId = SPECS[i];
+                var card = document.getElementById('pp-sc-' + specId);
+                var list = document.getElementById('pp-sl-' + specId);
+                var arr  = document.getElementById('pp-sa-' + specId);
+                var specBtn = document.getElementById('pp-sb-' + specId);
+                var sName = specBtn ? specBtn.textContent.toLowerCase() : '';
+
+                if (!q) {
+                    if (card) card.style.display = 'block';
+                    if (list) list.style.display = 'none';
+                    if (arr)  arr.textContent = '▾';
+                    if (list) {
+                        var procBtns = list.getElementsByTagName('div');
+                        for (var j = 0; j < procBtns.length; j++) {
+                            if (procBtns[j].style) procBtns[j].style.display = '';
+                        }
+                    }
+                    for (var k = 0; k < PROCS.length; k++) {
+                        var bodyEl = document.getElementById('pp-pb-' + PROCS[k]);
+                        var pa = document.getElementById('pp-pa-' + PROCS[k]);
+                        if (bodyEl) bodyEl.style.display = 'none';
+                        if (pa) pa.textContent = '▾';
+                    }
+                    continue;
+                }
+
+                var anyMatch = false;
+                for (var m = 0; m < PROCS.length; m++) {
+                    var procBtn = document.getElementById('pp-sb-' + PROCS[m]);
+                    if (!procBtn) continue;
+                    if (!list || !list.contains(procBtn)) continue;
+                    var pname = procBtn.textContent.toLowerCase();
+                    var bodyEl2 = document.getElementById('pp-pb-' + PROCS[m]);
+                    var btext  = bodyEl2 ? bodyEl2.textContent.toLowerCase() : '';
+                    var match  = pname.indexOf(q) >= 0 || btext.indexOf(q) >= 0 || sName.indexOf(q) >= 0;
+                    procBtn.style.display = match ? '' : 'none';
+                    if (match) {
+                        anyMatch = true;
+                        if (bodyEl2) bodyEl2.style.display = 'block';
+                        var pa2 = document.getElementById('pp-pa-' + PROCS[m]);
+                        if (pa2) pa2.textContent = '▴';
+                    } else {
+                        if (bodyEl2) bodyEl2.style.display = 'none';
+                        var pa3 = document.getElementById('pp-pa-' + PROCS[m]);
+                        if (pa3) pa3.textContent = '▾';
+                    }
+                }
+
+                if (anyMatch || sName.indexOf(q) >= 0) {
+                    if (card) card.style.display = 'block';
+                    if (list) list.style.display = 'block';
+                    if (arr)  arr.textContent = '▴';
+                } else {
+                    if (card) card.style.display = 'none';
+                }
+            }
+        });
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
+})();
+/* ]]> */
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
