@@ -1,1 +1,686 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,1,initial-scale=1"><title>Préparation bébé moins de 5 kg — à compléter</title><body><h1>Préparation bébé moins de 5 kg</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Préparation Seringues Pédiatriques HUG</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px */
+#prep-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs must be ≥ 16px → prevents iOS auto-zoom on focus
+   (overrides the inline 20px on the weight field too, but 16px is safe on iOS) */
+@media (max-width: 640px) {
+  #prep-app input[type="number"],
+  #prep-app input[type="text"],
+  #prep-app input[type="search"],
+  #prep-app select,
+  #prep-app textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Padding reduction on the app shell */
+  #prep-app { padding: 14px !important; }
+
+  /* Header title shrink so the FR/EN buttons stay put */
+  #prep-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 15px !important; }
+  #prep-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+
+  /* Quick-weight chips: tighter */
+  #prep-app #prep-q-1,
+  #prep-app #prep-q-2,
+  #prep-app #prep-q-3,
+  #prep-app #prep-q-35,
+  #prep-app #prep-q-5 {
+    padding: 4px 8px !important;
+    font-size: 10.5px !important;
+  }
+
+  /* Drug accordion headers: let the "1 mg = 0,1 mL" badge wrap below the title if needed */
+  #prep-app [id^="prep-btn-"],
+  #prep-app [id^="bebe-btn-"] {
+    flex-wrap: wrap;
+    font-size: 12px !important;
+    padding: 10px 12px !important;
+  }
+  #prep-app [id^="prep-btn-"] > span:nth-child(2),
+  #prep-app [id^="bebe-btn-"] > span:nth-child(2) {
+    font-size: 10.5px !important;
+    padding: 1px 6px !important;
+  }
+
+  /* 6-column timeline bar in Bébé tab — shrink text so all fit */
+  #prep-app #bebe-t1,
+  #prep-app #bebe-t2,
+  #prep-app #bebe-t3,
+  #prep-app #bebe-t4,
+  #prep-app #bebe-t5,
+  #prep-app #bebe-t6 {
+    font-size: 8.5px !important;
+    padding: 5px 2px !important;
+    line-height: 1.2 !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Préparation Seringues Pédiatriques + Bébé < 5kg HUG — InfusiCalc v3 design -->
+<!-- Tous les styles inline, interactions via id-based addEventListener -->
+
+<div id="prep-app" style=
+"font-family:Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#0f766e;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">
+            💉
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                Préparation des Seringues
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;">
+                HUG · Pédiatrie · Dilutions standards &lt; 5 kg
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="prep-lang-fr" style="background:rgba(255,255,255,0.9);color:#0f766e;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;">FR</button>
+            <button id="prep-lang-en" style="background:rgba(255,255,255,0.3);color:white;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;">EN</button>
+        </div>
+    </div>
+    <!-- TAB SELECTOR -->
+
+    <div style="display:flex;gap:6px;margin-bottom:14px;">
+        <button id="prep-tab-ser" style="flex:1;background:#0f766e;color:white;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:bold;cursor:pointer;">💉 <span id=
+        "prep-tab-ser-lbl">Seringues</span></button> <button id="prep-tab-bebe" style=
+        "flex:1;background:#e2e8f0;color:#475569;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:bold;cursor:pointer;">👶 <span id="prep-tab-bebe-lbl">Bébé &lt; 5
+        kg</span></button>
+    </div>
+    <!-- ═══════════════════════════════════════════
+       TAB 1 — SERINGUES
+  ════════════════════════════════════════════ -->
+
+    <div id="prep-panel-ser">
+        <!-- WEIGHT INPUT -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.08);padding:14px 16px;">
+            <div id="prep-weight-label" style="font-size:13px;font-weight:bold;color:#333;margin-bottom:6px;">
+                ⚖️ Poids de l'enfant (kg)
+            </div>
+            <input id="prep-weight" type="number" min="0.3" max="30" step="0.1" placeholder="ex : 3,5" style=
+            "width:100%;padding:11px 14px;border:2px solid #99f6e4;border-radius:8px;font-size:20px;font-weight:bold;box-sizing:border-box;outline:none;" />
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+                <button id="prep-q-1" style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:6px;padding:5px 10px;font-size:11px;color:#0f766e;cursor:pointer;font-weight:bold;">1
+                kg</button> <button id="prep-q-2" style=
+                "background:#f0fdfa;border:1px solid #99f6e4;border-radius:6px;padding:5px 10px;font-size:11px;color:#0f766e;cursor:pointer;font-weight:bold;">2 kg</button> <button id="prep-q-3"
+                style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:6px;padding:5px 10px;font-size:11px;color:#0f766e;cursor:pointer;font-weight:bold;">3 kg</button> <button id=
+                "prep-q-35" style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:6px;padding:5px 10px;font-size:11px;color:#0f766e;cursor:pointer;font-weight:bold;">3,5 kg</button>
+                <button id="prep-q-5" style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:6px;padding:5px 10px;font-size:11px;color:#0f766e;cursor:pointer;font-weight:bold;">5
+                kg</button>
+            </div>
+
+            <div id="prep-weight-hint" style="font-size:11px;color:#888;margin-top:4px;">
+                Entrer le poids → volumes calculés automatiquement pour l'Atropine
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:bold;color:#dc2626;letter-spacing:1px;text-transform:uppercase;padding:4px 2px 8px;" id="prep-curares-lbl">
+            — Curares —
+        </div>
+        <!-- 1. Suxaméthonium -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="prep-btn-1" style=
+            "width:100%;background:#fee2e2;color:#7f1d1d;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;min-width:0;">Suxaméthonium <span id="prep-sub-1" style="font-size:10px;font-weight:normal;">CIVAS 10 mg/mL</span></span> <span style=
+            "font-size:12px;background:#fca5a5;color:#7f1d1d;border-radius:4px;padding:2px 8px;white-space:nowrap;flex-shrink:0;">1 mg = 0,1 mL</span> <span id="prep-arr-1" style=
+            "font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="prep-pan-1" style="display:none;padding:12px 14px;background:#fef2f2;border-top:2px solid #fecaca;">
+                <div id="prep-detail-1" style="font-size:12px;color:#7f1d1d;">
+                </div>
+            </div>
+        </div>
+        <!-- 2. Atracurium -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="prep-btn-2" style=
+            "width:100%;background:#fee2e2;color:#7f1d1d;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;min-width:0;">Atracurium <span id="prep-sub-2" style="font-size:10px;font-weight:normal;">Tracrium 25mg/2,5mL → dilué 1 mg/mL</span></span> <span style=
+            "font-size:12px;background:#fca5a5;color:#7f1d1d;border-radius:4px;padding:2px 8px;white-space:nowrap;flex-shrink:0;">1 mg = 1 mL</span> <span id="prep-arr-2" style=
+            "font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="prep-pan-2" style="display:none;padding:12px 14px;background:#fef2f2;border-top:2px solid #fecaca;">
+                <div id="prep-detail-2" style="font-size:12px;color:#7f1d1d;">
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:bold;color:#1d4ed8;letter-spacing:1px;text-transform:uppercase;padding:10px 2px 8px;" id="prep-analg-lbl">
+            — Analgésie &amp; Sédation —
+        </div>
+        <!-- 3. Fentanyl -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="prep-btn-3" style=
+            "width:100%;background:#dbeafe;color:#1e3a5f;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;min-width:0;">Fentanyl <span id="prep-sub-3" style="font-size:10px;font-weight:normal;">100 mcg/10 mL → dilué 1 mcg/mL</span></span> <span style=
+            "font-size:12px;background:#93c5fd;color:#1e3a5f;border-radius:4px;padding:2px 8px;white-space:nowrap;flex-shrink:0;">1 mcg = 1 mL</span> <span id="prep-arr-3" style=
+            "font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="prep-pan-3" style="display:none;padding:12px 14px;background:#eff6ff;border-top:2px solid #bfdbfe;">
+                <div id="prep-detail-3" style="font-size:12px;color:#1e3a5f;">
+                </div>
+            </div>
+        </div>
+        <!-- 4. Atropine -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="prep-btn-4" style=
+            "width:100%;background:#dcfce7;color:#14532d;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;min-width:0;">Atropine <span id="prep-sub-4" style="font-size:10px;font-weight:normal;">CIVAS 0,2 mg/mL · dilution non standard ⚠️</span></span> <span id="prep-atr-badge" style=
+            "font-size:12px;background:#86efac;color:#14532d;border-radius:4px;padding:2px 8px;white-space:nowrap;flex-shrink:0;">20 mcg = 0,1 mL</span> <span id="prep-arr-4" style=
+            "font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="prep-pan-4" style="display:none;padding:12px 14px;background:#f0fdf4;border-top:2px solid #86efac;">
+                <div id="prep-detail-4" style="font-size:12px;color:#14532d;">
+                </div>
+            </div>
+        </div>
+        <!-- 5. Kétamine -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="prep-btn-5" style=
+            "width:100%;background:#fef9c3;color:#78350f;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;min-width:0;">Kétamine <span id="prep-sub-5" style="font-size:10px;font-weight:normal;">CIVAS 10 mg/10 mL = 1 mg/mL</span></span> <span style=
+            "font-size:12px;background:#fde047;color:#78350f;border-radius:4px;padding:2px 8px;white-space:nowrap;flex-shrink:0;">0,1 mg = 0,1 mL</span> <span id="prep-arr-5" style=
+            "font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="prep-pan-5" style="display:none;padding:12px 14px;background:#fefce8;border-top:2px solid #fef08a;">
+                <div id="prep-detail-5" style="font-size:12px;color:#78350f;">
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:bold;color:#475569;letter-spacing:1px;text-transform:uppercase;padding:10px 2px 8px;" id="prep-other-lbl">
+            — Autres —
+        </div>
+        <!-- 6. Albumine -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="prep-btn-6" style=
+            "width:100%;background:#f1f5f9;color:#334155;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;min-width:0;">Albumine <span id="prep-sub-6" style="font-size:10px;font-weight:normal;">5% · bouteille 100 mL</span></span> <span style=
+            "font-size:12px;background:#e2e8f0;color:#334155;border-radius:4px;padding:2px 8px;white-space:nowrap;flex-shrink:0;">2 × 10 mL</span> <span id="prep-arr-6" style=
+            "font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="prep-pan-6" style="display:none;padding:12px 14px;background:#f8fafc;border-top:2px solid #e2e8f0;">
+                <div id="prep-detail-6" style="font-size:12px;color:#334155;">
+                </div>
+            </div>
+        </div>
+        <!-- Disclaimer -->
+
+        <div style="background:#fef9c3;border-left:4px solid #f59e0b;border-radius:0 6px 6px 0;padding:9px 12px;margin-top:10px;font-size:11px;color:#78350f;">
+            <span id="prep-disclaimer">⚠️ Cet outil est fourni à titre informatif uniquement. L'utilisateur est seul responsable de vérifier l'exactitude des données et d'utiliser les résultats en
+            respectant les recommandations en vigueur.</span>
+        </div>
+    </div>
+    <!-- end panel-ser -->
+    <!-- ═══════════════════════════════════════════
+       TAB 2 — BÉBÉ < 5 KG
+  ════════════════════════════════════════════ -->
+
+    <div id="prep-panel-bebe" style="display:none;">
+        <!-- Title -->
+
+        <div style="background:#7c3aed;color:white;border-radius:10px;padding:12px 16px;margin-bottom:12px;text-align:center;">
+            <div style="font-size:18px;font-weight:bold;">
+                👶 <span id="bebe-title">BÉBÉ MOINS DE 5 KG</span>
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;margin-top:2px;" id="bebe-subtitle">
+                E. Dongois, G. Quéru · Validation Pr Vutskits (03/2019)
+            </div>
+        </div>
+        <!-- Timeline bar -->
+
+        <div style="display:flex;gap:3px;margin-bottom:14px;border-radius:8px;overflow:hidden;font-size:10px;font-weight:bold;text-align:center;">
+            <div style="flex:1;background:#f97316;color:white;padding:6px 4px;" id="bebe-t1">
+                CHAUFFER SALLE AU MAXIMUM
+            </div>
+
+            <div style="flex:1;background:#3b82f6;color:white;padding:6px 4px;" id="bebe-t2">
+                INDUCTION + ÉQUIPEMENT
+            </div>
+
+            <div style="flex:1;background:#dc2626;color:white;padding:6px 4px;" id="bebe-t3">
+                GLYCÉMIE ET CORPS CÉTONIQUES
+            </div>
+
+            <div style="flex:1;background:#6b7280;color:white;padding:6px 4px;" id="bebe-t4">
+                CHIRURGIE
+            </div>
+
+            <div style="flex:1;background:#f59e0b;color:white;padding:6px 4px;" id="bebe-t5">
+                CHAUFFER LIT / COUVEUSE
+            </div>
+
+            <div style="flex:1;background:#16a34a;color:white;padding:6px 4px;" id="bebe-t6">
+                SSPI ou USI
+            </div>
+        </div>
+        <!-- Checklist sections -->
+
+        <div style="font-size:11px;font-weight:bold;color:#7c3aed;letter-spacing:1px;text-transform:uppercase;padding:4px 2px 8px;" id="bebe-sec1-lbl">
+            — Monitoring —
+        </div>
+        <!-- NIRS -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bebe-btn-1" style=
+            "width:100%;background:#f5f3ff;color:#4c1d95;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;">NIRS +/- EEG</span> <span id="bebe-arr-1" style="font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="bebe-pan-1" style="display:none;padding:12px 14px;background:#f5f3ff;border-top:2px solid #ddd6fe;">
+                <div style="font-size:12px;color:#4c1d95;" id="bebe-det-1">
+                    Pose des capteurs NIRS. EEG selon indication chirurgicale et terrain. À placer avant l'induction.
+                </div>
+            </div>
+        </div>
+        <!-- Sonde thermique -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bebe-btn-2" style=
+            "width:100%;background:#f5f3ff;color:#4c1d95;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;">Sonde Thermique</span> <span id="bebe-arr-2" style="font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="bebe-pan-2" style="display:none;padding:12px 14px;background:#f5f3ff;border-top:2px solid #ddd6fe;">
+                <div style="font-size:12px;color:#4c1d95;" id="bebe-det-2">
+                    Surveillance continue de la température centrale. Indispensable chez le nourrisson &lt; 5 kg.
+                </div>
+            </div>
+        </div>
+        <!-- Stéthoscope précordial -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bebe-btn-3" style=
+            "width:100%;background:#f5f3ff;color:#4c1d95;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;">Stéthoscope Précordial</span> <span id="bebe-arr-3" style="font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="bebe-pan-3" style="display:none;padding:12px 14px;background:#f5f3ff;border-top:2px solid #ddd6fe;">
+                <div style="font-size:12px;color:#4c1d95;" id="bebe-det-3">
+                    Auscultation continue per-opératoire. Positionner avant la mise en place des champs.
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:bold;color:#0369a1;letter-spacing:1px;text-transform:uppercase;padding:10px 2px 8px;" id="bebe-sec2-lbl">
+            — Voies aériennes &amp; Accès veineux —
+        </div>
+        <!-- TOT + raccord blanc -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bebe-btn-4" style=
+            "width:100%;background:#e0f2fe;color:#0369a1;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;">TOT + raccord blanc <span style="font-size:10px;font-weight:normal;">*</span></span> <span id="bebe-arr-4" style="font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="bebe-pan-4" style="display:none;padding:12px 14px;background:#e0f2fe;border-top:2px solid #7dd3fc;">
+                <div style="font-size:12px;color:#0369a1;" id="bebe-det-4">
+                    Tube oro-trachéal avec raccord blanc (coude 90°). Vérifier le diamètre selon le poids. * Voir protocole spécifique voies aériennes &lt; 5 kg.
+                </div>
+            </div>
+        </div>
+        <!-- VVP -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bebe-btn-5" style=
+            "width:100%;background:#e0f2fe;color:#0369a1;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;">VVP <span style="font-size:10px;font-weight:normal;">+ rallonge Venisystems + robinet + perf</span></span> <span id="bebe-arr-5" style=
+            "font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="bebe-pan-5" style="display:none;padding:12px 14px;background:#e0f2fe;border-top:2px solid #7dd3fc;">
+                <div style="font-size:12px;color:#0369a1;" id="bebe-det-5">
+                    Voie veineuse périphérique avec rallonge Venisystems en T + robinet 3 voies + perfusion. Purger soigneusement l'ensemble avant connexion.
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:bold;color:#f97316;letter-spacing:1px;text-transform:uppercase;padding:10px 2px 8px;" id="bebe-sec3-lbl">
+            — Réchauffement —
+        </div>
+        <!-- Bair-Hugger -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bebe-btn-6" style=
+            "width:100%;background:#ffedd5;color:#7c2d12;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;">Bair-Hugger Bébé <span style="font-size:10px;color:#dc2626;font-weight:bold;">38°C</span></span> <span id="bebe-arr-6" style=
+            "font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="bebe-pan-6" style="display:none;padding:12px 14px;background:#ffedd5;border-top:2px solid #fed7aa;">
+                <div style="font-size:12px;color:#7c2d12;" id="bebe-det-6">
+                    Régler à <strong>38°C</strong>, positionner <u>sous le corps</u>, avant d'accueillir le bébé. Chauffer la salle au maximum avant l'arrivée.
+                </div>
+            </div>
+        </div>
+        <!-- Billot -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bebe-btn-7" style=
+            "width:100%;background:#ffedd5;color:#7c2d12;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;">Billot <span style="font-size:10px;font-weight:normal;">(dakin roulé) pour intuber</span></span> <span id="bebe-arr-7" style=
+            "font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="bebe-pan-7" style="display:none;padding:12px 14px;background:#ffedd5;border-top:2px solid #fed7aa;">
+                <div style="font-size:12px;color:#7c2d12;" id="bebe-det-7">
+                    Compresse ou dakin roulé sous les épaules pour dégager les voies aériennes et faciliter l'intubation. Indispensable chez le nouveau-né et nourrisson.
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:bold;color:#dc2626;letter-spacing:1px;text-transform:uppercase;padding:10px 2px 8px;" id="bebe-sec4-lbl">
+            — Médicaments &amp; Matériel —
+        </div>
+        <!-- Médicaments spécifiques -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bebe-btn-8" style=
+            "width:100%;background:#fef2f2;color:#7f1d1d;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;" id="bebe-med-lbl">Préparation des médicaments</span> <span id="bebe-arr-8" style="font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="bebe-pan-8" style="display:none;padding:12px 14px;background:#fef2f2;border-top:2px solid #fecaca;">
+                <div style="font-size:12px;color:#7f1d1d;" id="bebe-det-8">
+                    • Mettre un filtre sur la branche expiratoire du respirateur *<br />
+                    • Préparation des médicaments selon <strong>protocole spécifique &lt; 5 kg</strong><br />
+                    • Vérifier glycémie et corps cétoniques per-opératoire<br />
+                    • * Voir protocole spécifique voies aériennes
+                </div>
+            </div>
+        </div>
+        <!-- Chariot intubation difficile -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bebe-btn-9" style=
+            "width:100%;background:#fef2f2;color:#7f1d1d;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;" id="bebe-chariot-lbl">Chariot d'Intubation Difficile</span> <span style="font-size:11px;background:#fca5a5;color:#7f1d1d;border-radius:4px;padding:2px 6px;" id=
+            "bebe-chariot-badge">Disponible</span> <span id="bebe-arr-9" style="font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="bebe-pan-9" style="display:none;padding:12px 14px;background:#fef2f2;border-top:2px solid #fecaca;">
+                <div style="font-size:12px;color:#7f1d1d;" id="bebe-det-9">
+                    S'assurer de la disponibilité et de la proximité du chariot d'intubation difficile pédiatrique avant toute induction chez un nourrisson &lt; 5 kg.
+                </div>
+            </div>
+        </div>
+        <!-- Panier matériel < 5kg -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bebe-btn-10" style=
+            "width:100%;background:#fef2f2;color:#7f1d1d;border:none;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold;">
+            <span style="flex:1;" id="bebe-panier-lbl">Panier Matériel &lt; 5 kg</span> <span style="font-size:11px;background:#fca5a5;color:#7f1d1d;border-radius:4px;padding:2px 6px;" id=
+            "bebe-panier-badge">Disponible</span> <span id="bebe-arr-10" style="font-size:11px;flex-shrink:0;">▼</span></button>
+            <div id="bebe-pan-10" style="display:none;padding:12px 14px;background:#fef2f2;border-top:2px solid #fecaca;">
+                <div style="font-size:12px;color:#7f1d1d;" id="bebe-det-10">
+                    Panier de matériel spécifique nourrisson &lt; 5 kg : lames laryngoscope adaptées, sondes, masques, sets de perfusion pédiatriques. À vérifier avant chaque cas.
+                </div>
+            </div>
+        </div>
+        <!-- Validation note -->
+
+        <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:10px;padding:12px 14px;margin-top:4px;font-size:12px;color:#14532d;" id="bebe-valid">
+            ✅ <strong>E. Dongois, G. Quéru</strong> · Validation <strong>Pr Vutskits</strong> (03/2019)
+        </div>
+    </div>
+    <!-- end panel-bebe -->
+</div>
+<!-- end #prep-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  var lang = 'fr';
+  var SER_TOTAL  = 6;
+  var BEBE_TOTAL = 10;
+  var activeTab  = 'ser';
+
+  // ── Dilution data ────────────────────────────────────────
+  var DRUGS = [
+    // 1 Suxaméthonium
+    {
+      concFinal: 10, unit: 'mg',
+      prep_fr: '1 seringue CIVAS de Suxaméthonium : <strong>10 mg/mL<\/strong><br>1 seringue de 1 mL : <strong>1 mg = 0,1 mL<\/strong><br><span style="color:#888;">Prêt à l\'emploi — pas de dilution nécessaire<\/span>',
+      prep_en: '1 CIVAS syringe of Suxamethonium: <strong>10 mg/mL<\/strong><br>1 × 1 mL syringe: <strong>1 mg = 0.1 mL<\/strong><br><span style="color:#888;">Ready to use — no dilution required<\/span>'
+    },
+    // 2 Atracurium
+    {
+      concFinal: 1, unit: 'mg',
+      prep_fr: '1 ampoule Tracrium <strong>25 mg/2,5 mL (10 mg/mL)<\/strong><br>Rediluer : <strong>1 mL (10 mg) + 9 mL NaCl 0,9%<\/strong> → seringue 10 mL<br>Concentration finale : <strong>1 mg/mL<\/strong> · <strong>1 mg = 1 mL<\/strong>',
+      prep_en: '1 ampoule Tracrium <strong>25 mg/2.5 mL (10 mg/mL)<\/strong><br>Dilute: <strong>1 mL (10 mg) + 9 mL NaCl 0.9%<\/strong> → 10 mL syringe<br>Final concentration: <strong>1 mg/mL<\/strong> · <strong>1 mg = 1 mL<\/strong>'
+    },
+    // 3 Fentanyl
+    {
+      concFinal: 1, unit: 'mcg',
+      prep_fr: '1 ampoule Fentanyl <strong>100 mcg/10 mL (10 mcg/mL)<\/strong><br>Diluer : <strong>1 mL + 9 mL NaCl 0,9%<\/strong> → seringue 10 mL<br>Concentration finale : <strong>1 mcg/mL<\/strong> · <strong>1 mcg = 1 mL<\/strong>',
+      prep_en: '1 ampoule Fentanyl <strong>100 mcg/10 mL (10 mcg/mL)<\/strong><br>Dilute: <strong>1 mL + 9 mL NaCl 0.9%<\/strong> → 10 mL syringe<br>Final concentration: <strong>1 mcg/mL<\/strong> · <strong>1 mcg = 1 mL<\/strong>'
+    },
+    // 4 Atropine (weight-based)
+    {
+      concFinal: 0.2, unit: 'mg', dosePerKg: 0.02, // 20 mcg/kg = 0.02 mg/kg
+      prep_fr: '1 seringue CIVAS Atropine <strong>0,2 mg/mL<\/strong><br>1 seringue de 1 mL : <strong>20 mcg = 0,1 mL<\/strong><br><span style="color:#dc2626;font-weight:bold;">⚠️ Mettre étiquette dilution non standard<\/span><br>Une fois le poids connu (<strong>20 mcg/kg<\/strong>), ne laisser que cette dose dans la seringue.',
+      prep_en: '1 CIVAS syringe Atropine <strong>0.2 mg/mL<\/strong><br>1 × 1 mL syringe: <strong>20 mcg = 0.1 mL<\/strong><br><span style="color:#dc2626;font-weight:bold;">⚠️ Label as non-standard dilution<\/span><br>Once weight known (<strong>20 mcg/kg<\/strong>), keep only the calculated dose in the syringe.'
+    },
+    // 5 Kétamine
+    {
+      concFinal: 1, unit: 'mg',
+      prep_fr: '1 seringue CIVAS Kétamine <strong>10 mg/10 mL = 1 mg/mL<\/strong><br>1 seringue de 1 mL : <strong>0,1 mg = 0,1 mL<\/strong><br><span style="color:#888;">Prêt à l\'emploi CIVAS — pas de dilution nécessaire<\/span>',
+      prep_en: '1 CIVAS syringe Ketamine <strong>10 mg/10 mL = 1 mg/mL<\/strong><br>1 × 1 mL syringe: <strong>0.1 mg = 0.1 mL<\/strong><br><span style="color:#888;">CIVAS ready to use — no dilution required<\/span>'
+    },
+    // 6 Albumine
+    {
+      concFinal: null, unit: null,
+      prep_fr: '1 bouteille de <strong>100 mL Albumine 5%<\/strong><br>Prélever <strong>2 seringues de 10 mL<\/strong> d\'Albumine 5%<br><span style="color:#888;">Prêt à l\'emploi<\/span>',
+      prep_en: '1 bottle of <strong>100 mL Albumin 5%<\/strong><br>Draw up <strong>2 × 10 mL syringes<\/strong> of Albumin 5%<br><span style="color:#888;">Ready to use<\/span>'
+    }
+  ];
+
+  function getW() {
+    var v = parseFloat(document.getElementById('prep-weight').value);
+    return (isNaN(v) || v <= 0) ? null : v;
+  }
+
+  function fmt(v, dec) {
+    if (dec === undefined) dec = 2;
+    var m = Math.pow(10, dec);
+    var r = Math.round(v * m) / m;
+    var s = String(r);
+    if (lang === 'fr') s = s.replace('.', ',');
+    return s;
+  }
+
+  function updateSerDetails() {
+    var w = getW();
+    for (var i = 0; i < DRUGS.length; i++) {
+      var n   = i + 1;
+      var d   = DRUGS[i];
+      var det = document.getElementById('prep-detail-' + n);
+      if (!det) continue;
+
+      var html = lang === 'fr' ? d.prep_fr : d.prep_en;
+
+      // Drug 4: Atropine — append weight-based dose
+      if (n === 4 && d.dosePerKg) {
+        if (w) {
+          var doseMg  = w * d.dosePerKg;           // mg
+          var doseMcg = doseMg * 1000;              // mcg
+          var volMl   = doseMg / d.concFinal;       // mL at 0.2 mg/mL
+          html += '<div style="background:#dcfce7;border-radius:6px;padding:8px 10px;margin-top:8px;">' +
+            '<strong>' + (lang === 'fr' ? 'Dose calculée' : 'Calculated dose') + ' (' + fmt(w,1) + ' kg) :<\/strong><br>' +
+            '<span style="font-size:16px;font-weight:bold;color:#14532d;">' + fmt(doseMcg,0) + ' mcg → ' + fmt(volMl,2) + ' mL<\/span><br>' +
+            '<span style="font-size:11px;color:#166534;">20 mcg/kg × ' + fmt(w,1) + ' kg = ' + fmt(doseMcg,0) + ' mcg<\/span>' +
+            '<\/div>';
+        } else {
+          html += '<div style="background:#f1f5f9;border-radius:6px;padding:8px 10px;margin-top:8px;font-size:12px;color:#64748b;">' +
+            (lang === 'fr' ? 'Entrer le poids pour calculer la dose adaptée' : 'Enter weight to calculate the adapted dose') +
+            '<\/div>';
+        }
+      }
+
+      det.innerHTML = html;
+    }
+  }
+
+  // ── Tab switching ─────────────────────────────────────────
+  function showTab(tab) {
+    activeTab = tab;
+    document.getElementById('prep-panel-ser').style.display  = tab === 'ser'  ? 'block' : 'none';
+    document.getElementById('prep-panel-bebe').style.display = tab === 'bebe' ? 'block' : 'none';
+    var serBtn  = document.getElementById('prep-tab-ser');
+    var bebeBtn = document.getElementById('prep-tab-bebe');
+    serBtn.style.background  = tab === 'ser'  ? '#0f766e' : '#e2e8f0';
+    serBtn.style.color       = tab === 'ser'  ? 'white'   : '#475569';
+    bebeBtn.style.background = tab === 'bebe' ? '#7c3aed' : '#e2e8f0';
+    bebeBtn.style.color      = tab === 'bebe' ? 'white'   : '#475569';
+  }
+
+  // ── Accordion (seringues) ──────────────────────────────────
+  function bindSerAccordion(n) {
+    var btn = document.getElementById('prep-btn-' + n);
+    var pan = document.getElementById('prep-pan-' + n);
+    var arr = document.getElementById('prep-arr-' + n);
+    if (!btn || !pan) return;
+    btn.addEventListener('click', function() {
+      var isOpen = pan.style.display === 'block';
+      for (var i = 1; i <= SER_TOTAL; i++) {
+        var p = document.getElementById('prep-pan-' + i);
+        var a = document.getElementById('prep-arr-' + i);
+        if (p) p.style.display = 'none';
+        if (a) a.textContent = '▼';
+      }
+      if (!isOpen) { pan.style.display = 'block'; arr.textContent = '▲'; }
+      updateSerDetails();
+    });
+  }
+
+  // ── Accordion (bébé) ─────────────────────────────────────
+  function bindBebeAccordion(n) {
+    var btn = document.getElementById('bebe-btn-' + n);
+    var pan = document.getElementById('bebe-pan-' + n);
+    var arr = document.getElementById('bebe-arr-' + n);
+    if (!btn || !pan) return;
+    btn.addEventListener('click', function() {
+      var isOpen = pan.style.display === 'block';
+      for (var i = 1; i <= BEBE_TOTAL; i++) {
+        var p = document.getElementById('bebe-pan-' + i);
+        var a = document.getElementById('bebe-arr-' + i);
+        if (p) p.style.display = 'none';
+        if (a) a.textContent = '▼';
+      }
+      if (!isOpen) { pan.style.display = 'block'; arr.textContent = '▲'; }
+    });
+  }
+
+  for (var i = 1; i <= SER_TOTAL;  i++) { bindSerAccordion(i); }
+  for (var j = 1; j <= BEBE_TOTAL; j++) { bindBebeAccordion(j); }
+
+  // ── Language switch ───────────────────────────────────────
+  function setLang(l) {
+    lang = l;
+    var frBtn = document.getElementById('prep-lang-fr');
+    var enBtn = document.getElementById('prep-lang-en');
+    frBtn.style.background = l === 'fr' ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)';
+    frBtn.style.color      = l === 'fr' ? '#0f766e' : 'white';
+    enBtn.style.background = l === 'en' ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)';
+    enBtn.style.color      = l === 'en' ? '#0f766e' : 'white';
+    // Update tab labels
+    document.getElementById('prep-tab-ser-lbl').textContent  = l === 'fr' ? 'Seringues'   : 'Syringes';
+    document.getElementById('prep-tab-bebe-lbl').innerHTML   = l === 'fr' ? 'Bébé &lt; 5 kg' : 'Baby &lt; 5 kg';
+    // Seringues section labels
+    document.getElementById('prep-curares-lbl').textContent  = l === 'fr' ? '— Curares —' : '— Neuromuscular Blockers —';
+    document.getElementById('prep-analg-lbl').textContent    = l === 'fr' ? '— Analgésie & Sédation —' : '— Analgesia & Sedation —';
+    document.getElementById('prep-other-lbl').textContent    = l === 'fr' ? '— Autres —' : '— Other —';
+    document.getElementById('prep-weight-label').textContent = l === 'fr' ? '⚖️ Poids de l\'enfant (kg)' : '⚖️ Child\'s weight (kg)';
+    document.getElementById('prep-weight-hint').textContent  = l === 'fr' ? 'Entrer le poids → volumes calculés automatiquement pour l\'Atropine' : 'Enter weight → volumes calculated automatically for Atropine';
+    document.getElementById('prep-disclaimer').textContent   = l === 'fr'
+      ? '⚠️ Cet outil est fourni à titre informatif uniquement. L\'utilisateur est seul responsable de vérifier l\'exactitude des données et d\'utiliser les résultats en respectant les recommandations en vigueur.'
+      : '⚠️ This tool is provided for informational purposes only. The user is solely responsible for verifying data accuracy and using results in accordance with current guidelines.';
+    // Bébé labels
+    document.getElementById('bebe-title').textContent        = l === 'fr' ? 'BÉBÉ MOINS DE 5 KG' : 'BABY LESS THAN 5 KG';
+    document.getElementById('bebe-subtitle').textContent     = l === 'fr' ? 'E. Dongois, G. Quéru · Validation Pr Vutskits (03/2019)' : 'E. Dongois, G. Quéru · Validated by Pr Vutskits (03/2019)';
+    document.getElementById('bebe-sec1-lbl').textContent     = l === 'fr' ? '— Monitoring —' : '— Monitoring —';
+    document.getElementById('bebe-sec2-lbl').textContent     = l === 'fr' ? '— Voies aériennes & Accès veineux —' : '— Airway & Venous Access —';
+    document.getElementById('bebe-sec3-lbl').textContent     = l === 'fr' ? '— Réchauffement —' : '— Warming —';
+    document.getElementById('bebe-sec4-lbl').textContent     = l === 'fr' ? '— Médicaments & Matériel —' : '— Drugs & Equipment —';
+    document.getElementById('bebe-med-lbl').textContent      = l === 'fr' ? 'Préparation des médicaments' : 'Drug preparation';
+    document.getElementById('bebe-chariot-lbl').textContent  = l === 'fr' ? 'Chariot d\'Intubation Difficile' : 'Difficult Airway Cart';
+    document.getElementById('bebe-chariot-badge').textContent= l === 'fr' ? 'Disponible' : 'Available';
+    document.getElementById('bebe-panier-lbl').innerHTML     = l === 'fr' ? 'Panier Matériel &lt; 5 kg' : 'Equipment Basket &lt; 5 kg';
+    document.getElementById('bebe-panier-badge').textContent = l === 'fr' ? 'Disponible' : 'Available';
+    document.getElementById('bebe-t1').textContent           = l === 'fr' ? 'CHAUFFER SALLE AU MAXIMUM' : 'MAXIMISE ROOM TEMPERATURE';
+    document.getElementById('bebe-t2').textContent           = l === 'fr' ? 'INDUCTION + ÉQUIPEMENT' : 'INDUCTION + EQUIPMENT';
+    document.getElementById('bebe-t3').textContent           = l === 'fr' ? 'GLYCÉMIE ET CORPS CÉTONIQUES' : 'GLUCOSE & KETONES';
+    document.getElementById('bebe-t4').textContent           = l === 'fr' ? 'CHIRURGIE' : 'SURGERY';
+    document.getElementById('bebe-t5').textContent           = l === 'fr' ? 'CHAUFFER LIT / COUVEUSE' : 'WARM BED / INCUBATOR';
+    document.getElementById('bebe-t6').textContent           = l === 'fr' ? 'SSPI ou USI' : 'PACU or ICU';
+    document.getElementById('bebe-valid').innerHTML          = l === 'fr'
+      ? '✅ <strong>E. Dongois, G. Quéru<\/strong> · Validation <strong>Pr Vutskits<\/strong> (03/2019)'
+      : '✅ <strong>E. Dongois, G. Quéru<\/strong> · Validated by <strong>Pr Vutskits<\/strong> (03/2019)';
+    // Drug subtitles
+    document.getElementById('prep-sub-1').textContent = l === 'fr' ? 'CIVAS 10 mg/mL' : 'CIVAS 10 mg/mL';
+    document.getElementById('prep-sub-2').textContent = l === 'fr' ? 'Tracrium 25mg/2,5mL → dilué 1 mg/mL' : 'Tracrium 25mg/2.5mL → diluted 1 mg/mL';
+    document.getElementById('prep-sub-3').textContent = l === 'fr' ? '100 mcg/10 mL → dilué 1 mcg/mL' : '100 mcg/10 mL → diluted 1 mcg/mL';
+    document.getElementById('prep-sub-4').textContent = l === 'fr' ? 'CIVAS 0,2 mg/mL · dilution non standard ⚠️' : 'CIVAS 0.2 mg/mL · non-standard dilution ⚠️';
+    document.getElementById('prep-sub-5').textContent = l === 'fr' ? 'CIVAS 10 mg/10 mL = 1 mg/mL' : 'CIVAS 10 mg/10 mL = 1 mg/mL';
+    document.getElementById('prep-sub-6').textContent = l === 'fr' ? '5% · bouteille 100 mL' : '5% · 100 mL bottle';
+    updateSerDetails();
+  }
+
+  // ── Wiring ────────────────────────────────────────────────
+  document.getElementById('prep-tab-ser' ).addEventListener('click', function() { showTab('ser');  });
+  document.getElementById('prep-tab-bebe').addEventListener('click', function() { showTab('bebe'); });
+  document.getElementById('prep-weight'  ).addEventListener('input', updateSerDetails);
+
+  function setWeight(v) {
+    document.getElementById('prep-weight').value = v;
+    updateSerDetails();
+  }
+  document.getElementById('prep-q-1' ).addEventListener('click', function() { setWeight(1);   });
+  document.getElementById('prep-q-2' ).addEventListener('click', function() { setWeight(2);   });
+  document.getElementById('prep-q-3' ).addEventListener('click', function() { setWeight(3);   });
+  document.getElementById('prep-q-35').addEventListener('click', function() { setWeight(3.5); });
+  document.getElementById('prep-q-5' ).addEventListener('click', function() { setWeight(5);   });
+
+  document.getElementById('prep-lang-fr').addEventListener('click', function() { setLang('fr'); });
+  document.getElementById('prep-lang-en').addEventListener('click', function() { setLang('en'); });
+
+  updateSerDetails();
+
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  // Only the weight is used here. Empty weight clears the field.
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    document.getElementById('prep-weight').value = (pw > 0) ? pw : '';
+    updateSerDetails();
+  }
+  // 1) Same page: live update from the profile widget
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  // 2) Another tab changed the profile
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  // 3) On load: pick up the profile already entered
+  applyProfile(hugGet());
+
+}); // DOMContentLoaded
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
