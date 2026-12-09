@@ -1,1 +1,887 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Antalgie post-op — à compléter</title></head><body><h1>Antalgie post-op</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antalgie Postopératoire Pédiatrique — HUG</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches other repo widgets) */
+#atg-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs ≥ 16px → prevents iOS auto-zoom on focus */
+@media (max-width: 640px) {
+  #atg-app input[type="number"],
+  #atg-app input[type="text"],
+  #atg-app input[type="search"],
+  #atg-app select,
+  #atg-app textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header: tighter padding + smaller title/subtitle so FR/EN buttons fit */
+  #atg-app > div:first-child { padding: 12px 14px !important; }
+  #atg-app > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+  }
+  #atg-app > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Age-band pills: shrink font/padding so the 3 fit */
+  #atg-app #atg-age-1,
+  #atg-app #atg-age-2,
+  #atg-app #atg-age-3 {
+    font-size: 9px !important;
+    padding: 6px 2px !important;
+  }
+
+  /* Paracétamol IV table: prevent overflow of the 3 columns */
+  #atg-app #atg-pan-2 table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  #atg-app #atg-pan-2 table th,
+  #atg-app #atg-pan-2 table td {
+    padding: 4px 2px !important;
+    font-size: 10px !important;
+    word-break: break-word;
+    line-height: 1.25;
+  }
+
+  /* 2-column result grids → stack on tiny screens */
+  #atg-app [id$="-result"] > div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Sticky weight card top: adjust so it doesn't sit under a taller mobile header */
+  #atg-app > div:nth-of-type(2) {
+    top: 88px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Antalgie Postopératoire Pédiatrique — Jimdo-safe M3-style widget -->
+<!-- All styles inline, interactions via id-based addEventListener -->
+
+<div id="atg-app" style=
+"width:100%;max-width:640px;margin:0 auto;padding-bottom:24px;line-height:1.5;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1D1B20;background:#F7F2FA;border-radius:16px;box-sizing:border-box;overflow:hidden;">
+    <!-- HEADER -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 4px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            🩹
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Antalgie Postopératoire
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                Guidelines pédiatrie · Calculateur · ANCV/CHMM 01/2017
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;margin-left:auto;flex-shrink:0;">
+            <button id="atg-lang-fr" style=
+            "padding:6px 14px;border-radius:50px;border:none;font-size:12px;font-weight:600;cursor:pointer;background:#FFFFFF;color:#6750A4;font-family:'Google Sans',Roboto,sans-serif;">FR</button>
+            <button id="atg-lang-en" style=
+            "padding:6px 14px;border-radius:50px;border:none;font-size:12px;font-weight:600;cursor:pointer;background:rgba(255,255,255,0.2);color:#FFFFFF;font-family:'Google Sans',Roboto,sans-serif;">
+            EN</button>
+        </div>
+    </div>
+    <!-- BANNER -->
+
+    <div style="background:#FAFFFD;margin:12px 16px 0;border-radius:16px;padding:14px 16px;text-align:center;border:1px solid #E7E0EB;box-sizing:border-box;">
+        <div id="atg-banner-1" style="font-size:13px;font-weight:bold;color:#6750A4;margin-bottom:2px;">
+            📋 Données à titre indicatif
+        </div>
+
+        <div id="atg-banner-2" style="font-size:12px;color:#49454F;">
+            Sélectionner un antalgique · Entrer le poids
+        </div>
+    </div>
+    <!-- WEIGHT CARD -->
+
+    <div style=
+    "background:#FAFFFD;margin:12px 16px 8px;border-radius:16px;padding:16px 18px 14px;box-shadow:0 1px 3px rgba(0,0,0,0.1);position:sticky;top:76px;z-index:10;box-sizing:border-box;border:1px solid #E7E0EB;">
+        <div id="atg-weight-label" style="font-size:11px;font-weight:700;letter-spacing:0.6px;color:#6750A4;text-transform:uppercase;margin-bottom:10px;">
+            ⚖️ Poids de l'enfant (kg)
+        </div>
+        <input id="atg-weight" type="number" min="0.5" max="100" step="0.1" placeholder="Ex : 20" style=
+        "width:100%;padding:12px 16px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:22px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;text-align:center;font-family:'Google Sans',Roboto,sans-serif;" />
+        <div id="atg-weight-hint" style="font-size:11px;color:#79747E;margin-top:8px;">
+            Entrer le poids pour activer les calculateurs
+        </div>
+
+        <div style="display:flex;gap:6px;margin-top:10px;">
+            <button id="atg-age-1" style=
+            "flex:1;padding:7px 4px;border-radius:50px;border:none;background:#EADDFF;color:#21005D;font-size:10px;font-weight:700;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">28–32
+            sem.</button> <button id="atg-age-2" style=
+            "flex:1;padding:7px 4px;border-radius:50px;border:none;background:#EADDFF;color:#21005D;font-size:10px;font-weight:700;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">32–44
+            sem.</button> <button id="atg-age-3" style=
+            "flex:1;padding:7px 4px;border-radius:50px;border:none;background:#6750A4;color:#FFFFFF;font-size:10px;font-weight:700;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">&gt;44
+            sem.</button>
+        </div>
+
+        <div id="atg-age-hint" style="font-size:10px;color:#79747E;margin-top:6px;">
+            Âge post-menstruel — utilisé pour Paracétamol IV néonatal
+        </div>
+    </div>
+    <!-- 1. PARACÉTAMOL PO -->
+
+    <div style="margin:0 16px 8px;border-radius:16px;overflow:hidden;background:#FAFFFD;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;border-left:4px solid #6750A4;">
+        <button id="atg-btn-1" style=
+        "width:100%;border:none;background:#FAFFFD;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;box-sizing:border-box;">
+        <span><span id="atg-lbl-1" style="font-size:14px;font-weight:700;color:#1D1B20;">Paracétamol PO</span> <span style=
+        "font-size:11px;color:#79747E;display:block;font-weight:400;">Dafalgan®</span></span> <span id="atg-arr-1" style="font-size:11px;color:#79747E;">▼</span></button>
+        <div id="atg-pan-1" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;box-sizing:border-box;">
+            <div id="atg-1-cave" style=
+            "background:#F7F2FA;color:#49454F;padding:10px 14px;border-radius:12px;font-size:12px;margin-top:2px;line-height:1.4;box-sizing:border-box;border-left:4px solid #6750A4;">
+                💊 Sirop flacon 90 ml à 30 mg/ml · cp ODIS 500 mg · cp/eff 500 mg et 1 g · Suppo non recommandé
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-1-dose-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Posologie
+                </div>
+
+                <div id="atg-1-dose" style="font-size:13px;">
+                    Induction : <strong>20 mg/kg</strong> · Entretien : <strong>15 mg/kg</strong> toutes les 6h
+                </div>
+
+                <div id="atg-1-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 90 mg/kg/j
+                </div>
+            </div>
+
+            <div id="atg-1-result" style="display:none;background:#00201B;border-radius:12px;padding:16px;margin-top:10px;text-align:center;color:white;box-sizing:border-box;">
+                <div id="atg-1-result-label" style="font-size:11px;text-transform:uppercase;opacity:0.7;margin-bottom:8px;font-weight:700;letter-spacing:0.6px;">
+                    Doses calculées
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:10px;">
+                        <div id="atg-1-induc-label" style="font-size:10px;opacity:0.7;">
+                            Induction (20 mg)
+                        </div>
+
+                        <div id="atg-1-induc-val" style="font-size:16px;font-weight:bold;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:10px;">
+                        <div id="atg-1-entr-label" style="font-size:10px;opacity:0.7;">
+                            Entretien (15 mg/6h)
+                        </div>
+
+                        <div id="atg-1-entr-val" style="font-size:16px;font-weight:bold;">
+                            —
+                        </div>
+                    </div>
+                </div>
+
+                <div id="atg-1-result-max" style="font-size:11px;margin-top:8px;opacity:0.8;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 2. PARACÉTAMOL IV -->
+
+    <div style="margin:0 16px 8px;border-radius:16px;overflow:hidden;background:#FAFFFD;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;border-left:4px solid #6750A4;">
+        <button id="atg-btn-2" style=
+        "width:100%;border:none;background:#FAFFFD;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;box-sizing:border-box;">
+        <span><span id="atg-lbl-2" style="font-size:14px;font-weight:700;color:#1D1B20;">Paracétamol IV</span> <span style=
+        "font-size:11px;color:#79747E;display:block;font-weight:400;">Perfalgan®</span></span> <span id="atg-arr-2" style="font-size:11px;color:#79747E;">▼</span></button>
+        <div id="atg-pan-2" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;box-sizing:border-box;">
+            <div id="atg-2-cave" style=
+            "background:#F7F2FA;color:#49454F;padding:10px 14px;border-radius:12px;font-size:12px;margin-top:2px;line-height:1.4;box-sizing:border-box;border-left:4px solid #6750A4;">
+                💊 Flacon 1 g/100 ml ou 500 mg/50 ml
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-2-dose-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Dose enfant
+                </div>
+
+                <div id="atg-2-dose" style="font-size:13px;">
+                    <strong>15 mg/kg</strong>
+                </div>
+
+                <div id="atg-2-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 60 mg/kg/j
+                </div>
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:11px;">
+                <tr>
+                    <th id="atg-2-th-age" style="border:1px solid #CAC4D0;padding:6px;text-align:center;background:#EADDFF;font-weight:600;color:#21005D;">
+                        Âge post-menstruel
+                    </th>
+                    <th id="atg-2-th-charge" style="border:1px solid #CAC4D0;padding:6px;text-align:center;background:#EADDFF;font-weight:600;color:#21005D;">
+                        Dose de charge
+                    </th>
+                    <th id="atg-2-th-int" style="border:1px solid #CAC4D0;padding:6px;text-align:center;background:#EADDFF;font-weight:600;color:#21005D;">
+                        Dose et intervalle
+                    </th>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #CAC4D0;padding:6px;text-align:center;">
+                        28–32 sem.
+                    </td>
+                    <td style="border:1px solid #CAC4D0;padding:6px;text-align:center;">
+                        20 mg/kg
+                    </td>
+                    <td style="border:1px solid #CAC4D0;padding:6px;text-align:center;">
+                        10 mg/kg / 12h
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #CAC4D0;padding:6px;text-align:center;">
+                        32–44 sem.
+                    </td>
+                    <td style="border:1px solid #CAC4D0;padding:6px;text-align:center;">
+                        20 mg/kg
+                    </td>
+                    <td style="border:1px solid #CAC4D0;padding:6px;text-align:center;">
+                        10 mg/kg / 6h
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #CAC4D0;padding:6px;text-align:center;">
+                        &gt;44 sem.
+                    </td>
+                    <td style="border:1px solid #CAC4D0;padding:6px;text-align:center;">
+                        15 mg/kg
+                    </td>
+                    <td style="border:1px solid #CAC4D0;padding:6px;text-align:center;">
+                        15 mg/kg / 6h
+                    </td>
+                </tr>
+            </table>
+
+            <div id="atg-2-result" style="display:none;background:#00201B;border-radius:12px;padding:16px;margin-top:10px;text-align:center;color:white;box-sizing:border-box;">
+                <div id="atg-2-result-label" style="font-size:11px;text-transform:uppercase;opacity:0.7;margin-bottom:8px;font-weight:700;letter-spacing:0.6px;">
+                    Doses calculées
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:10px;">
+                        <div id="atg-2-charge-label" style="font-size:10px;opacity:0.7;">
+                            Charge
+                        </div>
+
+                        <div id="atg-2-charge-val" style="font-size:16px;font-weight:bold;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:10px;">
+                        <div id="atg-2-entr-label" style="font-size:10px;opacity:0.7;">
+                            Entretien
+                        </div>
+
+                        <div id="atg-2-entr-val" style="font-size:16px;font-weight:bold;">
+                            —
+                        </div>
+                    </div>
+                </div>
+
+                <div id="atg-2-result-age" style="font-size:11px;margin-top:8px;opacity:0.85;">
+                    —
+                </div>
+
+                <div id="atg-2-result-max" style="font-size:11px;margin-top:4px;opacity:0.8;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 3. AINS PO -->
+
+    <div style="margin:0 16px 8px;border-radius:16px;overflow:hidden;background:#FAFFFD;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;border-left:4px solid #6750A4;">
+        <button id="atg-btn-3" style=
+        "width:100%;border:none;background:#FAFFFD;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;box-sizing:border-box;">
+        <span><span id="atg-lbl-3" style="font-size:14px;font-weight:700;color:#1D1B20;">AINS PO</span> <span style="font-size:11px;color:#79747E;display:block;font-weight:400;">Algifor® /
+        Irfen®</span></span> <span id="atg-arr-3" style="font-size:11px;color:#79747E;">▼</span></button>
+        <div id="atg-pan-3" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;box-sizing:border-box;">
+            <div id="atg-3-cave" style=
+            "background:#F7F2FA;color:#49454F;padding:10px 14px;border-radius:12px;font-size:12px;margin-top:2px;line-height:1.4;box-sizing:border-box;border-left:4px solid #6750A4;">
+                💊 Sirop flacon 200 ml à 100 mg/5 ml · cp 200/400/600 mg
+            </div>
+
+            <div id="atg-3-warn" style=
+            "background:#FFDAD6;color:#BA1A1A;padding:10px 14px;border-radius:12px;font-size:12px;margin-top:10px;line-height:1.4;box-sizing:border-box;border-left:4px solid #BA1A1A;">
+                ⚠️ Indiqué uniquement si enfant &gt; 9 mois
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-3-dose-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Posologie
+                </div>
+
+                <div id="atg-3-dose" style="font-size:13px;">
+                    <strong>10 mg/kg</strong> toutes les 8h
+                </div>
+            </div>
+
+            <div id="atg-3-result" style="display:none;background:#00201B;border-radius:12px;padding:16px;margin-top:10px;text-align:center;color:white;box-sizing:border-box;">
+                <div id="atg-3-result-label" style="font-size:11px;text-transform:uppercase;opacity:0.7;margin-bottom:4px;font-weight:700;letter-spacing:0.6px;">
+                    Dose calculée
+                </div>
+
+                <div id="atg-3-result-val" style="font-size:26px;font-weight:bold;margin-bottom:2px;">
+                    —
+                </div>
+
+                <div id="atg-3-result-range" style="font-size:12px;opacity:0.8;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 4. AINS IV -->
+
+    <div style="margin:0 16px 8px;border-radius:16px;overflow:hidden;background:#FAFFFD;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;border-left:4px solid #6750A4;">
+        <button id="atg-btn-4" style=
+        "width:100%;border:none;background:#FAFFFD;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;box-sizing:border-box;">
+        <span><span id="atg-lbl-4" style="font-size:14px;font-weight:700;color:#1D1B20;">AINS IV</span> <span style=
+        "font-size:11px;color:#79747E;display:block;font-weight:400;">Toradol®</span></span> <span id="atg-arr-4" style="font-size:11px;color:#79747E;">▼</span></button>
+        <div id="atg-pan-4" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;box-sizing:border-box;">
+            <div id="atg-4-cave" style=
+            "background:#F7F2FA;color:#49454F;padding:10px 14px;border-radius:12px;font-size:12px;margin-top:2px;line-height:1.4;box-sizing:border-box;border-left:4px solid #6750A4;">
+                💊 Ampoule 30 mg/1 ml
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-4-dose-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Posologie
+                </div>
+
+                <div id="atg-4-dose" style="font-size:13px;">
+                    <strong>0,5 mg/kg</strong>
+                </div>
+
+                <div id="atg-4-max" style="font-size:12px;color:#49454F;margin-top:3px;">
+                    Max : 4×/jour
+                </div>
+            </div>
+
+            <div id="atg-4-result" style="display:none;background:#00201B;border-radius:12px;padding:16px;margin-top:10px;text-align:center;color:white;box-sizing:border-box;">
+                <div id="atg-4-result-label" style="font-size:11px;text-transform:uppercase;opacity:0.7;margin-bottom:4px;font-weight:700;letter-spacing:0.6px;">
+                    Dose calculée
+                </div>
+
+                <div id="atg-4-result-val" style="font-size:26px;font-weight:bold;margin-bottom:2px;">
+                    —
+                </div>
+
+                <div id="atg-4-result-range" style="font-size:12px;opacity:0.8;">
+                    —
+                </div>
+
+                <div id="atg-4-result-max" style="font-size:11px;color:#B2F2E5;margin-top:4px;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 5. TRAMADOL IV -->
+
+    <div style="margin:0 16px 8px;border-radius:16px;overflow:hidden;background:#FAFFFD;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;border-left:4px solid #6750A4;">
+        <button id="atg-btn-5" style=
+        "width:100%;border:none;background:#FAFFFD;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;box-sizing:border-box;">
+        <span><span id="atg-lbl-5" style="font-size:14px;font-weight:700;color:#1D1B20;">Tramadol IV</span> <span style=
+        "font-size:11px;color:#79747E;display:block;font-weight:400;">Tramal®</span></span> <span id="atg-arr-5" style="font-size:11px;color:#79747E;">▼</span></button>
+        <div id="atg-pan-5" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;box-sizing:border-box;">
+            <div id="atg-5-cave" style=
+            "background:#F7F2FA;color:#49454F;padding:10px 14px;border-radius:12px;font-size:12px;margin-top:2px;line-height:1.4;box-sizing:border-box;border-left:4px solid #6750A4;">
+                💊 Ampoule 1000 mg / 2 ml
+            </div>
+
+            <div id="atg-5-warn" style=
+            "background:#FFDAD6;color:#BA1A1A;padding:10px 14px;border-radius:12px;font-size:12px;margin-top:10px;line-height:1.4;box-sizing:border-box;border-left:4px solid #BA1A1A;">
+                ⚠️ En perfusion lente sur 15 min <u>minimum</u>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-5-dose-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Posologie
+                </div>
+
+                <div id="atg-5-dose" style="font-size:13px;">
+                    <strong>2 mg/kg</strong>
+                </div>
+            </div>
+
+            <div id="atg-5-result" style="display:none;background:#00201B;border-radius:12px;padding:16px;margin-top:10px;text-align:center;color:white;box-sizing:border-box;">
+                <div id="atg-5-result-label" style="font-size:11px;text-transform:uppercase;opacity:0.7;margin-bottom:4px;font-weight:700;letter-spacing:0.6px;">
+                    Dose calculée
+                </div>
+
+                <div id="atg-5-result-val" style="font-size:26px;font-weight:bold;margin-bottom:2px;">
+                    —
+                </div>
+
+                <div id="atg-5-result-range" style="font-size:12px;opacity:0.8;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 6. MORPHINIQUES PO -->
+
+    <div style="margin:0 16px 8px;border-radius:16px;overflow:hidden;background:#FAFFFD;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;border-left:4px solid #6750A4;">
+        <button id="atg-btn-6" style=
+        "width:100%;border:none;background:#FAFFFD;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;box-sizing:border-box;">
+        <span><span id="atg-lbl-6" style="font-size:14px;font-weight:700;color:#1D1B20;">Morphiniques PO</span> <span style="font-size:11px;color:#79747E;display:block;font-weight:400;">Morphine ·
+        Hydromorphone</span></span> <span id="atg-arr-6" style="font-size:11px;color:#79747E;">▼</span></button>
+        <div id="atg-pan-6" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;box-sizing:border-box;">
+            <div id="atg-6-cave" style=
+            "background:#F7F2FA;color:#49454F;padding:10px 14px;border-radius:12px;font-size:12px;margin-top:2px;line-height:1.4;box-sizing:border-box;border-left:4px solid #6750A4;">
+                💊 Morphine : sol. buvable flacon 100 ml 0,1% ou 1% · Sevredol® cp 10/20 mg<br />
+                Hydromorphone : flacon 50 ml 1 mg/ml ou cp 1,3/2,6 mg
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-6-dose-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Morphine PO
+                </div>
+
+                <div id="atg-6-dose" style="font-size:13px;">
+                    <strong>0,3 à 0,6 mg/kg/dose</strong> toutes les 4h
+                </div>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-6-dose2-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Hydromorphone PO
+                </div>
+
+                <div id="atg-6-dose2" style="font-size:13px;">
+                    <strong>0,05 à 0,1 mg/kg</strong> toutes les 4h
+                </div>
+            </div>
+
+            <div id="atg-6-result" style="display:none;background:#00201B;border-radius:12px;padding:16px;margin-top:10px;text-align:center;color:white;box-sizing:border-box;">
+                <div id="atg-6-result-label" style="font-size:11px;text-transform:uppercase;opacity:0.7;margin-bottom:8px;font-weight:700;letter-spacing:0.6px;">
+                    Doses calculées
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:10px;">
+                        <div id="atg-6-morph-label" style="font-size:10px;opacity:0.7;">
+                            Morphine (0.3–0.6)
+                        </div>
+
+                        <div id="atg-6-morph-val" style="font-size:15px;font-weight:bold;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:10px;">
+                        <div id="atg-6-hydro-label" style="font-size:10px;opacity:0.7;">
+                            Hydromorphone (0.05–0.1)
+                        </div>
+
+                        <div id="atg-6-hydro-val" style="font-size:15px;font-weight:bold;">
+                            —
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 7. MORPHINIQUES IV SSPI -->
+
+    <div style="margin:0 16px 8px;border-radius:16px;overflow:hidden;background:#FAFFFD;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;border-left:4px solid #6750A4;">
+        <button id="atg-btn-7" style=
+        "width:100%;border:none;background:#FAFFFD;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;box-sizing:border-box;">
+        <span><span id="atg-lbl-7" style="font-size:14px;font-weight:700;color:#1D1B20;">Morphiniques IV en SSPI</span> <span style=
+        "font-size:11px;color:#79747E;display:block;font-weight:400;">Morphine · Nubaine · Fentanyl · Hydromorphone</span></span> <span id="atg-arr-7" style=
+        "font-size:11px;color:#79747E;">▼</span></button>
+        <div id="atg-pan-7" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;box-sizing:border-box;">
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:2px;box-sizing:border-box;">
+                <div id="atg-7-dose-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Morphine
+                </div>
+
+                <div id="atg-7-dose" style="font-size:13px;">
+                    Amp 10 mg/1 ml ou 10 mg/10 ml · <strong>50 mcg/kg</strong> · Max 3×
+                </div>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-7-dose2-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Nubaine
+                </div>
+
+                <div id="atg-7-dose2" style="font-size:13px;">
+                    Amp 20 mg/2 ml ou CIVAS 100 mcg/ml · <strong>50 mcg/kg</strong> · Max 3×
+                </div>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-7-dose3-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Fentanyl (patients UCA)
+                </div>
+
+                <div id="atg-7-dose3" style="font-size:13px;">
+                    Amp 100 mcg/10 ml ou 500 mcg/10 ml · <strong>1 mcg/kg</strong> · Max 3×
+                </div>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-7-dose4-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Hydromorphone
+                </div>
+
+                <div id="atg-7-dose4" style="font-size:13px;">
+                    Amp 20 mg/1 ml · <strong>4 mcg/kg</strong>
+                </div>
+            </div>
+
+            <div id="atg-7-result" style="display:none;background:#00201B;border-radius:12px;padding:16px;margin-top:10px;text-align:center;color:white;box-sizing:border-box;">
+                <div id="atg-7-result-label" style="font-size:11px;text-transform:uppercase;opacity:0.7;margin-bottom:8px;font-weight:700;letter-spacing:0.6px;">
+                    Doses calculées (par administration)
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:9px;">
+                        <div id="atg-7-morph-label" style="font-size:10px;opacity:0.7;">
+                            Morphine
+                        </div>
+
+                        <div id="atg-7-morph-val" style="font-size:15px;font-weight:bold;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:9px;">
+                        <div id="atg-7-nub-label" style="font-size:10px;opacity:0.7;">
+                            Nubaine
+                        </div>
+
+                        <div id="atg-7-nub-val" style="font-size:15px;font-weight:bold;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:9px;margin-top:8px;">
+                        <div id="atg-7-fent-label" style="font-size:10px;opacity:0.7;">
+                            Fentanyl
+                        </div>
+
+                        <div id="atg-7-fent-val" style="font-size:15px;font-weight:bold;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:9px;margin-top:8px;">
+                        <div id="atg-7-hydro-label" style="font-size:10px;opacity:0.7;">
+                            Hydromorphone
+                        </div>
+
+                        <div id="atg-7-hydro-val" style="font-size:15px;font-weight:bold;">
+                            —
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 8. MORPHINIQUE INTRANASAL -->
+
+    <div style="margin:0 16px 8px;border-radius:16px;overflow:hidden;background:#FAFFFD;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;border-left:4px solid #6750A4;">
+        <button id="atg-btn-8" style=
+        "width:100%;border:none;background:#FAFFFD;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;box-sizing:border-box;">
+        <span><span id="atg-lbl-8" style="font-size:14px;font-weight:700;color:#1D1B20;">Morphinique Intranasal</span> <span style=
+        "font-size:11px;color:#79747E;display:block;font-weight:400;">Fentanyl</span></span> <span id="atg-arr-8" style="font-size:11px;color:#79747E;">▼</span></button>
+        <div id="atg-pan-8" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;box-sizing:border-box;">
+            <div id="atg-8-cave" style=
+            "background:#F7F2FA;color:#49454F;padding:10px 14px;border-radius:12px;font-size:12px;margin-top:2px;line-height:1.4;box-sizing:border-box;border-left:4px solid #6750A4;">
+                💊 Ampoule 100 mcg/2 ml
+            </div>
+
+            <div id="atg-8-warn" style=
+            "background:#FFDAD6;color:#BA1A1A;padding:10px 14px;border-radius:12px;font-size:12px;margin-top:10px;line-height:1.4;box-sizing:border-box;border-left:4px solid #BA1A1A;">
+                ⚠️ Indiqué uniquement si enfant &gt; 1 an · protocole classeur antalgie
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:12px 14px;margin-top:10px;box-sizing:border-box;">
+                <div id="atg-8-dose-label" style="font-size:12px;font-weight:bold;color:#6750A4;margin-bottom:3px;">
+                    💉 Posologie
+                </div>
+
+                <div id="atg-8-dose" style="font-size:13px;">
+                    <strong>1 mcg/kg</strong>
+                </div>
+            </div>
+
+            <div id="atg-8-result" style="display:none;background:#00201B;border-radius:12px;padding:16px;margin-top:10px;text-align:center;color:white;box-sizing:border-box;">
+                <div id="atg-8-result-label" style="font-size:11px;text-transform:uppercase;opacity:0.7;margin-bottom:4px;font-weight:700;letter-spacing:0.6px;">
+                    Dose calculée
+                </div>
+
+                <div id="atg-8-result-val" style="font-size:26px;font-weight:bold;margin-bottom:2px;">
+                    —
+                </div>
+
+                <div id="atg-8-result-range" style="font-size:12px;opacity:0.8;">
+                    —
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- DISCLAIMER -->
+
+    <div style="background:#FAFFFD;margin:16px 16px 0;border-radius:16px;padding:14px 16px;display:flex;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);border:1px solid #E7E0EB;box-sizing:border-box;">
+        <div style="font-size:18px;">
+            ⚠️
+        </div>
+
+        <div id="atg-disclaimer" style="font-size:11px;color:#49454F;line-height:1.5;">
+            Données indicatives — ANCV/CHMM 01/2017. Vérifier les posologies avant administration. Ne remplace pas le jugement clinique.
+        </div>
+    </div>
+</div>
+<!-- end #atg-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+  var lang = 'fr';
+  var TOTAL = 8;
+  var ageBand = 3;
+
+  var T = {
+    fr: {
+      banner1: '📋 Données à titre indicatif', banner2: 'Sélectionner un antalgique · Entrer le poids',
+      weightLabel: '⚖️ Poids de l\'enfant (kg)', weightHint: 'Entrer le poids pour activer les calculateurs',
+      ageHint: 'Âge post-menstruel — utilisé pour Paracétamol IV néonatal',
+      resultLabel: 'Dose calculée', resultsLabel: 'Doses calculées',
+      disclaimer: '⚠️ Données indicatives — ANCV/CHMM 01/2017. Vérifier les posologies avant administration. Ce calculateur ne remplace pas le jugement clinique.',
+      capLabel: '⚠️ Dose plafonnée au maximum',
+      names: ['Paracétamol PO','Paracétamol IV','AINS PO','AINS IV','Tramadol IV','Morphiniques PO','Morphiniques IV en SSPI','Morphinique Intranasal'],
+      ageBtns: ['28–32 sem.','32–44 sem.','>44 sem.']
+    },
+    en: {
+      banner1: '📋 Indicative data only', banner2: 'Select an analgesic · Enter weight',
+      weightLabel: '⚖️ Child\'s weight (kg)', weightHint: 'Enter weight to activate calculators',
+      ageHint: 'Postmenstrual age — used for neonatal IV Paracetamol',
+      resultLabel: 'Calculated dose', resultsLabel: 'Calculated doses',
+      disclaimer: '⚠️ Indicative data — ANCV/CHMM 01/2017. Verify dosages before administration. This calculator does not replace clinical judgement.',
+      capLabel: '⚠️ Dose capped at maximum',
+      names: ['Paracetamol PO','Paracetamol IV','NSAID PO','NSAID IV','Tramadol IV','Oral opioids','IV opioids in PACU','Intranasal opioid'],
+      ageBtns: ['28–32 wks','32–44 wks','>44 wks']
+    }
+  };
+
+  function t(k) { return T[lang][k]; }
+  function sep() { return lang === 'fr' ? ',' : '.'; }
+  function fmt(v) { return String(Math.round(v * 10) / 10).replace('.', sep()); }
+  function cap(val, max) { return val > max ? max : val; }
+
+  function calcAll() {
+    var w = parseFloat(document.getElementById('atg-weight').value);
+    if (!w || w <= 0) {
+      for (var i = 1; i <= TOTAL; i++) {
+        var r = document.getElementById('atg-' + i + '-result');
+        if (r) r.style.display = 'none';
+      }
+      return;
+    }
+
+    (function() {
+      var induc = cap(w * 20, w * 90);
+      var entr = cap(w * 15, w * 90);
+      document.getElementById('atg-1-induc-val').textContent = fmt(induc) + ' mg';
+      document.getElementById('atg-1-entr-val').textContent = fmt(entr) + ' mg';
+      document.getElementById('atg-1-result-max').textContent = 'Max : ' + fmt(w * 90) + ' mg/j (90 mg/kg/j)';
+      document.getElementById('atg-1-result').style.display = 'block';
+    })();
+
+    (function() {
+      var charge, entr, ageLabel, maxKg;
+      if (ageBand === 1) { charge = w * 20; entr = w * 10; ageLabel = T[lang].ageBtns[0] + ' — 10 mg/kg/12h'; maxKg = 60; }
+      else if (ageBand === 2) { charge = w * 20; entr = w * 10; ageLabel = T[lang].ageBtns[1] + ' — 10 mg/kg/6h'; maxKg = 60; }
+      else { charge = w * 15; entr = w * 15; ageLabel = T[lang].ageBtns[2] + ' — 15 mg/kg/6h'; maxKg = 60; }
+      document.getElementById('atg-2-charge-val').textContent = fmt(charge) + ' mg';
+      document.getElementById('atg-2-entr-val').textContent = fmt(entr) + ' mg';
+      document.getElementById('atg-2-result-age').textContent = ageLabel;
+      document.getElementById('atg-2-result-max').textContent = 'Max : ' + fmt(w * maxKg) + ' mg/j (60 mg/kg/j)';
+      document.getElementById('atg-2-result').style.display = 'block';
+    })();
+
+    (function() {
+      var dose = w * 10;
+      document.getElementById('atg-3-result-val').textContent = fmt(dose) + ' mg';
+      document.getElementById('atg-3-result-range').textContent = '10 mg/kg × ' + fmt(w) + ' kg, toutes les 8h';
+      document.getElementById('atg-3-result').style.display = 'block';
+    })();
+
+    (function() {
+      var dose = w * 0.5;
+      document.getElementById('atg-4-result-val').textContent = fmt(dose) + ' mg';
+      document.getElementById('atg-4-result-range').textContent = '0,5 mg/kg × ' + fmt(w) + ' kg';
+      document.getElementById('atg-4-result-max').textContent = 'Max : 4×/jour';
+      document.getElementById('atg-4-result').style.display = 'block';
+    })();
+
+    (function() {
+      var dose = w * 2;
+      document.getElementById('atg-5-result-val').textContent = fmt(dose) + ' mg';
+      document.getElementById('atg-5-result-range').textContent = '2 mg/kg × ' + fmt(w) + ' kg · perfusion ≥15 min';
+      document.getElementById('atg-5-result').style.display = 'block';
+    })();
+
+    (function() {
+      var mLo = w * 0.3, mHi = w * 0.6;
+      var hLo = w * 0.05, hHi = w * 0.1;
+      document.getElementById('atg-6-morph-val').textContent = fmt(mLo) + '–' + fmt(mHi) + ' mg';
+      document.getElementById('atg-6-hydro-val').textContent = fmt(hLo) + '–' + fmt(hHi) + ' mg';
+      document.getElementById('atg-6-result').style.display = 'block';
+    })();
+
+    (function() {
+      var morph = w * 0.05;
+      var nub = w * 0.05;
+      var fent = w * 1;
+      var hydro = w * 4;
+      document.getElementById('atg-7-morph-val').textContent = fmt(morph) + ' mg';
+      document.getElementById('atg-7-nub-val').textContent = fmt(nub) + ' mg';
+      document.getElementById('atg-7-fent-val').textContent = fmt(fent) + ' mcg';
+      document.getElementById('atg-7-hydro-val').textContent = fmt(hydro) + ' mcg';
+      document.getElementById('atg-7-result').style.display = 'block';
+    })();
+
+    (function() {
+      var dose = w * 1;
+      document.getElementById('atg-8-result-val').textContent = fmt(dose) + ' mcg';
+      document.getElementById('atg-8-result-range').textContent = '1 mcg/kg × ' + fmt(w) + ' kg';
+      document.getElementById('atg-8-result').style.display = 'block';
+    })();
+  }
+
+  function setAge(n) {
+    ageBand = n;
+    for (var i = 1; i <= 3; i++) {
+      var b = document.getElementById('atg-age-' + i);
+      if (!b) continue;
+      if (i === n) {
+        b.style.background = '#6750A4';
+        b.style.color = '#FFFFFF';
+      } else {
+        b.style.background = '#EADDFF';
+        b.style.color = '#21005D';
+      }
+    }
+    calcAll();
+  }
+
+  function setLang(l) {
+    lang = l;
+    var frBtn = document.getElementById('atg-lang-fr');
+    var enBtn = document.getElementById('atg-lang-en');
+    if (l === 'fr') {
+      frBtn.style.background = '#FFFFFF'; frBtn.style.color = '#6750A4';
+      enBtn.style.background = 'rgba(255,255,255,0.2)'; enBtn.style.color = '#FFFFFF';
+    } else {
+      enBtn.style.background = '#FFFFFF'; enBtn.style.color = '#6750A4';
+      frBtn.style.background = 'rgba(255,255,255,0.2)'; frBtn.style.color = '#FFFFFF';
+    }
+    document.getElementById('atg-banner-1').textContent = t('banner1');
+    document.getElementById('atg-banner-2').textContent = t('banner2');
+    document.getElementById('atg-weight-label').textContent = t('weightLabel');
+    document.getElementById('atg-weight-hint').textContent = t('weightHint');
+    document.getElementById('atg-age-hint').textContent = t('ageHint');
+    document.getElementById('atg-disclaimer').textContent = t('disclaimer');
+    document.getElementById('atg-age-1').textContent = t('ageBtns')[0];
+    document.getElementById('atg-age-2').textContent = t('ageBtns')[1];
+    document.getElementById('atg-age-3').textContent = t('ageBtns')[2];
+    for (var i = 1; i <= TOTAL; i++) {
+      var lbl = document.getElementById('atg-lbl-' + i); if (lbl) lbl.textContent = t('names')[i-1];
+      var res = document.getElementById('atg-' + i + '-result-label'); if (res) res.textContent = t('resultLabel');
+    }
+    calcAll();
+  }
+
+  function bindAccordion(n) {
+    var btn = document.getElementById('atg-btn-' + n);
+    var pan = document.getElementById('atg-pan-' + n);
+    var arr = document.getElementById('atg-arr-' + n);
+    if (!btn || !pan) return;
+    btn.addEventListener('click', function() {
+      var isOpen = pan.style.display === 'block';
+      for (var i = 1; i <= TOTAL; i++) {
+        var p = document.getElementById('atg-pan-' + i);
+        var a = document.getElementById('atg-arr-' + i);
+        if (p) p.style.display = 'none';
+        if (a) a.textContent = '▼';
+      }
+      if (!isOpen) { pan.style.display = 'block'; arr.textContent = '▲'; calcAll(); }
+    });
+  }
+
+  for (var i = 1; i <= TOTAL; i++) { bindAccordion(i); }
+  document.getElementById('atg-weight').addEventListener('input', calcAll);
+  document.getElementById('atg-lang-fr').addEventListener('click', function() { setLang('fr'); });
+  document.getElementById('atg-lang-en').addEventListener('click', function() { setLang('en'); });
+  document.getElementById('atg-age-1').addEventListener('click', function() { setAge(1); });
+  document.getElementById('atg-age-2').addEventListener('click', function() { setAge(2); });
+  document.getElementById('atg-age-3').addEventListener('click', function() { setAge(3); });
+
+  window.setPatientData = function(data) {
+    var w = data && data.weight != null ? parseFloat(data.weight) : NaN;
+    document.getElementById('atg-weight').value = !isNaN(w) && w > 0 ? w : '';
+    calcAll();
+    return true;
+  };
+
+  calcAll();
+
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    document.getElementById('atg-weight').value = (pw > 0) ? pw : '';
+    calcAll();
+  }
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  applyProfile(hugGet());
+
+}); // DOMContentLoaded
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
