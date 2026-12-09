@@ -1,1 +1,1848 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Examen neuro — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neurological Exam — Anesthésiologistes</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches repo widgets) */
+#neuro-app { width: 100%; -webkit-tap-highlight-color: transparent; }
+
+/* Very narrow phones: shrink tab bar, section labels, and detail rows */
+@media (max-width: 420px) {
+  /* 4-tab bar — tighten icons + text so all 4 fit */
+  #neuro-tabs { padding: 10px 10px 4px !important; }
+  #neuro-tabs > button {
+    font-size: 10px !important;
+    padding: 7px 1px !important;
+  }
+  #neuro-tabs > button > span:first-child { font-size: 13px !important; }
+
+  /* Header title — keeps it on 2 lines instead of 3 */
+  #neuro-app > div:first-of-type > div:nth-of-type(2) > div:first-of-type {
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Section labels ("À l'induction — Propofol…", "Au réveil — EEG…", etc.) */
+  #neuro-app [style*="letter-spacing:0.8px"][style*="font-size:11px"] {
+    font-size: 10px !important;
+    padding: 10px 6px 5px !important;
+  }
+
+  /* Detail rows: shrink label column so content has room */
+  #neuro-app [style*="min-width:76px"] {
+    min-width: 62px !important;
+    font-size: 9px !important;
+  }
+  #neuro-app [style*="min-width:84px"] {
+    min-width: 68px !important;
+    font-size: 9px !important;
+  }
+  #neuro-app [style*="min-width:96px"] {
+    min-width: 78px !important;
+    font-size: 10px !important;
+  }
+
+  /* EEG progression strips (5-column: Éveil / Sédation / LOC / AG / Profond) */
+  #pg-cor > div[style*="gap:3px"] > div[style*="flex:1"],
+  #pg-rev > div[style*="gap:3px"] > div[style*="flex:1"] {
+    padding: 7px 2px 6px !important;
+  }
+  #pg-cor > div[style*="gap:3px"] > div[style*="flex:1"] > div:first-child,
+  #pg-rev > div[style*="gap:3px"] > div[style*="flex:1"] > div:first-child {
+    font-size: 8.5px !important;
+    line-height: 1.15 !important;
+  }
+  #pg-cor > div[style*="gap:3px"] > div[style*="flex:1"] > div:last-child,
+  #pg-rev > div[style*="gap:3px"] > div[style*="flex:1"] > div:last-child {
+    font-size: 7.5px !important;
+    padding: 1px 3px !important;
+  }
+
+  /* Depth meter: 5-column labels in pg-cir */
+  #pg-cir [style*="height:24px"] > div {
+    font-size: 8px !important;
+    padding: 0 2px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="neuro-app" style=
+"max-width:640px;margin:0 auto;background:#F5F6FA;border-radius:16px;overflow:hidden;padding-bottom:24px;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif;color:#1E2130;line-height:1.5;box-sizing:border-box;">
+    <!-- TOPBAR -->
+
+    <div style="background:linear-gradient(135deg,#1D4ED8,#7C3AED);padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            🧠
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#fff;letter-spacing:0.15px;line-height:1.2;">
+                Neurological Exam — Anesthesiologists
+            </div>
+            <span style="font-size:12px;color:rgba(255,255,255,0.85);display:block;margin-top:2px;">Reshef, Schiff &amp; Brown · Anesthesiology 2019;130:462–71</span>
+        </div>
+    </div>
+    <!-- TABS (segmented) -->
+
+    <div id="neuro-tabs" style="display:flex;padding:12px 16px 4px;">
+        <button id="tab-ref" style=
+        "flex:1;border:1px solid #6B7185;border-radius:50px 0 0 50px;background:#DBEAFE;cursor:pointer;padding:8px 2px;font-family:inherit;font-size:11px;font-weight:600;color:#1D4ED8;display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <span style="font-size:15px;">🔬</span>Réflexes</button> <button id="tab-cor" style=
+        "flex:1;border:1px solid #6B7185;border-left:none;background:transparent;cursor:pointer;padding:8px 2px;font-family:inherit;font-size:11px;font-weight:600;color:#6B7185;display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <span style="font-size:15px;">📊</span>EEG ↔ Clinique</button> <button id="tab-cir" style=
+        "flex:1;border:1px solid #6B7185;border-left:none;background:transparent;cursor:pointer;padding:8px 2px;font-family:inherit;font-size:11px;font-weight:600;color:#6B7185;display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <span style="font-size:15px;">⚡</span>Circuits</button> <button id="tab-rev" style=
+        "flex:1;border:1px solid #6B7185;border-left:none;border-radius:0 50px 50px 0;background:transparent;cursor:pointer;padding:8px 2px;font-family:inherit;font-size:11px;font-weight:600;color:#6B7185;display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <span style="font-size:15px;">🌅</span>Réveil</button>
+    </div>
+    <!-- ========== PAGE RÉFLEXES ========== -->
+
+    <div id="pg-ref" style="display:block;padding:8px 12px 8px;">
+        <div style="background:#FFEDEE;border:1px solid #B0003A;border-left:4px solid #B0003A;border-radius:16px;padding:12px 16px;margin-bottom:8px;color:#8C0032;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#B0003A;margin-bottom:4px;">
+                Concept fondateur
+            </div>
+
+            <div style="font-size:12px;line-height:1.55;">
+                L'anesthésie générale est un <strong>coma pharmacologiquement induit, réversible</strong>. Les neurologues utilisent l'examen du tronc cérébral pour suivre la récupération d'un coma
+                pathologique — le même examen s'applique ici pour suivre le patient anesthésié, de l'induction au réveil.
+            </div>
+        </div>
+
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-left:4px solid #1D4ED8;border-radius:16px;padding:12px 16px;margin-bottom:8px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#1D4ED8;margin-bottom:4px;">
+                Principe de lecture
+            </div>
+
+            <div style="font-size:12px;line-height:1.55;color:#1E3A8A;">
+                Chaque réflexe a une signification <strong>différente selon la phase</strong>. Sélectionnez la phase en haut de chaque carte. La corrélation EEG est toujours indiquée.
+            </div>
+        </div>
+        <!-- OCULO-CÉPHALIQUE -->
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div id="head-oc" style="padding:14px 18px;display:flex;align-items:center;gap:10px;border-left:4px solid #1D4ED8;cursor:pointer;">
+                <div style="width:38px;height:38px;border-radius:12px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">
+                    🔄
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:#1D4ED8;">
+                        Oculo-céphalique
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;margin-top:2px;">
+                        CN VIII → FLM → CN VI + CN III (Pons/Mésencéphale)
+                    </div>
+                </div>
+
+                <div id="tog-oc" style=
+                "width:24px;height:24px;background:#F0F2F7;border:1px solid #D8DBE4;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6B7185;flex-shrink:0;">
+                    ▾
+                </div>
+            </div>
+
+            <div id="body-oc" style="display:none;padding:0 16px 14px;">
+                <div style="display:flex;background:#F0F2F7;border-radius:20px;padding:3px;margin-bottom:10px;border:1px solid #D8DBE4;">
+                    <button id="ind-oc" style=
+                    "flex:1;border:none;background:#FFFFFF;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;padding:6px 4px;border-radius:16px;color:#1D4ED8;box-shadow:0 1px 4px rgba(0,0,0,.1);">
+                    💉 Induction / Maintien</button> <button id="eme-oc" style=
+                    "flex:1;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;padding:6px 4px;border-radius:16px;color:#6B7185;">🌅 Réveil</button>
+                </div>
+                <!-- Induction -->
+
+                <div id="oc-ind" style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px;">
+                    <div style="border-radius:12px;overflow:hidden;border:1.5px solid #B0003A;">
+                        <div style="background:#FFEDEE;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#B0003A;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#B0003A;">
+                                Absent chez patient ÉVEILLÉ INTACT
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;font-size:11px;line-height:1.5;font-weight:700;color:#8C0032;">
+                            NORMAL — les mouvements oculaires volontaires masquent le réflexe. Ne signifie rien de pathologique.
+                        </div>
+                    </div>
+
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#ECFDF5;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#059669;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#065F46;">
+                                ✓ Présent (yeux de poupée)
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span>Tronc cérébral intact (Pons +
+                                Mésencéphale). Plan d'AG encore superficiel.</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">EEG attendu</span><span>Oscillations Bêta (sédation légère), pas
+                                encore de Slow-Delta franc.</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Niveau anat.</span><span>Pons + Mésencéphale fonctionnels (CN VI,
+                                III, VIII, FLM).</span>
+                            </div>
+                            <span style="font-size:11px;font-weight:800;padding:5px 8px;border-radius:6px;background:#059669;color:#fff;display:inline-block;">→ Approfondir l'anesthésie</span>
+                        </div>
+                    </div>
+
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#FFFBEB;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#D97706;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#D97706;">
+                                ⚠ Asymétrique (un seul œil dévie)
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span>Lésion focale du tronc : atteinte d'un
+                                noyau oculomoteur ou rupture du FLM (ophtalmoplégie inter-nucléaire).</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">EEG attendu</span><span>Variable — non prédictif ici.</span>
+                            </div>
+                            <span style="font-size:11px;font-weight:800;padding:5px 8px;border-radius:6px;background:#D97706;color:#fff;display:inline-block;">→ Bilan neurologique urgent</span>
+                        </div>
+                    </div>
+
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#FEF2F2;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#DC2626;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#DC2626;">
+                                ✗ Absent chez patient ANESTHÉSIÉ
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span>AG chirurgicale adéquate — ou dysfonction
+                                tronculaire diffuse (engagement, coma dépassé).</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">EEG attendu</span><span>Slow-Delta + Alpha frontal (inconscience
+                                confirmée). Si EEG normal → chercher une cause neurologique.</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Niveau anat.</span><span>Action anesthésique sur CN VI (Pons sup.),
+                                CN III/IV (Mésencéphale), interneurones GABAergiques du FLM.</span>
+                            </div>
+                            <span style="font-size:11px;font-weight:800;padding:5px 8px;border-radius:6px;background:#1D4ED8;color:#fff;display:inline-block;">→ Corréler avec EEG + contexte
+                            clinique</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Réveil -->
+
+                <div id="oc-eme" style="display:none;flex-direction:column;gap:5px;margin-bottom:6px;">
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#FEF2F2;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#DC2626;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#DC2626;">
+                                ✗ Toujours absent en début de réveil
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span>Normal en début d'émergence. Mésencéphale
+                                pas encore récupéré. Le patient peut déjà répondre aux ordres sans ce réflexe.</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">EEG attendu</span><span>Transition Alpha → Bêta en cours.</span>
+                            </div>
+                            <span style="font-size:11px;font-weight:800;padding:5px 8px;border-radius:6px;background:#6B7185;color:#fff;display:inline-block;">→ Normal — surveiller la séquence de
+                            réveil</span>
+                        </div>
+                    </div>
+
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#FFFBEB;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#D97706;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#D97706;">
+                                ⚠ Retour du réflexe en fin d'émergence
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span>Récupération du Mésencéphale (CN III, IV,
+                                VI, VIII). Mais l'évaluer par smooth pursuit est plus fiable.</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">EEG attendu</span><span>Bêta → Gamma. Artefacts musculaires
+                                croissants.</span>
+                            </div>
+                            <span style="font-size:11px;font-weight:800;padding:5px 8px;border-radius:6px;background:#1D4ED8;color:#fff;display:inline-block;">→ Tester smooth pursuit (plus
+                            fiable)</span>
+                        </div>
+                    </div>
+
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#ECFDF5;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#059669;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#065F46;">
+                                ✓ Smooth pursuit présent
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span>Signe le plus fiable de conscience
+                                réelle. Distingue état végétatif d'état de conscience minimale (Giacino 2004). Récupération Mésencéphale + Pons + Cortex + Cervelet + Ganglions de la base.</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">EEG attendu</span><span>Gamma, artefacts musculaires. Retour à un
+                                tracé éveil.</span>
+                            </div>
+                            <span style="font-size:11px;font-weight:800;padding:5px 8px;border-radius:6px;background:#059669;color:#fff;display:inline-block;">→ Patient conscient — prêt pour
+                            extubation si autres critères OK</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- CORNÉEN -->
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div id="head-corn" style="padding:14px 18px;display:flex;align-items:center;gap:10px;border-left:4px solid #1E40AF;cursor:pointer;">
+                <div style="width:38px;height:38px;border-radius:12px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:17px;">
+                    👁
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:#1E40AF;">
+                        Cornéen
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;margin-top:2px;">
+                        CN V1 → Noyau sensitif V (Pons) → CN VII bilatéral
+                    </div>
+                </div>
+
+                <div id="tog-corn" style=
+                "width:24px;height:24px;background:#F0F2F7;border:1px solid #D8DBE4;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6B7185;">
+                    ▾
+                </div>
+            </div>
+
+            <div id="body-corn" style="display:none;padding:0 16px 14px;">
+                <div style="display:flex;background:#F0F2F7;border-radius:20px;padding:3px;margin-bottom:10px;border:1px solid #D8DBE4;">
+                    <button id="ind-corn" style=
+                    "flex:1;border:none;background:#FFFFFF;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;padding:6px 4px;border-radius:16px;color:#1D4ED8;box-shadow:0 1px 4px rgba(0,0,0,.1);">
+                    💉 Induction / Maintien</button> <button id="eme-corn" style=
+                    "flex:1;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;padding:6px 4px;border-radius:16px;color:#6B7185;">🌅 Réveil</button>
+                </div>
+
+                <div id="corn-ind" style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px;">
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#ECFDF5;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#059669;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#065F46;">
+                                ✓ Clignement bilatéral vif
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span>Pons intact et fonctionnel. AG
+                                superficielle.</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">EEG attendu</span><span>Bêta (sédation légère) — Slow-Delta pas
+                                encore établi.</span>
+                            </div>
+                            <span style="font-size:11px;font-weight:800;padding:5px 8px;border-radius:6px;background:#059669;color:#fff;display:inline-block;">→ Approfondir l'anesthésie</span>
+                        </div>
+                    </div>
+
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#FFFBEB;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#D97706;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#D97706;">
+                                ⚠ Clignement unilatéral seulement
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span>Atteinte unilatérale de l'afférence (CN
+                                V1) ou de l'efférence (CN VII). Exclure paralysie faciale périphérique préexistante.</span>
+                            </div>
+                            <span style="font-size:11px;font-weight:800;padding:5px 8px;border-radius:6px;background:#D97706;color:#fff;display:inline-block;">→ Examen neurologique ciblé</span>
+                        </div>
+                    </div>
+
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#FEF2F2;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#DC2626;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#DC2626;">
+                                ✗ Absence bilatérale
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span>AG chirurgicale profonde ou coma
+                                structural sévère avec dysfonction pontine.</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">EEG attendu</span><span>Slow-Delta + Alpha frontal (AG adéquate).
+                                Absence avec EEG normal → chercher cause neurologique.</span>
+                            </div>
+                            <span style="font-size:11px;font-weight:800;padding:5px 8px;border-radius:6px;background:#1D4ED8;color:#fff;display:inline-block;">→ Corréler avec EEG</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="corn-eme" style="display:none;flex-direction:column;gap:5px;margin-bottom:6px;">
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#FFFBEB;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#D97706;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#D97706;">
+                                Retour au niveau Pons (étape 7)
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span>Récupération CN V1 sensitif + CN VII
+                                moteur (Pons). Survient souvent concomitamment aux grimaces. Un clignement consensuel confirme la récupération bilatérale.</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">EEG attendu</span><span>Transition Alpha → Bêta. Disparition des
+                                Slow-Delta.</span>
+                            </div>
+
+                            <div style="background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#78350F;">
+                                Le réflexe cornéen peut ne pas être complet à la sortie du bloc — sédation résiduelle sur les centres d'éveil du Pons adjacents.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- PHOTOMOTEUR -->
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div id="head-photo" style="padding:14px 18px;display:flex;align-items:center;gap:10px;border-left:4px solid #7C3AED;cursor:pointer;">
+                <div style="width:38px;height:38px;border-radius:12px;background:#F5F3FF;display:flex;align-items:center;justify-content:center;font-size:17px;">
+                    💡
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:#7C3AED;">
+                        Photomoteur — Cas particulier ⚠
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;margin-top:2px;">
+                        CN II → Mésencéphale (Edinger-Westphal) → CN III → Iris
+                    </div>
+                </div>
+
+                <div id="tog-photo" style=
+                "width:24px;height:24px;background:#F0F2F7;border:1px solid #D8DBE4;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6B7185;">
+                    ▾
+                </div>
+            </div>
+
+            <div id="body-photo" style="display:none;padding:0 16px 14px;">
+                <div style="background:#F5F3FF;border:2px solid #DDD6FE;border-radius:12px;padding:10px 12px;margin:6px 0;">
+                    <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#7C3AED;margin-bottom:6px;font-weight:700;">
+                        Pourquoi ce réflexe est unique
+                    </div>
+
+                    <div style="font-size:11.5px;line-height:1.6;color:#4C1D95;">
+                        Ce réflexe <strong>ne suit pas les règles des autres réflexes de tronc</strong> :<br />
+                        <br />
+                        <strong>1.</strong> Peut rester <em>intact</em> en AG très profonde → ne pas l'interpréter comme signe de conscience.<br />
+                        <strong>2.</strong> Peut être <em>aboli</em> par les opioïdes chez un patient parfaitement conscient (myosis opioïde).<br />
+                        <br />
+                        <strong>→ Ne jamais l'utiliser seul pour juger la profondeur d'anesthésie.</strong>
+                    </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px;">
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#FFFBEB;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#D97706;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#D97706;">
+                                Myosis (réflexe présent)
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">AG profonde</span><span>Peut persister même en burst suppression.
+                                Non corrélé à la profondeur.</span>
+                            </div>
+
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Opioïdes forts</span><span>Myosis pharmaco-induit — patient peut
+                                être conscient avec réflexe présent.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="border-radius:12px;overflow:hidden;">
+                        <div style="background:#FFFBEB;padding:8px 11px;display:flex;align-items:center;gap:8px;">
+                            <div style="width:9px;height:9px;border-radius:50%;background:#D97706;">
+                            </div>
+
+                            <div style="font-size:12px;font-weight:800;color:#D97706;">
+                                Mydriase (réflexe diminué)
+                            </div>
+                        </div>
+
+                        <div style="padding:6px 11px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;">
+                            <div style="display:flex;gap:7px;">
+                                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Attention</span><span>Peut signifier manque d'opioïdes
+                                (nociception) ou, dans un contexte neurologique, engagement trans-tentoriel. Le contexte est essentiel.</span>
+                            </div>
+
+                            <div style="background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#78350F;">
+                                Pupillométrie infrarouge possible pour monitorer nociception mais nécessite équipement spécialisé et connaissance des syndromes pupillaires rares.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- RÉFLEXE DES CILS -->
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div id="head-cils" style="padding:14px 18px;display:flex;align-items:center;gap:10px;border-left:4px solid #6B7185;cursor:pointer;">
+                <div style="width:38px;height:38px;border-radius:12px;background:#F0F2F7;display:flex;align-items:center;justify-content:center;font-size:17px;">
+                    ✦
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;">
+                        Réflexe des cils (eyelash reflex)
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;margin-top:2px;">
+                        Branche orbitaire CN V1 → Pons → CN VII · Approximation clinique
+                    </div>
+                </div>
+
+                <div id="tog-cils" style=
+                "width:24px;height:24px;background:#F0F2F7;border:1px solid #D8DBE4;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6B7185;">
+                    ▾
+                </div>
+            </div>
+
+            <div id="body-cils" style="display:none;padding:0 16px 14px;">
+                <div style="background:#EFF6FF;border-left:4px solid #1D4ED8;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#1E3A8A;margin-bottom:5px;">
+                    Approximation clinique moins précise du réflexe cornéen — utilisé en pratique quotidienne comme substitut rapide. Même voie, mêmes interprétations, moins reproductible.
+                </div>
+
+                <div style="background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#78350F;">
+                    Préférer le réflexe cornéen avec une goutte d'eau stérile (moins de risque d'abrasion qu'avec un coton).
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- fin pg-ref -->
+    <!-- ========== PAGE EEG ↔ CLINIQUE ========== -->
+
+    <div id="pg-cor" style="display:none;padding:8px 12px 8px;">
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-left:4px solid #1D4ED8;border-radius:16px;padding:12px 16px;margin-bottom:8px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#1D4ED8;margin-bottom:4px;">
+                Corrélation EEG — Réflexes — Action
+            </div>
+
+            <div style="font-size:12px;line-height:1.55;color:#1E3A8A;">
+                Pour chaque état EEG : quels réflexes sont attendus, quelle est leur signification, et quelle action clinique en découle.
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            À l'induction — Propofol / Agents GABAergiques
+        </div>
+        <!-- EEG Strip -->
+
+        <div style="display:flex;gap:3px;margin:6px 0;">
+            <div style="flex:1;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#6B7185;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    Éveil
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    13–25 Hz
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    Bêta
+                </div>
+            </div>
+
+            <div style="flex:1;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#1D4ED8;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    Sédation
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    Bêta ↑
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    Bêta ↑
+                </div>
+            </div>
+
+            <div style="flex:1;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#7C3AED;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    LOC
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    0.1–4 Hz
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    Slow + Delta
+                </div>
+            </div>
+
+            <div style="flex:1;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#EA580C;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    AG Chir.
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    8–12 Hz
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    Alpha frontal
+                </div>
+            </div>
+
+            <div style="flex:1;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#DC2626;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    Profond
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    Plat ↔ Burst
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    B. Suppression
+                </div>
+            </div>
+        </div>
+        <!-- EEG Cards -->
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="padding:14px 18px 10px;display:flex;align-items:center;gap:10px;">
+                <div style="border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;color:#fff;background:#1D4ED8;">
+                    Bêta
+                </div>
+
+                <div style="font-size:13px;font-weight:700;">
+                    Sédation légère
+                </div>
+            </div>
+
+            <div style="padding:0 16px 14px;">
+                <div style="display:flex;gap:8px;padding:6px 9px;border-radius:12px;background:#F0F2F7;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Réflexes</span><span style="font-size:11px;">Oculo-céphalique présent · Cornéen
+                    présent · Réponse verbale encore possible</span>
+                </div>
+
+                <div style="display:flex;gap:8px;padding:6px 9px;border-radius:12px;background:#F0F2F7;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span style="font-size:11px;">Circuits GABAergiques
+                    corticaux touchés. Tronc cérébral et centres d'éveil non encore inhibés.</span>
+                </div>
+
+                <div style="border-radius:12px;padding:9px 11px;background:#EFF6FF;font-size:11.5px;font-weight:700;color:#1D4ED8;">
+                    → Approfondir — AG chirurgicale non atteinte
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="padding:14px 18px 10px;display:flex;align-items:center;gap:10px;">
+                <div style="border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;color:#fff;background:#7C3AED;">
+                    Slow-Delta + Alpha
+                </div>
+
+                <div style="font-size:13px;font-weight:700;">
+                    AG chirurgicale
+                </div>
+            </div>
+
+            <div style="padding:0 16px 14px;">
+                <div style="display:flex;gap:8px;padding:6px 9px;border-radius:12px;background:#F0F2F7;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Réflexes</span><span style="font-size:11px;">Oculo-céphalique absent · Cornéen
+                    absent · Photomoteur variable · Apnée · Atonie</span>
+                </div>
+
+                <div style="display:flex;gap:8px;padding:6px 9px;border-radius:12px;background:#F0F2F7;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span style="font-size:11px;">Anesthésique agissant
+                    simultanément sur brainstem, thalamus et cortex. Centres d'éveil inhibés. Perte de conscience réelle.</span>
+                </div>
+
+                <div style="display:flex;gap:8px;padding:6px 9px;border-radius:12px;background:#F0F2F7;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Mécanisme</span><span style="font-size:11px;">Alpha frontal = activité
+                    hypersynchrone thalamo-frontale (anteriorization). Slow-delta = hyperpolarisation thalamo-corticale.</span>
+                </div>
+
+                <div style="border-radius:12px;padding:9px 11px;background:#ECFDF5;font-size:11.5px;font-weight:700;color:#059669;">
+                    → Inconscience confirmée — monitorer nociception
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="padding:14px 18px 10px;display:flex;align-items:center;gap:10px;">
+                <div style="border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;color:#fff;background:#DC2626;">
+                    Burst Suppression
+                </div>
+
+                <div style="font-size:13px;font-weight:700;">
+                    AG très profonde
+                </div>
+            </div>
+
+            <div style="padding:0 16px 14px;">
+                <div style="display:flex;gap:8px;padding:6px 9px;border-radius:12px;background:#F0F2F7;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Réflexes</span><span style="font-size:11px;">Tous les réflexes de tronc
+                    absents. Photomoteur peut persister (confirme son caractère non-fiable).</span>
+                </div>
+
+                <div style="display:flex;gap:8px;padding:6px 9px;border-radius:12px;background:#F0F2F7;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span style="font-size:11px;">Profonde inactivité
+                    cérébrale. Fréquent chez le sujet âgé (&gt;55 ans) même à doses standard.</span>
+                </div>
+
+                <div style="background:#FFEDEE;border-left:4px solid #B0003A;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#8C0032;font-weight:700;margin-bottom:4px;">
+                    Burst suppression persistant en fin de chirurgie → prédictif de délire postopératoire et POCD.
+                </div>
+
+                <div style="border-radius:12px;padding:9px 11px;background:#FEF2F2;font-size:11.5px;font-weight:700;color:#DC2626;">
+                    → Réduire les doses — éviter chez les sujets âgés
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            Pendant le maintien — Règle de décision
+        </div>
+
+        <div style="background:#FFEDEE;border-left:4px solid #B0003A;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#8C0032;font-weight:700;">
+            ERREUR FRÉQUENTE : ↑ PA/FC + EEG stable → administrer un opioïde, PAS augmenter l'hypnotique.
+        </div>
+
+        <div style="background:#FFFBEB;border:2px solid #D97706;border-radius:12px;padding:10px 12px;text-align:center;font-size:13px;font-weight:800;color:#78350F;margin:8px 0;">
+            ⬆ PA et/ou ⬆ FC pendant la chirurgie
+        </div>
+
+        <div style="font-size:11px;color:#6B7185;text-align:center;margin-bottom:8px;">
+            Exclure d'abord : ventilation ↓ · désaturation · saignement · cause cardiaque
+        </div>
+
+        <div style="display:flex;gap:3px;margin:6px 0 8px;">
+            <div style="flex:2;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#059669;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    EEG STABLE ✓
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    Alpha + Slow-Delta
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    Inconscience maintenue
+                </div>
+            </div>
+
+            <div style="flex:1.5;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#EA580C;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    EEG ↗
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    Bêta / Thêta
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    Désynchronisation
+                </div>
+            </div>
+
+            <div style="flex:1.5;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#DC2626;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    AROUSAL !
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    Bêta rapide
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    Éveil imminent
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;">
+            <div style="flex:1;border-radius:16px;padding:12px;background:#ECFDF5;border:1.5px solid #A7F3D0;">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;color:#065F46;">
+                    Scénario A
+                </div>
+
+                <div style="display:inline-block;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#059669;color:#fff;margin-bottom:6px;">
+                    EEG STABLE ✓
+                </div>
+
+                <div style="font-size:11px;line-height:1.5;color:#064E3B;">
+                    Nociception pure sans éveil cortical. Circuit NTS médullaire activé.
+                </div>
+
+                <div style="font-size:12px;font-weight:800;margin-top:7px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.55);color:#065F46;">
+                    ✅ Opioïde<br />
+                    <span style="font-weight:400;font-size:10px;">❌ Ne pas ↑ l'hypnotique</span>
+                </div>
+            </div>
+
+            <div style="flex:1;border-radius:16px;padding:12px;background:#FEF2F2;border:1.5px solid #FECACA;">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;color:#991B1B;">
+                    Scénario B
+                </div>
+
+                <div style="display:inline-block;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#DC2626;color:#fff;margin-bottom:6px;">
+                    EEG MODIFIÉ ⚠
+                </div>
+
+                <div style="font-size:11px;line-height:1.5;color:#7F1D1D;">
+                    Arousal cortical imminent.
+                </div>
+
+                <div style="font-size:12px;font-weight:800;margin-top:7px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.55);color:#991B1B;">
+                    ✅ Hypnotique + opioïde<br />
+                    <span style="font-weight:400;font-size:10px;">+ curarisation si mouvement</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            Au réveil — EEG et retour de conscience
+        </div>
+
+        <div style="display:flex;gap:3px;margin:6px 0;">
+            <div style="flex:1;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#DC2626;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    Inconscience
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);text-align:center;">
+                    Alpha + Slow-Delta
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    AG profonde
+                </div>
+            </div>
+
+            <div style="flex:1;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#7C3AED;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    Transition
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    Alpha → Bêta
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    Zipper ↑
+                </div>
+            </div>
+
+            <div style="flex:1;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#1D4ED8;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    Sédation résid.
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    Bêta → Gamma
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    Arousable
+                </div>
+            </div>
+
+            <div style="flex:1;border-radius:12px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#059669;">
+                <div style="font-size:10px;font-weight:700;color:#fff;text-align:center;">
+                    Éveil
+                </div>
+
+                <div style="font-size:9px;color:rgba(255,255,255,.82);">
+                    Gamma
+                </div>
+
+                <div style="font-size:9px;background:rgba(255,255,255,.22);color:#fff;padding:2px 4px;border-radius:3px;">
+                    + Artef. musc.
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="padding:14px 18px 10px;display:flex;align-items:center;gap:10px;">
+                <div style="border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;color:#fff;background:#7C3AED;">
+                    Alpha → Bêta (Zipper)
+                </div>
+
+                <div style="font-size:13px;font-weight:700;">
+                    Transition vers la conscience
+                </div>
+            </div>
+
+            <div style="padding:0 16px 14px;">
+                <div style="display:flex;gap:8px;padding:6px 9px;border-radius:12px;background:#F0F2F7;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Réflexes</span><span style="font-size:11px;">Disparition Slow-Delta → retour
+                    fonctions tronc (toux, déglutition, grimaces, cornéen). Oculo-céphalique encore absent.</span>
+                </div>
+
+                <div style="display:flex;gap:8px;padding:6px 9px;border-radius:12px;background:#F0F2F7;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:76px;">Signification</span><span style="font-size:11px;">Dissipation de
+                    l'hypersynchronie thalamo-corticale. Retour rostro-caudal : Medulla → Pons → Mésencéphale.</span>
+                </div>
+
+                <div style="border-radius:12px;padding:9px 11px;background:#ECFDF5;font-size:11.5px;font-weight:700;color:#059669;">
+                    → Critères d'extubation possibles avant conscience complète
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#EFF6FF;border-left:4px solid #1D4ED8;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#1E3A8A;margin-top:4px;">
+            À la sortie du bloc : EEG éveil + tonus musculaire + cornéen partiel + oculo-céphalique absent est normal. La sédation résiduelle en SSPI reflète un effet persistant de l'anesthésique sur
+            les centres d'éveil du tronc.
+        </div>
+    </div>
+    <!-- fin pg-cor -->
+    <!-- ========== PAGE CIRCUITS ========== -->
+
+    <div id="pg-cir" style="display:none;padding:8px 12px 8px;">
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-left:4px solid #1D4ED8;border-radius:16px;padding:12px 16px;margin-bottom:8px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#1D4ED8;margin-bottom:4px;">
+                Neurophysiologie
+            </div>
+
+            <div style="font-size:12px;line-height:1.55;color:#1E3A8A;">
+                Les circuits expliquent <strong>pourquoi</strong> les réflexes disparaissent simultanément et <strong>pourquoi</strong> la hausse de PA/FC ne signifie pas forcément un éveil cortical.
+            </div>
+        </div>
+        <!-- Circuit oculo-céphalique -->
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            Circuit oculo-céphalique
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;padding:12px 14px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#6B7185;margin-bottom:8px;">
+                Rotation droite de la tête → Les deux yeux dévient à gauche
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:600;text-align:center;margin-bottom:3px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF;">
+                Canal semi-circulaire droit → CN VIII droit (vestibulocochléaire)
+            </div>
+
+            <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                ▼
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:600;text-align:center;margin-bottom:3px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;">
+                Noyau vestibulaire ipsilatéral (Pons) → décussation → Faisceau Longitudinal Médial (FLM)
+            </div>
+
+            <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                ▼
+            </div>
+
+            <div style="display:flex;gap:6px;">
+                <div style="flex:1;">
+                    <div style="border-radius:10px;padding:7px 10px;font-size:10.5px;font-weight:600;text-align:center;background:#F5F3FF;border:1px solid #DDD6FE;color:#5B21B6;">
+                        Noyau CN VI gauche (Pons sup.)<br />
+                        → M. Droit Latéral gauche
+                    </div>
+
+                    <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                        ↓
+                    </div>
+
+                    <div style="border-radius:10px;padding:7px 10px;font-size:10.5px;font-weight:700;text-align:center;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;">
+                        Œil G dévie à gauche ✓
+                    </div>
+                </div>
+
+                <div style="flex:1;">
+                    <div style="border-radius:10px;padding:7px 10px;font-size:10.5px;font-weight:600;text-align:center;background:#F5F3FF;border:1px solid #DDD6FE;color:#5B21B6;">
+                        FLM → Noyau CN III droit (Mésencéphale)<br />
+                        → M. Droit Médial droit
+                    </div>
+
+                    <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                        ↓
+                    </div>
+
+                    <div style="border-radius:10px;padding:7px 10px;font-size:10.5px;font-weight:700;text-align:center;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;">
+                        Œil D dévie à gauche ✓
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#EFF6FF;border-left:4px solid #1D4ED8;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#1E3A8A;margin-top:8px;">
+                L'absence de ce réflexe sous AG témoigne d'une atteinte s'étendant du Pons supérieur (CN VI) au Mésencéphale (CN III, IV).
+            </div>
+        </div>
+        <!-- Circuit cornéen -->
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            Circuit cornéen
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;padding:12px 14px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#6B7185;margin-bottom:8px;">
+                Stimulation cornéenne → Clignement bilatéral
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:600;text-align:center;margin-bottom:3px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF;">
+                Cornée stimulée (eau stérile préférable) → CN V1 (branche ophtalmique du trijumeau)
+            </div>
+
+            <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                ▼
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:600;text-align:center;margin-bottom:3px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;">
+                Noyau sensitif spinal du CN V (Pons)
+            </div>
+
+            <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                ▼
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:600;text-align:center;margin-bottom:3px;background:#F5F3FF;border:1px solid #DDD6FE;color:#5B21B6;">
+                Noyaux moteurs CN VII bilatéraux (Pons)
+            </div>
+
+            <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                ▼
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;text-align:center;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;">
+                Clignement bilatéral consensuel — M. Orbicularis Oculi
+            </div>
+        </div>
+        <!-- Circuit photomoteur -->
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            Circuit photomoteur
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;padding:12px 14px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#6B7185;margin-bottom:8px;">
+                Lumière → Myosis
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:600;text-align:center;margin-bottom:3px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF;">
+                CN II (optique)
+            </div>
+
+            <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                ▼
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:600;text-align:center;margin-bottom:3px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;">
+                Noyaux olivaires pontins + sublenticulaires → Interneurones → Noyau d'Edinger-Westphal (Mésencéphale)
+            </div>
+
+            <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                ▼
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:600;text-align:center;margin-bottom:3px;background:#F5F3FF;border:1px solid #DDD6FE;color:#5B21B6;">
+                CN III → Ganglion ciliaire → Nerfs ciliaires
+            </div>
+
+            <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                ▼
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;text-align:center;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;">
+                Myosis — Iris / Choroïde / Corps ciliaire
+            </div>
+
+            <div style="background:#FFEDEE;border-left:4px solid #B0003A;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#8C0032;font-weight:700;margin-top:8px;">
+                Ce circuit a des interneurones à double contrôle (cholinergique ET opioïde) → explique pourquoi il est dissocié des autres réflexes de tronc.
+            </div>
+        </div>
+        <!-- Circuit nociceptif autonome -->
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            Circuit nociceptif autonome médullaire
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;padding:12px 14px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#6B7185;margin-bottom:8px;">
+                Stimulus chirurgical → ↑ PA / ↑ FC (sans éveil cortical nécessaire)
+            </div>
+
+            <div style="display:flex;gap:6px;">
+                <div style="flex:1;border-radius:10px;padding:7px 10px;font-size:10.5px;font-weight:600;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF;">
+                    Corps : Fibres Aδ &amp; C → Corne dorsale (moelle)
+                </div>
+
+                <div style="flex:1;border-radius:10px;padding:7px 10px;font-size:10.5px;font-weight:600;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF;">
+                    Face : → Ganglion trijuminal → Noyau CN V
+                </div>
+            </div>
+
+            <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                ▼
+            </div>
+
+            <div style="border-radius:10px;padding:7px 10px;font-size:11px;font-weight:600;text-align:center;margin-bottom:3px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;">
+                <strong>NTS — Nucleus Tractus Solitarius (Medulla)</strong><br />
+                <span style="font-size:10.5px;font-weight:400;">+ projections vers noyaux périventriculaire et supraoptique → Vasopressine → ↑ PA additionnelle</span>
+            </div>
+
+            <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                ▼
+            </div>
+
+            <div style="display:flex;gap:6px;">
+                <div style="flex:1;">
+                    <div style="border-radius:10px;padding:7px 10px;font-size:10.5px;font-weight:600;text-align:center;background:#F5F3FF;border:1px solid #DDD6FE;color:#5B21B6;">
+                        NTS → CVLM → RVLM → Ganglions sympathiques T1–L2
+                    </div>
+
+                    <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                        ↓
+                    </div>
+
+                    <div style="border-radius:10px;padding:6px;font-size:10.5px;font-weight:700;text-align:center;background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;">
+                        ⬆ PA · ⬆ FC · Mydriase · Sudation · Larmes
+                    </div>
+                </div>
+
+                <div style="flex:1;">
+                    <div style="border-radius:10px;padding:7px 10px;font-size:10.5px;font-weight:600;text-align:center;background:#F5F3FF;border:1px solid #DDD6FE;color:#5B21B6;">
+                        NTS → Noyau Ambigu → CN X → Nœud sino-atrial
+                    </div>
+
+                    <div style="text-align:center;font-size:11px;color:#6B7185;margin:2px 0;">
+                        ↓
+                    </div>
+
+                    <div style="border-radius:10px;padding:6px;font-size:10.5px;font-weight:700;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">
+                        Inhibition frein vagal → ↑ FC (effet net)
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#EFF6FF;border-left:4px solid #1D4ED8;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#1E3A8A;margin-top:8px;">
+                Ce circuit est purement sous-cortical. Il peut être activé SANS éveil cortical — c'est pourquoi l'EEG est indispensable pour distinguer les Scénarios A et B.
+            </div>
+        </div>
+        <!-- Accordéon GABA -->
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            Mécanisme GABAergique commun
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:6px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div id="head-gaba" style=
+            "width:100%;border:none;background:transparent;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                <div style="width:38px;height:38px;border-radius:12px;background:#F5F3FF;display:flex;align-items:center;justify-content:center;font-size:16px;">
+                    🔬
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:#7C3AED;">
+                        Pourquoi tout se passe simultanément à l'induction
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;margin-top:1px;">
+                        Vascularisation basilaire + GABAergique ubiquitaire
+                    </div>
+                </div>
+
+                <div id="tog-gaba" style=
+                "width:24px;height:24px;background:#F0F2F7;border:1px solid #D8DBE4;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6B7185;">
+                    ▾
+                </div>
+            </div>
+
+            <div id="body-gaba" style="display:none;padding:0 16px 14px;">
+                <div style="display:flex;gap:8px;padding:7px 10px;background:#F0F2F7;border-radius:12px;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:84px;">Vascularisation</span><span style="font-size:11.5px;line-height:1.55;">Après
+                    injection IV, l'agent atteint le tronc via artères vertébrales → basilaire → artères perforantes → tous les noyaux du tronc simultanément.</span>
+                </div>
+
+                <div style="display:flex;gap:8px;padding:7px 10px;background:#F0F2F7;border-radius:12px;margin-bottom:4px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:84px;">Mécanisme</span><span style=
+                    "font-size:11.5px;line-height:1.55;">Propofol/étomidate/barbituriques renforcent l'inhibition GABAergique dans : (1) l'hypothalamus (aire pré-optique → projections vers tous les
+                    centres d'éveil), (2) les groupes respiratoires du pons et medulla → apnée, (3) les interneurones des circuits oculo-céphaliques et cornéens → perte des réflexes.</span>
+                </div>
+
+                <div style="display:flex;gap:8px;padding:7px 10px;background:#F0F2F7;border-radius:12px;">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6B7185;min-width:84px;">Conséquence</span><span style="font-size:11.5px;line-height:1.55;">Perte de
+                    conscience + perte des réflexes + apnée + atonie = simultanés, car même mécanisme, même vascularisation.</span>
+                </div>
+            </div>
+        </div>
+        <!-- Depth Meter -->
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            Profondeur et réflexes — Repère visuel
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;padding:12px 14px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#6B7185;margin-bottom:9px;">
+                Présence des réflexes selon la profondeur d'AG
+            </div>
+
+            <div style="display:flex;gap:2px;height:24px;border-radius:8px;overflow:hidden;margin-bottom:10px;">
+                <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:rgba(255,255,255,.9);background:#6B7185;">
+                    Éveil
+                </div>
+
+                <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:rgba(255,255,255,.9);background:#1D4ED8;">
+                    Séd.
+                </div>
+
+                <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:rgba(255,255,255,.9);background:#7C3AED;">
+                    LOC
+                </div>
+
+                <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:rgba(255,255,255,.9);background:#EA580C;">
+                    AG Chir.
+                </div>
+
+                <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:rgba(255,255,255,.9);background:#DC2626;">
+                    Profond
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+                <div style="font-size:11px;font-weight:700;min-width:96px;">
+                    🔄 Oculo-céphalique
+                </div>
+
+                <div style="flex:1;height:8px;background:#FFFFFF;border-radius:4px;border:1px solid #D8DBE4;overflow:hidden;position:relative;">
+                    <div style="position:absolute;left:0;top:0;height:100%;width:42%;background:#059669;border-radius:4px;">
+                    </div>
+                </div>
+
+                <div style="font-size:10px;color:#6B7185;min-width:76px;text-align:right;">
+                    Absent à LOC
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+                <div style="font-size:11px;font-weight:700;min-width:96px;">
+                    👁 Cornéen
+                </div>
+
+                <div style="flex:1;height:8px;background:#FFFFFF;border-radius:4px;border:1px solid #D8DBE4;overflow:hidden;position:relative;">
+                    <div style="position:absolute;left:0;top:0;height:100%;width:42%;background:#059669;border-radius:4px;">
+                    </div>
+                </div>
+
+                <div style="font-size:10px;color:#6B7185;min-width:76px;text-align:right;">
+                    Absent à LOC
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+                <div style="font-size:11px;font-weight:700;min-width:96px;">
+                    💡 Photomoteur
+                </div>
+
+                <div style="flex:1;height:8px;background:#FFFFFF;border-radius:4px;border:1px solid #D8DBE4;overflow:hidden;position:relative;">
+                    <div style="position:absolute;left:0;top:0;height:100%;width:90%;background:#D97706;border-radius:4px;">
+                    </div>
+                </div>
+
+                <div style="font-size:10px;color:#6B7185;min-width:76px;text-align:right;">
+                    Variable ⚠
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div style="font-size:11px;font-weight:700;min-width:96px;">
+                    ✦ Réflexe des cils
+                </div>
+
+                <div style="flex:1;height:8px;background:#FFFFFF;border-radius:4px;border:1px solid #D8DBE4;overflow:hidden;position:relative;">
+                    <div style="position:absolute;left:0;top:0;height:100%;width:36%;background:#1D4ED8;border-radius:4px;">
+                    </div>
+                </div>
+
+                <div style="font-size:10px;color:#6B7185;min-width:76px;text-align:right;">
+                    ≈ cornéen
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- fin pg-cir -->
+    <!-- ========== PAGE RÉVEIL ========== -->
+
+    <div id="pg-rev" style="display:none;padding:8px 12px 8px;">
+        <div style="background:#FFEDEE;border:1px solid #B0003A;border-left:4px solid #B0003A;border-radius:16px;padding:12px 16px;margin-bottom:8px;color:#8C0032;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#B0003A;margin-bottom:4px;">
+                Direction du réveil
+            </div>
+
+            <div style="font-size:12px;line-height:1.55;">
+                Retour <strong>rostro-caudal</strong> : Medulla → Pons → Mésencéphale → Cortex. Chaque signe clinique correspond à un niveau anatomique précis.
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            Séquence complète
+        </div>
+        <!-- MEDULLA -->
+
+        <div style="margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;margin-bottom:5px;background:#ECFDF5;border:1px solid #A7F3D0;">
+                <div style="width:26px;height:26px;background:#059669;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">
+                    🫁
+                </div>
+
+                <div>
+                    <div style="font-size:12px;font-weight:800;color:#059669;">
+                        Medulla — Pons caudal
+                    </div>
+
+                    <div style="font-size:10px;opacity:.8;color:#059669;">
+                        Commandes vitales · Premier retour
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:9px;padding:10px 12px;background:#FFFFFF;border:1px solid #D8DBE4;border-radius:12px;margin-bottom:4px;">
+                <div style=
+                "width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;background:#059669;flex-shrink:0;">
+                    1
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">
+                        Respiration spontanée
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;line-height:1.4;">
+                        VRG + DRG (Pons caudal/Medulla) — déclenchée par ↑ CO₂ (EtCO₂ montant). D'abord irrégulière, puis régulière.
+                    </div>
+
+                    <div style="font-size:10.5px;color:#1D4ED8;font-weight:600;font-style:italic;margin-top:3px;">
+                        Examen : capnographie · volumes courants
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:9px;padding:10px 12px;background:#FFFFFF;border:1px solid #D8DBE4;border-radius:12px;margin-bottom:4px;">
+                <div style=
+                "width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;background:#059669;flex-shrink:0;">
+                    2
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">
+                        ↑ FC / ↑ PA si stimulus
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;line-height:1.4;">
+                        VLM médullaire — réponse autonome au tube endotrachéal ou à la stimulation (circuit NTS activé).
+                    </div>
+
+                    <div style="font-size:10.5px;color:#1D4ED8;font-weight:600;font-style:italic;margin-top:3px;">
+                        Examen : frottement sternal · pincement bilatéral
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:9px;padding:10px 12px;background:#FFFFFF;border:1px solid #D8DBE4;border-radius:12px;margin-bottom:4px;">
+                <div style=
+                "width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;background:#059669;flex-shrink:0;">
+                    3
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">
+                        Déglutition / Toux / Nausées
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;line-height:1.4;">
+                        Noyaux CN IX et X (Medulla) — le tube devient nociceptif quand les effets analgésiques s'estompent.
+                    </div>
+
+                    <div style="font-size:10.5px;color:#1D4ED8;font-weight:600;font-style:italic;margin-top:3px;">
+                        Examen : aspiration trachéale · oropharyngée
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:9px;padding:10px 12px;background:#FFFFFF;border:1px solid #D8DBE4;border-radius:12px;margin-bottom:4px;">
+                <div style=
+                "width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;background:#059669;flex-shrink:0;">
+                    4
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">
+                        Salivation / Larmes
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;line-height:1.4;">
+                        Noyaux salivaires inférieur (Medulla) et supérieur (Pons) — CN VII et IX efférents (activité parasympathique).
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:9px;padding:10px 12px;background:#FFFFFF;border:1px solid #D8DBE4;border-radius:12px;margin-bottom:4px;">
+                <div style=
+                "width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;background:#059669;flex-shrink:0;">
+                    5
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">
+                        Retour du tonus musculaire
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;line-height:1.4;">
+                        Tractus moteurs primaires, ganglions de la base, tractus réticulo-spinal (PRN/MRN), moelle épinière.
+                    </div>
+
+                    <div style="font-size:10.5px;color:#1D4ED8;font-weight:600;font-style:italic;margin-top:3px;">
+                        Examen : palpation membres · réflexes ostéo-tendineux
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#ECFDF5;border-left:4px solid #059669;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#064E3B;">
+                Signes 1 à 5 : critères suffisants pour extuber si hémodynamique stable — même sans réponse aux ordres verbaux.
+            </div>
+        </div>
+        <!-- PONS -->
+
+        <div style="margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;margin-bottom:5px;background:#EFF6FF;border:1px solid #BFDBFE;">
+                <div style="width:26px;height:26px;background:#1D4ED8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">
+                    🔵
+                </div>
+
+                <div>
+                    <div style="font-size:12px;font-weight:800;color:#1D4ED8;">
+                        Pons
+                    </div>
+
+                    <div style="font-size:10px;opacity:.8;color:#1D4ED8;">
+                        Réflexes faciaux
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:9px;padding:10px 12px;background:#FFFFFF;border:1px solid #D8DBE4;border-radius:12px;margin-bottom:4px;">
+                <div style=
+                "width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;background:#1D4ED8;flex-shrink:0;">
+                    6
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">
+                        Grimaces
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;line-height:1.4;">
+                        Noyau moteur CN VII (Pons) — muscles de l'expression faciale.
+                    </div>
+
+                    <div style="font-size:10.5px;color:#1D4ED8;font-weight:600;font-style:italic;margin-top:3px;">
+                        Examen : jaw thrust
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:9px;padding:10px 12px;background:#FFFFFF;border:1px solid #D8DBE4;border-radius:12px;margin-bottom:4px;">
+                <div style=
+                "width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;background:#1D4ED8;flex-shrink:0;">
+                    7
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">
+                        Réflexe cornéen
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;line-height:1.4;">
+                        CN V1 sensitif + CN VII moteur (Pons). Clignement consensuel = récupération bilatérale confirmée. Peut ne pas être complet à la sortie du bloc.
+                    </div>
+
+                    <div style="font-size:10.5px;color:#1D4ED8;font-weight:600;font-style:italic;margin-top:3px;">
+                        Examen : réflexe cornéen
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- MÉSENCÉPHALE -->
+
+        <div style="margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;margin-bottom:5px;background:#F5F3FF;border:1px solid #DDD6FE;">
+                <div style="width:26px;height:26px;background:#7C3AED;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">
+                    🟣
+                </div>
+
+                <div>
+                    <div style="font-size:12px;font-weight:800;color:#7C3AED;">
+                        Mésencéphale
+                    </div>
+
+                    <div style="font-size:10px;opacity:.8;color:#7C3AED;">
+                        Oculomotricité
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:9px;padding:10px 12px;background:#FFFFFF;border:1px solid #D8DBE4;border-radius:12px;margin-bottom:4px;">
+                <div style=
+                "width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;background:#7C3AED;flex-shrink:0;">
+                    8
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">
+                        Mouvements oculaires (disconjugués → conjugués)
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;line-height:1.4;">
+                        CN III, IV, VI (Mésencéphale/Pons). D'abord asymétriques, puis conjugués.
+                    </div>
+
+                    <div style="font-size:10.5px;color:#1D4ED8;font-weight:600;font-style:italic;margin-top:3px;">
+                        Examen : réflexe oculo-céphalique · photomoteur · smooth pursuit
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:9px;padding:10px 12px;background:#FFFFFF;border:1px solid #D8DBE4;border-radius:12px;margin-bottom:4px;">
+                <div style=
+                "width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;background:#7C3AED;flex-shrink:0;">
+                    9
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">
+                        Ouverture spontanée des yeux
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;line-height:1.4;">
+                        CN III (Mésencéphale). Souvent l'un des DERNIERS signes — un patient peut répondre aux ordres verbaux sans avoir encore ouvert les yeux.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- CORTEX -->
+
+        <div style="margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;margin-bottom:5px;background:#FFEDEE;border:1px solid #B0003A;">
+                <div style="width:26px;height:26px;background:#B0003A;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">
+                    🧠
+                </div>
+
+                <div>
+                    <div style="font-size:12px;font-weight:800;color:#B0003A;">
+                        Cortex — Intégration cortico-thalamo-tronculaire
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:9px;padding:10px 12px;background:#FFFFFF;border:1px solid #B0003A;border-radius:12px;margin-bottom:4px;">
+                <div style=
+                "width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;background:#B0003A;flex-shrink:0;">
+                    10
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">
+                        Réponse aux ordres verbaux + Smooth pursuit
+                    </div>
+
+                    <div style="font-size:11px;color:#6B7185;line-height:1.4;">
+                        CN VIII (auditif) → Pons → Thalamus → Cortex auditif → Cortex frontal + Ganglions de la base → Voies motrices. Smooth pursuit = signe de conscience le plus fiable. Distingue
+                        état végétatif d'état de conscience minimale (Giacino 2004).
+                    </div>
+
+                    <div style="font-size:10.5px;color:#B0003A;font-weight:600;font-style:italic;margin-top:3px;">
+                        "Ouvrez les yeux" · Suivez mon doigt
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#78350F;">
+                En SSPI : sédation résiduelle = effet persistant de l'anesthésique sur les centres d'éveil du tronc. Peut contribuer au POCD.
+            </div>
+
+            <div style="background:#FFEDEE;border-left:4px solid #B0003A;border-radius:0 12px 12px 0;padding:8px 11px;font-size:11px;color:#8C0032;font-weight:700;margin-top:5px;">
+                Burst suppression persistant en fin de chirurgie → prédictif de retard de réveil majeur et de délire postopératoire.
+            </div>
+        </div>
+        <!-- Anatomie -->
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#1D4ED8;padding:12px 8px 6px;">
+            Anatomie de référence
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:6px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="padding:10px 16px;display:flex;align-items:center;gap:8px;background:#7C3AED;">
+                <div style="font-size:14px;">
+                    🟣
+                </div>
+
+                <div style="font-size:12px;font-weight:800;color:#fff;">
+                    Mésencéphale
+                </div>
+
+                <div style="font-size:10px;color:rgba(255,255,255,.75);">
+                    Oculomotricité · Éveil monoaminergique
+                </div>
+            </div>
+
+            <div style="padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px;">
+                <span style="border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#F0F2F7;border:1px solid #D8DBE4;">CN III — Oculomoteur + Edinger-Westphal</span>
+                <span style="border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#F0F2F7;border:1px solid #D8DBE4;">CN IV — Trochléaire</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">vPAG</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">vTA</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">DR — Raphé dorsal</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">POA (Hypothalamus)</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">TMN</span>
+            </div>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:6px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="padding:10px 16px;display:flex;align-items:center;gap:8px;background:#1D4ED8;">
+                <div style="font-size:14px;">
+                    🔵
+                </div>
+
+                <div style="font-size:12px;font-weight:800;color:#fff;">
+                    Pons
+                </div>
+
+                <div style="font-size:10px;color:rgba(255,255,255,.75);">
+                    Réflexes faciaux · Respiration · Éveil cholinergique
+                </div>
+            </div>
+
+            <div style="padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px;">
+                <span style="border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#F0F2F7;border:1px solid #D8DBE4;">CN V — Trijumeau</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#F0F2F7;border:1px solid #D8DBE4;">CN VI — Abducens</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#F0F2F7;border:1px solid #D8DBE4;">CN VII — Facial</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#F0F2F7;border:1px solid #D8DBE4;">CN VIII — Vestibulaire</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">LC — Locus cœruleus</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">LDT</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">PPT</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">PRN</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#ECFDF5;border:1px solid #A7F3D0;color:#059669;">DRG</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#ECFDF5;border:1px solid #A7F3D0;color:#059669;">VRG</span>
+            </div>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #D8DBE4;border-radius:16px;margin-bottom:6px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="padding:10px 16px;display:flex;align-items:center;gap:8px;background:#0D9488;">
+                <div style="font-size:14px;">
+                    🫁
+                </div>
+
+                <div style="font-size:12px;font-weight:800;color:#fff;">
+                    Medulla
+                </div>
+
+                <div style="font-size:10px;color:rgba(255,255,255,.75);">
+                    Nociception · Déglutition · Cardiovasculaire
+                </div>
+            </div>
+
+            <div style="padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px;">
+                <span style="border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#F0F2F7;border:1px solid #D8DBE4;">CN IX — Glossopharyngien</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#F0F2F7;border:1px solid #D8DBE4;">CN X — Vague</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#F0F2F7;border:1px solid #D8DBE4;">NA — Noyau Ambigu</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#F0F2F7;border:1px solid #D8DBE4;">NTS ★</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;">MRN</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#ECFDF5;border:1px solid #A7F3D0;color:#059669;">RVLM / CVLM</span> <span style=
+                "border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;background:#ECFDF5;border:1px solid #A7F3D0;color:#059669;">DRG</span>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 4px;">
+            <div style="display:flex;align-items:center;gap:4px;font-size:10px;">
+                Noyaux CN
+            </div>
+
+            <div style="display:flex;align-items:center;gap:4px;font-size:10px;">
+                Centres d'éveil
+            </div>
+
+            <div style="display:flex;align-items:center;gap:4px;font-size:10px;">
+                Centres respiratoires
+            </div>
+        </div>
+    </div>
+    <!-- fin pg-rev -->
+</div>
+<!-- fin neuro-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+  var root = document.getElementById('neuro-app');
+  if (!root) return;
+
+  // Tab switching
+  var tabs = {
+    ref: { btn: root.querySelector('#tab-ref'), page: root.querySelector('#pg-ref') },
+    cor: { btn: root.querySelector('#tab-cor'), page: root.querySelector('#pg-cor') },
+    cir: { btn: root.querySelector('#tab-cir'), page: root.querySelector('#pg-cir') },
+    rev: { btn: root.querySelector('#tab-rev'), page: root.querySelector('#pg-rev') }
+  };
+
+  function switchTab(tabKey) {
+    for (var key in tabs) {
+      var b = tabs[key].btn;
+      var p = tabs[key].page;
+      b.style.color = '#6B7185';
+      b.style.background = 'transparent';
+      p.style.display = 'none';
+    }
+    tabs[tabKey].btn.style.color = '#1D4ED8';
+    tabs[tabKey].btn.style.background = '#DBEAFE';
+    tabs[tabKey].page.style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+
+  tabs.ref.btn.addEventListener('click', function() { switchTab('ref'); });
+  tabs.cor.btn.addEventListener('click', function() { switchTab('cor'); });
+  tabs.cir.btn.addEventListener('click', function() { switchTab('cir'); });
+  tabs.rev.btn.addEventListener('click', function() { switchTab('rev'); });
+
+  // Toggle reflex card bodies
+  function toggleBody(headId, bodyId, togId) {
+    var head = root.querySelector('#' + headId);
+    var body = root.querySelector('#' + bodyId);
+    var tog = root.querySelector('#' + togId);
+    if (!head || !body || !tog) return;
+    head.addEventListener('click', function() {
+      if (body.style.display === 'block') {
+        body.style.display = 'none';
+        tog.textContent = '▾';
+      } else {
+        body.style.display = 'block';
+        tog.textContent = '▴';
+      }
+    });
+  }
+
+  toggleBody('head-oc', 'body-oc', 'tog-oc');
+  toggleBody('head-corn', 'body-corn', 'tog-corn');
+  toggleBody('head-photo', 'body-photo', 'tog-photo');
+  toggleBody('head-cils', 'body-cils', 'tog-cils');
+  toggleBody('head-gaba', 'body-gaba', 'tog-gaba');
+
+  // Phase switching for reflex cards (induction/réveil)
+  function setupPhaseToggle(indBtnId, emeBtnId, indDivId, emeDivId) {
+    var indBtn = root.querySelector('#' + indBtnId);
+    var emeBtn = root.querySelector('#' + emeBtnId);
+    var indDiv = root.querySelector('#' + indDivId);
+    var emeDiv = root.querySelector('#' + emeDivId);
+    if (!indBtn || !emeBtn || !indDiv || !emeDiv) return;
+
+    function setInductionActive() {
+      indBtn.style.background = '#FFFFFF';
+      indBtn.style.color = '#1D4ED8';
+      indBtn.style.boxShadow = '0 1px 4px rgba(0,0,0,.1)';
+      emeBtn.style.background = 'transparent';
+      emeBtn.style.color = '#6B7185';
+      emeBtn.style.boxShadow = 'none';
+      indDiv.style.display = 'flex';
+      emeDiv.style.display = 'none';
+    }
+    function setEmergenceActive() {
+      emeBtn.style.background = '#FFFFFF';
+      emeBtn.style.color = '#1D4ED8';
+      emeBtn.style.boxShadow = '0 1px 4px rgba(0,0,0,.1)';
+      indBtn.style.background = 'transparent';
+      indBtn.style.color = '#6B7185';
+      indBtn.style.boxShadow = 'none';
+      emeDiv.style.display = 'flex';
+      indDiv.style.display = 'none';
+    }
+
+    indBtn.addEventListener('click', setInductionActive);
+    emeBtn.addEventListener('click', setEmergenceActive);
+  }
+
+  setupPhaseToggle('ind-oc', 'eme-oc', 'oc-ind', 'oc-eme');
+  setupPhaseToggle('ind-corn', 'eme-corn', 'corn-ind', 'corn-eme');
+
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
