@@ -1,1 +1,1466 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Consultation et prémédication — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consultation &amp; Prémédication — HUG Pédiatrie</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px */
+#cp-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs ≥ 16px → prevents iOS auto-zoom on focus */
+@media (max-width: 640px) {
+  #cp-app input[type="number"],
+  #cp-app input[type="text"],
+  #cp-app input[type="search"],
+  #cp-app select,
+  #cp-app textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 380px) {
+  /* Tabs: shrink text so 4 tabs fit */
+  #cp-tabs > div {
+    font-size: 9px !important;
+    padding: 9px 2px !important;
+  }
+  /* Stack 2-col flex rows in cards */
+  #cp-app [style*="display:flex"][style*="gap:8px"][style*="align-items:center"] {
+    flex-wrap: wrap;
+  }
+  /* Shrink header title */
+  #cp-app > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 18px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Consultation & Prémédication — style ITG (Material 3) — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style>, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+
+<div id="cp-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.45;">
+    <!-- TOP APP BAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">
+            🧒
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Consultation &amp; Prémédication
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                HUG · Anesthésie Pédiatrique · Guide résident
+            </div>
+        </div>
+    </div>
+    <!-- TABS -->
+
+    <div id="cp-tabs" style="display:flex;background:#fff;border-bottom:2px solid #E7E0EB;position:sticky;top:0;z-index:19;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+        <div id="cp-tab-consult" role="button" tabindex="0" style=
+        "flex:1;padding:10px 4px;font-size:10.5px;font-weight:700;color:#6750A4;cursor:pointer;border-bottom:3px solid #6750A4;margin-bottom:-2px;letter-spacing:0.2px;text-transform:uppercase;text-align:center;">
+            📋 Consultation
+        </div>
+
+        <div id="cp-tab-premed" role="button" tabindex="0" style=
+        "flex:1;padding:10px 4px;font-size:10.5px;font-weight:700;color:#79747E;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;letter-spacing:0.2px;text-transform:uppercase;text-align:center;">
+            💊 Prémédication
+        </div>
+
+        <div id="cp-tab-rempli" role="button" tabindex="0" style=
+        "flex:1;padding:10px 4px;font-size:10.5px;font-weight:700;color:#79747E;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;letter-spacing:0.2px;text-transform:uppercase;text-align:center;">
+            ✅ Remplissage
+        </div>
+
+        <div id="cp-tab-bloc" role="button" tabindex="0" style=
+        "flex:1;padding:10px 4px;font-size:10.5px;font-weight:700;color:#79747E;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;letter-spacing:0.2px;text-transform:uppercase;text-align:center;">
+            🔬 Bloc périph.
+        </div>
+    </div>
+    <!-- ════════════════════════════
+         TAB 1 — CONSULTATION
+    ════════════════════════════ -->
+
+    <div id="cp-panel-consult" style="display:block;padding:0 0 8px;">
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 14px 6px;color:#6750A4;">
+            — Jeûn —
+        </div>
+        <!-- Table jeûn -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div style="padding:12px 14px 4px;overflow-x:auto;-webkit-overflow-scrolling:touch;">
+                <table style="width:100%;min-width:280px;border-collapse:collapse;font-size:12px;">
+                    <tr>
+                        <th style="background:#6750A4;color:white;padding:7px 10px;text-align:left;font-weight:700;font-size:10.5px;">
+                            Aliment / Boisson
+                        </th>
+                        <th style="background:#6750A4;color:white;padding:7px 10px;text-align:left;font-weight:700;font-size:10.5px;">
+                            Délai avant AG
+                        </th>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:8px 10px;border-bottom:1px solid #F5F3FF;">
+                            Solides &amp; liquides non clairs
+                        </td>
+                        <td style="padding:8px 10px;border-bottom:1px solid #F5F3FF;">
+                            <span style="font-weight:800;color:#5B21B6;font-size:15px;">6 h</span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:8px 10px;border-bottom:1px solid #F5F3FF;background:#F5F3FF;">
+                            Lait 1er âge (non épaissi)
+                        </td>
+                        <td style="padding:8px 10px;border-bottom:1px solid #F5F3FF;background:#F5F3FF;">
+                            <span style="font-weight:800;color:#5B21B6;font-size:15px;">4 h</span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:8px 10px;border-bottom:1px solid #F5F3FF;">
+                            Lait maternel
+                        </td>
+                        <td style="padding:8px 10px;border-bottom:1px solid #F5F3FF;">
+                            <span style="font-weight:800;color:#5B21B6;font-size:15px;">3 h</span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:8px 10px;background:#F5F3FF;">
+                            Liquides clairs
+                        </td>
+                        <td style="padding:8px 10px;background:#F5F3FF;">
+                            <span style="font-weight:800;color:#5B21B6;font-size:15px;">1 h</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="padding:10px 14px 12px;">
+                <div style="background:#EDE9FE;border-left:3px solid #6750A4;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;color:#2E1065;">
+                    ℹ️ <strong>Liquides clairs = eau (± sirop)</strong> uniquement. Rien d'autre.
+                </div>
+            </div>
+        </div>
+        <!-- ACC: Horaires jeûn -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-jeun" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #6750A4;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#EDE9FE;">
+                    ⏰
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Calcul des horaires de jeûn<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Premiers patients · Autres · Exception Ceroni/Steiger</span>
+                </div>
+                <span id="cp-arr-jeun" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-jeun" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#DBEAFE;border-left:3px solid #1D4ED8;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#1E3A5F;">
+                    <strong>🌅 Premiers patients du matin</strong><br />
+                    Endormi à <strong>8h00 le lundi</strong> · Endormi à <strong>7h30 du mardi au vendredi</strong><br />
+                    → Donner les heures <strong>sans marge de sécurité</strong>
+                    <div style="background:#fff;border-radius:8px;padding:8px 11px;font-size:11.5px;color:#1D1B20;line-height:1.6;margin-top:6px;border-left:3px solid #6750A4;">
+                        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:#6750A4;margin-bottom:4px;">
+                            Exemple — 1er patient mardi (endormi 7h30)
+                        </div>
+                        Peut manger jusqu'à <strong>1h30</strong> · Lait maternel jusqu'à <strong>4h30</strong> · Liquides clairs jusqu'à <strong>6h30</strong>
+                    </div>
+                </div>
+
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#14532D;">
+                    <strong>📅 Autres patients</strong> — heure du <strong>coup de bistouri − 1h de marge</strong>
+                    <div style="background:rgba(21,128,61,0.07);border-radius:8px;padding:8px 11px;font-size:11.5px;color:#1D1B20;line-height:1.6;margin-top:6px;border-left:3px solid #15803D;">
+                        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:#15803D;margin-bottom:4px;">
+                            Exemple — patient prévu à 10h
+                        </div>
+                        Référence : 10h − 1h = <strong>9h</strong> · Peut manger jusqu'à <strong>3h du matin</strong> · Liquides clairs jusqu'à <strong>8h</strong>
+                    </div>
+                </div>
+
+                <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#78350F;">
+                    <strong>⚠️ Exception — Ceroni / Steiger</strong><br />
+                    1er patient → <strong>7h</strong> · Tous les autres → <strong>7h30</strong><br />
+                    Respecter les jeûns par rapport au <strong>coup de bistouri</strong>, pas à l'heure d'arrivée
+                    <div style="background:rgba(180,83,9,0.07);border-radius:8px;padding:8px 11px;font-size:11.5px;color:#1D1B20;line-height:1.6;margin-top:6px;border-left:3px solid #B45309;">
+                        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:#B45309;margin-bottom:4px;">
+                            Exemple — Ceroni opéré à 14h
+                        </div>
+                        Peut théoriquement manger jusqu'à <strong>7h du matin</strong> (14h − 1h marge − 6h)
+                    </div>
+                </div>
+
+                <div style="background:#EDE9FE;border-left:3px solid #6750A4;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;color:#2E1065;">
+                    <strong>📝 CAVE obligatoire</strong> — noter les horaires transmis aux parents. Seul endroit qui documente ces infos.
+                </div>
+            </div>
+        </div>
+        <!-- ACC: Arrivée -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-arrivee" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #1D4ED8;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DBEAFE;">
+                    🏥
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Consignes d'arrivée à l'hôpital<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Heure de venue le jour J</span>
+                </div>
+                <span id="cp-arr-arrivee" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-arrivee" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#DBEAFE;border-left:3px solid #1D4ED8;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#1E3A5F;">
+                    <strong>Premiers patients</strong> → arriver pour <strong>7h</strong><br />
+                    <span style="font-size:11px;">⚠️ L'entrée principale n'ouvre qu'à 6h45 !</span>
+                </div>
+
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#14532D;">
+                    <strong>Autres patients</strong> → arriver <strong>1h30 avant le coup de bistouri</strong>
+                </div>
+
+                <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;color:#78350F;">
+                    <strong>Exception Ceroni / Steiger</strong><br />
+                    1er patient → <strong>7h</strong> · Tous les autres → <strong>7h30</strong>
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 14px 6px;color:#15803D;">
+            — Documents à remettre —
+        </div>
+        <!-- ACC: Documents -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-docs" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #15803D;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DCFCE7;">
+                    📄
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Documents obligatoires<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Consentement · Feuille jeûn / admission</span>
+                </div>
+                <span id="cp-arr-docs" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-docs" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#14532D;">
+                    <strong>1. Consentement</strong>
+                    <ul style="margin:4px 0 0 14px;">
+                        <li style="margin-bottom:3px;">Étiquette patient avec <strong>code-barres</strong>
+                        </li>
+
+                        <li style="margin-bottom:3px;">Signature par <strong>l'un ou les deux parents</strong>
+                        </li>
+
+                        <li style="margin-bottom:3px;">Votre <strong>nom et signature</strong>
+                        </li>
+                    </ul>
+                </div>
+
+                <div style="background:#DBEAFE;border-left:3px solid #1D4ED8;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;color:#1E3A5F;">
+                    <strong>2. Feuille consignes de jeûn / admission</strong>
+                    <ul style="margin:4px 0 0 14px;">
+                        <li style="margin-bottom:3px;">Remplir <strong>devant les parents</strong>
+                        </li>
+
+                        <li style="margin-bottom:3px;">Faire <strong>répéter les consignes</strong> par les parents
+                        </li>
+
+                        <li style="margin-bottom:3px;">Reporter les heures dans l'onglet <strong>CAVE</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 14px 6px;color:#B91C1C;">
+            — Consultations non OK —
+        </div>
+        <!-- ACC: NOK -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-nok" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #B91C1C;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEE2E2;">
+                    🚨
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Patient malade ou absent<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Toujours avertir un cadre en premier</span>
+                </div>
+                <span id="cp-arr-nok" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-nok" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#FEE2E2;border-left:3px solid #B91C1C;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#7F1D1D;">
+                    <strong>⚠️ Dans tous les cas : avertir un cadre</strong>
+                </div>
+
+                <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#78350F;">
+                    <strong>🤒 Patient malade — si intervention reportée</strong>
+                    <ul style="margin:4px 0 0 14px;">
+                        <li style="margin-bottom:3px;">Remplir la consultation <strong>complètement</strong>
+                        </li>
+
+                        <li style="margin-bottom:3px;">Laisser la <strong>date d'intervention en blanc</strong>
+                        </li>
+
+                        <li style="margin-bottom:3px;">Dans <strong>CAVE</strong> : noter que l'enfant était malade et rappeler les parents la <strong>veille de la nouvelle date</strong>
+                        </li>
+
+                        <li style="margin-bottom:3px;">Avertir le bloc au <strong>GSM 33689</strong> → annuler le cas
+                        </li>
+
+                        <li style="margin-bottom:3px;">Mail à <strong>Ped Programmation</strong> + au <strong>chirurgien</strong> → reprogrammer dans <strong>min. 2–3 semaines</strong>
+                        </li>
+                    </ul>
+                </div>
+
+                <div style="background:#DBEAFE;border-left:3px solid #1D4ED8;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;color:#1E3A5F;">
+                    <strong>🚪 Patient absent</strong><br />
+                    Envoyer un mail à <strong>Ped Programmation</strong> pour reprogrammer
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ════════════════════════════
+         TAB 2 — PRÉMÉDICATION
+    ════════════════════════════ -->
+
+    <div id="cp-panel-premed" style="display:none;padding:0 0 8px;">
+        <!-- Poids partagé -->
+
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#EDE9FE;border-radius:12px;margin:10px 12px 8px;flex-wrap:wrap;">
+            <span style="font-size:18px;">⚖️</span> <span style="font-size:11px;font-weight:700;color:#5B21B6;">Poids patient</span> <input id="cp-weight" type="number" min="1" max="120" placeholder=
+            "—" style=
+            "border:2px solid rgba(103,80,164,0.25);background:white;padding:5px 10px;border-radius:8px;font-size:17px;font-weight:800;color:#5B21B6;width:75px;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" />
+             <span style="font-size:11.5px;font-weight:700;color:#5B21B6;">kg</span> <span style="font-size:10px;color:#5B21B6;opacity:0.6;margin-left:auto;">partagé dans tous les calculs</span>
+        </div>
+
+        <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:0 12px 8px;color:#78350F;">
+            <strong>À partir de 9–10 mois</strong>, tous les patients devraient avoir une prémédication.<br />
+            <strong>→ Prescrire dans l'onglet prémédication</strong> · <strong>→ Dose totale en mg</strong>, pas en mg/kg.
+        </div>
+
+        <div style="background:#DBEAFE;border-left:3px solid #1D4ED8;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:0 12px 8px;color:#1E3A5F;">
+            <strong>Timing :</strong> Premiers → <span style="display:inline-block;padding:1px 8px;border-radius:20px;font-size:10.5px;font-weight:700;background:#EDE9FE;color:#5B21B6;">Donner à
+            l'admission</span> · Autres → <span style="display:inline-block;padding:1px 8px;border-radius:20px;font-size:10.5px;font-weight:700;background:#FEF3C7;color:#B45309;">Sur appel</span>
+        </div>
+
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 14px 6px;color:#6750A4;">
+            — Prémédication standard —
+        </div>
+        <!-- Dormicum -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-dorm" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #6750A4;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#EDE9FE;">
+                    💤
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Dormicum (Midazolam)<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Prémédication de référence · ≥ 9–10 mois</span>
+                </div>
+                <span id="cp-arr-dorm" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-dorm" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#F5F3FF;border-radius:12px;padding:12px;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#79747E;margin-bottom:8px;">
+                        Calculateur de dose
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                        <input id="cp-w-dorm" type="number" min="1" max="120" placeholder="kg" style=
+                        "width:80px;padding:7px 10px;border:2px solid #E7E0EB;border-radius:12px;font-size:17px;font-weight:800;text-align:center;color:#1D1B20;background:#fff;outline:none;-webkit-appearance:none;appearance:none;" />
+                        <span style="font-size:11.5px;color:#79747E;font-weight:600;">kg</span>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:6px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #6750A4;gap:8px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                    Dormicum 0.3 mg/kg
+                                </div>
+
+                                <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                    Dose minimale standard
+                                </div>
+                            </div>
+
+                            <div style="text-align:right;flex-shrink:0;">
+                                <div id="cp-d03" style="font-size:14px;font-weight:800;color:#6750A4;margin-left:8px;">
+                                    —
+                                </div>
+
+                                <div id="cp-d03c" style="font-size:10px;color:#B45309;font-weight:700;margin-top:1px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #6750A4;gap:8px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                    Dormicum 0.5 mg/kg
+                                </div>
+
+                                <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                    Dose maximale usuelle
+                                </div>
+                            </div>
+
+                            <div style="text-align:right;flex-shrink:0;">
+                                <div id="cp-d05" style="font-size:14px;font-weight:800;color:#6750A4;margin-left:8px;">
+                                    —
+                                </div>
+
+                                <div id="cp-d05c" style="font-size:10px;color:#B45309;font-weight:700;margin-top:1px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #1D4ED8;gap:8px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:11.5px;font-weight:700;color:#1D4ED8;">
+                                    Lexotanil 1.5 mg
+                                </div>
+
+                                <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                    Alternative · Adolescents &gt;40 kg uniquement
+                                </div>
+                            </div>
+
+                            <div style="font-size:14px;font-weight:800;color:#1D4ED8;margin-left:8px;flex-shrink:0;">
+                                1.5 mg
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:11px;color:#79747E;margin-top:8px;padding:7px 10px;background:#fff;border-radius:8px;line-height:1.6;border-left:3px solid #E7E0EB;">
+                        Max standard <strong>5 mg</strong> · Max absolu <strong>7.5 mg</strong><br />
+                        ⚠️ Prescrire la <strong>dose totale en mg</strong>, pas en mg/kg
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Dafalgan -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-dafal" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #15803D;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DCFCE7;">
+                    🟢
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Dafalgan (Paracétamol)<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Associé à la prémédication standard</span>
+                </div>
+                <span id="cp-arr-dafal" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-dafal" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#F5F3FF;border-radius:12px;padding:12px;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#79747E;margin-bottom:8px;">
+                        Calculateur de dose
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                        <input id="cp-w-dafal" type="number" min="1" max="120" placeholder="kg" style=
+                        "width:80px;padding:7px 10px;border:2px solid #E7E0EB;border-radius:12px;font-size:17px;font-weight:800;text-align:center;color:#1D1B20;background:#fff;outline:none;-webkit-appearance:none;appearance:none;" />
+                        <span style="font-size:11.5px;color:#79747E;font-weight:600;">kg</span>
+                    </div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #15803D;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Dafalgan 15 mg/kg
+                            </div>
+
+                            <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                Dose standard · max 1g
+                            </div>
+                        </div>
+
+                        <div style="text-align:right;flex-shrink:0;">
+                            <div id="cp-dafal" style="font-size:14px;font-weight:800;color:#15803D;margin-left:8px;">
+                                —
+                            </div>
+
+                            <div id="cp-dafalc" style="font-size:10px;color:#B45309;font-weight:700;margin-top:1px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- EMLA -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-emla" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #1D4ED8;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DBEAFE;">
+                    🩹
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    EMLA<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">À prescrire dans l'onglet prémédication</span>
+                </div>
+                <span id="cp-arr-emla" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-emla" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#DBEAFE;border-left:3px solid #1D4ED8;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin-top:8px;color:#1E3A5F;">
+                    <strong>Indication :</strong>
+                    <ul style="margin:4px 0 0 14px;">
+                        <li style="margin-bottom:3px;">Patients à partir de <strong>10 ans</strong>
+                        </li>
+
+                        <li style="margin-bottom:3px;">Tout patient devant <strong>absolument avoir une induction IV</strong>
+                        </li>
+                    </ul>
+                    → Prescrire <strong>impérativement dans l'onglet prémédication</strong>
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 14px 6px;color:#B45309;">
+            — Prémédications particulières —
+        </div>
+        <!-- Amygdalectomie -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-amyg" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #B45309;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                    👅
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Amygdalectomie / Tonsillectomie<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">⛔ Pas de Dormicum — protocole spécifique</span>
+                </div>
+                <span id="cp-arr-amyg" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-amyg" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#FEE2E2;border-left:3px solid #B91C1C;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#7F1D1D;">
+                    ⛔ <strong>Pas de Dormicum</strong>
+                </div>
+
+                <div style="background:#F5F3FF;border-radius:12px;padding:12px;margin-top:6px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#79747E;margin-bottom:8px;">
+                        Calculateur de dose
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                        <input id="cp-w-amyg" type="number" min="1" max="120" placeholder="kg" style=
+                        "width:80px;padding:7px 10px;border:2px solid #E7E0EB;border-radius:12px;font-size:17px;font-weight:800;text-align:center;color:#1D1B20;background:#fff;outline:none;-webkit-appearance:none;appearance:none;" />
+                        <span style="font-size:11.5px;color:#79747E;font-weight:600;">kg</span>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:6px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #B45309;gap:8px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                    Clonidine 4 mcg/kg
+                                </div>
+
+                                <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                    Remplace le Dormicum · max 150 mcg
+                                </div>
+                            </div>
+
+                            <div style="text-align:right;flex-shrink:0;">
+                                <div id="cp-clon" style="font-size:14px;font-weight:800;color:#B45309;margin-left:8px;">
+                                    —
+                                </div>
+
+                                <div id="cp-clonc" style="font-size:10px;color:#B45309;font-weight:700;margin-top:1px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #B45309;gap:8px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                    Ventolin
+                                </div>
+
+                                <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                    Inhalateur
+                                </div>
+                            </div>
+
+                            <div style="font-size:14px;font-weight:800;color:#B45309;margin-left:8px;flex-shrink:0;">
+                                2 pushs
+                            </div>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #15803D;gap:8px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                    Dafalgan 15 mg/kg
+                                </div>
+
+                                <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                    Analgésie préventive · max 1g
+                                </div>
+                            </div>
+
+                            <div style="text-align:right;flex-shrink:0;">
+                                <div id="cp-amyg-dafal" style="font-size:14px;font-weight:800;color:#15803D;margin-left:8px;">
+                                    —
+                                </div>
+
+                                <div id="cp-amyg-dafalc" style="font-size:10px;color:#B45309;font-weight:700;margin-top:1px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- IVRS -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-ivrs" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #B91C1C;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEE2E2;">
+                    🤧
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Patient enrhumé / IVRS légère<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">En plus de la prémédication standard</span>
+                </div>
+                <span id="cp-arr-ivrs" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-ivrs" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#FEE2E2;border-left:3px solid #B91C1C;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#7F1D1D;">
+                    <strong>En plus</strong> de la prémédication standard (Dormicum + Dafalgan) :
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #B91C1C;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Nasivine
+                            </div>
+
+                            <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                Dans chaque narine
+                            </div>
+                        </div>
+
+                        <div style="font-size:14px;font-weight:800;color:#B91C1C;margin-left:8px;flex-shrink:0;">
+                            1 goutte
+                        </div>
+                    </div>
+
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #B91C1C;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Ventolin
+                            </div>
+
+                            <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                Bronchodilatation préventive
+                            </div>
+                        </div>
+
+                        <div style="font-size:14px;font-weight:800;color:#B91C1C;margin-left:8px;flex-shrink:0;">
+                            2 pushs
+                        </div>
+                    </div>
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:8px;padding:7px 10px;background:#fff;border-radius:8px;line-height:1.6;border-left:3px solid #E7E0EB;">
+                    💡 Mentionner brièvement l'IVRS dans la <strong>synthèse</strong> — réévaluation le jour J ou screening la veille
+                </div>
+            </div>
+        </div>
+        <!-- IRM -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-irm" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #1D4ED8;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DBEAFE;">
+                    🧲
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    IRM / CT scan<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Pas de prémédication en règle générale</span>
+                </div>
+                <span id="cp-arr-irm" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-irm" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#DBEAFE;border-left:3px solid #1D4ED8;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin-top:8px;color:#1E3A5F;">
+                    <strong>Pas de prémédication</strong> sauf cas très particulier (enfant chronique, hyper angoissé…)
+                </div>
+            </div>
+        </div>
+        <!-- PAC -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-pac" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #0F766E;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#CCFBF1;">
+                    🔌
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Patients Médecine A1 — PAC en place<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Pas besoin de prémédication sauf exception</span>
+                </div>
+                <span id="cp-arr-pac" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-pac" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin-top:8px;color:#14532D;">
+                    <strong>Pas besoin de prémédication</strong>, sauf exception<br />
+                    Souvent induction dans le <strong>SAS en présence des parents</strong> avec <strong>Propofol sur le PAC</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ════════════════════════════
+         TAB 3 — REMPLISSAGE
+    ════════════════════════════ -->
+
+    <div id="cp-panel-rempli" style="display:none;padding:0 0 8px;">
+        <div style="background:#FEE2E2;border-left:3px solid #B91C1C;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:10px 12px 0;color:#7F1D1D;">
+            <strong>⚖️ Document médico-légal</strong> — fait office de feuille d'ordre officiel. Remplir <strong>chaque onglet</strong>. <strong>Ne pas tout mettre dans la synthèse.</strong>
+        </div>
+
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 14px 6px;color:#6750A4;">
+            — Quand faire une nouvelle consultation —
+        </div>
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-quand" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #6750A4;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#EDE9FE;">
+                    📅
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Règle générale + 3 exceptions<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Bloc · IRM · Radio · Cathé · Même prise de sang sous
+                    AG</span>
+                </div>
+                <span id="cp-arr-quand" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-quand" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#EDE9FE;border-left:3px solid #6750A4;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#2E1065;">
+                    <strong>Règle générale :</strong> tout patient qui vient au <strong>bloc / IRM / radiologie / cathé</strong> doit avoir une nouvelle consultation complète.<br />
+                    <span style="font-size:11.5px;">Même s'il est passé au bloc la semaine dernière · même par téléphone · même pour une prise de sang sous AG.</span>
+                </div>
+
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#14532D;">
+                    <strong>Exception 1 — Oncologie</strong><br />
+                    Patients réguliers (ponction lombaire, moelle osseuse) → consultation de <strong>moins de 3 mois</strong> valable
+                </div>
+
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#14532D;">
+                    <strong>Exception 2 — Patient hospitalisé en continu</strong><br />
+                    Suite directe → noter les ordres <strong>directement dans DPI</strong><br />
+                    <span style="font-size:11.5px;">⚠️ Ne s'applique <strong>pas</strong> pour patients complexes (USI, cardiaques) → refaire feuille actualisée</span>
+                </div>
+
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;color:#14532D;">
+                    <strong>Exception 3 — Screening téléphonique (changement d'horaire)</strong><br />
+                    Consultation valable + changement d'horaire → noter dans une <strong>note de suite</strong><br />
+                    <span style="font-size:11px;font-style:italic;">Note de suite = note informatisée dans DPI</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 14px 6px;color:#15803D;">
+            — Checklist — onglets à remplir —
+        </div>
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:#F5F3FF;border-bottom:1px solid #E7E0EB;">
+                <div style="flex:1;height:6px;background:#E7E0EB;border-radius:10px;overflow:hidden;">
+                    <div id="cp-progbar" style="height:100%;background:#6750A4;border-radius:10px;width:0%;transition:width 0.3s;">
+                    </div>
+                </div>
+
+                <div id="cp-proglbl" style="font-size:10.5px;font-weight:700;color:#79747E;min-width:36px;text-align:right;">
+                    0 / 15
+                </div>
+            </div>
+
+            <div style="padding:4px 14px 8px;" id="cp-checklist">
+            </div>
+        </div>
+
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 14px 6px;color:#B45309;">
+            — Guide rédaction synthèse —
+        </div>
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-synt" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #B45309;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                    ✍️
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Que mettre (ou pas) dans la synthèse<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">La synthèse se veut synthétique — 1 à 2 phrases</span>
+                </div>
+                <span id="cp-arr-synt" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-synt" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#14532D;">
+                    <strong>✅ OUI :</strong>
+                    <ul style="margin:4px 0 0 14px;">
+                        <li style="margin-bottom:3px;">Résumé clinique en <strong>1–2 phrases</strong>
+                        </li>
+
+                        <li style="margin-bottom:3px;">Mention d'une <strong>IVRS légère</strong> si présente
+                        </li>
+
+                        <li>Infos cliniques pertinentes non couvertes par les autres onglets
+                        </li>
+                    </ul>
+                </div>
+
+                <div style="background:#FEE2E2;border-left:3px solid #B91C1C;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;color:#7F1D1D;">
+                    <strong>❌ NON :</strong> Allergies · Médicaments · ATCD · Formules négatives ("pas d'allergie"…) · Prémédication<br />
+                    <span style="font-size:11px;">→ Tout cela va dans les <strong>onglets dédiés</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ════════════════════════════
+         TAB 4 — BLOC PÉRIPHÉRIQUE
+    ════════════════════════════ -->
+
+    <div id="cp-panel-bloc" style="display:none;padding:0 0 8px;">
+        <!-- Poids -->
+
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#CCFBF1;border-radius:12px;margin:10px 12px 8px;flex-wrap:wrap;">
+            <span style="font-size:18px;">⚖️</span> <span style="font-size:11px;font-weight:700;color:#134E4A;">Poids patient</span> <input id="cp-wbloc" type="number" min="1" max="120" placeholder=
+            "—" style=
+            "border:2px solid rgba(15,118,110,0.25);background:white;padding:5px 10px;border-radius:8px;font-size:17px;font-weight:800;color:#0F766E;width:75px;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" />
+             <span style="font-size:11.5px;font-weight:700;color:#134E4A;">kg</span> <span style="font-size:10px;color:#134E4A;opacity:0.6;margin-left:auto;">tous les calculs</span>
+        </div>
+
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 14px 6px;color:#0F766E;">
+            — Doses max Naropine —
+        </div>
+        <!-- ACC: Doses max -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-maxbloc" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #0F766E;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#CCFBF1;">
+                    ⚗️
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Doses maximales (débit continu + bolus inclus)<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Par âge · Naropine 0.1% vs 0.2%</span>
+                </div>
+                <span id="cp-arr-maxbloc" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-maxbloc" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#F5F3FF;border-radius:12px;padding:12px;margin-top:8px;">
+                    <div style="display:flex;flex-direction:column;gap:6px;">
+                        <div style=
+                        "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:11.5px;font-weight:700;color:#0F766E;">
+                                    Bébé &lt;3 mois
+                                </div>
+
+                                <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                    200 mcg/kg/h
+                                </div>
+                            </div>
+
+                            <div id="cp-dm3" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                                —
+                            </div>
+                        </div>
+
+                        <div style=
+                        "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:11.5px;font-weight:700;color:#0F766E;">
+                                    3 mois – 1 an
+                                </div>
+
+                                <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                    300 mcg/kg/h
+                                </div>
+                            </div>
+
+                            <div id="cp-dm12" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                                —
+                            </div>
+                        </div>
+
+                        <div style=
+                        "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:11.5px;font-weight:700;color:#0F766E;">
+                                    &gt;1 an
+                                </div>
+
+                                <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                    400 mcg/kg/h
+                                </div>
+                            </div>
+
+                            <div id="cp-dm1y" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                                —
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:11px;color:#79747E;margin-top:8px;padding:7px 10px;background:#fff;border-radius:8px;line-height:1.6;border-left:3px solid #E7E0EB;">
+                        Naropine 0.1% → dose max/h : <strong id="cp-n01">—</strong> ml/h<br />
+                        Naropine 0.2% → dose max/h : <strong id="cp-n02">—</strong> ml/h
+                    </div>
+                </div>
+
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin-top:8px;color:#14532D;">
+                    <strong>Solution de choix :</strong> commencer avec <strong>Naropine 0.1%</strong>. Si bloc insuffisant → passer à <strong>0.2%</strong>.
+                </div>
+            </div>
+        </div>
+        <!-- ACC: Test efficacité -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-testbloc" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #0F766E;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#CCFBF1;">
+                    🧊
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Tester l'efficacité du bloc<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Niveau sensitif au froid — comparer avec le côté opposé</span>
+                </div>
+                <span id="cp-arr-testbloc" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-testbloc" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="background:#DCFCE7;border-left:3px solid #15803D;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#14532D;">
+                    <strong>✅ Niveau sensitif complet + enfant confortable</strong> → Ne rien changer
+                </div>
+
+                <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#78350F;">
+                    <strong>⚠️ Niveau sensitif partiel</strong> → Bolus Lidocaïne 2% · augmenter le débit continu
+                </div>
+
+                <div style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;margin:8px 0;color:#78350F;">
+                    <strong>⚠️ Absence de niveau + enfant algique</strong> → Lidocaïne 2% · passer à <strong>Naropine 0.2%</strong>
+                </div>
+
+                <div style="background:#DBEAFE;border-left:3px solid #1D4ED8;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.6;color:#1E3A5F;">
+                    <strong>Bloc fonctionnel mais enfant algique :</strong>
+                    <ul style="margin:4px 0 0 14px;">
+                        <li style="margin-bottom:3px;">Douleur hors territoire → antalgie IV (opiacé, Sirdalud, Paracétamol, AINS)
+                        </li>
+
+                        <li>Douleur dans le territoire malgré un bloc fonctionnel → <strong style="color:#B91C1C;">penser au syndrome des loges</strong> → orthopédiste en urgence · Sirdalud
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 14px 6px;color:#0F766E;">
+            — Blocs par région —
+        </div>
+        <!-- Fémoral -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-fem" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #0F766E;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#CCFBF1;">
+                    🦵
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Bloc Fémoral<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Naropine 0.1%</span>
+                </div>
+                <span id="cp-arr-fem" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-fem" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Débit continu
+                            </div>
+
+                            <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                0.2 ml/kg/h · max 8 ml/h
+                            </div>
+                        </div>
+
+                        <div id="cp-bfdc" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Bolus PRN
+                            </div>
+
+                            <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                0.1 ml/kg · max 8 ml
+                            </div>
+                        </div>
+
+                        <div id="cp-bfbol" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                            —
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Plexus lombaire -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-plex" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #0F766E;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#CCFBF1;">
+                    🦴
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Plexus Lombaire / Fascia Iliaca<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Naropine 0.1% · bolus automatiques horaires
+                    uniquement</span>
+                </div>
+                <span id="cp-arr-plex" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-plex" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Bolus automatiques
+                            </div>
+
+                            <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                0.3 ml/kg/h · max 15 ml/h
+                            </div>
+                        </div>
+
+                        <div id="cp-bpbol" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                            —
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Paravertébral -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-pv" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #0F766E;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#CCFBF1;">
+                    🏥
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Paravertébral<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">&lt;20 kg : Naro 0.1% · ≥20 kg : Naro 0.2%</span>
+                </div>
+                <span id="cp-arr-pv" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-pv" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Débit continu
+                            </div>
+
+                            <div id="cp-pvdcdet" style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                —
+                            </div>
+                        </div>
+
+                        <div id="cp-pvdc" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Bolus
+                            </div>
+
+                            <div id="cp-pvboldet" style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                —
+                            </div>
+                        </div>
+
+                        <div id="cp-pvbol" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                            —
+                        </div>
+                    </div>
+
+                    <div id="cp-pvnote" style="font-size:11px;color:#79747E;padding:7px 10px;background:#fff;border-radius:8px;line-height:1.6;border-left:3px solid #E7E0EB;">
+                        Entrer le poids pour voir la solution recommandée
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Infra-Claviculaire -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-ic" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #0F766E;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#CCFBF1;">
+                    🦾
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Infra-Claviculaire<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Naropine 0.1%</span>
+                </div>
+                <span id="cp-arr-ic" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-ic" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Débit continu
+                            </div>
+
+                            <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                0.15 ml/kg/h · max 10 ml/h
+                            </div>
+                        </div>
+
+                        <div id="cp-icdc" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Bolus
+                            </div>
+
+                            <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                0.05 ml/kg · max 10 ml
+                            </div>
+                        </div>
+
+                        <div id="cp-icbol" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                            —
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Sciatique-poplité -->
+
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <div id="cp-btn-sc" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-left:4px solid #0F766E;">
+                <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#CCFBF1;">
+                    🦶
+                </div>
+
+                <div style="flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Sciatique-Poplité<span style="display:block;font-size:11px;font-weight:400;color:#79747E;margin-top:1px;">Naropine 0.1%</span>
+                </div>
+                <span id="cp-arr-sc" style="font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+            </div>
+
+            <div id="cp-pan-sc" style="display:none;padding:0 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Débit continu
+                            </div>
+
+                            <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                0.1 ml/kg/h · max 8 ml/h
+                            </div>
+                        </div>
+
+                        <div id="cp-scdc" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                            —
+                        </div>
+                    </div>
+
+                    <div style=
+                    "display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;border-left:3px solid #0F766E;border:1px solid #E7E0EB;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11.5px;font-weight:700;color:#1D1B20;">
+                                Bolus
+                            </div>
+
+                            <div style="font-size:10.5px;color:#79747E;margin-top:1px;">
+                                0.05 ml/kg · max 8 ml
+                            </div>
+                        </div>
+
+                        <div id="cp-scbol" style="font-size:14px;font-weight:800;color:#0F766E;margin-left:8px;flex-shrink:0;">
+                            —
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+'use strict';
+function init() {
+
+  var TAB_PANELS = ['consult','premed','rempli','bloc'];
+  var ACTIVE_TAB_STYLE   = 'flex:1;padding:10px 4px;font-size:10.5px;font-weight:700;color:#6750A4;cursor:pointer;border-bottom:3px solid #6750A4;margin-bottom:-2px;letter-spacing:0.2px;text-transform:uppercase;text-align:center;';
+  var INACTIVE_TAB_STYLE = 'flex:1;padding:10px 4px;font-size:10.5px;font-weight:700;color:#79747E;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;letter-spacing:0.2px;text-transform:uppercase;text-align:center;';
+
+  function showTab(name) {
+    var i, t, p;
+    for (i = 0; i < TAB_PANELS.length; i++) {
+      t = document.getElementById('cp-tab-' + TAB_PANELS[i]);
+      p = document.getElementById('cp-panel-' + TAB_PANELS[i]);
+      if (t) t.style.cssText = TAB_PANELS[i] === name ? ACTIVE_TAB_STYLE : INACTIVE_TAB_STYLE;
+      if (p) p.style.display = TAB_PANELS[i] === name ? 'block' : 'none';
+    }
+  }
+  for (var ti = 0; ti < TAB_PANELS.length; ti++) {
+    (function(name) {
+      var el = document.getElementById('cp-tab-' + name);
+      if (el) el.addEventListener('click', function() { showTab(name); });
+    })(TAB_PANELS[ti]);
+  }
+
+  // ── ACCORDIONS
+  var ACC_IDS = ['jeun','arrivee','docs','nok','dorm','dafal','emla','amyg','ivrs','irm','pac','quand','synt','maxbloc','testbloc','fem','plex','pv','ic','sc'];
+  function togAcc(id) {
+    var pan = document.getElementById('cp-pan-' + id);
+    var arr = document.getElementById('cp-arr-' + id);
+    if (!pan) return;
+    var open = pan.style.display === 'block';
+    pan.style.display = open ? 'none' : 'block';
+    if (arr) arr.textContent = open ? '▾' : '▴';
+  }
+  for (var ai = 0; ai < ACC_IDS.length; ai++) {
+    (function(id) {
+      var btn = document.getElementById('cp-btn-' + id);
+      if (btn) btn.addEventListener('click', function() { togAcc(id); });
+    })(ACC_IDS[ai]);
+  }
+
+  // ── CHECKLIST (built by JS to keep HTML shorter)
+  var CHK_ITEMS = [
+    { t: '<strong>Date de l\'intervention + indication<\/strong>', s: 'Onglet spécifique — souvent manquant' },
+    { t: '<strong>Allergies<\/strong>', s: 'Onglet dédié — pas dans la synthèse' },
+    { t: '<strong>Médicaments en cours<\/strong>', s: 'Onglet dédié — pas dans la synthèse' },
+    { t: '<strong>ATCD médicaux / chirurgicaux<\/strong>', s: 'Onglet ATCD — type d\'anesthésie, taille de tube, événements peropératoires' },
+    { t: '<strong>Status ORL<\/strong>', s: 'Onglet spécifique — souvent manquant' },
+    { t: '<strong>Prémédication<\/strong>', s: 'Dose totale en mg · timing (admission / sur appel) · EMLA si indiqué' },
+    { t: '<strong>Heures de jeûn<\/strong>', s: 'Onglet dédié — remplir les heures calculées' },
+    { t: '<strong>Synthèse (1–2 phrases max)<\/strong>', s: 'Synthétique uniquement' },
+    { t: '<strong>CAVE — heures et instructions transmises aux parents<\/strong>', s: 'Seul endroit qui documente les infos transmises aux parents' },
+    { t: '<strong>Consentement signé<\/strong>', s: 'Étiquette code-barres · signature parent(s) · votre nom + signature' },
+    { t: '<strong>Feuille jeûn / admission remise aux parents<\/strong>', s: 'Remplie devant les parents · consignes répétées par les parents' },
+    { t: '<strong>Facturation<\/strong>', s: 'Cocher accident ou maladie · indiquer les minutes de prise en charge' },
+    { t: '<strong>Consultation signée<\/strong>', s: 'Bonne date et bons horaires — EDS doit correspondre' },
+    { t: '<strong>Accident / Maladie coché<\/strong>', s: 'Pour la facturation' },
+    { t: '<strong>IVRS mentionnée dans la synthèse si présente<\/strong>', s: 'Pour réévaluation le jour J ou screening la veille' }
+  ];
+  var chkContainer = document.getElementById('cp-checklist');
+  if (chkContainer) {
+    var ch = '';
+    for (var ci = 0; ci < CHK_ITEMS.length; ci++) {
+      var isLast = (ci === CHK_ITEMS.length - 1);
+      ch += '<div id="cp-ci-' + ci + '" role="button" tabindex="0" style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;' + (isLast ? '' : 'border-bottom:1px solid #F5F3FF;') + 'cursor:pointer;">' +
+        '<div id="cp-chk-' + ci + '" style="width:20px;height:20px;border-radius:5px;border:2px solid #E7E0EB;background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;box-sizing:border-box;"><\/div>' +
+        '<div id="cp-lbl-' + ci + '" style="font-size:12.5px;color:#1D1B20;line-height:1.5;flex:1;min-width:0;">' + CHK_ITEMS[ci].t + '<span style="font-size:10.5px;color:#79747E;display:block;margin-top:2px;">' + CHK_ITEMS[ci].s + '<\/span><\/div><\/div>';
+    }
+    chkContainer.innerHTML = ch;
+  }
+
+  var CHK_TOTAL = CHK_ITEMS.length;
+  var chkState = [];
+  for (var csi = 0; csi < CHK_TOTAL; csi++) chkState[csi] = false;
+
+  function togCheck(idx) {
+    chkState[idx] = !chkState[idx];
+    var box = document.getElementById('cp-chk-' + idx);
+    var lbl = document.getElementById('cp-lbl-' + idx);
+    if (box) {
+      box.style.background  = chkState[idx] ? '#6750A4' : '#fff';
+      box.style.borderColor = chkState[idx] ? '#6750A4' : '#E7E0EB';
+      box.innerHTML = chkState[idx] ? '<span style="color:white;font-size:11px;font-weight:800;">✓<\/span>' : '';
+    }
+    if (lbl) {
+      lbl.style.color = chkState[idx] ? '#79747E' : '#1D1B20';
+      lbl.style.textDecoration = chkState[idx] ? 'line-through' : 'none';
+    }
+    var done = 0, j;
+    for (j = 0; j < CHK_TOTAL; j++) if (chkState[j]) done++;
+    var pb = document.getElementById('cp-progbar');
+    var pl = document.getElementById('cp-proglbl');
+    if (pb) pb.style.width = Math.round(done / CHK_TOTAL * 100) + '%';
+    if (pl) pl.textContent = done + ' / ' + CHK_TOTAL;
+  }
+  for (var ki = 0; ki < CHK_TOTAL; ki++) {
+    (function(idx) {
+      var el = document.getElementById('cp-ci-' + idx);
+      if (el) el.addEventListener('click', function() { togCheck(idx); });
+    })(ki);
+  }
+
+  // ── CALCULATORS
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function mlh(w, f, mx) { if (!w) return '—'; var v = Math.min(w*f, mx); return r2(v) + ' ml/h' + (w*f > mx ? ' (max)' : ''); }
+  function ml(w, f, mx)  { if (!w) return '—'; var v = Math.min(w*f, mx); return r2(v) + ' ml'   + (w*f > mx ? ' (max)' : ''); }
+  function ST(id, t) { var e = document.getElementById(id); if (e) e.textContent = t; }
+
+  function calcAll() {
+    var wp = parseFloat(document.getElementById('cp-weight') ? document.getElementById('cp-weight').value : '');
+    var wb = parseFloat(document.getElementById('cp-wbloc')  ? document.getElementById('cp-wbloc').value  : '');
+    var w  = isNaN(wp) || wp <= 0 ? (isNaN(wb) || wb <= 0 ? null : wb) : wp;
+
+    if (w) {
+      var d03 = r1(Math.min(w*0.3, 5));   ST('cp-d03',  d03 + ' mg'); ST('cp-d03c', w*0.3 > 5 ? '⚠️ plafonné à 5 mg' : '');
+      var d05 = r1(Math.min(w*0.5, 7.5)); ST('cp-d05',  d05 + ' mg'); ST('cp-d05c', w*0.5 > 7.5 ? '⚠️ plafonné à 7.5 mg' : '');
+    } else { ST('cp-d03','—'); ST('cp-d03c',''); ST('cp-d05','—'); ST('cp-d05c',''); }
+
+    if (w) {
+      var daf = r1(Math.min(w*15, 1000)); ST('cp-dafal', daf + ' mg'); ST('cp-dafalc', w*15 > 1000 ? '⚠️ plafonné à 1000 mg' : '');
+    } else { ST('cp-dafal','—'); ST('cp-dafalc',''); }
+
+    if (w) {
+      var clon = r1(Math.min(w*4, 150));  ST('cp-clon', clon + ' mcg'); ST('cp-clonc', w*4 > 150 ? '⚠️ plafonné à 150 mcg' : '');
+      var ad   = r1(Math.min(w*15,1000)); ST('cp-amyg-dafal', ad + ' mg'); ST('cp-amyg-dafalc', w*15 > 1000 ? '⚠️ plafonné à 1000 mg' : '');
+    } else { ST('cp-clon','—'); ST('cp-clonc',''); ST('cp-amyg-dafal','—'); ST('cp-amyg-dafalc',''); }
+
+    if (w) {
+      ST('cp-dm3',  r1(w*0.2) + ' mg/h');
+      ST('cp-dm12', r1(w*0.3) + ' mg/h');
+      ST('cp-dm1y', r1(w*0.4) + ' mg/h');
+      ST('cp-n01',  r2(w*0.4) + '');
+      ST('cp-n02',  r2(w*0.2) + '');
+    } else { ST('cp-dm3','—'); ST('cp-dm12','—'); ST('cp-dm1y','—'); ST('cp-n01','—'); ST('cp-n02','—'); }
+
+    ST('cp-bfdc',  mlh(w, 0.2,  8));
+    ST('cp-bfbol', ml(w,  0.1,  8));
+    ST('cp-bpbol', mlh(w, 0.3, 15));
+
+    if (w) {
+      if (w < 20) {
+        ST('cp-pvdcdet',  'Naro 0.1% · 0.25 ml/kg/h · max 15 ml/h');
+        ST('cp-pvboldet', 'Naro 0.1% · 0.1 ml/kg · max 15 ml');
+        ST('cp-pvdc',     mlh(w, 0.25, 15));
+        ST('cp-pvbol',    ml(w,  0.1,  15));
+        ST('cp-pvnote',   'Solution : Naropine 0.1% (poids <20 kg) · max 15 ml/h');
+      } else {
+        ST('cp-pvdcdet',  'Naro 0.2% · 0.15 ml/kg/h · max 15 ml/h');
+        ST('cp-pvboldet', 'Naro 0.2% · 0.05 ml/kg · max 15 ml');
+        ST('cp-pvdc',     mlh(w, 0.15, 15));
+        ST('cp-pvbol',    ml(w,  0.05, 15));
+        ST('cp-pvnote',   'Solution : Naropine 0.2% (poids >=20 kg) · max 15 ml/h');
+      }
+    } else {
+      ST('cp-pvdcdet','—'); ST('cp-pvboldet','—');
+      ST('cp-pvdc','—'); ST('cp-pvbol','—');
+      ST('cp-pvnote','Entrer le poids pour voir la solution recommandée');
+    }
+
+    ST('cp-icdc',  mlh(w, 0.15, 10));
+    ST('cp-icbol', ml(w,  0.05, 10));
+    ST('cp-scdc',  mlh(w, 0.1,   8));
+    ST('cp-scbol', ml(w,  0.05,  8));
+  }
+
+  var wEl  = document.getElementById('cp-weight');
+  var wbEl = document.getElementById('cp-wbloc');
+  if (wEl)  wEl.addEventListener('input',  function() { if (wbEl) wbEl.value = wEl.value;  calcAll(); });
+  if (wbEl) wbEl.addEventListener('input', function() { if (wEl)  wEl.value  = wbEl.value; calcAll(); });
+
+  var wDorm  = document.getElementById('cp-w-dorm');
+  var wDafal = document.getElementById('cp-w-dafal');
+  var wAmyg  = document.getElementById('cp-w-amyg');
+  if (wDorm)  wDorm.addEventListener('input',  function() { if (wEl) wEl.value = wDorm.value;  if (wbEl) wbEl.value = wDorm.value;  calcAll(); });
+  if (wDafal) wDafal.addEventListener('input', function() { if (wEl) wEl.value = wDafal.value; if (wbEl) wbEl.value = wDafal.value; calcAll(); });
+  if (wAmyg)  wAmyg.addEventListener('input',  function() { if (wEl) wEl.value = wAmyg.value;  if (wbEl) wbEl.value = wAmyg.value;  calcAll(); });
+
+  window.setPatientData = function(data) {
+    if (!data) return false;
+    var weight = data.weight !== undefined ? data.weight : data.weightKg;
+    if (weight && weight > 0) {
+      if (wEl) wEl.value = weight;
+      if (wbEl) wbEl.value = weight;
+      if (wDorm) wDorm.value = weight;
+      if (wDafal) wDafal.value = weight;
+      if (wAmyg) wAmyg.value = weight;
+    }
+    calcAll();
+    return true;
+  };
+
+  calcAll();
+
+  // Shared patient profile
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    var val = (pw > 0) ? pw : '';
+    if (wEl) wEl.value = val;
+    if (wbEl) wbEl.value = val;
+    if (wDorm) wDorm.value = val;
+    if (wDafal) wDafal.value = val;
+    if (wAmyg) wAmyg.value = val;
+    calcAll();
+  }
+  addEventListener('hug-patient', function(e) { if (e && e.detail) applyProfile(e.detail); });
+  addEventListener('storage', function(e) { if (e.key === HUG_KEY) applyProfile(hugGet()); });
+  applyProfile(hugGet());
+
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
