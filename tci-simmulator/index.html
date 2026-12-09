@@ -1,1 +1,1392 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,1,initial-scale=1"><title>TCI simulator — à compléter</title><body><h1>TCI simulator</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!-- TCI Simulator — widget Jimdo (HTML/Widget). Aucun fichier externe. -->
+<div id="tci-app">
+<div id="tci-boot" style="padding:12px 14px;background:#FEF3C7;border-left:4px solid #B45309;color:#78350F;font:600 12px/1.5 sans-serif">⚠️ Le script du simulateur ne s’est pas exécuté (JavaScript bloqué ou erreur de chargement).</div>
+<div class="tci-top">
+<button aria-label="Médicaments" class="menu-btn" id="menuBtn">☰</button>
+<div class="tci-ttl"><div class="tci-t1">💉 TCI Simulator</div><div class="tci-t2">Perfusion cible · RK4 · Multi-modèles</div></div>
+<div class="drug-badge" id="drugName">Dexmedetomidine</div>
+</div>
+<div class="bg-strip" id="bgStrip"></div>
+<div class="tab-bar">
+<button class="tab-btn tab-active" id="tabA"><span class="tab-dot" id="dotA">&#8203;</span>Voie A</button>
+<button class="tab-btn" id="tabB"><span class="tab-dot" id="dotB">&#8203;</span>Voie B</button>
+<button class="tab-btn" id="tabViz">⬡ PK</button>
+</div>
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+<div class="drawer-header"><span class="drawer-title" id="drawerTitle">Médicaments — Voie A</span><button class="drawer-close" id="closeDrawer">✕</button></div>
+<button class="drug-btn active" data-drug="dex"><span class="dn">💉 Dexmedetomidine</span></button>
+<button class="drug-btn" data-drug="propofol"><span class="dn">💉 Propofol</span></button>
+<button class="drug-btn" data-drug="sufentanil"><span class="dn">💉 Sufentanil</span></button>
+<button class="drug-btn" data-drug="remifentanil"><span class="dn">💉 Remifentanil</span></button>
+<button class="drug-btn" data-drug="fentanyl"><span class="dn">💉 Fentanyl</span></button>
+<button class="drug-btn" data-drug="alfentanil"><span class="dn">💉 Alfentanil</span></button>
+<button class="drug-btn" data-drug="ketamine"><span class="dn">💉 Kétamine</span></button>
+<button class="drug-btn" data-drug="midazolam"><span class="dn">💉 Midazolam</span></button>
+</div>
+<div class="scroll" id="tciScroll">
+<div class="card">
+<div class="card-hdr"><span class="ctitle">⏱ Ligne de Temps</span><span class="cbadge" id="timeModeLabel">Perfusion directe</span></div>
+<div class="time-panel">
+<div class="time-block"><div class="time-label">Début</div><div class="time-input-row"><input class="fi" id="startH" max="23" min="0" placeholder="hh" type="number"/><span class="sep">:</span><input class="fi" id="startM" max="59" min="0" placeholder="mm" type="number"/></div><button class="btn-micro on" id="setStartBtn">✓ Définir</button></div>
+<div class="time-block"><div class="time-big" id="clockDisplay">--:--:--</div><div class="time-sub">Écoulé: <span id="elapsed">--</span> min</div></div>
+<div class="time-block"><div class="time-label">Arrivée</div><div class="time-input-row"><input class="fi" id="arrivalH" max="23" min="0" placeholder="hh" type="number"/><span class="sep">:</span><input class="fi" id="arrivalM" max="59" min="0" placeholder="mm" type="number"/></div><button class="btn-micro dim" disabled="" id="jumpBtn">⚡ Reconstituer</button></div>
+</div>
+<div id="tttPanel" style="display:none;margin-top:8px;background:var(--surf2);border-radius:var(--rs);border:1px solid var(--out2);padding:8px 10px;">
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;">
+<div style="display:flex;flex-direction:column;align-items:center;"><span style="font-size:8px;color:var(--on2);font-weight:600;text-transform:uppercase;">Ce actuelle</span><span id="tttCe" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:700;color:#7C3AED;margin-top:2px;">--</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;"><span style="font-size:8px;color:var(--on2);font-weight:600;text-transform:uppercase;">Cible</span><span id="tttTgt" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:700;color:#D97706;margin-top:2px;">--</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;"><span style="font-size:8px;color:var(--on2);font-weight:600;text-transform:uppercase;">→ Cible</span><span id="tttMins" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:700;color:var(--pri);margin-top:2px;">--</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;"><span style="font-size:8px;color:var(--on2);font-weight:600;text-transform:uppercase;">À (heure)</span><span id="tttClock" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:700;color:var(--ter);margin-top:2px;">--</span></div>
+</div>
+<div style="margin-top:6px;height:4px;background:var(--out);border-radius:2px;overflow:hidden;"><div id="tttBar" style="height:100%;border-radius:2px;background:var(--pri);transition:width .5s;width:0%;"></div></div>
+</div>
+</div>
+<div class="card" id="infHistCard">
+<div class="card-hdr"><span class="ctitle">📋 Historique perfusion — Reconstitution</span><button class="btn-sec" id="addSegBtn" style="width:auto;padding:0 10px;height:28px;font-size:10px;">+ Segment</button></div>
+<div style="font-size:8px;color:var(--on2);margin-bottom:6px;line-height:1.5;">Definissez les segments de perfusion passes. La reconstitution les rejoue dans l'ordre. Fin vide = jusqu'au segment suivant. Dernier segment = jusqu'a l'heure d'arrivee.</div>
+<div style="overflow-x:auto;"><table class="infhist-table" id="infHistTable"><thead><tr><th style="width:54px;">Debut</th><th style="width:54px;">Fin</th><th style="width:72px;">Mode</th><th style="width:70px;">Valeur</th><th style="width:64px;">Unite</th><th style="width:22px;"></th></tr></thead><tbody id="infHistBody"><tr><td colspan="6" style="text-align:center;color:var(--on2);padding:8px;font-style:italic;">Aucun segment</td></tr></tbody></table></div>
+</div>
+<div class="card">
+<div class="card-hdr"><span class="ctitle">Patient</span></div>
+<div class="ga">
+<div class="field"><label>Poids (kg)</label><input class="fi" id="weight" step="0.5" type="number" value="70"/></div>
+<div class="field"><label>Âge (ans)</label><input class="fi" id="age" type="number" value="40"/></div>
+<div class="field"><label>Taille (cm)</label><input class="fi" id="height" type="number" value="170"/></div>
+<div class="field"><label>Sexe</label><select class="fi" id="sex"><option value="male">M</option><option value="female">F</option></select></div>
+<div class="field"><label>Conc.</label><select class="fi" id="conc"></select></div>
+</div>
+<div id="pottsAgePNA" style="display:none;margin-top:4px;background:rgba(29,78,216,.08);border:1px solid var(--pri);border-radius:var(--rs);padding:6px 10px;">
+<div style="font-size:8px;color:var(--pri);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Potts 2009 — Age post-natal (semaines)</div>
+<div style="display:flex;align-items:center;gap:8px;"><input class="fi" id="pottsPNA" max="624" min="0" step="1" style="width:80px;font-size:14px;padding:7px 8px;" type="number" value="52"/><span style="font-size:9px;color:var(--on2);">sem. — maturation CL: Hill TM50=12.9sem, Hill=1.19</span></div>
+<div id="pottsFmatDisplay" style="font-size:8px;color:var(--on2);margin-top:3px;">Fmat=-- (CL mature a 100%)</div>
+</div>
+<div style="margin-top:6px;"><span style="font-size:9px;color:var(--on2);">Modèle PK :</span><div class="chip-row" id="modelChips"></div></div>
+<div class="adj-panel" id="adjPanel">
+<div class="adj-header"><div><div class="adj-title">⚙ Ajustement du modele <button class="adj-reset" id="adjResetBtn">↻ Reset</button></div><div class="adj-model-src" id="adjModelSrc">--</div></div></div>
+<div class="adj-cov-box" id="adjCovBox">--</div>
+<div class="adj-preset-row">
+<button class="adj-preset ap-base ap-active" id="adjPresetBase">Baseline ×1</button>
+<button class="adj-preset ap-cpb" id="adjPresetNorm">CEC 37° normoth.</button>
+<button class="adj-preset ap-h32" id="adjPresetH32">CEC hypo 32°</button>
+<button class="adj-preset ap-h28" id="adjPresetH28">CEC hypo 28°</button>
+<button class="adj-preset ap-rw" id="adjPresetRW">Rechauffement</button>
+<button class="adj-preset ap-post" id="adjPresetPost">Post-CEC</button>
+</div>
+<div id="adjCiteBox" style="display:none;background:var(--surf3);border:1px solid var(--out);border-radius:var(--rs);padding:6px 9px;margin-bottom:8px;font-size:8px;color:var(--on2);line-height:1.6;"></div>
+<div class="adj-grid" id="adjGrid"></div>
+<!-- ── CEC Prime Volume ── -->
+<div class="cec-prime-box" id="cecPrimeBox">
+<div class="cec-prime-title">💉 Amorce CEC — Volume exact du circuit</div>
+<div class="cec-prime-grid">
+<div class="field">
+<label>Volume amorce (mL)</label>
+<input class="fi" id="cecPrimeVol" max="3000" min="0" placeholder="Ex: 800" step="50" style="font-size:14px;padding:8px;" type="number"/>
+</div>
+<div class="field">
+<label>Ht pré-CEC (%)</label>
+<input class="fi" id="cecPrimeHt" max="60" min="10" placeholder="Ex: 35" step="1" style="font-size:14px;padding:8px;" type="number"/>
+</div>
+<div class="field">
+<label>Ht amorce (%)</label>
+<input class="fi" id="cecPrimeHtPrime" max="60" min="0" placeholder="Ex: 0" step="1" style="font-size:14px;padding:8px;" type="number"/>
+</div>
+<div class="field">
+<label>Temp. CEC (°C)</label>
+<input class="fi" id="cecPrimeTemp" max="37" min="18" placeholder="Ex: 32" step="0.5" style="font-size:14px;padding:8px;" type="number"/>
+</div>
+</div>
+<div class="cec-prime-result" id="cecPrimeResult">Entrez le volume d'amorce pour calculer l'ajustement</div>
+<button class="cec-prime-apply" id="cecPrimeApply">✓ Appliquer cet ajustement CEC</button>
+</div>
+<div class="adj-tpeak-row">
+<div class="adj-tpeak-title">◇ Calibration EEG / Tpeak mesure</div>
+<div class="adj-tpeak-fields">
+<div class="adj-row" style="flex:1;min-width:90px;"><label>Tpeak EEG observe (min)</label><input class="fi" id="adjTpeakObs" min="0.1" placeholder="Ex: 3.5" step="0.1" style="font-size:13px;padding:7px 8px;" type="number"/></div>
+<div class="adj-row" style="flex:1;min-width:90px;"><label>Tpeak calcule (min)</label><input class="fi" id="adjTpeakCalc" readonly="" style="font-size:13px;padding:7px 8px;color:var(--ter);" type="number"/></div>
+<button class="adj-tpeak-apply" id="adjApplyTpeak">Appliquer → ke0</button>
+</div>
+<div id="adjTpeakNote" style="font-size:8px;color:var(--on2);margin-top:4px;">Entrez le Tpeak observe sur EEG pour recalculer ke0 (bisection)</div>
+</div>
+</div>
+<div id="opioidDiv" style="display:none;margin-top:6px;"><span style="font-size:9px;color:var(--on2);">Co-opioïde :</span><div class="chip-row"><button class="chip active" data-opi="none">Aucun</button><button class="chip" data-opi="remi">+Remi x0.5</button><button class="chip" data-opi="suf">+Suf x0.4</button></div></div>
+<div class="pk-panel" id="pkInfoPanel">
+<div class="pk-panel-hdr"><span class="pk-panel-title">Paramètres PK</span><span class="cbadge" id="pkModelLabel">--</span></div>
+<div class="pk-grid">
+<div class="pk-row"><span class="pk-lbl">V1</span><span class="pk-val" id="pkV1">--</span></div>
+<div class="pk-row"><span class="pk-lbl">CL1</span><span class="pk-val" id="pkCL1">--</span></div>
+<div class="pk-row"><span class="pk-lbl">V2</span><span class="pk-val" id="pkV2">--</span></div>
+<div class="pk-row"><span class="pk-lbl">CL2</span><span class="pk-val" id="pkCL2">--</span></div>
+<div class="pk-row"><span class="pk-lbl">V3</span><span class="pk-val" id="pkV3">--</span></div>
+<div class="pk-row"><span class="pk-lbl">CL3</span><span class="pk-val" id="pkCL3">--</span></div>
+</div>
+<div class="pk-ke0-row">
+<div class="pk-ke0-item"><span class="pk-ke0-lbl">ke0</span><span class="pk-ke0-val" id="pkKe0">--</span></div>
+<div class="pk-ke0-item"><span class="pk-ke0-lbl">t1/2 ke0</span><span class="pk-ke0-val" id="pkT12ke0">--</span></div>
+<div class="pk-ke0-item"><span class="pk-ke0-lbl">Tpeak</span><span class="pk-ke0-val" id="pkTpeak">--</span></div>
+<div class="pk-ke0-item"><span class="pk-ke0-lbl">t1/2 a</span><span class="pk-ke0-val" id="pkT12a">--</span></div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-hdr"><span class="ctitle">Cp / Ce - Temps</span><div class="anind"><span class="an-dot" id="anDot" style="background:#9E9E9E;">&#8203;</span><span id="zoneBadge">En attente</span></div></div>
+<div class="chart-wrap"><canvas id="pkChart"></canvas><div class="tooltip" id="chartTooltip"></div></div>
+<div class="chart-legend">
+<span class="li"><span class="ld" style="background:#1D4ED8;">&#8203;</span>Cp</span>
+<span class="li"><span class="ld" style="background:#7C3AED;">&#8203;</span>Ce</span>
+<span class="li"><span style="background:#D97706;height:2px;width:10px;display:inline-block;border-radius:1px;vertical-align:middle;">&#8203;</span> Cible</span>
+<span class="li"><span style="color:#DC2626;font-size:11px;">◆</span> Bolus</span>
+<span class="li"><span style="border-top:2px dashed rgba(29,78,216,0.5);width:10px;display:inline-block;vertical-align:middle;">&#8203;</span> Cp pred.</span>
+<span class="li"><span style="border-top:2px dashed rgba(124,58,237,0.7);width:10px;display:inline-block;vertical-align:middle;">&#8203;</span> Ce pred.</span>
+<span class="li" id="locLegend" style="display:none;"><span style="border-top:2px dashed rgba(217,119,6,.7);width:10px;display:inline-block;vertical-align:middle;">&#8203;</span> LOC</span>
+<span class="li"><span style="background:rgba(180,83,9,0.7);height:2px;width:10px;display:inline-block;border-radius:1px;vertical-align:middle;">&#8203;</span> Ce eff. <span style="font-size:7px;color:var(--on2);">(Bouillon 2004, BIS)</span></span>
+<span id="zoneLegend">&#8203;</span>
+</div>
+<div class="chart-zoom-bar">
+<button class="chart-zoom-btn" id="chartZoomIn">+</button>
+<button class="chart-zoom-btn" id="chartZoomOut">-</button>
+<div class="chart-zoom-indicator" id="chartZoomInd"><div class="chart-zoom-thumb" id="chartZoomThumb"></div></div>
+<button class="chart-zoom-btn" id="chartZoomReset">Live</button>
+</div>
+</div>
+<div class="g2">
+<div class="card"><div class="card-hdr"><span class="ctitle">Cibles Cliniques</span></div><table class="ttbl"><thead><tr><th>Procédure</th><th>Cible</th></tr></thead><tbody id="targetTable"></tbody></table></div>
+<div class="card">
+<div class="conc-row">
+<div class="cc"><div class="cl">Cp</div><div class="cv" id="cpValue" style="color:#1D4ED8;">--</div><div class="cu" id="uCp">ng/mL</div></div>
+<div class="cc"><div class="cl">Ce</div><div class="cv" id="ceValue" style="color:#7C3AED;">--</div><div class="cu" id="uCe">ng/mL</div></div>
+<div class="cc"><div class="cl">Cible</div><div class="cv" id="targetValue" style="color:#D97706;">--</div><div class="cu" id="uTgt">ng/mL</div></div>
+<div class="cc"><div class="cl">Sigma Bolus</div><div class="cv" id="totalBolus" style="color:#DC2626;">0</div><div class="cu" id="uBolus">ug</div></div>
+</div>
+<div class="zone-row" id="zoneRow"></div>
+</div>
+</div>
+<div class="card">
+<div class="mode-sel">
+<button class="mcard active" id="modeManuel"><span class="mn">Manuel</span><span class="md">Débit + Cible</span></button>
+<button class="mcard" id="modeTCI"><span class="mn">TCI Cible</span><span class="md">Cible -&gt; Ce</span></button>
+<button class="mcard" id="modeBolus"><span class="mn">Bolus seul</span><span class="md">Pas de perf.</span></button>
+</div>
+<div class="mode-panel show" id="panelManuel">
+<div class="g2">
+<div class="field"><label>Cible Ce (<span id="manUnit">ng/mL</span>) <span class="override-badge" id="overrideBadge" style="display:none;">PRIO</span></label><input class="fi" id="manTarget" placeholder="Vide = debit" step="0.01" type="number"/></div>
+<div class="field"><label>Débit manuel</label><div style="display:flex;gap:5px;"><input class="fi" id="manDose" placeholder="0.0" step="0.01" style="flex:2;" type="number"/><select class="fi" id="manDoseUnit" style="flex:1;min-width:74px;"><option value="ugkgh">ug/kg/h</option><option value="mgkgh">mg/kg/h</option><option value="mlh">mL/h</option></select></div></div>
+</div>
+<div class="info-line" id="manInfo"></div>
+</div>
+<div class="mode-panel" id="panelTCI">
+<div class="g2">
+<div class="field"><label>Cible Ce (<span id="tciUnit">ng/mL</span>)</label><input class="fi" id="tciTarget" step="0.01" type="number"/></div>
+<div class="field"><label>Temps max (min)</label><input class="fi" id="tciReachMin" step="1" type="number" value="3"/></div>
+</div>
+<div class="info-line" id="tciInfo"></div>
+</div>
+<div class="mode-panel" id="panelBolus">
+<div class="g2" style="margin-bottom:6px;">
+<div class="field"><label>Cible Ce (<span id="bolusUnitLabel">ng/mL</span>)</label><input class="fi" id="bolusTarget" placeholder="Ex: 0.5" step="0.01" type="number"/></div>
+<button class="btn-sec" id="calcBolusBtn" style="align-self:flex-end;">Bolus additif</button>
+</div>
+<div class="info-line" id="bolusCalcInfo"></div>
+<div style="font-size:9px;color:var(--on2);margin-top:4px;">Perfusion désactivée. Bolus cumulatifs ci-dessous.</div>
+</div>
+</div>
+<div class="card">
+<div class="card-hdr"><span class="ctitle"><span class="dot pause" id="runDot">&#8203;</span>Débit actuel</span><div style="display:flex;gap:4px;align-items:center;"><span class="cbadge" id="tciPhaseBadge" style="display:none;font-size:8px;">&#8203;</span><span class="cbadge" id="modeDisplay">Manuel</span></div></div>
+<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:2px 0;"><span class="rate-big" id="rateValue">0.00</span><span class="rate-unit" id="rateUnit">--</span><span class="rate-mlh" id="rateMl">-- mL/h</span></div>
+<div class="status-row">
+<div class="si"><span class="sl">t1/2a</span><span class="sv" id="t12">--</span></div>
+<div class="si"><span class="sl">CL</span><span class="sv" id="clDisplay">--</span></div>
+<div class="si"><span class="sl">V1</span><span class="sv" id="v1Display">--</span></div>
+<div class="si"><span class="sl">CSHT</span><span class="sv" id="csht">--</span></div>
+<div class="si"><span class="sl">Extub</span><span class="sv" id="extubTime">--</span></div>
+<div class="si"><span class="sl">SigBolus</span><span class="sv" id="totalBolusDisplay" style="color:#DC2626;">0</span></div>
+<div class="si"><span class="sl">Perf.</span><span class="sv" id="cumInf">0</span></div>
+<div class="si"><span class="sl">Mode</span><span class="sv" id="modeLbl">Manuel</span></div>
+</div>
+</div>
+<div class="g2">
+<div class="card">
+<div class="card-hdr"><span class="ctitle">Bolus</span><span class="cbadge">Tous modes</span></div>
+<div class="field" style="margin-bottom:6px;"><label>A (h:m)</label><div style="display:flex;gap:3px;align-items:center;"><input class="fi" id="bH" max="23" min="0" placeholder="hh" style="padding:10px 4px;font-size:14px;text-align:center;" type="number"/><span style="font-size:13px;color:var(--on2);font-weight:700;flex-shrink:0;">:</span><input class="fi" id="bM" max="59" min="0" placeholder="mm" style="padding:10px 4px;font-size:14px;text-align:center;" type="number"/></div></div>
+<div class="g2" style="margin-bottom:6px;">
+<div class="field"><label>Dose</label><input class="fi" id="bDose" step="0.1" type="number" value="100"/></div>
+<div class="field"><label>Unité</label><select class="fi" id="bUnit" style="font-size:13px;padding:10px 24px 10px 8px;"><option value="native">ug</option><option value="nativeKg">ug/kg</option><option value="mg">mg</option><option value="mL">mL</option></select></div>
+</div>
+<div class="info-line" id="bolusInfo" style="margin-bottom:6px;font-size:10px;"></div>
+<button class="btn btn-p" id="addBolusBtn" style="font-size:12px;margin-bottom:8px;">+ Ajouter ce bolus</button>
+<table class="bolus-table"><thead><tr><th>Heure</th><th>Dose</th><th>mL</th><th></th></tr></thead><tbody id="bolusList"><tr><td colspan="4" style="color:var(--on2);text-align:center;padding:6px;">Aucun bolus</td></tr></tbody></table>
+</div>
+<div class="card" style="display:flex;flex-direction:column;gap:6px;">
+<div class="card-hdr"><span class="ctitle">Pompe</span></div>
+<button class="btn btn-p" id="startPumpBtn" style="font-size:14px;font-weight:700;">Démarrer</button>
+<button class="btn btn-d" id="resetBtn">Reset voie active</button>
+<div class="guidance ok" id="guidCard"><div class="g-title" id="guidanceTitle">PRET</div><div class="g-msg" id="guidanceMsg">Configurez l'heure de début</div></div>
+</div>
+</div>
+<div class="disc">Outil éducatif - RK4 - Dual drug - Multi-modèles - Non dispositif médical</div>
+</div>
+<div id="vizPanel" style="display:none;padding:8px 12px;flex-direction:column;gap:8px;">
+<div style="display:flex;gap:6px;margin-bottom:2px;"><button class="chip active" id="vizChanA" style="flex:1;justify-content:center;">Voie A</button><button class="chip" id="vizChanB" style="flex:1;justify-content:center;">Voie B</button></div>
+<div class="card" style="padding:8px 12px;"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;"><span id="vizDrugName" style="font-size:13px;font-weight:700;color:var(--sec);">--</span><span class="cbadge" id="vizModelName">--</span></div><div id="vizStatus" style="font-size:9px;color:var(--on2);margin-top:3px;">En attente</div></div>
+<div class="card" style="padding:10px;"><div class="card-hdr"><span class="ctitle">Distribution Compartimentale</span><span class="cbadge" id="vizTimeBadge">--</span></div><canvas id="vizCanvas" style="width:100%;height:300px;display:block;background:#0B1220;border-radius:12px;"></canvas></div>
+<div class="card"><div class="card-hdr"><span class="ctitle">Masse par compartiment</span></div><div id="vizBars" style="display:flex;flex-direction:column;gap:6px;"></div></div>
+<div class="card"><div class="card-hdr"><span class="ctitle">Flux inter-compartimentaux</span></div><div id="vizFlows" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"></div></div>
+<div class="card"><div class="card-hdr"><span class="ctitle">Etat actuel</span></div>
+<table style="width:100%;font-size:10px;border-collapse:collapse;color:var(--on2);"><thead><tr>
+<th style="padding:4px;border-bottom:1px solid var(--out);text-align:left;color:var(--on);font-size:9px;">Compartiment</th>
+<th style="padding:4px;border-bottom:1px solid var(--out);text-align:right;color:var(--on);font-size:9px;">Vol (L)</th>
+<th style="padding:4px;border-bottom:1px solid var(--out);text-align:right;color:var(--on);font-size:9px;">Masse</th>
+<th style="padding:4px;border-bottom:1px solid var(--out);text-align:right;color:var(--on);font-size:9px;">Conc.</th>
+</tr></thead><tbody id="vizTable"></tbody></table>
+</div>
+<div class="disc">Distribution temps réel - Modèle 3-compartiments - Ce non-massique - v32</div>
+</div>
+</div>
+<script type="text/javascript">
+/* <![CDATA[ */
+function _typeof(e){return _typeof="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){
+return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e},_typeof(e)}function ownKeys(e,t){var a=Object.keys(e)
+;if(Object.getOwnPropertySymbols){var r=Object.getOwnPropertySymbols(e);t&&(r=r.filter(function(t){return Object.getOwnPropertyDescriptor(e,t).enumerable})),
+a.push.apply(a,r)}return a}function _objectSpread(e){for(var t=1;t<arguments.length;t++){var a=null!=arguments[t]?arguments[t]:{}
+;t%2?ownKeys(Object(a),!0).forEach(function(t){_defineProperty(e,t,a[t])
+}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(a)):ownKeys(Object(a)).forEach(function(t){
+Object.defineProperty(e,t,Object.getOwnPropertyDescriptor(a,t))})}return e}function _defineProperty(e,t,a){
+return(t=_toPropertyKey(t))in e?Object.defineProperty(e,t,{value:a,enumerable:!0,configurable:!0,writable:!0}):e[t]=a,e}function _toPropertyKey(e){
+var t=_toPrimitive(e,"string");return"symbol"==_typeof(t)?t:t+""}function _toPrimitive(e,t){if("object"!=_typeof(e)||!e)return e;var a
+;if("undefined"!=typeof Symbol&&void 0!==(a=e[Symbol.toPrimitive])){var r=a.call(e,t||"default");if("object"!=_typeof(r))return r
+;throw new TypeError("@@toPrimitive must return a primitive value.")}return("string"===t?String:Number)(e)}function _toConsumableArray(e){
+return _arrayWithoutHoles(e)||_iterableToArray(e)||_unsupportedIterableToArray(e)||_nonIterableSpread()}function _nonIterableSpread(){
+throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}
+function _iterableToArray(e){var t="undefined"!=typeof Symbol&&e[Symbol.iterator]||e["@@iterator"]
+;if(Array.isArray(e)&&(null==t||t===("undefined"!=typeof Symbol&&[][Symbol.iterator])||t===[]["@@iterator"]))return e;if(null!=t){
+for(var a,r=[],n=t.call(e);!(a=n.next()).done;)r.push(a.value);return r}}function _arrayWithoutHoles(e){if(Array.isArray(e))return _arrayLikeToArray(e)}
+function _slicedToArray(e,t){return _iterableToArrayLimit(e,t)||_unsupportedIterableToArray(e,t)||_nonIterableRest()}function _nonIterableRest(){
+throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")
+}function _iterableToArrayLimit(e,t){var a=null==e?null:"undefined"!=typeof Symbol&&e[Symbol.iterator]||e["@@iterator"]
+;if(Array.isArray(e)&&(null==a||a===("undefined"!=typeof Symbol&&[][Symbol.iterator])||a===[]["@@iterator"]))return e;if(null!=a){var r,n,i,o,l=[],p=!0,c=!1
+;try{if(i=(a=a.call(e)).next,0===t){if(Object(a)!==a)return;p=!1}else for(;!(p=(r=i.call(a)).done)&&(l.push(r.value),l.length!==t);p=!0);}catch(e){c=!0,n=e
+}finally{try{if(!p&&null!=a.return&&(o=a.return(),Object(o)!==o))return}finally{if(c)throw n}}return l}}function _createForOfIteratorHelper(e,t){
+var a="undefined"!=typeof Symbol&&e[Symbol.iterator]||e["@@iterator"];if(!a){
+if(Array.isArray(e)||(a=_unsupportedIterableToArray(e))||t&&e&&"number"==typeof e.length){a&&(e=a);var r=0,n=function(){};return{s:n,n:function(){
+return r>=e.length?{done:!0}:{done:!1,value:e[r++]}},e:function(e){throw e},f:n}}
+throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}
+var i,o,l=!0;return{s:function(){a=a.call(e)},n:function(){l=!0;var e=a.next();return e.done?{done:!0}:{value:e.value,done:l=!1}},e:function(e){i=!0,o=e},
+f:function(){try{l||null==a.return||a.return()}finally{if(i)throw o}}}}function _unsupportedIterableToArray(e,t){if(e){
+if("string"==typeof e)return _arrayLikeToArray(e,t);var a={}.toString.call(e).slice(8,-1);return"Object"===a&&e.constructor&&(a=e.constructor.name),
+"Map"===a||"Set"===a?Array.from(e):"Arguments"===a||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(a)?_arrayLikeToArray(e,t):void 0}}
+function _arrayLikeToArray(e,t){(null==t||t>e.length)&&(t=e.length);for(var a=0,r=Array(t);a<t;a++)r[a]=e[a];return r}!function(){
+var e=["#tci-app *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}",
+"#tci-app .drug-btn{display:flex;align-items:center;gap:10px;padding:13px 12px;border:none;border-bottom:1px solid var(--out2);background:transparent;color:var(--on2);font-size:12px;cursor:pointer;font-family:inherit;text-align:left;width:100%;position:relative;transition:background .15s;}",
+"#tci-app .drug-btn:active{background:var(--surf2);}",
+"#tci-app .drug-btn.active{background:var(--priD);color:var(--sec);}",
+"#tci-app .drug-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}",
+"#tci-app .drug-btn.active::before{background:var(--pri);}",
+"#tci-app .drug-btn .dn{font-size:12px;font-weight:600;}",
+"#tci-app .pop-badge{font-size:8px;padding:1px 5px;border-radius:4px;font-weight:700;margin-left:4px;vertical-align:middle;}",
+"#tci-app .pop-ped{background:rgba(37,99,235,.2);color:#2563EB;border:1px solid #2563EB;}",
+"#tci-app .pop-adult{background:rgba(5,150,105,.2);color:#059669;border:1px solid #059669;}",
+"#tci-app .pop-gen{background:rgba(217,119,6,.2);color:var(--warn);border:1px solid var(--warn);}",
+"#tci-app .tab-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:#9E9E9E;}",
+"#tci-app .bg-strip{height:2px;flex-shrink:0;background:transparent;transition:background .3s;}",
+"#tci-app .card{background:var(--surf);border-radius:var(--r);border:1px solid var(--out2);padding:10px 12px;}",
+"#tci-app .card-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:4px;}",
+"#tci-app .ctitle{font-size:9px;font-weight:700;color:var(--on2);text-transform:uppercase;letter-spacing:1px;}",
+"#tci-app .cbadge{font-size:8px;color:var(--sec);background:var(--priD);padding:2px 7px;border-radius:var(--pill);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}",
+"#tci-app .g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;}",
+"#tci-app .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}",
+"#tci-app .ga{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px;}",
+"#tci-app .field{display:flex;flex-direction:column;gap:3px;}",
+"#tci-app .field label,#tci-app label{font-size:9px;color:var(--on2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}",
+"#tci-app .fi{background:var(--surf2);border:1.5px solid var(--out);border-radius:var(--rs);color:var(--on);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;padding:10px;outline:none;width:100%;min-height:var(--tap);}",
+"#tci-app .fi:focus{border-color:var(--pri);background:var(--surf3);}",
+"#tci-app select.fi{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237FA8AF'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;}",
+"#tci-app .time-panel{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:start;}",
+"#tci-app .time-block{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;}",
+"#tci-app .time-label{font-size:9px;color:var(--on2);text-transform:uppercase;font-weight:600;letter-spacing:.4px;}",
+"#tci-app .time-big{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:26px;font-weight:700;color:var(--pri);letter-spacing:2px;line-height:1;}",
+"#tci-app .time-sub{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;color:var(--ter);font-weight:600;}",
+"#tci-app .time-input-row{display:flex;gap:3px;align-items:center;width:100%;}",
+"#tci-app .time-input-row input{flex:1;background:var(--surf2);border:1.5px solid var(--out);border-radius:var(--rs);color:var(--on);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;padding:9px 4px;text-align:center;outline:none;min-height:var(--tap);}",
+"#tci-app .time-input-row input:focus{border-color:var(--pri);}",
+"#tci-app .time-input-row .sep{font-size:13px;color:var(--on2);font-weight:700;flex-shrink:0;}",
+"#tci-app .btn-micro{padding:0 12px;height:34px;border:none;border-radius:var(--pill);font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;width:100%;}",
+"#tci-app .btn-micro.on{background:var(--pri);color:#000;}",
+"#tci-app .btn-micro.dim{background:var(--surf3);color:var(--on2);border:1.5px solid var(--out);}",
+"#tci-app .chart-wrap{position:relative;width:100%;height:200px;background:var(--surf2);border-radius:var(--rs);border:1px solid var(--out);overflow:hidden;cursor:grab;user-select:none;}",
+"#tci-app .chart-wrap.panning{cursor:grabbing;}",
+"#tci-app canvas#pkChart{width:100%!important;height:100%!important;}",
+"#tci-app .chart-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:9px;color:var(--on2);}",
+"#tci-app .li{display:flex;align-items:center;gap:3px;}",
+"#tci-app .ld{width:6px;height:6px;border-radius:50%;display:inline-block;}",
+"#tci-app .tooltip{position:absolute;background:var(--surf4);border:1px solid var(--out);border-radius:7px;padding:5px 8px;font-size:9px;pointer-events:none;display:none;z-index:10;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.5;min-width:120px;}",
+"#tci-app .conc-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}",
+"#tci-app .cc{background:var(--surf2);border-radius:var(--rs);padding:7px 4px;border:1px solid var(--out2);text-align:center;}",
+"#tci-app .cc .cl{font-size:8px;color:var(--on2);text-transform:uppercase;font-weight:600;}",
+"#tci-app .cc .cv{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;font-weight:700;margin:3px 0;}",
+"#tci-app .cc .cu{font-size:8px;color:var(--on2);}",
+"#tci-app .status-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;}",
+"#tci-app .si{display:flex;flex-direction:column;align-items:center;background:var(--surf2);border-radius:var(--rs);padding:5px 3px;border:1px solid var(--out2);}",
+"#tci-app .si .sl{font-size:8px;color:var(--on2);font-weight:600;text-transform:uppercase;}",
+"#tci-app .si .sv{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--on);font-weight:600;margin-top:2px;}",
+"#tci-app .mode-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px;}",
+"#tci-app .mcard{background:var(--surf2);border:1.5px solid var(--out);border-radius:var(--rs);padding:10px 4px;cursor:pointer;text-align:center;transition:all .15s;min-height:var(--tap);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;color:var(--on);}",
+"#tci-app .mcard:active{background:var(--surf3);}",
+"#tci-app .mcard.active{border-color:var(--pri);background:var(--priD);color:var(--sec);}",
+"#tci-app .mcard .mn{font-size:11px;font-weight:700;}",
+"#tci-app .mcard .md{font-size:8px;color:var(--on2);margin-top:2px;}",
+"#tci-app .mcard.active .md{color:var(--sec);opacity:.7;}",
+"#tci-app .mode-panel{display:none;}",
+"#tci-app .mode-panel.show{display:block;}",
+"#tci-app .info-line{font-size:9px;color:var(--on2);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin-top:4px;min-height:13px;line-height:1.4;}",
+"#tci-app .rate-big{font-size:34px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ter);line-height:1;}",
+"#tci-app .rate-unit{font-size:11px;color:var(--on2);}",
+"#tci-app .rate-mlh{font-size:12px;color:var(--pri);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;}",
+"#tci-app .btn{border:none;border-radius:var(--pill);padding:0 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;transition:all .15s;height:var(--tap);display:flex;align-items:center;justify-content:center;}",
+"#tci-app .btn-p{background:var(--pri);color:#000;}",
+"#tci-app .btn-p:active{filter:brightness(.9);}",
+"#tci-app .btn-d{background:transparent;color:var(--err);border:2px solid var(--err);}",
+"#tci-app .btn-d:active{background:rgba(176,0,58,.1);}",
+"#tci-app .btn-sec{background:var(--surf3);color:var(--on2);border:1.5px solid var(--out);border-radius:var(--pill);padding:0 14px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;height:40px;display:flex;align-items:center;justify-content:center;transition:all .15s;}",
+"#tci-app .btn-sec:active{background:var(--surf4);}",
+"#tci-app .chip-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;}",
+"#tci-app .chip{padding:6px 11px;border:1.5px solid var(--out);border-radius:var(--pill);background:var(--surf2);color:var(--on2);font-size:10px;cursor:pointer;font-family:inherit;min-height:32px;display:flex;align-items:center;transition:all .15s;}",
+"#tci-app .chip:active{background:var(--surf3);}",
+"#tci-app .chip.active{border-color:var(--pri);background:var(--priD);color:var(--sec);}",
+"#tci-app .guidance{border-radius:var(--r);padding:10px 12px;border:1.5px solid var(--pri);background:var(--priD);}",
+"#tci-app .guidance.ok{background:rgba(5,150,105,.08);border-color:var(--ok);}",
+"#tci-app .guidance.warn{background:rgba(217,119,6,.08);border-color:var(--warn);}",
+"#tci-app .guidance.err{background:rgba(220,38,38,.08);border-color:var(--err);}",
+"#tci-app .guidance.tci{background:rgba(29,78,216,.1);border-color:var(--pri);}",
+"#tci-app .g-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--pri);}",
+"#tci-app .guidance.ok .g-title{color:var(--ok);}",
+"#tci-app .guidance.warn .g-title{color:var(--warn);}",
+"#tci-app .guidance.err .g-title{color:var(--err);}",
+"#tci-app .g-msg{font-size:13px;font-weight:600;margin-top:3px;line-height:1.3;}",
+"#tci-app .bolus-table{width:100%;font-size:10px;border-collapse:collapse;color:var(--on2);margin-top:6px;}",
+"#tci-app .bolus-table td,#tci-app .bolus-table th{padding:6px 4px;border-bottom:1px solid var(--out);text-align:left;}",
+"#tci-app .bolus-table th{color:var(--on);font-weight:700;font-size:9px;}",
+"#tci-app .del-btn{background:none;border:1.5px solid var(--err);color:var(--err);border-radius:50%;width:26px;height:26px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}",
+"#tci-app .zone-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;}",
+"#tci-app .zbadge{padding:3px 7px;border-radius:5px;font-size:8px;font-weight:600;border:1px solid;white-space:nowrap;}",
+"#tci-app .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;}",
+"#tci-app .dot.run{background:var(--ok);animation:tciBlink 1s infinite;}",
+"#tci-app .dot.pause{background:var(--warn);}",
+"#tci-app .dot.stop{background:#9E9E9E;}",
+"#tci-app .anind{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--pill);background:var(--surf2);border:1.5px solid var(--out);font-size:10px;font-weight:700;}",
+"#tci-app .an-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}",
+"#tci-app .ttbl{width:100%;font-size:10px;border-collapse:collapse;color:var(--on2);}",
+"#tci-app .ttbl td,#tci-app .ttbl th{padding:4px;border-bottom:1px solid var(--out);}",
+"#tci-app .ttbl th{color:var(--on);font-weight:700;font-size:9px;}",
+"#tci-app .override-badge{display:inline-block;padding:2px 8px;border-radius:var(--pill);font-size:8px;font-weight:700;background:rgba(29,78,216,.2);border:1px solid var(--pri);color:var(--pri);animation:tciPulse 2s infinite;}",
+"#tci-app .disc{font-size:9px;color:var(--on2);text-align:center;opacity:.5;font-style:italic;padding:6px;line-height:1.5;}",
+"#tci-app .pk-panel{background:var(--surf2);border:1px solid var(--out2);border-radius:var(--rs);padding:8px 10px;margin-top:8px;}",
+"#tci-app .pk-panel-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}",
+"#tci-app .pk-panel-title{font-size:9px;font-weight:700;color:var(--on2);text-transform:uppercase;letter-spacing:1px;}",
+"#tci-app .pk-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;}",
+"#tci-app .pk-row{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0;border-bottom:1px solid var(--out2);}",
+"#tci-app .pk-row:last-child{border-bottom:none;}",
+"#tci-app .pk-lbl{font-size:9px;color:var(--on2);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}",
+"#tci-app .pk-val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:700;color:var(--sec);}",
+"#tci-app .pk-ke0-row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:5px;padding-top:5px;border-top:1px solid var(--out);flex-wrap:wrap;}",
+"#tci-app .pk-ke0-item{display:flex;flex-direction:column;align-items:center;gap:1px;}",
+"#tci-app .pk-ke0-lbl{font-size:8px;color:var(--on2);text-transform:uppercase;letter-spacing:.4px;}",
+"#tci-app .pk-ke0-val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:var(--ter);}",
+"#tci-app .adj-panel{background:var(--surf2);border:1.5px solid #7C3AED;border-radius:var(--r);padding:10px 12px;margin-top:8px;display:none;}",
+"#tci-app .adj-panel.show{display:block;}",
+"#tci-app .adj-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:4px;}",
+"#tci-app .adj-title{font-size:9px;font-weight:700;color:#7C3AED;text-transform:uppercase;letter-spacing:1px;}",
+"#tci-app .adj-model-src{font-size:8px;color:var(--on2);font-style:italic;margin-top:2px;line-height:1.4;}",
+"#tci-app .adj-cov-box{background:var(--surf3);border:1px solid var(--out);border-radius:var(--rs);padding:6px 8px;margin-bottom:8px;font-size:8px;color:var(--on2);line-height:1.6;}",
+"#tci-app .adj-cov-box b{color:#7C3AED;}",
+"#tci-app .adj-preset-row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;}",
+"#tci-app .adj-preset{padding:5px 9px;border-radius:var(--pill);border:1.5px solid var(--out);background:var(--surf3);color:var(--on2);font-size:9px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s;}",
+"#tci-app .adj-preset:active{filter:brightness(1.2);}",
+"#tci-app .adj-preset.ap-base{border-color:#059669;color:#059669;}",
+"#tci-app .adj-preset.ap-cpb{border-color:#1D4ED8;color:#1D4ED8;}",
+"#tci-app .adj-preset.ap-h28{border-color:#2563EB;color:#2563EB;}",
+"#tci-app .adj-preset.ap-h32{border-color:#0EA5E9;color:#0EA5E9;}",
+"#tci-app .adj-preset.ap-rw{border-color:#D97706;color:#D97706;}",
+"#tci-app .adj-preset.ap-post{border-color:#7C3AED;color:#7C3AED;}",
+"#tci-app .adj-preset.ap-active{filter:brightness(1.3);background:var(--surf4);}",
+"#tci-app .adj-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;}",
+"#tci-app .adj-row{display:flex;flex-direction:column;gap:2px;}",
+"#tci-app .adj-row label{font-size:8px;color:var(--on2);font-weight:700;text-transform:uppercase;letter-spacing:.3px;}",
+"#tci-app .adj-mult-wrap{display:flex;align-items:center;gap:4px;}",
+"#tci-app .adj-mult{background:var(--surf3);border:1.5px solid #7C3AED;border-radius:var(--rs);color:#7C3AED;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:700;padding:6px 8px;outline:none;width:72px;}",
+"#tci-app .adj-mult:focus{border-color:#C026D3;background:var(--surf4);}",
+"#tci-app .adj-computed{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--sec);white-space:nowrap;}",
+"#tci-app .adj-delta{font-size:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:11px;}",
+"#tci-app .adj-divider{grid-column:1/-1;border:none;border-top:1px solid var(--out);margin:2px 0;}",
+"#tci-app .adj-tpeak-row{background:var(--surf3);border:1px solid var(--out);border-radius:var(--rs);padding:7px 10px;margin-bottom:6px;}",
+"#tci-app .adj-tpeak-title{font-size:8px;font-weight:700;color:#D97706;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}",
+"#tci-app .adj-tpeak-fields{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;}",
+"#tci-app .adj-tpeak-fields .adj-row{flex:1;min-width:80px;}",
+"#tci-app .adj-tpeak-apply{padding:6px 12px;border:1.5px solid #D97706;border-radius:var(--pill);background:rgba(217,119,6,.1);color:#D97706;font-size:9px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;margin-bottom:2px;}",
+"#tci-app .adj-tpeak-apply:active{background:rgba(217,119,6,.25);}",
+"#tci-app .adj-active-badge{display:inline-block;padding:1px 6px;border-radius:var(--pill);font-size:7px;font-weight:700;background:rgba(124,58,237,.25);border:1px solid #7C3AED;color:#7C3AED;margin-left:4px;vertical-align:middle;}",
+"#tci-app .adj-reset{padding:4px 10px;border:1px solid var(--out);border-radius:var(--pill);background:transparent;color:var(--on2);font-size:9px;cursor:pointer;font-family:inherit;}",
+"#tci-app .adj-reset:active{background:var(--surf3);}",
+"#tci-app .infhist-table{width:100%;border-collapse:collapse;font-size:10px;margin-top:6px;}",
+"#tci-app .infhist-table th{font-size:8px;font-weight:700;color:var(--on2);text-transform:uppercase;letter-spacing:.5px;padding:4px 3px;border-bottom:1px solid var(--out);text-align:left;}",
+"#tci-app .infhist-table td{padding:3px 2px;border-bottom:1px solid var(--out2);vertical-align:middle;}",
+"#tci-app .infhist-input{background:var(--surf3);border:1px solid var(--out);border-radius:4px;color:var(--on);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;padding:4px 5px;outline:none;width:100%;}",
+"#tci-app .infhist-input:focus{border-color:var(--pri);}",
+"#tci-app .infhist-select{background:var(--surf3);border:1px solid var(--out);border-radius:4px;color:var(--on);font-size:10px;padding:4px 3px;outline:none;width:100%;-webkit-appearance:none;}",
+"#tci-app .infhist-del{background:none;border:1px solid var(--err);color:var(--err);border-radius:50%;width:22px;height:22px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;}",
+"#tci-app .chart-zoom-bar{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:9px;color:var(--on2);}",
+"#tci-app .chart-zoom-btn{background:var(--surf2);border:1px solid var(--out);border-radius:4px;color:var(--on2);padding:2px 8px;font-size:9px;cursor:pointer;font-family:inherit;}",
+"#tci-app .chart-zoom-btn:active{background:var(--surf3);}",
+"#tci-app .chart-zoom-indicator{flex:1;height:3px;background:var(--out);border-radius:2px;position:relative;overflow:hidden;}",
+"#tci-app .chart-zoom-thumb{height:100%;background:var(--pri);border-radius:2px;position:absolute;transition:none;}",
+"#tci-app .cec-prime-box{background:rgba(29,78,216,.06);border:1.5px solid var(--pri);border-radius:var(--rs);padding:8px 10px;margin-bottom:8px;}",
+"#tci-app .cec-prime-title{font-size:8px;font-weight:700;color:var(--pri);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}",
+"#tci-app .cec-prime-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end;}",
+"#tci-app .cec-prime-result{background:var(--surf3);border:1px solid var(--out);border-radius:var(--rs);padding:6px 8px;font-size:9px;color:var(--on2);line-height:1.7;margin-top:6px;}",
+"#tci-app .cec-prime-result b{color:var(--pri);}",
+"#tci-app .cec-prime-apply{width:100%;padding:7px;border:1.5px solid var(--pri);border-radius:var(--pill);background:rgba(29,78,216,.1);color:var(--pri);font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px;}",
+"#tci-app .cec-prime-apply:active{background:rgba(29,78,216,.25);}","\n#tci-app{--pri:#1D4ED8;--priD:#DBEAFE;--sec:#1D4ED8;--ter:#B45309;--err:#B0003A;--bg:#F5F6FA;--surf:#FFFFFF;--surf2:#F0F2F7;--surf3:#E8EBF3;--surf4:#DDE2EE;--on:#1E2130;--on2:#6B7185;--out:#D8DBE4;--out2:#E6E9F1;--ok:#059669;--warn:#D97706;--r:16px;--rs:12px;--pill:99px;--tap:48px;\nposition:relative;max-width:640px;margin:0 auto;background:var(--bg);color:var(--on);border-radius:16px;overflow:hidden;padding-bottom:16px;\nfont-family:'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif;line-height:1.5;text-align:left;-webkit-text-size-adjust:100%;}",
+"#tci-app button,#tci-app input,#tci-app select{font-family:inherit;text-transform:none;letter-spacing:normal;margin:0;}",
+"#tci-app table{width:auto;border-spacing:0;}",
+"#tci-app button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:0;max-width:none;text-transform:none;box-shadow:none;}",
+"#tci-app td,#tci-app th{border:0;background:transparent;vertical-align:middle;}",
+"#tci-app table{border:0;border-collapse:collapse;}",
+"#tci-app label{margin:0;display:block;text-transform:uppercase;}",
+"#tci-app .mcard .mn,#tci-app .mcard .md{display:block;}",
+"#tci-app input,#tci-app select{text-transform:none;box-shadow:none;}",
+"#tci-app .tci-top{background:linear-gradient(135deg,#1D4ED8,#7C3AED);padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 4px rgba(0,0,0,.1);}",
+"#tci-app .menu-btn{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}",
+"#tci-app .tci-ttl{flex:1;min-width:0;}",
+"#tci-app .tci-t1{font-size:19px;font-weight:500;color:#fff;letter-spacing:.15px;line-height:1.2;}",
+"#tci-app .tci-t2{font-size:11px;color:rgba(255,255,255,.85);margin-top:2px;}",
+"#tci-app .drug-badge{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:var(--pill);padding:6px 12px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%;}",
+"#tci-app .tab-bar{display:flex;padding:12px 16px 4px;margin:0;}",
+"#tci-app .tab-btn{flex:1;border:1px solid #6B7185;border-left:none;background:transparent;cursor:pointer;padding:9px 2px;font-size:12px;font-weight:600;color:#6B7185;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-height:40px;}",
+"#tci-app .tab-btn:first-child{border-left:1px solid #6B7185;border-radius:50px 0 0 50px;}",
+"#tci-app .tab-btn:last-child{border-radius:0 50px 50px 0;}",
+"#tci-app .tab-btn.tab-active{background:#DBEAFE;color:#1D4ED8;}",
+"#tci-app .tab-btn.tab-b-active{background:#FFEDD5;color:#C2410C;}",
+"#tci-app .tab-btn.tab-v-active{background:#F5F3FF;color:#7C3AED;}",
+"#tci-app .bg-strip{height:3px;background:transparent;transition:background .3s;}",
+"#tci-app .scroll{padding:8px 12px;display:flex;flex-direction:column;gap:8px;}",
+"#tci-app .overlay{position:absolute;inset:0;background:rgba(30,33,48,.35);z-index:90;display:none;}",
+"#tci-app .overlay.show{display:block;}",
+"#tci-app .drawer{position:absolute;top:66px;left:12px;width:min(300px,calc(100% - 24px));background:#fff;border:1px solid var(--out);border-radius:16px;box-shadow:0 8px 24px rgba(30,33,48,.25);z-index:100;display:none;overflow:hidden;}",
+"#tci-app .drawer.open{display:block;}",
+"#tci-app .drawer-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--out);background:#EFF6FF;}",
+"#tci-app .drawer-title{font-size:11px;font-weight:700;color:#1D4ED8;text-transform:uppercase;letter-spacing:1px;}",
+"#tci-app .drawer-close{background:#fff;border:1px solid var(--out);color:var(--on2);border-radius:50%;width:30px;height:30px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}",
+"#tci-app .drug-btn{font-size:13px;padding:13px 14px;}",
+"#tci-app .drug-btn.active{background:#DBEAFE;color:#1D4ED8;}",
+"#tci-app .card{border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:12px 14px;}",
+"#tci-app .ctitle{font-size:10px;}",
+"#tci-app .btn-p,#tci-app .btn-micro.on{background:#1D4ED8;color:#fff;}",
+"#tci-app .btn-d{color:#B0003A;border-color:#B0003A;}",
+"#tci-app .chart-wrap{touch-action:pan-y;background:#fff;}",
+"#tci-app .tooltip{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);}",
+"#tci-app .mcard.active{background:#DBEAFE;color:#1D4ED8;}",
+"#tci-app .guidance.tci{background:#EFF6FF;}",
+"#tci-app .adj-panel{background:#FAF7FF;}",
+"#tci-app .adj-preset{background:#fff;}",
+"#tci-app .bolus-table th,#tci-app .ttbl th{color:var(--on);}",
+"#tci-app .time-big{color:#1D4ED8;}","@keyframes tciBlink{0%,100%{opacity:1}50%{opacity:.25}}","@keyframes tciPulse{0%,100%{opacity:1}50%{opacity:.6}}"].join(""),t=["addBolusBtn","addSegBtn","adjApplyTpeak","adjCiteBox","adjCovBox","adjGrid","adjModelSrc","adjPanel","adjResetBtn","adjTpeakCalc","adjTpeakNote","adjTpeakObs","age","anDot","arrivalH","arrivalM","bDose","bH","bM","bUnit","bgStrip","bolusCalcInfo","bolusInfo","bolusList","bolusTarget","calcBolusBtn","ceValue","cecPrimeApply","cecPrimeHt","cecPrimeHtPrime","cecPrimeResult","cecPrimeTemp","cecPrimeVol","chartZoomIn","chartZoomInd","chartZoomOut","chartZoomReset","chartZoomThumb","clDisplay","clockDisplay","closeDrawer","conc","cpValue","csht","cumInf","drawer","drawerTitle","drugName","elapsed","extubTime","guidCard","guidanceMsg","guidanceTitle","height","infHistBody","jumpBtn","locLegend","manDose","manDoseUnit","manTarget","menuBtn","modeBolus","modeDisplay","modeLbl","modeManuel","modeTCI","modelChips","opioidDiv","overlay","overrideBadge","panelBolus","panelManuel","panelTCI","pkCL1","pkCL2","pkCL3","pkChart","pkInfoPanel","pkKe0","pkModelLabel","pkT12a","pkT12ke0","pkTpeak","pkV1","pkV2","pkV3","pottsAgePNA","pottsFmatDisplay","pottsPNA","rateMl","rateUnit","rateValue","resetBtn","runDot","setStartBtn","sex","startH","startM","startPumpBtn","t12","tabA","tabB","tabViz","targetTable","targetValue","tciPhaseBadge","tciReachMin","tciScroll","tciTarget","timeModeLabel","totalBolus","totalBolusDisplay","tttBar","tttCe","tttClock","tttMins","tttPanel","tttTgt","uBolus","v1Display","vizBars","vizCanvas","vizChanA","vizChanB","vizDrugName","vizFlows","vizModelName","vizPanel","vizStatus","vizTable","vizTimeBadge","weight","zoneBadge","zoneLegend","zoneRow"]
+;function a(e,t,a,r){var n=document.getElementById("tci-app");if(n&&!document.getElementById(e)){var i=document.createElement("div");i.id=e,
+i.style.cssText="padding:10px 14px;background:"+t+";color:"+a+";font:600 11px/1.5 sans-serif;border-left:4px solid "+a,
+i.appendChild(document.createTextNode(r)),n.insertBefore(i,n.firstChild)}}var r=document.getElementById("tci-boot");r&&r.parentNode&&r.parentNode.removeChild(r)
+;try{!function(){var t=document.getElementById("tci-style");t&&t.parentNode.removeChild(t);var a=document.createElement("style");a.id="tci-style",
+a.appendChild(document.createTextNode(e)),(document.head||document.documentElement).appendChild(a)}()
+;for(var n=[],i=0;i<t.length;i++)document.getElementById(t[i])||n.push(t[i])
+;n.length&&a("tci-miss","#FEE2E2","#7F1D1D","\xc9l\xe9ments supprim\xe9s par l\u2019h\xe9bergeur : "+n.join(", ")),function(){!function(){
+var e=document.getElementById("tci-app");if(e){
+var t=[["#tci-app *",[["box-sizing","border-box",0],["margin","0",0],["padding","0",0],["-webkit-tap-highlight-color","transparent",0]]],
+["#tci-app",[["--pri","#1D4ED8",0],["--priD","#DBEAFE",0],["--sec","#1D4ED8",0],["--ter","#B45309",0],["--err","#B0003A",0],["--bg","#F5F6FA",0],["--surf","#FFFFFF",0],["--surf2","#F0F2F7",0],["--surf3","#E8EBF3",0],["--surf4","#DDE2EE",0],["--on","#1E2130",0],["--on2","#6B7185",0],["--out","#D8DBE4",0],["--out2","#E6E9F1",0],["--ok","#059669",0],["--warn","#D97706",0],["--r","16px",0],["--rs","12px",0],["--pill","99px",0],["--tap","48px",0],["position","relative",0],["max-width","640px",0],["margin","0 auto",0],["background","var(--bg)",0],["color","var(--on)",0],["border-radius","16px",0],["overflow","hidden",0],["padding-bottom","16px",0],["font-family","'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif",0],["line-height","1.5",0],["text-align","left",0],["-webkit-text-size-adjust","100%",0]]],
+["#tci-app label",[["font-size","9px",0],["color","var(--on2)",0],["font-weight","600",0],["text-transform","uppercase",0],["letter-spacing",".5px",0]]],
+["#tci-app button",[["font-family","inherit",0],["text-transform","none",0],["letter-spacing","normal",0],["margin","0",0]]],
+["#tci-app input",[["font-family","inherit",0],["text-transform","none",0],["letter-spacing","normal",0],["margin","0",0]]],
+["#tci-app select",[["font-family","inherit",0],["text-transform","none",0],["letter-spacing","normal",0],["margin","0",0]]],
+["#tci-app table",[["width","auto",0],["border-spacing","0",0]]],
+["#tci-app button",[["display","inline-flex",0],["align-items","center",0],["justify-content","center",0],["width","auto",0],["min-width","0",0],["max-width","none",0],["text-transform","none",0],["box-shadow","none",0]]],
+["#tci-app td",[["border","0",0],["background","transparent",0],["vertical-align","middle",0]]],
+["#tci-app th",[["border","0",0],["background","transparent",0],["vertical-align","middle",0]]],
+["#tci-app table",[["border","0",0],["border-collapse","collapse",0]]],
+["#tci-app label",[["margin","0",0],["display","block",0],["text-transform","uppercase",0]]],
+["#tci-app input",[["text-transform","none",0],["box-shadow","none",0]]],
+["#tci-app select",[["text-transform","none",0],["box-shadow","none",0]]],
+["#tci-app .drug-btn",[["display","flex",0],["align-items","center",0],["gap","10px",0],["padding","13px 12px",0],["border","none",0],["border-bottom","1px solid var(--out2)",0],["background","transparent",0],["color","var(--on2)",0],["font-size","12px",0],["cursor","pointer",0],["font-family","inherit",0],["text-align","left",0],["width","100%",0],["position","relative",0]]],
+["#tci-app .pop-badge",[["font-size","8px",0],["padding","1px 5px",0],["border-radius","4px",0],["font-weight","700",0],["margin-left","4px",0],["vertical-align","middle",0]]],
+["#tci-app .pop-ped",[["background","rgba(37,99,235,.2)",0],["color","#2563EB",0],["border","1px solid #2563EB",0]]],
+["#tci-app .pop-adult",[["background","rgba(5,150,105,.2)",0],["color","#059669",0],["border","1px solid #059669",0]]],
+["#tci-app .pop-gen",[["background","rgba(217,119,6,.2)",0],["color","var(--warn)",0],["border","1px solid var(--warn)",0]]],
+["#tci-app .tab-dot",[["width","7px",0],["height","7px",0],["border-radius","50%",0],["flex-shrink","0",0],["background","#9E9E9E",0]]],
+["#tci-app .bg-strip",[["height","2px",0],["flex-shrink","0",0],["background","transparent",0]]],
+["#tci-app .card",[["background","var(--surf)",0],["border-radius","var(--r)",0],["border","1px solid var(--out2)",0],["padding","10px 12px",0]]],
+["#tci-app .card-hdr",[["display","flex",0],["justify-content","space-between",0],["align-items","center",0],["margin-bottom","8px",0],["flex-wrap","wrap",0],["gap","4px",0]]],
+["#tci-app .ctitle",[["font-size","9px",0],["font-weight","700",0],["color","var(--on2)",0],["text-transform","uppercase",0],["letter-spacing","1px",0]]],
+["#tci-app .cbadge",[["font-size","8px",0],["color","var(--sec)",0],["background","var(--priD)",0],["padding","2px 7px",0],["border-radius","var(--pill)",0],["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0]]],
+["#tci-app .g2",[["display","grid",0],["grid-template-columns","1fr 1fr",0],["gap","6px",0]]],
+["#tci-app .g3",[["display","grid",0],["grid-template-columns","1fr 1fr 1fr",0],["gap","6px",0]]],
+["#tci-app .ga",[["display","grid",0],["grid-template-columns","repeat(auto-fit,minmax(68px,1fr))",0],["gap","6px",0]]],
+["#tci-app .field",[["display","flex",0],["flex-direction","column",0],["gap","3px",0]]],
+["#tci-app .fi",[["background","var(--surf2)",0],["border","1.5px solid var(--out)",0],["border-radius","var(--rs)",0],["color","var(--on)",0],["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","15px",0],["padding","10px",0],["outline","none",0],["width","100%",0],["min-height","var(--tap)",0]]],
+["#tci-app .time-panel",[["display","grid",0],["grid-template-columns","1fr 1fr 1fr",0],["gap","8px",0],["align-items","start",0]]],
+["#tci-app .time-block",[["display","flex",0],["flex-direction","column",0],["align-items","center",0],["gap","4px",0],["text-align","center",0]]],
+["#tci-app .time-label",[["font-size","9px",0],["color","var(--on2)",0],["text-transform","uppercase",0],["font-weight","600",0],["letter-spacing",".4px",0]]],
+["#tci-app .time-big",[["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","26px",0],["font-weight","700",0],["color","var(--pri)",0],["letter-spacing","2px",0],["line-height","1",0]]],
+["#tci-app .time-sub",[["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","10px",0],["color","var(--ter)",0],["font-weight","600",0]]],
+["#tci-app .time-input-row",[["display","flex",0],["gap","3px",0],["align-items","center",0],["width","100%",0]]],
+["#tci-app .btn-micro",[["padding","0 12px",0],["height","34px",0],["border","none",0],["border-radius","var(--pill)",0],["font-size","10px",0],["font-weight","700",0],["cursor","pointer",0],["font-family","inherit",0],["display","inline-flex",0],["align-items","center",0],["justify-content","center",0],["width","100%",0]]],
+["#tci-app .chart-wrap",[["position","relative",0],["width","100%",0],["height","200px",0],["background","var(--surf2)",0],["border-radius","var(--rs)",0],["border","1px solid var(--out)",0],["overflow","hidden",0],["cursor","grab",0],["user-select","none",0]]],
+["#tci-app .chart-legend",[["display","flex",0],["gap","8px",0],["flex-wrap","wrap",0],["margin-top","5px",0],["font-size","9px",0],["color","var(--on2)",0]]],
+["#tci-app .li",[["display","flex",0],["align-items","center",0],["gap","3px",0]]],
+["#tci-app .ld",[["width","6px",0],["height","6px",0],["border-radius","50%",0],["display","inline-block",0]]],
+["#tci-app .tooltip",[["position","absolute",0],["background","var(--surf4)",0],["border","1px solid var(--out)",0],["border-radius","7px",0],["padding","5px 8px",0],["font-size","9px",0],["pointer-events","none",0],["display","none",0],["z-index","10",0],["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["line-height","1.5",0],["min-width","120px",0]]],
+["#tci-app .conc-row",[["display","grid",0],["grid-template-columns","repeat(4,1fr)",0],["gap","4px",0]]],
+["#tci-app .cc",[["background","var(--surf2)",0],["border-radius","var(--rs)",0],["padding","7px 4px",0],["border","1px solid var(--out2)",0],["text-align","center",0]]],
+["#tci-app .status-row",[["display","grid",0],["grid-template-columns","repeat(4,1fr)",0],["gap","4px",0],["margin-top","6px",0]]],
+["#tci-app .si",[["display","flex",0],["flex-direction","column",0],["align-items","center",0],["background","var(--surf2)",0],["border-radius","var(--rs)",0],["padding","5px 3px",0],["border","1px solid var(--out2)",0]]],
+["#tci-app .mode-sel",[["display","grid",0],["grid-template-columns","repeat(3,1fr)",0],["gap","5px",0],["margin-bottom","8px",0]]],
+["#tci-app .mcard",[["background","var(--surf2)",0],["border","1.5px solid var(--out)",0],["border-radius","var(--rs)",0],["padding","10px 4px",0],["cursor","pointer",0],["text-align","center",0],["min-height","var(--tap)",0],["display","flex",0],["flex-direction","column",0],["align-items","center",0],["justify-content","center",0],["font-family","inherit",0],["color","var(--on)",0]]],
+["#tci-app .mode-panel",[["display","none",0]]],
+["#tci-app .info-line",[["font-size","9px",0],["color","var(--on2)",0],["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["margin-top","4px",0],["min-height","13px",0],["line-height","1.4",0]]],
+["#tci-app .rate-big",[["font-size","34px",0],["font-weight","700",0],["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["color","var(--ter)",0],["line-height","1",0]]],
+["#tci-app .rate-unit",[["font-size","11px",0],["color","var(--on2)",0]]],
+["#tci-app .rate-mlh",[["font-size","12px",0],["color","var(--pri)",0],["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-weight","600",0]]],
+["#tci-app .btn",[["border","none",0],["border-radius","var(--pill)",0],["padding","0 14px",0],["font-size","13px",0],["font-weight","700",0],["cursor","pointer",0],["font-family","inherit",0],["width","100%",0],["height","var(--tap)",0],["display","flex",0],["align-items","center",0],["justify-content","center",0]]],
+["#tci-app .btn-p",[["background","var(--pri)",0],["color","#000",0]]],
+["#tci-app .btn-d",[["background","transparent",0],["color","var(--err)",0],["border","2px solid var(--err)",0]]],
+["#tci-app .btn-sec",[["background","var(--surf3)",0],["color","var(--on2)",0],["border","1.5px solid var(--out)",0],["border-radius","var(--pill)",0],["padding","0 14px",0],["font-size","11px",0],["font-weight","700",0],["cursor","pointer",0],["font-family","inherit",0],["width","100%",0],["height","40px",0],["display","flex",0],["align-items","center",0],["justify-content","center",0]]],
+["#tci-app .chip-row",[["display","flex",0],["gap","5px",0],["flex-wrap","wrap",0],["margin-top","4px",0]]],
+["#tci-app .chip",[["padding","6px 11px",0],["border","1.5px solid var(--out)",0],["border-radius","var(--pill)",0],["background","var(--surf2)",0],["color","var(--on2)",0],["font-size","10px",0],["cursor","pointer",0],["font-family","inherit",0],["min-height","32px",0],["display","flex",0],["align-items","center",0]]],
+["#tci-app .guidance",[["border-radius","var(--r)",0],["padding","10px 12px",0],["border","1.5px solid var(--pri)",0],["background","var(--priD)",0]]],
+["#tci-app .g-title",[["font-size","9px",0],["font-weight","700",0],["text-transform","uppercase",0],["letter-spacing","1px",0],["color","var(--pri)",0]]],
+["#tci-app .g-msg",[["font-size","13px",0],["font-weight","600",0],["margin-top","3px",0],["line-height","1.3",0]]],
+["#tci-app .bolus-table",[["width","100%",0],["font-size","10px",0],["border-collapse","collapse",0],["color","var(--on2)",0],["margin-top","6px",0]]],
+["#tci-app .del-btn",[["background","none",0],["border","1.5px solid var(--err)",0],["color","var(--err)",0],["border-radius","50%",0],["width","26px",0],["height","26px",0],["font-size","12px",0],["cursor","pointer",0],["display","flex",0],["align-items","center",0],["justify-content","center",0],["padding","0",0]]],
+["#tci-app .zone-row",[["display","flex",0],["gap","4px",0],["flex-wrap","wrap",0],["margin-top","5px",0]]],
+["#tci-app .zbadge",[["padding","3px 7px",0],["border-radius","5px",0],["font-size","8px",0],["font-weight","600",0],["border","1px solid",0],["white-space","nowrap",0]]],
+["#tci-app .dot",[["width","7px",0],["height","7px",0],["border-radius","50%",0],["display","inline-block",0],["margin-right","4px",0]]],
+["#tci-app .anind",[["display","flex",0],["align-items","center",0],["gap","6px",0],["padding","5px 10px",0],["border-radius","var(--pill)",0],["background","var(--surf2)",0],["border","1.5px solid var(--out)",0],["font-size","10px",0],["font-weight","700",0]]],
+["#tci-app .an-dot",[["width","9px",0],["height","9px",0],["border-radius","50%",0],["flex-shrink","0",0]]],
+["#tci-app .ttbl",[["width","100%",0],["font-size","10px",0],["border-collapse","collapse",0],["color","var(--on2)",0]]],
+["#tci-app .override-badge",[["display","inline-block",0],["padding","2px 8px",0],["border-radius","var(--pill)",0],["font-size","8px",0],["font-weight","700",0],["background","rgba(29,78,216,.2)",0],["border","1px solid var(--pri)",0],["color","var(--pri)",0]]],
+["#tci-app .disc",[["font-size","9px",0],["color","var(--on2)",0],["text-align","center",0],["opacity",".5",0],["font-style","italic",0],["padding","6px",0],["line-height","1.5",0]]],
+["#tci-app .pk-panel",[["background","var(--surf2)",0],["border","1px solid var(--out2)",0],["border-radius","var(--rs)",0],["padding","8px 10px",0],["margin-top","8px",0]]],
+["#tci-app .pk-panel-hdr",[["display","flex",0],["justify-content","space-between",0],["align-items","center",0],["margin-bottom","6px",0]]],
+["#tci-app .pk-panel-title",[["font-size","9px",0],["font-weight","700",0],["color","var(--on2)",0],["text-transform","uppercase",0],["letter-spacing","1px",0]]],
+["#tci-app .pk-grid",[["display","grid",0],["grid-template-columns","1fr 1fr",0],["gap","3px 10px",0]]],
+["#tci-app .pk-row",[["display","flex",0],["justify-content","space-between",0],["align-items","baseline",0],["padding","2px 0",0],["border-bottom","1px solid var(--out2)",0]]],
+["#tci-app .pk-lbl",[["font-size","9px",0],["color","var(--on2)",0],["font-weight","600",0],["text-transform","uppercase",0],["letter-spacing",".4px",0]]],
+["#tci-app .pk-val",[["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","11px",0],["font-weight","700",0],["color","var(--sec)",0]]],
+["#tci-app .pk-ke0-row",[["display","flex",0],["gap","10px",0],["align-items","center",0],["justify-content","space-between",0],["margin-top","5px",0],["padding-top","5px",0],["border-top","1px solid var(--out)",0],["flex-wrap","wrap",0]]],
+["#tci-app .pk-ke0-item",[["display","flex",0],["flex-direction","column",0],["align-items","center",0],["gap","1px",0]]],
+["#tci-app .pk-ke0-lbl",[["font-size","8px",0],["color","var(--on2)",0],["text-transform","uppercase",0],["letter-spacing",".4px",0]]],
+["#tci-app .pk-ke0-val",[["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","12px",0],["font-weight","700",0],["color","var(--ter)",0]]],
+["#tci-app .adj-panel",[["background","var(--surf2)",0],["border","1.5px solid #7C3AED",0],["border-radius","var(--r)",0],["padding","10px 12px",0],["margin-top","8px",0],["display","none",0]]],
+["#tci-app .adj-header",[["display","flex",0],["justify-content","space-between",0],["align-items","center",0],["margin-bottom","8px",0],["flex-wrap","wrap",0],["gap","4px",0]]],
+["#tci-app .adj-title",[["font-size","9px",0],["font-weight","700",0],["color","#7C3AED",0],["text-transform","uppercase",0],["letter-spacing","1px",0]]],
+["#tci-app .adj-model-src",[["font-size","8px",0],["color","var(--on2)",0],["font-style","italic",0],["margin-top","2px",0],["line-height","1.4",0]]],
+["#tci-app .adj-cov-box",[["background","var(--surf3)",0],["border","1px solid var(--out)",0],["border-radius","var(--rs)",0],["padding","6px 8px",0],["margin-bottom","8px",0],["font-size","8px",0],["color","var(--on2)",0],["line-height","1.6",0]]],
+["#tci-app .adj-preset-row",[["display","flex",0],["gap","4px",0],["flex-wrap","wrap",0],["margin-bottom","10px",0]]],
+["#tci-app .adj-preset",[["padding","5px 9px",0],["border-radius","var(--pill)",0],["border","1.5px solid var(--out)",0],["background","var(--surf3)",0],["color","var(--on2)",0],["font-size","9px",0],["font-weight","700",0],["cursor","pointer",0],["font-family","inherit",0],["white-space","nowrap",0]]],
+["#tci-app .adj-grid",[["display","grid",0],["grid-template-columns","1fr 1fr",0],["gap","5px",0],["margin-bottom","8px",0]]],
+["#tci-app .adj-row",[["display","flex",0],["flex-direction","column",0],["gap","2px",0]]],
+["#tci-app .adj-mult-wrap",[["display","flex",0],["align-items","center",0],["gap","4px",0]]],
+["#tci-app .adj-mult",[["background","var(--surf3)",0],["border","1.5px solid #7C3AED",0],["border-radius","var(--rs)",0],["color","#7C3AED",0],["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","13px",0],["font-weight","700",0],["padding","6px 8px",0],["outline","none",0],["width","72px",0]]],
+["#tci-app .adj-computed",[["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","11px",0],["color","var(--sec)",0],["white-space","nowrap",0]]],
+["#tci-app .adj-delta",[["font-size","8px",0],["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["min-height","11px",0]]],
+["#tci-app .adj-divider",[["grid-column","1/-1",0],["border","none",0],["border-top","1px solid var(--out)",0],["margin","2px 0",0]]],
+["#tci-app .adj-tpeak-row",[["background","var(--surf3)",0],["border","1px solid var(--out)",0],["border-radius","var(--rs)",0],["padding","7px 10px",0],["margin-bottom","6px",0]]],
+["#tci-app .adj-tpeak-title",[["font-size","8px",0],["font-weight","700",0],["color","#D97706",0],["text-transform","uppercase",0],["letter-spacing",".5px",0],["margin-bottom","5px",0]]],
+["#tci-app .adj-tpeak-fields",[["display","flex",0],["gap","6px",0],["align-items","flex-end",0],["flex-wrap","wrap",0]]],
+["#tci-app .adj-tpeak-apply",[["padding","6px 12px",0],["border","1.5px solid #D97706",0],["border-radius","var(--pill)",0],["background","rgba(217,119,6,.1)",0],["color","#D97706",0],["font-size","9px",0],["font-weight","700",0],["cursor","pointer",0],["font-family","inherit",0],["white-space","nowrap",0],["margin-bottom","2px",0]]],
+["#tci-app .adj-active-badge",[["display","inline-block",0],["padding","1px 6px",0],["border-radius","var(--pill)",0],["font-size","7px",0],["font-weight","700",0],["background","rgba(124,58,237,.25)",0],["border","1px solid #7C3AED",0],["color","#7C3AED",0],["margin-left","4px",0],["vertical-align","middle",0]]],
+["#tci-app .adj-reset",[["padding","4px 10px",0],["border","1px solid var(--out)",0],["border-radius","var(--pill)",0],["background","transparent",0],["color","var(--on2)",0],["font-size","9px",0],["cursor","pointer",0],["font-family","inherit",0]]],
+["#tci-app .infhist-table",[["width","100%",0],["border-collapse","collapse",0],["font-size","10px",0],["margin-top","6px",0]]],
+["#tci-app .infhist-input",[["background","var(--surf3)",0],["border","1px solid var(--out)",0],["border-radius","4px",0],["color","var(--on)",0],["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","11px",0],["padding","4px 5px",0],["outline","none",0],["width","100%",0]]],
+["#tci-app .infhist-select",[["background","var(--surf3)",0],["border","1px solid var(--out)",0],["border-radius","4px",0],["color","var(--on)",0],["font-size","10px",0],["padding","4px 3px",0],["outline","none",0],["width","100%",0],["-webkit-appearance","none",0]]],
+["#tci-app .infhist-del",[["background","none",0],["border","1px solid var(--err)",0],["color","var(--err)",0],["border-radius","50%",0],["width","22px",0],["height","22px",0],["font-size","11px",0],["cursor","pointer",0],["display","flex",0],["align-items","center",0],["justify-content","center",0],["padding","0",0],["flex-shrink","0",0]]],
+["#tci-app .chart-zoom-bar",[["display","flex",0],["align-items","center",0],["gap","6px",0],["margin-top","4px",0],["font-size","9px",0],["color","var(--on2)",0]]],
+["#tci-app .chart-zoom-btn",[["background","var(--surf2)",0],["border","1px solid var(--out)",0],["border-radius","4px",0],["color","var(--on2)",0],["padding","2px 8px",0],["font-size","9px",0],["cursor","pointer",0],["font-family","inherit",0]]],
+["#tci-app .chart-zoom-indicator",[["flex","1",0],["height","3px",0],["background","var(--out)",0],["border-radius","2px",0],["position","relative",0],["overflow","hidden",0]]],
+["#tci-app .chart-zoom-thumb",[["height","100%",0],["background","var(--pri)",0],["border-radius","2px",0],["position","absolute",0]]],
+["#tci-app .cec-prime-box",[["background","rgba(29,78,216,.06)",0],["border","1.5px solid var(--pri)",0],["border-radius","var(--rs)",0],["padding","8px 10px",0],["margin-bottom","8px",0]]],
+["#tci-app .cec-prime-title",[["font-size","8px",0],["font-weight","700",0],["color","var(--pri)",0],["text-transform","uppercase",0],["letter-spacing",".5px",0],["margin-bottom","6px",0]]],
+["#tci-app .cec-prime-grid",[["display","grid",0],["grid-template-columns","1fr 1fr",0],["gap","6px",0],["align-items","end",0]]],
+["#tci-app .cec-prime-result",[["background","var(--surf3)",0],["border","1px solid var(--out)",0],["border-radius","var(--rs)",0],["padding","6px 8px",0],["font-size","9px",0],["color","var(--on2)",0],["line-height","1.7",0],["margin-top","6px",0]]],
+["#tci-app .cec-prime-apply",[["width","100%",0],["padding","7px",0],["border","1.5px solid var(--pri)",0],["border-radius","var(--pill)",0],["background","rgba(29,78,216,.1)",0],["color","var(--pri)",0],["font-size","10px",0],["font-weight","700",0],["cursor","pointer",0],["font-family","inherit",0],["margin-top","6px",0]]],
+["#tci-app .tci-top",[["background","linear-gradient(135deg,#1D4ED8,#7C3AED)",0],["padding","14px 16px",0],["display","flex",0],["align-items","center",0],["gap","12px",0],["box-shadow","0 2px 4px rgba(0,0,0,.1)",0]]],
+["#tci-app .menu-btn",[["background","rgba(255,255,255,.2)",0],["border","none",0],["color","#fff",0],["border-radius","50%",0],["width","44px",0],["height","44px",0],["font-size","20px",0],["cursor","pointer",0],["display","flex",0],["align-items","center",0],["justify-content","center",0],["flex-shrink","0",0]]],
+["#tci-app .tci-ttl",[["flex","1",0],["min-width","0",0]]],
+["#tci-app .tci-t1",[["font-size","19px",0],["font-weight","500",0],["color","#fff",0],["letter-spacing",".15px",0],["line-height","1.2",0]]],
+["#tci-app .tci-t2",[["font-size","11px",0],["color","rgba(255,255,255,.85)",0],["margin-top","2px",0]]],
+["#tci-app .drug-badge",[["background","rgba(255,255,255,.2)",0],["border","1px solid rgba(255,255,255,.4)",0],["border-radius","var(--pill)",0],["padding","6px 12px",0],["font-size","11px",0],["font-weight","700",0],["color","#fff",0],["white-space","nowrap",0],["overflow","hidden",0],["text-overflow","ellipsis",0],["max-width","42%",0]]],
+["#tci-app .tab-bar",[["display","flex",0],["padding","12px 16px 4px",0],["margin","0",0]]],
+["#tci-app .tab-btn",[["flex","1",0],["border","1px solid #6B7185",0],["border-left","none",0],["background","transparent",0],["cursor","pointer",0],["padding","9px 2px",0],["font-size","12px",0],["font-weight","600",0],["color","#6B7185",0],["display","flex",0],["flex-direction","row",0],["align-items","center",0],["justify-content","center",0],["gap","6px",0],["min-height","40px",0]]],
+["#tci-app .bg-strip",[["height","3px",0],["background","transparent",0]]],
+["#tci-app .scroll",[["padding","8px 12px",0],["display","flex",0],["flex-direction","column",0],["gap","8px",0]]],
+["#tci-app .overlay",[["position","absolute",0],["inset","0",0],["background","rgba(30,33,48,.35)",0],["z-index","90",0],["display","none",0]]],
+["#tci-app .drawer",[["position","absolute",0],["top","66px",0],["left","12px",0],["width","min(300px,calc(100% - 24px))",0],["background","#fff",0],["border","1px solid var(--out)",0],["border-radius","16px",0],["box-shadow","0 8px 24px rgba(30,33,48,.25)",0],["z-index","100",0],["display","none",0],["overflow","hidden",0]]],
+["#tci-app .drawer-header",[["display","flex",0],["justify-content","space-between",0],["align-items","center",0],["padding","12px 14px",0],["border-bottom","1px solid var(--out)",0],["background","#EFF6FF",0]]],
+["#tci-app .drawer-title",[["font-size","11px",0],["font-weight","700",0],["color","#1D4ED8",0],["text-transform","uppercase",0],["letter-spacing","1px",0]]],
+["#tci-app .drawer-close",[["background","#fff",0],["border","1px solid var(--out)",0],["color","var(--on2)",0],["border-radius","50%",0],["width","30px",0],["height","30px",0],["font-size","14px",0],["cursor","pointer",0],["display","flex",0],["align-items","center",0],["justify-content","center",0]]],
+["#tci-app .drug-btn",[["font-size","13px",0],["padding","13px 14px",0]]],
+["#tci-app .card",[["border-radius","16px",0],["box-shadow","0 1px 3px rgba(0,0,0,.08)",0],["padding","12px 14px",0]]],
+["#tci-app .ctitle",[["font-size","10px",0]]],
+["#tci-app .btn-p",[["background","#1D4ED8",0],["color","#fff",0]]],
+["#tci-app .btn-d",[["color","#B0003A",0],["border-color","#B0003A",0]]],
+["#tci-app .chart-wrap",[["touch-action","pan-y",0],["background","#fff",0]]],
+["#tci-app .tooltip",[["background","#fff",0],["box-shadow","0 2px 8px rgba(0,0,0,.2)",0]]],
+["#tci-app .adj-panel",[["background","#FAF7FF",0]]],
+["#tci-app .adj-preset",[["background","#fff",0]]],
+["#tci-app .time-big",[["color","#1D4ED8",0]]],
+["#tci-app .field label",[["font-size","9px",0],["color","var(--on2)",0],["font-weight","600",0],["text-transform","uppercase",0],["letter-spacing",".5px",0]]],
+["#tci-app select.fi",[["cursor","pointer",0],["-webkit-appearance","none",0],["appearance","none",0],["background-image","url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237FA8AF'/%3E%3C/svg%3E\")",0],["background-repeat","no-repeat",0],["background-position","right 10px center",0],["padding-right","28px",0]]],
+["#tci-app .time-input-row input",[["flex","1",0],["background","var(--surf2)",0],["border","1.5px solid var(--out)",0],["border-radius","var(--rs)",0],["color","var(--on)",0],["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","14px",0],["padding","9px 4px",0],["text-align","center",0],["outline","none",0],["min-height","var(--tap)",0]]],
+["#tci-app .bolus-table td",[["padding","6px 4px",0],["border-bottom","1px solid var(--out)",0],["text-align","left",0]]],
+["#tci-app .bolus-table th",[["padding","6px 4px",0],["border-bottom","1px solid var(--out)",0],["text-align","left",0]]],
+["#tci-app .bolus-table th",[["color","var(--on)",0],["font-weight","700",0],["font-size","9px",0]]],
+["#tci-app .ttbl td",[["padding","4px",0],["border-bottom","1px solid var(--out)",0]]],
+["#tci-app .ttbl th",[["padding","4px",0],["border-bottom","1px solid var(--out)",0]]],
+["#tci-app .ttbl th",[["color","var(--on)",0],["font-weight","700",0],["font-size","9px",0]]],
+["#tci-app .adj-cov-box b",[["color","#7C3AED",0]]],
+["#tci-app .adj-row label",[["font-size","8px",0],["color","var(--on2)",0],["font-weight","700",0],["text-transform","uppercase",0],["letter-spacing",".3px",0]]],
+["#tci-app .infhist-table th",[["font-size","8px",0],["font-weight","700",0],["color","var(--on2)",0],["text-transform","uppercase",0],["letter-spacing",".5px",0],["padding","4px 3px",0],["border-bottom","1px solid var(--out)",0],["text-align","left",0]]],
+["#tci-app .infhist-table td",[["padding","3px 2px",0],["border-bottom","1px solid var(--out2)",0],["vertical-align","middle",0]]],
+["#tci-app .cec-prime-result b",[["color","var(--pri)",0]]],
+["#tci-app .bolus-table th",[["color","var(--on)",0]]],
+["#tci-app .ttbl th",[["color","var(--on)",0]]],
+["#tci-app .drug-btn.active",[["background","var(--priD)",0],["color","var(--sec)",0]]],
+["#tci-app .drug-btn .dn",[["font-size","12px",0],["font-weight","600",0]]],
+["#tci-app .time-input-row .sep",[["font-size","13px",0],["color","var(--on2)",0],["font-weight","700",0],["flex-shrink","0",0]]],
+["#tci-app .btn-micro.on",[["background","var(--pri)",0],["color","#000",0]]],
+["#tci-app .btn-micro.dim",[["background","var(--surf3)",0],["color","var(--on2)",0],["border","1.5px solid var(--out)",0]]],
+["#tci-app .chart-wrap.panning",[["cursor","grabbing",0]]],
+["#tci-app .cc .cl",[["font-size","8px",0],["color","var(--on2)",0],["text-transform","uppercase",0],["font-weight","600",0]]],
+["#tci-app .cc .cv",[["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","14px",0],["font-weight","700",0],["margin","3px 0",0]]],
+["#tci-app .cc .cu",[["font-size","8px",0],["color","var(--on2)",0]]],
+["#tci-app .si .sl",[["font-size","8px",0],["color","var(--on2)",0],["font-weight","600",0],["text-transform","uppercase",0]]],
+["#tci-app .si .sv",[["font-family","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",0],["font-size","11px",0],["color","var(--on)",0],["font-weight","600",0],["margin-top","2px",0]]],
+["#tci-app .mcard.active",[["border-color","var(--pri)",0],["background","var(--priD)",0],["color","var(--sec)",0]]],
+["#tci-app .mcard .mn",[["font-size","11px",0],["font-weight","700",0]]],
+["#tci-app .mcard .md",[["font-size","8px",0],["color","var(--on2)",0],["margin-top","2px",0]]],
+["#tci-app .mode-panel.show",[["display","block",0]]],
+["#tci-app .chip.active",[["border-color","var(--pri)",0],["background","var(--priD)",0],["color","var(--sec)",0]]],
+["#tci-app .guidance.ok",[["background","rgba(5,150,105,.08)",0],["border-color","var(--ok)",0]]],
+["#tci-app .guidance.warn",[["background","rgba(217,119,6,.08)",0],["border-color","var(--warn)",0]]],
+["#tci-app .guidance.err",[["background","rgba(220,38,38,.08)",0],["border-color","var(--err)",0]]],
+["#tci-app .guidance.tci",[["background","rgba(29,78,216,.1)",0],["border-color","var(--pri)",0]]],
+["#tci-app .dot.run",[["background","var(--ok)",0]]],
+["#tci-app .dot.pause",[["background","var(--warn)",0]]],
+["#tci-app .dot.stop",[["background","#9E9E9E",0]]],
+["#tci-app .pk-row:last-child",[["border-bottom","none",0]]],
+["#tci-app .adj-panel.show",[["display","block",0]]],
+["#tci-app .adj-preset.ap-base",[["border-color","#059669",0],["color","#059669",0]]],
+["#tci-app .adj-preset.ap-cpb",[["border-color","#1D4ED8",0],["color","#1D4ED8",0]]],
+["#tci-app .adj-preset.ap-h28",[["border-color","#2563EB",0],["color","#2563EB",0]]],
+["#tci-app .adj-preset.ap-h32",[["border-color","#0EA5E9",0],["color","#0EA5E9",0]]],
+["#tci-app .adj-preset.ap-rw",[["border-color","#D97706",0],["color","#D97706",0]]],
+["#tci-app .adj-preset.ap-post",[["border-color","#7C3AED",0],["color","#7C3AED",0]]],
+["#tci-app .adj-preset.ap-active",[["filter","brightness(1.3)",0],["background","var(--surf4)",0]]],
+["#tci-app .adj-tpeak-fields .adj-row",[["flex","1",0],["min-width","80px",0]]],
+["#tci-app .mcard .mn",[["display","block",0]]],
+["#tci-app .mcard .md",[["display","block",0]]],
+["#tci-app .tab-btn:first-child",[["border-left","1px solid #6B7185",0],["border-radius","50px 0 0 50px",0]]],
+["#tci-app .tab-btn:last-child",[["border-radius","0 50px 50px 0",0]]],
+["#tci-app .tab-btn.tab-active",[["background","#DBEAFE",0],["color","#1D4ED8",0]]],
+["#tci-app .tab-btn.tab-b-active",[["background","#FFEDD5",0],["color","#C2410C",0]]],
+["#tci-app .tab-btn.tab-v-active",[["background","#F5F3FF",0],["color","#7C3AED",0]]],
+["#tci-app .overlay.show",[["display","block",0]]],
+["#tci-app .drawer.open",[["display","block",0]]],
+["#tci-app .drug-btn.active",[["background","#DBEAFE",0],["color","#1D4ED8",0]]],
+["#tci-app .btn-micro.on",[["background","#1D4ED8",0],["color","#fff",0]]],
+["#tci-app .mcard.active",[["background","#DBEAFE",0],["color","#1D4ED8",0]]],
+["#tci-app .guidance.tci",[["background","#EFF6FF",0]]],
+["#tci-app .mcard.active .md",[["color","var(--sec)",0],["opacity",".7",0]]],
+["#tci-app .guidance.ok .g-title",[["color","var(--ok)",0]]],
+["#tci-app .guidance.warn .g-title",[["color","var(--warn)",0]]],
+["#tci-app .guidance.err .g-title",[["color","var(--err)",0]]],
+["#tci-app canvas#pkChart",[["width","100%",1],["height","100%",1]]]]
+;n(e,!0),function(e){e._tciSeen=1;for(var t=e.querySelectorAll("*"),a=0;a<t.length;a++)t[a]._tciSeen=1}(e),new MutationObserver(function(e){
+for(var t=0;t<e.length;t++){var a=e[t];if("attributes"===a.type)n(a.target,!1);else for(var i=0;i<a.addedNodes.length;i++){var o=a.addedNodes[i]
+;if(1===o.nodeType){r(o,!o._tciSeen),o._tciSeen=1;for(var l=o.querySelectorAll("*"),p=0;p<l.length;p++){var c=!l[p]._tciSeen;r(l[p],c),l[p]._tciSeen=1}}}}
+}).observe(e,{subtree:!0,childList:!0,attributes:!0,attributeFilter:["class"]})}function a(e){var t,a,r=[],n="",i=0,o=null;function l(){var e=n;n=""
+;var t=e.indexOf(":");if(!(t<1)){var a=e.slice(0,t).trim(),i=e.slice(t+1).trim(),o="";/!important$/i.test(i)&&(i=i.replace(/\s*!important$/i,""),o="important"),
+a&&i&&r.push([a,i,o])}}for(t=0;t<e.length;t++)a=e.charAt(t),o?(n+=a,a===o&&(o=null)):'"'!==a&&"'"!==a?("("===a&&i++,")"===a&&i--,";"!==a||0!==i?n+=a:l()):(o=a,
+n+=a);return l(),r}function r(e,r){var n=e.style;if(n){var i=null;r&&(i=a(e.getAttribute("style")||""),e._tciO=i);for(var o={},l=0;l<t.length;l++){var p=!1;try{
+p=e.matches(t[l][0])}catch(e){}if(p)for(var c=t[l][1],s=0;s<c.length;s++)delete o[c[s][0]],o[c[s][0]]=c[s]}var d,u=e._tci||{},f={}
+;for(d in u)o[d]||n.getPropertyValue(d)!==u[d]||n.removeProperty(d);p=e._tciO||[];for(d in o){var m=n.getPropertyValue(d),g=!1;if(!r){""!==m&&m!==u[d]&&(g=!0)
+;for(var v=0;v<p.length&&!g;v++){var x=p[v][0];x!==d&&0!==x.indexOf(d+"-")&&0!==d.indexOf(x+"-")||(g=!0)}}g||(n.setProperty(d,o[d][1],o[d][2]?"important":""),
+f[d]=n.getPropertyValue(d))}if(r)for(var b=0;b<i.length;b++)n.setProperty(i[b][0],i[b][1],i[b][2]);e._tci=f}}function n(e,t){r(e,t)
+;for(var a=e.querySelectorAll("*"),n=0;n<a.length;n++)r(a[n],t)}}();var e=[[],[]],t={dex:{name:"Dexmedetomidine",color:"#1D4ED8",concUnit:"ng/mL",doseUnit:"ug",
+stdConc:4,tgtMin:.1,tgtMax:2.5,tgtDef:.5,defaultModel:"hannivoortBIS",models:{hannivoortBIS:{name:"Hannivoort BIS",population:"adult",pk:{CL:.611,V1:1.53,
+Q2:2.6547,V2:25.97,Q3:.5363,V3:44.57},ke0:.12},potts:{name:"Potts 2009",population:"pediatric",pk:{CL:.5223,V1:40.7,Q2:1.0231,V2:49.9,Q3:0,V3:0},ke0:.0718,
+pottsMat:!0,info:"Paediatr Anaesth 2009;19:1119 \u2014 0-12 ans, chirurgie cardiaque. ke0: Mason 2010;20:425"}},zones:[{n:"Profonde",min:1,max:2.5,c:"#C026D3"
+},{n:"Moderee",min:.5,max:1,c:"#2563EB"},{n:"Legere",min:.3,max:.5,c:"#D97706"},{n:"Eveil",min:0,max:.3,c:"#059669"}],extThr:.3,chartMax:2.8,targets:[{p:"ICU",
+t:"0.4-0.7"},{p:"Induction",t:"0.7"},{p:"Entretien",t:"0.5"}]},propofol:{name:"Propofol",color:"#EA580C",concUnit:"ug/mL",doseUnit:"mg",stdConc:10,tgtMin:.5,
+tgtMax:8,tgtDef:3,defaultModel:"eleveld21",locThr:1.8,models:{eleveld21:{name:"Eleveld 2.1",population:"general",pk:{CL:1.4222,V1:5.96,Q2:1.5298,V2:20.22,
+Q3:.6767,V3:140.29},ke0:.1517,eleveld:!0},eleveld20:{name:"Eleveld 2.0",population:"general",pk:{CL:1.5945,V1:5.96,Q2:1.5298,V2:20.22,Q3:1.0237,V3:243.64},
+ke0:.1517,eleveld:!0},schnider:{name:"Schnider 1998",population:"adult",pk:{CL:1.89,V1:4.27,Q2:1.29,V2:18.9,Q3:.836,V3:238},ke0:.144,schnider:!0}},zones:[{
+n:"AG",min:4,max:8,c:"#C026D3"},{n:"Profonde",min:2,max:4,c:"#2563EB"},{n:"Sedation",min:.8,max:2,c:"#D97706"},{n:"Eveil",min:0,max:.8,c:"#059669"}],extThr:.8,
+chartMax:9,targets:[{p:"Induction",t:"4"},{p:"Entretien",t:"3"},{p:"Sedation",t:"1.5"}]},sufentanil:{name:"Sufentanil",color:"#1D4ED8",concUnit:"ng/mL",
+doseUnit:"ug",stdConc:5,tgtMin:.05,tgtMax:2,tgtDef:.3,defaultModel:"geptsFresenius",models:{geptsFresenius:{name:"Gepts-Fresenius",population:"adult",pk:{
+CL:.92,V1:14.3,Q2:1.55,V2:63.1,Q3:.33,V3:261.6},ke0:.112},greeley:{name:"Greeley 1987",population:"pediatric",pk:{CL:.717,V1:23.6,Q2:4.8357,V2:34.88,Q3:1.0003,
+V3:88.44},ke0:.186}},zones:[{n:"Intubation",min:.3,max:.7,c:"#C026D3"},{n:"Chir lourde",min:.2,max:.3,c:"#2563EB"},{n:"Tissu mou",min:.1,max:.2,c:"#D97706"},{
+n:"Extub",min:0,max:.15,c:"#059669"}],extThr:.15,chartMax:1,targets:[{p:"Intubation",t:"0.35"},{p:"Thorax",t:"0.6"},{p:"Abdomen",t:"0.45"}]},remifentanil:{
+name:"Remifentanil",color:"#EA580C",concUnit:"ng/mL",doseUnit:"ug",stdConc:50,tgtMin:.5,tgtMax:15,tgtDef:4,defaultModel:"mintoJanma",models:{mintoJanma:{
+name:"Minto/Janmahasatian",population:"adult",pk:{CL:2.6,V1:5.1,Q2:2.05,V2:9.82,Q3:.076,V3:5.42},ke0:.595,janmahasatian:!0},eleveldRemi:{name:"Eleveld 2017",
+population:"general",pk:{CL:2.3823,V1:5.44,Q2:1.8453,V2:7.68,Q3:.3183,V3:13.91},ke0:1.1228,eleveld:!0},rigbyJones:{name:"Rigby-Jones 2007",
+population:"pediatric",pk:{CL:2.6463,V1:5.5,Q2:3.1045,V2:8.46,Q3:0,V3:0},ke0:1.0037}},zones:[{n:"Intubation",min:6,max:12,c:"#C026D3"},{n:"Chir lourde",min:4,
+max:6,c:"#2563EB"},{n:"Chir mod.",min:2,max:4,c:"#D97706"},{n:"Sedation",min:0,max:2,c:"#059669"}],extThr:2,chartMax:14,targets:[{p:"Intubation",t:"6-7"},{
+p:"Thorax",t:"6.5"},{p:"Abdomen",t:"4"}]},fentanyl:{name:"Fentanyl",color:"#1D4ED8",concUnit:"ng/mL",doseUnit:"ug",stdConc:50,tgtMin:.5,tgtMax:10,tgtDef:2,
+defaultModel:"shaferVarvel",models:{shaferVarvel:{name:"Shafer/Varvel 1992",population:"adult",pk:{CL:.848,V1:12.7,Q2:2.49,V2:34.8,Q3:.322,V3:227},ke0:.147},
+hudsonCPB:{name:"Hudson 1986 (CEC)",population:"adult",pk:{CL:.82,V1:14.4,Q2:2.31,V2:36.4,Q3:1.35,V3:169},ke0:.147,scaleWeight:!1},ginsberg:{
+name:"Ginsberg 1996",population:"pediatric",pk:{CL:.752,V1:23.09,Q2:.82,V2:15.39,Q3:0,V3:0},ke0:.28}},zones:[{n:"Chirurgical",min:5,max:10,c:"#C026D3"},{
+n:"Analgesie",min:1.5,max:5,c:"#2563EB"},{n:"Legere",min:.5,max:1.5,c:"#D97706"},{n:"Minimal",min:0,max:.5,c:"#059669"}],extThr:.5,chartMax:10,targets:[{
+p:"Intubation",t:"3"},{p:"Entretien",t:"2"},{p:"Extubation",t:"0.5"}]},alfentanil:{name:"Alfentanil",color:"#EA580C",concUnit:"ng/mL",doseUnit:"ug",stdConc:50,
+tgtMin:50,tgtMax:800,tgtDef:200,defaultModel:"goresky",models:{goresky:{name:"Goresky 1987",population:"adult",pk:{CL:.195,V1:1.87,Q2:1.2287,V2:5.74,Q3:.2117,
+V3:12.45},ke0:.77},fiset:{name:"Fiset 1995",population:"pediatric",pk:{CL:.175,V1:1.34,Q2:2.66,V2:6.93,Q3:1.05,V3:164},ke0:.7}},zones:[{n:"Chir urgente",
+min:400,max:800,c:"#C026D3"},{n:"Anesthesie",min:200,max:400,c:"#2563EB"},{n:"Sedation",min:50,max:200,c:"#D97706"},{n:"Eveil",min:0,max:50,c:"#059669"}],
+extThr:50,chartMax:850,targets:[{p:"Induction",t:"600"},{p:"Entretien",t:"300"},{p:"Sedation",t:"100"}]},ketamine:{name:"Ketamine",color:"#1D4ED8",
+concUnit:"ug/mL",doseUnit:"mg",stdConc:10,tgtMin:.2,tgtMax:5,tgtDef:1.5,defaultModel:"her",models:{her:{name:"Her 1998",population:"adult",pk:{CL:1.1,V1:15,
+Q2:2,V2:50,Q3:.8,V3:200},ke0:.2},herd:{name:"Herd 2007",population:"pediatric",pk:{CL:1.3362,V1:33.17,Q2:3.1922,V2:87.43,Q3:0,V3:0},ke0:3.7808}},zones:[{
+n:"Anesthesie",min:3,max:5,c:"#C026D3"},{n:"Sedation",min:1,max:3,c:"#2563EB"},{n:"Analgesie",min:.3,max:1,c:"#D97706"},{n:"Infra",min:0,max:.3,c:"#059669"}],
+extThr:.3,chartMax:6,targets:[{p:"Induction",t:"2"},{p:"Entretien",t:"1.5"},{p:"Sedation",t:"0.8"}]},midazolam:{name:"Midazolam",color:"#EA580C",
+concUnit:"ng/mL",doseUnit:"mg",stdConc:1,tgtMin:20,tgtMax:600,tgtDef:150,defaultModel:"deWildt",models:{deWildt:{name:"de-Wildt 2003",population:"pediatric",
+pk:{CL:.0503,V1:4.3,Q2:.1066,V2:7.12,Q3:0,V3:0},ke0:.11,allometricKe0:!0,ke0Adult:.11,scaleWeight:!1,
+info:"Crit Care Med 2003;31(7):1952 \u2014 1 mois-10 ans, UCIp"},albrecht:{name:"Albrecht 1999",population:"adult",pk:{CL:.399,V1:7.9,Q2:1.501,V2:25.02,
+Q3:.5135,V3:61.87},ke0:.11}},zones:[{n:"Anesthesie",min:300,max:600,c:"#C026D3"},{n:"Sed. profonde",min:200,max:300,c:"#2563EB"},{n:"Sed. consciente",min:100,
+max:200,c:"#D97706"},{n:"Anxiolyse",min:40,max:100,c:"#059669"},{n:"Eveil",min:0,max:40,c:"#78909C"}],extThr:40,chartMax:650,targets:[{
+p:"Anxiolyse / premedication",t:"40-100"},{p:"Sed. consciente (repond voix)",t:"100-200"},{p:"Sed. profonde (repond tap)",t:"200-300"},{
+p:"Anesthesie / induction",t:"300-600"}]}};function a(e){var a=t[e];return{curDrug:e,drug:a,curModel:a.defaultModel,opiAdj:"none",appMode:"manuel",PK:{},
+tickInterval:null,lastTimestamp:null,startMin:null,arrivalMin:null,SIM:{running:!1,started:!1,t:0,startT:0,A1:0,A2:0,A3:0,Ce:0,rate:0,history:[],boluses:[],
+cumInfUg:0},dom:{weight:"70",age:"40",height:"170",sex:"male",startH:"",startM:"",arrivalH:"",arrivalM:"",tciTarget:"",tciReachMin:"3",manTarget:"",manDose:"",
+manDoseUnit:"ugkgh",bolusTarget:"",bH:"",bM:"",bDose:"100",bUnit:"native"}}}var r,n,i,o,l,p,c,s,d,u=[a("dex"),a("remifentanil")],f=["#1D4ED8","#EA580C"],m=0
+;function g(e){var t=u[e];r=t.curDrug,n=t.drug,i=t.curModel,o=t.opiAdj,l=t.appMode,p=t.PK,c=t.SIM,s=t.startMin,d=t.arrivalMin}function v(e){var t=u[e]
+;t.curDrug=r,t.drug=n,t.curModel=i,t.opiAdj=o,t.appMode=l,t.PK=p,t.SIM=c,t.startMin=s,t.arrivalMin=d}
+var x=["weight","age","height","sex","startH","startM","arrivalH","arrivalM","tciTarget","tciReachMin","manTarget","manDose","manDoseUnit","bolusTarget","bH","bM","bDose","bUnit"]
+;function b(e){x.forEach(function(t){var a=w(t);a&&(u[e].dom[t]=a.value)});var t=w("conc");t&&(u[e].dom.conc=t.value)}function h(e){x.forEach(function(t){
+var a=w(t);a&&void 0!==u[e].dom[t]&&(a.value=u[e].dom[t])});var t=w("conc");t&&u[e].dom.conc&&(t.value=u[e].dom.conc)}var y=1/30,M=1440,w=function(e){
+return document.getElementById(e)};function k(e){return e>=100?e.toFixed(0):e>=10?e.toFixed(1):e.toFixed(2)}function C(e){
+var t=Math.floor(e/60)%24,a=Math.floor(e%60),r=Math.round(60*(e-Math.floor(e)))
+;return String(t).padStart(2,"0")+":"+String(a).padStart(2,"0")+":"+String(Math.min(r,59)).padStart(2,"0")}function E(e){
+var t,a="ug/mL"===n.concUnit?e/1e3:e,r=_createForOfIteratorHelper(n.zones);try{for(r.s();!(t=r.n()).done;){var i=t.value;if(a>=i.min&&a<i.max)return i}
+}catch(e){r.e(e)}finally{r.f()}return n.zones[n.zones.length-1]}function A(){
+var e,t,a,r,o,l,p=+w("weight").value||70,c=Math.max(.1,+w("age").value||40),s=+w("height").value||170,d=w("sex").value,u=n.models[i],f=u.pk,m=u.ke0,g=function(e,t,a){
+var r=e/Math.pow(t/100,2);return"male"===a?9270*e/(6680+216*r):9270*e/(8780+244*r)};if(u.schnider){var v=g(p,s,d);return{
+CL:e=Math.max(.1,1.89+.0456*(p-77)-.0681*(v-59)+.0264*(s-177)),V1:t=4.27,Q2:a=Math.max(.01,1.29-.024*(c-53)),V2:r=Math.max(1,18.9-.391*(c-53)),Q3:o=.836,
+V3:l=238,ke0:m}}if(u.minto){var x=g(p,s,d);return{CL:e=2.6-.0162*(c-40)+.0191*(x-55),V1:t=5.1-.0201*(c-40)+.072*(x-55),Q2:a=2.05-.0101*(c-40),
+V2:r=9.82-.0811*(c-40)+.108*(x-55),Q3:o=.076-.00133*(c-40),V3:l=5.39,ke0:m=.595-.007*(c-40)}}if(u.janmahasatian){var b=g(p,s,d)
+;return e=Math.max(.1,f.CL+.0191*(b-55)),t=Math.max(.1,f.V1+.072*(b-55)),a=Math.max(.01,f.Q2),o=f.Q3,{CL:e,V1:t,Q2:a,V2:r=f.V2,Q3:o,V3:l=f.V3,ke0:m}}
+if(u.eleveld){var h=p/70,y=40+52*c,M=Math.pow(y,2.2)/(Math.pow(55,2.2)+Math.pow(y,2.2));return{
+CL:e=f.CL*Math.pow(h,.75)*M*("female"===d?.9:1)*(c>35?Math.pow(c/35,-.25):1),V1:t=f.V1*h,Q2:a=f.Q2*Math.pow(h,.75),V2:r=f.V2*h,Q3:o=f.Q3*Math.pow(h,.75),
+V3:l=f.V3*h,ke0:m=u.ke0*Math.pow(h,-.25)}}if(!1===u.scaleWeight){var k=u.ke0;if(u.allometricKe0){var C=p/70;k=u.ke0Adult*Math.pow(C,-.25)}return{CL:f.CL,
+V1:f.V1,Q2:f.Q2,V2:f.V2,Q3:f.Q3,V3:f.V3,ke0:k}}var E=p/70,A=40+52*c,T=1
+;if(u.mat&&(T=Math.pow(A,u.mat.hill)/(Math.pow(u.mat.tm50,u.mat.hill)+Math.pow(A,u.mat.hill))),e=f.CL*Math.pow(E,.75)*T,t=f.V1*E,a=f.Q2*Math.pow(E,.75),
+r=f.V2*E,o=f.Q3*Math.pow(E,.75),l=f.V3*E,u.allometricKe0&&(m=u.ke0Adult*Math.pow(E,-.25)),u.pottsMat){
+var S=w("pottsPNA"),L=S?Math.max(0,parseFloat(S.value)||52):52,D=1.19,V=12.9,F=Math.pow(L,D)/(Math.pow(V,D)+Math.pow(L,D));e*=F;var I=w("pottsFmatDisplay")
+;I&&(I.textContent="Fmat="+F.toFixed(3)+" \u2014 CL mature a "+(100*F).toFixed(0)+"%")}return{CL:e,V1:t,Q2:a,V2:r,Q3:o,V3:l,ke0:m}}function T(){
+var e=A(),t=De[m]||{V1:1,CL:1,V2:1,Q2:1,V3:1,Q3:1,ke0:1};return{CL:e.CL*(t.CL||1),V1:e.V1*(t.V1||1),Q2:e.Q2*(t.Q2||1),V2:e.V2*(t.V2||1),Q3:e.Q3*(t.Q3||1),
+V3:e.V3*(t.V3||1),ke0:e.ke0*(t.ke0||1)}}function S(e,t,a,r,n,i,o){
+var l=n.CL,p=n.V1,c=n.Q2,s=n.V2,d=n.Q3,u=n.V3,f=n.ke0,m=l/p,g=c/p,v=d/p,x=s>0?c/s:0,b=u>0?d/u:0;function h(e,t,a,r){
+return[i-(m+g+v)*e+x*t+b*a,g*e-x*t,v*e-b*a,f*(e/p-r)]}
+var y=[e,t,a,r],M=_slicedToArray(h(y[0],y[1],y[2],y[3]),4),w=M[0],k=M[1],C=M[2],E=M[3],A=y.map(function(e,t){return e+.5*o*[w,k,C,E][t]
+}),T=_slicedToArray(h(A[0],A[1],A[2],A[3]),4),S=T[0],L=T[1],D=T[2],V=T[3],F=y.map(function(e,t){return e+.5*o*[S,L,D,V][t]
+}),I=_slicedToArray(h(F[0],F[1],F[2],F[3]),4),z=I[0],B=I[1],j=I[2],P=I[3],N=y.map(function(e,t){return e+o*[z,B,j,P][t]
+}),Q=_slicedToArray(h(N[0],N[1],N[2],N[3]),4),U=Q[0],_=Q[1],H=Q[2],R=Q[3];return{A1:Math.max(0,y[0]+o/6*(w+2*S+2*z+U)),A2:Math.max(0,y[1]+o/6*(k+2*L+2*B+_)),
+A3:Math.max(0,y[2]+o/6*(C+2*D+2*j+H)),Ce:Math.max(0,y[3]+o/6*(E+2*V+2*P+R))}}function L(){var e="ug/mL"===n.concUnit?1e3*n.extThr:n.extThr
+;if(!c.started||c.Ce<=e)return 0;for(var t=c.A1,a=c.A2,r=c.A3,i=c.Ce,o=0;o<43200;o++){var l=S(t,a,r,i,p,0,y);if(t=l.A1,a=l.A2,r=l.A3,(i=l.Ce)<=e)return o*y}
+return null}function D(){if(!c.started||c.Ce<.001)return 0;for(var e=.5*c.Ce,t=c.A1,a=c.A2,r=c.A3,n=c.Ce,i=0;i<43200;i++){var o=S(t,a,r,n,p,0,y);if(t=o.A1,
+a=o.A2,r=o.A3,(n=o.Ce)<=e)return i*y}return null}var V=[[],[]];function F(e,t,a,r,i,o,l,p){if(!e)return 0
+;var c=p?p.drug:n,s=p?+p.dom.conc||c.stdConc:+w("conc").value||c.stdConc,d=p?+p.dom.weight||70:+w("weight").value||70,u="mg"===c.doseUnit?1e3*s:s,f=300*u/60
+;if("tci"===e.mode){var m="ug/mL"===c.concUnit?1e3*e.value:e.value,g=m*l.CL,v=a/l.V1;if(o>=.98*m)return o>1.03*m?0:Math.max(0,g)
+;var x=e.reach||0,b=m*(0===x?5:Math.max(1.5,5-.35*x));return v>=b?0:Math.min(b*l.CL*2,f)}if("manuel"===e.mode){var h=0
+;return"ugkgh"===e.unit?h=e.value*d/60:"mgkgh"===e.unit?h=e.value*d*1e3/60:"mlh"===e.unit&&(h=e.value*u/60),Math.min(Math.max(0,h),f)}return 0}function I(e,t){
+if(!t||!t.length)return null;for(var a=_toConsumableArray(t).sort(function(e,t){return e.startMin-t.startMin}),r=0;r<a.length;r++){
+var n=a[r],i=null!=n.endMin?n.endMin:a[r+1]?a[r+1].startMin:1/0;if(e>=n.startMin&&e<i)return n}return null}function z(e){if("bolus"===e.appMode)return 0
+;var t=e.dom.conc?+e.dom.conc:e.drug.stdConc,a=e.dom.weight?+e.dom.weight:70,r="mg"===e.drug.doseUnit?1e3*t:t,n=300*r/60,i=e.PK,o=e.SIM.A1,l=e.SIM.Ce
+;function p(t,a){var r=t*i.CL;"ug/mL"===e.drug.concUnit&&(r*=1e3),r=Math.max(0,r);var p="ug/mL"===e.drug.concUnit?1e3*t:t;if(l>=.98*p)return l>1.03*p?0:r
+;var c=p*(0===a?5:Math.max(1.5,5-.35*a));return o/i.V1>=c?0:Math.min(c*i.CL*2,n)}
+if("tci"===e.appMode)return p(parseFloat(e.dom.tciTarget)||e.drug.tgtDef,parseFloat(e.dom.tciReachMin)||0);if("manuel"===e.appMode){
+var c=parseFloat(e.dom.manTarget||"");if(!isNaN(c)&&c>0)return p(c,0);var s=parseFloat(e.dom.manDose||"");if(isNaN(s)||s<=0)return 0
+;var d=e.dom.manDoseUnit||"ugkgh",u=0;return"ugkgh"===d?u=s*a/60:"mgkgh"===d?u=s*a*1e3/60:"mlh"===d&&(u=s*r/60),Math.min(u,n)}return 0}function B(e){
+return function(){var t=u[e];if(t.SIM.running){var a=Date.now();t.lastTimestamp||(t.lastTimestamp=a);var r=(a-t.lastTimestamp)/6e4,n=Math.min(r,10/60)
+;t.lastTimestamp=a,t.SIM.t+=n;var i,o=_createForOfIteratorHelper(t.SIM.boluses);try{for(o.s();!(i=o.n()).done;){var l=i.value
+;!l.applied&&l.t_min<=t.SIM.t&&(t.SIM.A1+=l.doseUg,l.applied=!0)}}catch(e){o.e(e)}finally{o.f()}var p=z(t);t.SIM.cumInfUg+=p*n
+;var c=S(t.SIM.A1,t.SIM.A2,t.SIM.A3,t.SIM.Ce,t.PK,p,n);t.SIM.A1=c.A1,t.SIM.A2=c.A2,t.SIM.A3=c.A3,t.SIM.Ce=c.Ce,t.SIM.rate=p;var s=t.SIM.history,d=s[s.length-1]
+;for((!d||t.SIM.t-d.t>=y)&&s.push({t:t.SIM.t,cp:t.SIM.A1/t.PK.V1,ce:t.SIM.Ce,rate:p
+});t.SIM.history.length>0&&t.SIM.history[0].t<t.SIM.t-M-5;)t.SIM.history.shift();e===m?(ae(),le()):me()}}}function j(e){
+u[e].tickInterval&&clearInterval(u[e].tickInterval),u[e].lastTimestamp=null,u[e].tickInterval=setInterval(B(e),33)}function P(e){
+u[e].tickInterval&&(clearInterval(u[e].tickInterval),u[e].tickInterval=null)}function N(){c.started?c.running?(c.running=!1,P(m),
+w("startPumpBtn").textContent="Reprendre",w("runDot").className="dot stop",b(m),v(m)):(c.running=!0,u[m].lastTimestamp=null,j(m),
+w("startPumpBtn").textContent="Arreter",w("runDot").className="dot run"):(null===s&&ht(),c.started=!0,c.running=!0,c.t=s,c.startT=s,c.A1=0,c.A2=0,c.A3=0,c.Ce=0,
+c.rate=0,c.history=[],c.cumInfUg=0,c.boluses.forEach(function(e){e.applied=e.t_min<s,e.applied&&(c.A1+=e.doseUg)}),w("startPumpBtn").textContent="Arreter",
+w("runDot").className="dot run",b(m),v(m),j(m),wt(m),null!==d&&d>s&&_()),me(),ae(),le()}function Q(e,t,a,r,n){
+var i=1/120,o=0,l=0,p=0,c=0,s=0,d=0,u=0,f=0,m=a,g=[],v=0,x=n||V[t]||[],b=_toConsumableArray(e.SIM.boluses).sort(function(e,t){return e.t_min-t.t_min})
+;for(b.forEach(function(e){return e._tmp=!1});m<r;){var h,w=_createForOfIteratorHelper(b);try{for(w.s();!(h=w.n()).done;){var k=h.value
+;!k._tmp&&k.t_min<=m&&(k._tmp=!0,s+=k.doseUg)}}catch(e){w.e(e)}finally{w.f()}var C=void 0
+;if(x.length>0)C=F(I(m,x),m,s,d,u,f,e.PK,e);else C=z(_objectSpread(_objectSpread({},e),{},{SIM:_objectSpread(_objectSpread({},e.SIM),{},{A1:s,Ce:f})}));v+=C*i
+;var E=S(s,d,u,f,e.PK,C,i);s=E.A1,d=E.A2,u=E.A3,f=E.Ce,(m+=i)>=r-M&&(o+=s/e.PK.V1,l+=f,p+=C,c++,(0===g.length||m-g[g.length-1].t>=y-1e-9)&&(g.push({t:m,cp:o/c,
+ce:l/c,rate:p/c}),o=0,l=0,p=0,c=0))}return b.forEach(function(e){e.t_min<=r&&(e.applied=!0)}),{A1:s,A2:d,A3:u,Ce:f,history:g,cumInf:v}}function U(e,t,a){
+var r=u[e];if(!r.SIM.started)return!1;P(e),r.SIM.startT=t,r.SIM.boluses.forEach(function(e){return e.applied=!1});var n=Q(r,e,t,a);return r.SIM.A1=n.A1,
+r.SIM.A2=n.A2,r.SIM.A3=n.A3,r.SIM.Ce=n.Ce,r.SIM.t=a,r.SIM.history=n.history,r.SIM.cumInfUg=n.cumInf,r.SIM.running=!0,j(e),!0}function _(){
+if(null!==s&&null!==d)if(d<=s)alert("Arrivee apres debut.");else{b(m),v(m);var e=U(m,s,d),t=!1;0,g(m),w("startPumpBtn").textContent="Arreter",
+w("runDot").className="dot run",me(),ae(),le(),e&&t?w("timeModeLabel").innerText="Reconstitue (A+B)":e&&(w("timeModeLabel").innerText="Mode reconstitution")
+}else alert("Definissez debut et arrivee.")}function H(){var t=m;P(t),u[t].SIM={running:!1,started:!1,t:0,startT:0,A1:0,A2:0,A3:0,Ce:0,rate:0,history:[],
+boluses:[],cumInfUg:0},u[t].startMin=null,u[t].arrivalMin=null,u[t].lastTimestamp=null,V[t].length=0,e[t]=[],Ze(),c=u[t].SIM,s=null,d=null,w("startH").value="",
+w("startM").value="",w("arrivalH").value="",w("arrivalM").value="",w("jumpBtn").disabled=!0,w("jumpBtn").className="btn-micro dim",
+w("timeModeLabel").innerText="Perfusion directe",w("startPumpBtn").textContent="D\xe9marrer",w("runDot").className="dot pause",p=T(),u[t].PK=p,fe(),J(),me(),
+ae(),le()}function R(){var e=w("startH").value,t=w("startM").value,a=w("arrivalH").value,r=w("arrivalM").value,n=""!==e&&""!==t,i=""!==a&&""!==r
+;s=n?60*+e+ +t:null,d=i?60*+a+ +r:null,u[m].startMin=s,u[m].arrivalMin=d;var o=n&&i;w("jumpBtn").disabled=!o,
+w("jumpBtn").className=o?"btn-micro on":"btn-micro dim",w("timeModeLabel").innerText=i&&n?"Mode reconstitution":n?"Perfusion directe":"Non configure",
+c.started||null===s?c.started||(w("clockDisplay").innerText="--:--:--",w("elapsed").innerText="--"):(w("clockDisplay").innerText=C(s),
+w("elapsed").innerText="0")}function q(){var e=w("bUnit"),t="ug"===n.doseUnit,a=e.value
+;e.innerHTML='<option value="native">'+(t?"ug":"mg")+'<\/option><option value="nativeKg">'+(t?"ug/kg":"mg/kg")+'<\/option><option value="mg">'+(t?"mg":"g")+'<\/option><option value="mL">mL<\/option>',
+e.value=_toConsumableArray(e.options).some(function(e){return e.value===a})?a:"native"}function O(){
+var e=+w("bDose").value||0,t=w("bUnit").value,a=+w("weight").value||70,r=+w("conc").value||n.stdConc,i=0
+;return"native"===t?i=e:"nativeKg"===t?i=e*a:"mg"===t?i=1e3*e:"mL"===t&&(i=e*r),"ug"===n.doseUnit?i:1e3*i}function K(){var e=w("bH").value,t=w("bM").value
+;return""===e||""===t?c.started?c.t:null!==s?s:0:60*+e+ +t}function W(){
+var e=O(),t=+w("weight").value||70,a=+w("conc").value||n.stdConc,r="ug"===n.doseUnit,i=r?a:1e3*a;if(e<=0)w("bolusInfo").innerHTML="";else{var o=r?e:e/1e3
+;w("bolusInfo").innerHTML="= "+(e/i).toFixed(2)+" mL, "+(o/t).toFixed(3)+" "+n.doseUnit+"/kg"}}function G(){var e=O();if(e<=0)alert("Dose invalide");else{
+var t=K(),a={t_min:t,doseUg:e,applied:c.started&&t<=c.t};a.applied&&c.started&&(c.A1+=e),c.boluses.push(a),At("bolus"),J(),ae(),le()}}function J(){
+var e=w("bolusList"),t=+w("conc").value||n.stdConc,a="ug"===n.doseUnit,r=a?t:1e3*t;c.boluses.length?(e.innerHTML=c.boluses.map(function(e,t){
+var i=a?e.doseUg:e.doseUg/1e3,o=(e.doseUg/r).toFixed(2)
+;return"<tr><td>"+C(e.t_min)+"<\/td><td>"+k(i)+" "+n.doseUnit+"<\/td><td>"+o+' mL<\/td><td><button class="del-btn" data-idx="'+t+'">x<\/button><\/td><\/tr>'
+}).join(""),document.querySelectorAll(".del-btn").forEach(function(e){return e.addEventListener("click",function(){c.boluses.splice(+this.dataset.idx,1),
+At("bolus"),J(),ae(),le()})})):e.innerHTML='<tr><td colspan="4" style="color:var(--on2);text-align:center;padding:6px;">Aucun bolus<\/td><\/tr>'}
+function Z(e,t,a){t=t||30;for(var r=a?a.A1+e:e,n=a?a.A2:0,i=a?a.A3:0,o=a?a.Ce:0,l=o,c=0;c<60*t;c++){var s=S(r,n,i,o,p,0,1/60);r=s.A1,n=s.A2,i=s.A3,
+(o=s.Ce)>l&&(l=o)}return l}function X(e){for(var t="ug/mL"===n.concUnit?1e3*e:e,a=c.started?{A1:c.A1,A2:c.A2,A3:c.A3,Ce:c.Ce}:null,r=0,i=5e6,o=0,l=0;l<50;l++){
+var p=(r+i)/2,s=Z(p,30,a);if(Math.abs(s-t)<.001){o=p;break}s<t?r=p:i=p,o=p}return Math.max(0,o)}function Y(){var e=parseFloat(w("bolusTarget").value)
+;if(isNaN(e)||e<=0)w("bolusCalcInfo").innerHTML="Cible invalide";else{
+var t=X(e),a=w("bUnit").value,r=+w("weight").value||70,i=+w("conc").value||n.stdConc,o="ug"===n.doseUnit,l=o?t:t/1e3,p=l
+;"nativeKg"===a?p=l/r:"mg"===a?p=l/1e3:"mL"===a&&(p=t/(o?i:1e3*i)),w("bDose").value=p.toFixed(3),
+w("bolusCalcInfo").innerHTML=k(l)+" "+n.doseUnit+" -> Ce-pic ~"+e+" "+n.concUnit,W()}}function $(){}function ee(){}function te(e){l=e,u[m].appMode=e,
+w("panelManuel").className="mode-panel"+("manuel"===e?" show":""),w("panelTCI").className="mode-panel"+("tci"===e?" show":""),
+w("panelBolus").className="mode-panel"+("bolus"===e?" show":""),["modeManuel","modeTCI","modeBolus"].forEach(function(e){return w(e).classList.remove("active")
+}),"manuel"===e&&w("modeManuel").classList.add("active"),"tci"===e&&w("modeTCI").classList.add("active"),"bolus"===e&&w("modeBolus").classList.add("active"),
+$(),ae(),le()}function ae(){
+var e=c.A1/p.V1,t=c.Ce,a=+w("weight").value||70,i=+w("conc").value||n.stdConc,o=c.rate,d=E(t),u="ug/mL"===n.concUnit?e/1e3:e,f="ug/mL"===n.concUnit?t/1e3:t,m="ug"===n.doseUnit,g=null
+;if("tci"===l&&(g=parseFloat(w("tciTarget").value)||n.tgtDef),"manuel"===l){var v=parseFloat(w("manTarget").value.trim());!isNaN(v)&&v>0&&(g=v)}
+"bolus"===l&&(g=parseFloat(w("bolusTarget").value)||null),w("targetValue").innerText=null!==g?k(g):"--",
+w("overrideBadge").style.display="manuel"===l&&null!==g?"inline":"none",c.started?(w("clockDisplay").innerText=C(c.t),
+w("elapsed").innerText=Math.max(0,Math.floor(c.t-c.startT))):null!==s&&(w("clockDisplay").innerText=C(s),w("elapsed").innerText="0"),
+w("cpValue").innerText=k(u),w("ceValue").innerText=k(f);var x=c.boluses.reduce(function(e,t){return e+(t.applied?t.doseUg:0)},0),b=m?x:x/1e3
+;if(w("totalBolus").innerText=k(b),w("totalBolusDisplay").innerText=k(b),w("uBolus").innerText=n.doseUnit,c.started&&"bolus"!==l){
+var h=60*o/(m?i:1e3*i),y=m?60*o/a:60*o/a/1e3;w("rateValue").innerText=y.toFixed(2),w("rateUnit").innerText=n.doseUnit+"/kg/h",
+w("rateMl").innerText=h.toFixed(1)+" mL/h"}else w("rateValue").innerText="0.00",w("rateUnit").innerText="bolus"===l?"Bolus seul":"--",
+w("rateMl").innerText="-- mL/h";var M=m?c.cumInfUg:c.cumInfUg/1e3;w("cumInf").innerText=k(M)+" "+n.doseUnit
+;var A="manuel"===l?"Manuel":"tci"===l?"TCI":"Bolus seul";w("modeDisplay").innerText=A,w("modeLbl").innerText=A;var T=w("tciPhaseBadge")
+;if(T)if(("tci"===l||"manuel"===l&&parseFloat(w("manTarget").value.trim())>0)&&c.started&&c.running){
+var S,V,F="tci"===l?parseFloat(w("tciTarget").value)||n.tgtDef:parseFloat(w("manTarget").value.trim()),I="ug/mL"===n.concUnit?1e3*F:F,z=c.A1/p.V1
+;c.rate<=0?(S="Arret",V="var(--err)"):c.Ce>=.97*I?(S="Maintien",V="var(--ok)"):z>1.5*I?(S="Overshoot Cp",V="var(--warn)"):(S="Montee",V="var(--pri)"),
+T.style.display="inline",T.style.background="transparent",T.style.border="1px solid "+V,T.style.color=V,T.textContent=S}else T.style.display="none"
+;if(c.started){w("t12").innerText=(Math.log(2)/(p.CL/p.V1+p.Q2/p.V1+p.Q3/p.V1)).toFixed(1)+"m",w("clDisplay").innerText=(60*p.CL).toFixed(2)+"L/h",
+w("v1Display").innerText=p.V1.toFixed(1)+"L";var B=Date.now();(!window._cshtLast||B-window._cshtLast>1e4||!window._cshtCache)&&(window._cshtCache=D(),
+window._extubCache=L(),window._cshtLast=B);var j=window._cshtCache;if(w("csht").innerText=null===j?">24h":j<60?j.toFixed(0)+"m":(j/60).toFixed(1)+"h",
+"remifentanil"===r)w("extubTime").innerText="~3 min";else{var P=window._extubCache;w("extubTime").innerText=0===P?"NOW":null===P?">24h":P.toFixed(0)+"m"}
+}else["t12","clDisplay","v1Display","csht","extubTime"].forEach(function(e){return w(e).innerText="--"}),window._cshtCache=null,window._extubCache=null,
+window._cshtLast=null;w("anDot").style.background=c.started?d.c:"#9E9E9E",w("zoneBadge").innerText=c.started?d.n:"En attente",
+w("zoneRow").innerHTML=n.zones.map(function(e){return'<span class="zbadge" style="color:'+e.c+";border-color:"+e.c+";background:"+e.c+'11;">'+e.n+"<\/span>"
+}).join("");var N=w("locLegend");N&&(N.style.display="propofol"===r?"flex":"none"),w("zoneLegend").innerHTML=n.zones.map(function(e){
+return'<span class="li"><span style="color:'+e.c+';">&#9679;<\/span>'+e.n.split(" ")[0]+"<\/span>"}).join("")
+;var Q="ok",U="PRET",_=null!==s?"Appuyez Demarrer":"Definissez heure";c.started&&("bolus"===l?(Q="tci",U="BOLUS SEUL",
+_="Zone: "+d.n+" - Ce="+k(f)+" "+n.concUnit):c.running&&o>0?(Q="ok",U="PERFUSION ACTIVE",_="Ce="+k(f)+" "+n.concUnit):c.running&&0===o?(Q="warn",U="DEBIT=0",
+_="Ce="+k(f)+" - Decroissance"):(Q="err",U="ARRETEE",_="Ce="+k(f)+" - Decroissance")),w("guidCard").className="guidance "+Q,w("guidanceTitle").innerText=U,
+w("guidanceMsg").innerText=_,ve()}w("setStartBtn").onclick=function(){var e=w("startH").value,t=w("startM").value;""!==e&&""!==t?(R(),
+null===s||c.started||(c.t=s,c.startT=s,w("clockDisplay").innerText=C(s),w("elapsed").innerText="0",w("bH").value=e,
+w("bM").value=t)):alert("Entrez heure de debut.")},w("jumpBtn").onclick=_,w("startPumpBtn").onclick=N,w("resetBtn").onclick=H,
+["startH","startM","arrivalH","arrivalM"].forEach(function(e){return w(e).addEventListener("input",R)}),w("tciReachMin").addEventListener("input",function(){
+b(m),ae(),le()}),w("bolusTarget").addEventListener("input",function(){"bolus"===l&&$()}),w("modeManuel").onclick=function(){return te("manuel")},
+w("modeTCI").onclick=function(){return te("tci")},w("modeBolus").onclick=function(){return te("bolus")},w("manTarget").oninput=function(){
+""!==w("manTarget").value.trim()&&(w("manDose").value=""),b(m),ae(),le()},w("manDose").oninput=function(){
+""!==w("manDose").value.trim()&&(w("manTarget").value=""),b(m),ae(),le()},w("tciTarget").addEventListener("input",function(){b(m),"tci"===l&&($(),ae(),le())}),
+w("manDoseUnit").addEventListener("change",function(){b(m),ae(),le()}),["weight","age","height","sex","conc"].forEach(function(e){
+return w(e).addEventListener("input",function(){De[m]={V1:1,CL:1,V2:1,Q2:1,V3:1,Q3:1,ke0:1},ze="base",p=T(),u[m].PK=p,b(m),ce(),ae(),le(),Ie&&(_e(),Ne("base")),
+de()})}),w("addBolusBtn").onclick=G,w("calcBolusBtn").onclick=Y,["bDose","bUnit","bH","bM"].forEach(function(e){return w(e).addEventListener("input",W)}),
+document.querySelectorAll("[data-opi]").forEach(function(e){return e.addEventListener("click",function(){o=this.dataset.opi,u[m].opiAdj=o,
+document.querySelectorAll("[data-opi]").forEach(function(e){return e.classList.toggle("active",e.dataset.opi===o)}),ae(),le()})})
+;var re=w("pkChart"),ne=re.getContext("2d"),ie=window.devicePixelRatio||1;function oe(){var e=re.parentElement.getBoundingClientRect();re.width=e.width*ie,
+re.height=e.height*ie,ne.scale(ie,ie)}function le(){var e=re.width/ie,t=re.height/ie,a={t:10,r:10,b:25,l:40},i=e-a.l-a.r,o=t-a.t-a.b;ne.clearRect(0,0,e,t)
+;var d=null;if("tci"===l&&(d=parseFloat(w("tciTarget").value)||n.tgtDef),"manuel"===l){var f=parseFloat(w("manTarget").value.trim());!isNaN(f)&&f>0&&(d=f)}
+"bolus"===l&&(d=parseFloat(w("bolusTarget").value)||null);var g=null!==d&&"ug/mL"===n.concUnit?1e3*d:d||0,v=n.chartMax*("ug/mL"===n.concUnit?1e3:1)
+;if(g>0&&(v=Math.max(v,1.8*g)),c.started&&c.history.length>0){for(var x=c.history,b=Math.max(1,Math.floor(x.length/1500)),h=x.filter(function(e,t){
+return t%b===0}).map(function(e){return e.cp}).sort(function(e,t){return e-t}),M=0,E=0;E<x.length;E++)x[E].ce>M&&(M=x[E].ce)
+;var A=h[Math.floor(.95*h.length)]||0,T=M;v=Math.max(v,1.1*A,1.3*T,1.3*g,.1)}var L,D,V=c.started?c.t:s||0,F=c.started?c.startT:s||0;if(Ye.active){
+var I=Ye.windowMin/2,B=Ye.center,j=F+I,P=V+30-I;B=P>j?Math.min(Math.max(B,j),P):(F+V+30)/2,L=B-I,D=B+I}else L=Math.max(F,V-720),D=Math.max(V+30,L+30)
+;Ye.tStart=F,Ye.tNowEnd=V+30,Ye.tMin=L,Ye.tMax=D;var N=function(e){return a.l+(e-L)/(D-L)*i},Q=function(e){return a.t+o-Math.min(1,e/v)*o}
+;if(n.zones.forEach(function(e){var t="ug/mL"===n.concUnit?1e3*e.min:e.min,r="ug/mL"===n.concUnit?1e3*e.max:e.max,o=Q(Math.min(r,v)),l=Q(t)
+;ne.fillStyle=e.c+"20",ne.fillRect(a.l,o,i,l-o)}),n.extThr){var U="ug/mL"===n.concUnit?1e3*n.extThr:n.extThr;U<v&&(ne.setLineDash([2,4]),
+ne.strokeStyle="rgba(5,150,105,.4)",ne.lineWidth=.8,ne.beginPath(),ne.moveTo(a.l,Q(U)),ne.lineTo(a.l+i,Q(U)),ne.stroke(),ne.setLineDash([]))}
+if("propofol"===r&&n.locThr){var _="ug/mL"===n.concUnit?1e3*n.locThr:n.locThr;_<v&&(ne.setLineDash([4,3]),ne.strokeStyle="rgba(217,119,6,.5)",ne.lineWidth=1,
+ne.beginPath(),ne.moveTo(a.l,Q(_)),ne.lineTo(a.l+i,Q(_)),ne.stroke(),ne.setLineDash([]),ne.fillStyle="rgba(217,119,6,.7)",ne.font="7px monospace",
+ne.textAlign="left",ne.fillText("LOC~1.8",a.l+3,Q(_)-3))}ne.strokeStyle="#D8DBE4",ne.lineWidth=.5;for(var H=0;H<=5;H++){var R=a.t+H/5*o;ne.beginPath(),
+ne.moveTo(a.l,R),ne.lineTo(a.l+i,R),ne.stroke(),ne.fillStyle="#6B7185",ne.font="7px monospace",ne.textAlign="right",
+ne.fillText(((1-H/5)*v).toFixed(v>50?0:v>5?1:2),a.l-2,R+2)}ne.textAlign="center"
+;for(var q=Math.max(5,Math.ceil((D-L)/7)),O=Math.ceil(L/q)*q;O<=D;O+=q)ne.fillStyle="#6B7185",ne.font="6px monospace",
+ne.fillText(C(O).substring(0,5),N(O),a.t+o+14);if(null!==d&&(ne.beginPath(),ne.moveTo(a.l,Q(Math.min(g,v))),ne.lineTo(a.l+i,Q(Math.min(g,v))),
+ne.strokeStyle="#D97706",ne.setLineDash([5,3]),ne.lineWidth=1.2,ne.stroke(),ne.setLineDash([]),ne.fillStyle="#D97706",ne.font="7px monospace",
+ne.textAlign="left",ne.fillText(d+" "+n.concUnit,a.l+3,Q(Math.min(g,v))-3)),c.started&&c.history.length>1){ne.beginPath(),ne.strokeStyle="#1D4ED8",
+ne.lineWidth=1.5;var K,W=!0,G=_createForOfIteratorHelper(c.history);try{for(G.s();!(K=G.n()).done;){var J=K.value,Z=N(J.t),X=Q(J.cp);W?(ne.moveTo(Z,X),
+W=!1):ne.lineTo(Z,X)}}catch(e){G.e(e)}finally{G.f()}ne.stroke(),ne.beginPath(),ne.strokeStyle="#7C3AED",ne.lineWidth=1.5,W=!0
+;var Y,$=_createForOfIteratorHelper(c.history);try{for($.s();!(Y=$.n()).done;){var ee=Y.value,te=N(ee.t),ae=Q(ee.ce);W?(ne.moveTo(te,ae),W=!1):ne.lineTo(te,ae)}
+}catch(e){$.e(e)}finally{$.f()}ne.stroke()}var oe,le=_createForOfIteratorHelper(c.boluses);try{for(le.s();!(oe=le.n()).done;){var pe=oe.value,ce=N(pe.t_min)
+;if(!(ce<a.l||ce>a.l+i)){var se,de=0,ue=_createForOfIteratorHelper(c.history);try{for(ue.s();!(se=ue.n()).done;){var fe=se.value
+;if(Math.abs(fe.t-pe.t_min)<3*y){de=fe.ce;break}}}catch(e){ue.e(e)}finally{ue.f()}var me=Q(Math.min(de,v))
+;ne.fillStyle=pe.applied?"#DC2626":"rgba(217,119,6,.8)",ne.beginPath(),ne.moveTo(ce,me-6),ne.lineTo(ce+5,me),ne.lineTo(ce,me+6),ne.lineTo(ce-5,me),
+ne.closePath(),ne.fill()}}}catch(e){le.e(e)}finally{le.f()}if(c.started){
+for(var ge=.5,ve=Math.ceil(30/ge),xe=c.A1,be=c.A2,he=c.A3,ye=c.Ce,Me=_toConsumableArray(c.boluses).filter(function(e){return!e.applied}).sort(function(e,t){
+return e.t_min-t.t_min}),we=[{t:V,v:xe/p.V1}],ke=[{t:V,v:ye}],Ce=0;Ce<ve;Ce++){var Ee,Ae=V+Ce*ge,Te=_createForOfIteratorHelper(Me);try{
+for(Te.s();!(Ee=Te.n()).done;){var Se=Ee.value;!Se._pA&&Se.t_min>=Ae&&Se.t_min<Ae+ge&&(xe+=Se.doseUg,Se._pA=!0)}}catch(e){Te.e(e)}finally{Te.f()}
+var Le=z(u[m]),De=S(xe,be,he,ye,p,Le,ge);xe=De.A1,be=De.A2,he=De.A3,ye=De.Ce,we.push({t:Ae+ge,v:xe/p.V1}),ke.push({t:Ae+ge,v:ye})}if(Me.forEach(function(e){
+return delete e._pA}),we.length>1){ne.save(),ne.setLineDash([3,4]),ne.lineWidth=1.2,ne.strokeStyle="rgba(29,78,216,0.35)",ne.beginPath()
+;var Ve,Fe=!0,Ie=_createForOfIteratorHelper(we);try{for(Ie.s();!(Ve=Ie.n()).done;){var ze=Ve.value,Be=N(ze.t),je=Q(Math.min(ze.v,v));if(Be>a.l+i)break
+;Fe?(ne.moveTo(Be,je),Fe=!1):ne.lineTo(Be,je)}}catch(e){Ie.e(e)}finally{Ie.f()}ne.stroke(),ne.restore()}if(ke.length>1){ne.save(),ne.setLineDash([3,4]),
+ne.lineWidth=1.4,ne.strokeStyle="rgba(124,58,237,0.5)",ne.beginPath();var Pe,Ne=!0,Qe=_createForOfIteratorHelper(ke);try{for(Qe.s();!(Pe=Qe.n()).done;){
+var Ue=Pe.value,_e=N(Ue.t),He=Q(Math.min(Ue.v,v));if(_e>a.l+i)break;Ne?(ne.moveTo(_e,He),Ne=!1):ne.lineTo(_e,He)}}catch(e){Qe.e(e)}finally{Qe.f()}ne.stroke(),
+ne.restore();var Re=ke[ke.length-1],qe=N(Re.t),Oe=Q(Math.min(Re.v,v));if(qe<=a.l+i){ne.save(),ne.fillStyle="rgba(124,58,237,0.6)",ne.beginPath(),
+ne.arc(qe,Oe,3,0,2*Math.PI),ne.fill();var Ke="ug/mL"===n.concUnit?Re.v/1e3:Re.v;ne.fillStyle="rgba(124,58,237,0.75)",ne.font="7px monospace",
+ne.textAlign=qe>a.l+i-35?"right":"left",ne.fillText("+30m: "+k(Ke),qe+(qe>a.l+i-35?-4:4),Math.max(Oe-4,a.t+8)),ne.restore()}}
+if(null!==d&&ke.length>1)for(var We="ug/mL"===n.concUnit?1e3*d:d,Ge=1;Ge<ke.length;Ge++){var Je=ke[Ge-1],Ze=ke[Ge],Xe=Math.abs(Je.v-We)>Math.abs(Ze.v-We)
+;if((Je.v<We&&Ze.v>=.97*We||Je.v>We&&Ze.v<=1.03*We)&&Xe){var et=N(Ze.t);et>=a.l&&et<=a.l+i&&(ne.save(),ne.fillStyle="rgba(217,119,6,0.7)",ne.beginPath(),
+ne.arc(et,Q(We),4,0,2*Math.PI),ne.fill(),ne.font="7px monospace",ne.textAlign="center",ne.fillText(Math.round(Ze.t-V)+"m",et,Q(We)-7),ne.restore());break}}}
+var tt=N(V);ne.strokeStyle="rgba(255,255,255,.07)",ne.setLineDash([1,3]),ne.lineWidth=1,ne.beginPath(),ne.moveTo(tt,a.t),ne.lineTo(tt,a.t+o),ne.stroke(),
+ne.setLineDash([]),function(){for(var e=null,t=null,r=0;r<2;r++){var n=u[r];n.SIM.started&&("propofol"===n.curDrug&&(e=n),
+["remifentanil","sufentanil","fentanyl","alfentanil"].includes(n.curDrug)&&(t=n))}if(e&&t&&u[m]===e){var o={remifentanil:4.7,sufentanil:.18,fentanyl:2.8,
+alfentanil:120}[t.curDrug]||4.7,l=.6;if(!(e.SIM.history.length<2)){ne.beginPath(),ne.strokeStyle="rgba(180,83,9,0.55)",ne.lineWidth=1.2,ne.setLineDash([4,3])
+;var p,c=!0,s=_createForOfIteratorHelper(e.SIM.history);try{for(s.s();!(p=s.n()).done;){
+var d=p.value,f=C(t.SIM.history,d.t)/o,g=d.ce/(1+f*(1+l)),x=N(d.t),b=Q(Math.min(g,v));c?(ne.moveTo(x,b),c=!1):ne.lineTo(x,b)}}catch(e){s.e(e)}finally{s.f()}
+ne.stroke(),ne.setLineDash([]),ne.fillStyle="rgba(180,83,9,0.7)",ne.font="7px monospace",ne.textAlign="left"
+;var h=e.SIM.history[e.SIM.history.length-1],y=C(t.SIM.history,h.t),M=h.ce/(1+y/o*(1+l)),w=N(h.t),k=Q(Math.min(M,v))
+;w>a.l&&w<a.l+i&&ne.fillText("Ce eff.",Math.min(w+3,a.l+i-30),Math.max(k-3,a.t+8))}}function C(e,t){if(!e.length)return 0;if(t<=e[0].t)return e[0].ce
+;if(t>=e[e.length-1].t)return e[e.length-1].ce;for(var a=1;a<e.length;a++)if(e[a].t>=t){var r=(t-e[a-1].t)/(e[a].t-e[a-1].t)
+;return e[a-1].ce+r*(e[a].ce-e[a-1].ce)}return 0}}(),$e()}function pe(e){var t=e.CL,a=e.V1,r=e.Q2,n=e.V2,i=e.Q3,o=e.V3,l=e.ke0;if(!a||!t||!l)return null
+;for(var p=t/a,c=r/a,s=o>.01?i/a:0,d=n>.01?r/n:0,u=o>.01?i/o:0,f=1/60,m=1,g=0,v=0,x=0,b=0,h=0,y=0,M=0;M<3600;M++){
+var w=(-(p+c+s)*m+d*g+u*v)*f,k=(c*m-d*g)*f,C=(s*m-u*v)*f,E=l*(m/a-x)*f;if(m=Math.max(0,m+w),g=Math.max(0,g+k),v=Math.max(0,v+C),y+=f,(x=Math.max(0,x+E))>b)b=x,
+h=y;else if(x<.97*b&&y>.2)break}return h>0?h:null}function ce(){if(p&&p.V1){var e=function(e){return e<.001?"0 L":e.toFixed(2)+" L"},t=function(e){
+return e<1e-4?"0 L/h":(60*e).toFixed(2)+" L/h"},a=!p.V3||p.V3<.01;w("pkModelLabel").innerText=n.models[i]&&n.models[i].name||i,w("pkV1").innerText=e(p.V1),
+w("pkV2").innerText=e(p.V2),w("pkV3").innerText=a?"-":e(p.V3),w("pkCL1").innerText=t(p.CL),w("pkCL2").innerText=t(p.Q2),w("pkCL3").innerText=a?"-":t(p.Q3),
+w("pkKe0").innerText=p.ke0.toFixed(4)+" /min",w("pkT12ke0").innerText=(Math.log(2)/p.ke0).toFixed(1)+" min";var r=pe(p)
+;w("pkTpeak").innerText=r&&r>0?r.toFixed(2)+" min":"-";var o=p.CL/p.V1+p.Q2/p.V1+(a?0:p.Q3/p.V1);w("pkT12a").innerText=(Math.log(2)/o).toFixed(1)+" min"
+;var l=n.models[i],c=w("eleveldWarnNote");if(!c){var s=w("pkInfoPanel");s&&((c=document.createElement("div")).id="eleveldWarnNote",
+c.style.cssText="font-size:8px;color:var(--warn);background:rgba(217,119,6,.08);border:1px solid var(--warn);border-radius:4px;padding:4px 6px;margin-top:4px;display:none;",
+s.appendChild(c))}if(c){var d=+w("age").value||40;l&&l.eleveld&&d<.5?(c.style.display="block",
+c.textContent="Avertissement: Eleveld valide de >0.5 ans."):c.style.display="none"}var u=w("pkKe0Note");if(!u&&l&&l.allometricKe0){
+var f=w("pkKe0").parentElement;f&&f.parentElement&&((u=document.createElement("div")).id="pkKe0Note",
+u.style.cssText="font-size:8px;color:#D97706;font-style:italic;margin-top:4px;line-height:1.4;padding:4px 6px;background:rgba(217,119,6,.08);border-radius:4px;border:1px solid rgba(217,119,6,.3);",
+f.parentElement.appendChild(u))}if(u)if(l&&l.allometricKe0){var m=+w("weight").value||70
+;u.innerHTML="&#9888; ke0 extrapol&eacute; (Albrecht ke0_adulte &times; ("+m+"/70)<sup>&minus;0.25<\/sup>) = <b>"+p.ke0.toFixed(4)+" /min<\/b> | Allom&eacute;trie [Anderson &amp; Cort\xednez 2024] | Non valid&eacute; &mdash; calibrer via Tpeak EEG",
+u.style.display="block"}else u.style.display="none"}}function se(e){r=e,n=t[e],i=n.defaultModel,u[m].curDrug=e,u[m].drug=n,u[m].curModel=i
+;var a=[1,2,4,5,8,10,20,50];"alfentanil"===e&&a.push(500),a=_toConsumableArray(new Set(a)).sort(function(e,t){return e-t}),
+w("conc").innerHTML=a.map(function(e){return'<option value="'+e+'"'+(e===n.stdConc?" selected":"")+">"+e+" "+("mg"===n.doseUnit?"mg/mL":"ug/mL")+"<\/option>"
+}).join(""),w("tciTarget").value=n.tgtDef,w("manTarget").value="",w("manDose").value="",w("bolusTarget").value="",
+["manUnit","tciUnit","bolusUnitLabel","targetUnit","uCp","uCe","uTgt"].forEach(function(e){w(e)&&(w(e).innerText=n.concUnit)}),w("uBolus").innerText=n.doseUnit,
+w("opioidDiv").style.display=n.opioidInteraction?"block":"none",w("drugName").innerText=n.name,q(),ee(),de(),ue(),p=T(),u[m].PK=p,ce(),H()}function de(){
+var e=w("modelChips");e.innerHTML="";for(var t=Be(),a=function(){
+var a=_slicedToArray(l[o],2),n=a[0],s=a[1],d=s.population,f="pediatric"===d?"Ped":"adult"===d?"Ad":"Gen",g="pediatric"===d?"pop-ped":"adult"===d?"pop-adult":"pop-gen",v=n===i,x=document.createElement("div")
+;x.style.cssText="display:flex;align-items:center;gap:4px;";var b=document.createElement("button");b.className="chip"+(v?" active":"")
+;var h=v&&t?'<span class="adj-active-badge">&#9881; ajuste<\/span>':"",y=s.info?'<div style="font-size:8px;color:var(--on2);margin-top:2px;font-style:italic;max-width:180px;white-space:normal;text-align:left;">'+s.info+"<\/div>":""
+;if(b.innerHTML="<span>"+s.name+' <span class="pop-badge '+g+'">'+f+"<\/span>"+h+"<\/span>"+y,
+b.style.cssText="flex-direction:column;align-items:flex-start;height:auto;padding:7px 11px;",b.onclick=function(){if(i!==n){De[m]={V1:1,CL:1,V2:1,Q2:1,V3:1,
+Q3:1,ke0:1},ze="base",Re(!1),i=n,u[m].curModel=n;var e=w("pottsAgePNA");e&&(e.style.display="dex"===r&&"potts"===n?"block":"none"),p=T(),u[m].PK=p,
+document.querySelectorAll("#modelChips .chip").forEach(function(e){e.classList.remove("active")}),b.classList.add("active"),ce(),c.started?(At("model"),ae(),
+le()):H()}else Ie?Re(!1):qe()},x.appendChild(b),v){var M=document.createElement("button");M.title="Ajuster / CEC / Tpeak EEG",
+M.style.cssText="flex-shrink:0;width:30px;height:30px;border-radius:50%;border:1.5px solid #7C3AED;background:"+(t?"rgba(124,58,237,.25)":"var(--surf2)")+";color:#7C3AED;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;",
+M.innerHTML="&#9881;",M.onclick=function(e){e.stopPropagation(),Ie?Re(!1):qe()},x.appendChild(M)}e.appendChild(x)
+},o=0,l=Object.entries(n.models);o<l.length;o++)a()}function ue(){w("targetTable").innerHTML=n.targets.map(function(e){
+return"<tr><td>"+e.p+'<\/td><td style="color:#D97706;">'+e.t+"<\/td><\/tr>"}).join("")}function fe(){var e=[1,2,4,5,8,10,20,50];"alfentanil"===r&&e.push(500),
+e=_toConsumableArray(new Set(e)).sort(function(e,t){return e-t}),w("conc").innerHTML=e.map(function(e){
+return'<option value="'+e+'"'+(e===n.stdConc?" selected":"")+">"+e+" "+("mg"===n.doseUnit?"mg/mL":"ug/mL")+"<\/option>"}).join(""),
+["manUnit","tciUnit","bolusUnitLabel","targetUnit","uCp","uCe","uTgt"].forEach(function(e){w(e)&&(w(e).innerText=n.concUnit)}),w("uBolus").innerText=n.doseUnit,
+w("opioidDiv").style.display=n.opioidInteraction?"block":"none",w("drugName").innerText=n.name,q(),de(),ue(),ee(),ce(),te(l),Re(!1);var t=w("pottsAgePNA")
+;t&&(t.style.display="dex"===r&&"potts"===i?"block":"none")}function me(){for(var e=0;e<2;e++){var t=w(0===e?"dotA":"dotB"),a=u[e];t.className="tab-dot",
+a.SIM.running?(t.style.background=f[e],t.classList.add("run")):a.SIM.started?(t.style.background="#D97706",
+t.classList.add("pause")):t.style.background="#9E9E9E"}var r=u[1-m];w("bgStrip").style.background=r.SIM.running?f[1-m]+"66":"transparent",
+w("drawerTitle").innerText="Medicaments - Voie "+(0===m?"A":"B")}function ge(e){e!==m&&(b(m),v(m),g(m=e),h(m),fe(),R(),
+document.querySelectorAll("[data-opi]").forEach(function(e){return e.classList.toggle("active",e.dataset.opi===o)}),
+c.running?(w("startPumpBtn").textContent="Arreter",w("runDot").className="dot run"):c.started?(w("startPumpBtn").textContent="Reprendre",
+w("runDot").className="dot stop"):(w("startPumpBtn").textContent="D\xe9marrer",w("runDot").className="dot pause"),
+w("tabA").className="tab-btn"+(0===m?" tab-active":""),w("tabB").className="tab-btn"+(1===m?" tab-b-active":""),me(),J(),Ze(),tt(),ae(),le())}function ve(){
+var e=null;if("tci"===l&&(e=parseFloat(w("tciTarget").value)||n.tgtDef),"manuel"===l){var t=parseFloat(w("manTarget").value.trim());!isNaN(t)&&t>0&&(e=t)}
+"bolus"===l&&(e=parseFloat(w("bolusTarget").value)||null);var a=w("tttPanel");if(c.started&&null!==e){a.style.display="block"
+;var r="ug/mL"===n.concUnit?c.Ce/1e3:c.Ce;w("tttCe").textContent=k(r)+" "+n.concUnit,w("tttTgt").textContent=k(e)+" "+n.concUnit
+;for(var i="ug/mL"===n.concUnit?1e3*e:e,o=.5,s=90,d=c.A1,f=c.A2,g=c.A3,v=c.Ce,x=null,b=v<i,h=0;h<s/o;h++){var y=z(u[m]),M=S(d,f,g,v,p,y,o);if(d=M.A1,f=M.A2,
+g=M.A3,v=M.Ce,b?v>=.97*i:v<=1.03*i){x=Math.round((h+1)*o);break}}if(null===x)w("tttMins").textContent=">"+s+" min",w("tttClock").textContent="--",
+w("tttBar").style.width="0%",w("tttBar").style.background="var(--warn)";else{w("tttMins").textContent=0===x?"ATTEINT":x+" min"
+;var C=c.t+x,E=Math.floor(C/60)%24,A=Math.floor(C%60);w("tttClock").textContent=String(E).padStart(2,"0")+":"+String(A).padStart(2,"0")
+;var T=b?Math.min(100,r/e*100):Math.min(100,e/r*100);w("tttBar").style.width=T.toFixed(0)+"%",
+w("tttBar").style.background=x<=2?"var(--ok)":x<=10?"var(--pri)":"var(--warn)"}}else a.style.display="none"}window.addEventListener("resize",function(){oe(),
+le(),ke()}),w("tabA").onclick=function(){return ge(0)},w("tabB").onclick=function(){return ge(1)}
+;var xe=[],be=0,he=0,ye=null,Me=w("vizCanvas"),we=Me?Me.getContext("2d"):null;function ke(){if(Me){
+var e=Me.parentElement.getBoundingClientRect(),t=window.devicePixelRatio||1;Me.width=e.width*t,Me.height=300*t,we.scale(t,t)}}function Ce(e,t,a,r,n,i){
+e.beginPath(),e.moveTo(t+i,a),e.lineTo(t+r-i,a),e.quadraticCurveTo(t+r,a,t+r,a+i),e.lineTo(t+r,a+n-i),e.quadraticCurveTo(t+r,a+n,t+r-i,a+n),e.lineTo(t+i,a+n),
+e.quadraticCurveTo(t,a+n,t,a+n-i),e.lineTo(t,a+i),e.quadraticCurveTo(t,a,t+i,a),e.closePath()}function Ee(){if(we){
+var e=u[he],t=window.devicePixelRatio||1,a=Me.width/t,r=Me.height/t;we.clearRect(0,0,a,r);var n=e.PK,i=e.SIM,o=e.drug
+;if(!n||!n.V1)return we.fillStyle="#3A5860",we.font="12px sans-serif",we.textAlign="center",void we.fillText("Demarrez la simulation",a/2,r/2)
+;var l="ug"===o.doseUnit,p=!n.V3||n.V3<.01,c=i.A1+i.A2+i.A3,s=Math.max(c,.01),d=performance.now(),f=Math.min(.1,(d-be)/1e3);be=d,Array.isArray(xe)||(xe=[])
+;var m=a/2,g=.54*r,v=.17*a,x=.54*r,b=.83*a,h=.54*r,y=.13*r,M=Math.max(n.V1,n.V2,p?0:n.V3),w=K(n.V1),C=K(n.V2),E=p?0:K(n.V3),A=14,T=n.CL/n.V1,S=n.Q2/n.V1,L=n.V2>0?n.Q2/n.V2:0,D=n.Q3&&n.V3>0?n.Q3/n.V1:0,V=n.V3>0?n.Q3/n.V3:0,F=S*i.A1*60,I=L*i.A2*60,z=D*i.A1*60,B=V*i.A3*60,j=T*i.A1*60,P=60*i.rate,N=i.A1/n.V1,Q=n.ke0*Math.max(0,N-i.Ce)*60,U=n.ke0*Math.max(0,i.Ce-N)*60,_=l?+(e.dom.conc||o.stdConc):1e3*+(e.dom.conc||o.stdConc),H=60*i.rate/_,R=Math.max(j,F,z,P,.001)
+;if(W(m,.02*r,m,g-w-5,P,"#059669",!1),H>.001&&(i.running||i.started)){we.save(),we.font="7px monospace";var q=H.toFixed(1)+" mL/h",O=we.measureText(q).width
+;we.fillStyle="rgba(102,187,106,0.15)",Ce(we,m-O/2-4,.02*r+3,O+8,11,3),we.fill(),we.fillStyle="#66BB6A",we.textAlign="center",we.fillText(q,m,.02*r+12),
+we.restore()}W(m,g+w+5,m,.97*r,j,"#B0003A",!1),W(m-.62*w,g+10,v+.62*C,x+10,F,"#2563EB",!1),W(v+.62*C,x-10,m-.62*w,g-10,I,"#0EA5E9",!0),
+p||(W(m+.62*w,g+10,b-.62*E,h+10,z,"#C026D3",!1),W(b-.62*E,h-10,m+.62*w,g-10,B,"#7C3AED",!0)),W(m-8,g-w-5,m-8,y+A+5,Q,"#7C3AED",!1),
+W(m+8,y+A+5,m+8,g-w-5,U,"#0891B2",!1),xe=xe.filter(function(e){if(e.t+=f*e.spd,e.t>=1)return!1;var t,a;if(e.curved){
+var r=e.x2-e.x1,n=e.y2-e.y1,i=Math.sqrt(r*r+n*n)||1,o=r/i,l=n/i,p=(e.x1+e.x2)/2+22*l,c=(e.y1+e.y2)/2-22*o,s=e.t;t=(1-s)*(1-s)*e.x1+2*(1-s)*s*p+s*s*e.x2,
+a=(1-s)*(1-s)*e.y1+2*(1-s)*s*c+s*s*e.y2}else t=e.x1+(e.x2-e.x1)*e.t,a=e.y1+(e.y2-e.y1)*e.t;var d=e.t<.1?e.t/.1:e.t>.9?(1-e.t)/.1:1,u=e.r||4;we.save()
+;var m=we.createRadialGradient(t,a,0,t,a,3*u);return m.addColorStop(0,e.col+"ee"),m.addColorStop(.5,e.col+"88"),m.addColorStop(1,e.col+"00"),
+we.globalAlpha=.75*d,we.fillStyle=m,we.beginPath(),we.arc(t,a,3*u,0,2*Math.PI),we.fill(),we.globalAlpha=d,we.fillStyle=e.col,we.beginPath(),
+we.arc(t,a,u,0,2*Math.PI),we.fill(),we.globalAlpha=.9*d,we.fillStyle="#fff",we.beginPath(),we.arc(t,a,.4*u,0,2*Math.PI),we.fill(),we.restore(),!0}),
+G(v,x,C,"V2 Rapide",n.V2,i.A2,n.V2>0?i.A2/n.V2:0,"#2563EB"),p||G(b,h,E,"V3 Lente",n.V3,i.A3,n.V3>0?i.A3/n.V3:0,"#C026D3"),
+G(m,g,w,"V1 Plasma",n.V1,i.A1,N,"#1D4ED8"),J(m,y,A,i.Ce,"#7C3AED"),i.started&&(Q>.001||U>.001)&&(we.save(),we.fillStyle="rgba(128,222,234,0.55)",
+we.font="7px monospace",we.textAlign="left",we.fillText("ke0",m+12,(g+y)/2),we.restore()),we.font="8px sans-serif",we.textAlign="center",
+i.running&&i.rate>0&&(we.fillStyle="#66BB6A88",we.fillText("Perfusion",m,.015*r+8)),we.fillStyle="#CF667988",we.fillText("Elimination",m,.988*r)}function K(e){
+return Math.max(22,Math.min(60,26*Math.sqrt(e/M)*2))}function W(e,t,a,r,n,p,c,s){if(!(n<=0)||i.started){
+var d=Math.min(1,n/R),u=1+2.5*Math.sqrt(d),m=n>0?Math.min(.9,.25+.65*d):.08,g=a-e,v=r-t,x=Math.sqrt(g*g+v*v)||1,b=g/x,h=v/x;we.save(),we.lineCap="round",
+d>.1&&(we.globalAlpha=.12*m,we.strokeStyle=p,we.lineWidth=5*u,P(we),we.stroke()),we.globalAlpha=.3*m,we.strokeStyle=p,we.lineWidth=2.2*u,P(we),we.stroke(),
+we.globalAlpha=m,we.strokeStyle=p,we.lineWidth=u,P(we),we.stroke();var y,M,w=7+1.2*u,C=.32;if(c){
+var E=(e+a)/2+22*h,A=(t+r)/2-22*b,T=.98,S=2*(1-T)*(E-e)+2*T*(a-E),L=2*(1-T)*(A-t)+2*T*(r-A),D=Math.sqrt(S*S+L*L)||1;y=S/D,M=L/D}else y=b,M=h
+;if(we.globalAlpha=m,we.fillStyle=p,we.beginPath(),we.moveTo(a,r),we.lineTo(a-w*(y-M*Math.tan(C)),r-w*(M+y*Math.tan(C))),
+we.lineTo(a-w*(y+M*Math.tan(C)),r-w*(M-y*Math.tan(C))),we.closePath(),we.fill(),n>.001&&!1!==s){
+var V=k(l?n:n/1e3)+" "+o.doseUnit+"/h",F=c?0:12,I=(e+a)/2-h*F+(c?14*h:0),z=(t+r)/2+b*F+(c?14*-b:0);we.font="7px monospace";var B=we.measureText(V).width
+;we.globalAlpha=Math.min(.85,m+.15),we.fillStyle=p+"55",Ce(we,I-B/2-4,z-7,B+8,12,3),we.fill(),we.globalAlpha=1,we.fillStyle=p,we.textAlign="center",
+we.fillText(V,I,z+2)}if(we.restore(),n>0&&i.started){var j=2+5*Math.sqrt(d);Math.random()<j*f&&xe.push({t:.25*Math.random(),x1:e,y1:t,x2:a,y2:r,col:p,curved:c,
+spd:.3+.4*Math.random(),r:3.5+3*d})}}function P(n){if(c){var i=(e+a)/2+22*h,o=(t+r)/2-22*b;n.beginPath(),n.moveTo(e,t),n.quadraticCurveTo(i,o,a,r)
+}else n.beginPath(),n.moveTo(e,t),n.lineTo(a,r)}}function G(e,t,a,r,n,p,c,u){var f=Math.min(.92,p/s),m="ug/mL"===o.concUnit?c/1e3:c;if(f>.02&&i.started){
+var g=.08+.18*f,v=a+10+4*Math.abs(Math.sin(d/900+.005*e)),x=we.createRadialGradient(e,t,.5*a,e,t,v)
+;x.addColorStop(0,u+Math.round(255*g).toString(16).padStart(2,"0")),x.addColorStop(1,u+"00"),we.beginPath(),we.arc(e,t,v,0,2*Math.PI),we.fillStyle=x,we.fill()}
+if(we.beginPath(),we.arc(e,t,a,0,2*Math.PI),we.fillStyle=u+"12",we.fill(),f>.005){we.save(),we.beginPath(),we.arc(e,t,a-1,0,2*Math.PI),we.clip()
+;var b=t+a-2*f*a,h=i.running?1.5*Math.sin(d/600+.02*e):0,y=we.createLinearGradient(e,b,e,t+a);y.addColorStop(0,u+"55"),y.addColorStop(1,u+"88"),we.fillStyle=y,
+we.beginPath(),we.moveTo(e-a,b+h),we.quadraticCurveTo(e-a/2,b-1.5*h,e,b+h),we.quadraticCurveTo(e+a/2,b+2*h,e+a,b+h),we.lineTo(e+a,t+a),we.lineTo(e-a,t+a),
+we.closePath(),we.fill(),we.globalAlpha=.25,we.strokeStyle="#ffffff",we.lineWidth=1,we.beginPath(),we.moveTo(e-.5*a,b+h),
+we.quadraticCurveTo(e,b-1.5*h,e+.5*a,b+h),we.stroke(),we.globalAlpha=1,we.restore()}we.beginPath(),we.arc(e,t,a,0,2*Math.PI),we.strokeStyle=u,
+we.lineWidth=1.5+2*f,we.stroke();var M=Math.max(9,Math.round(.3*a));we.textAlign="center",we.fillStyle=u,we.font="bold "+M+"px sans-serif",
+we.fillText(r,e,t-.22*a),we.font=Math.max(7,Math.round(.25*a))+"px monospace",we.fillStyle="#C8E6E9",we.fillText(n.toFixed(1)+"L",e,t+.12*a),
+we.fillText(k(l?p:p/1e3)+" "+o.doseUnit,e,t+.4*a),we.font="bold 9px monospace",we.fillStyle=u,we.fillText(k(m)+" "+o.concUnit,e,t+a+15)}function J(e,t,a,r,n){
+var l="ug/mL"===o.concUnit?r/1e3:r,p=o.chartMax*("ug/mL"===o.concUnit?1e3:1),c=Math.min(.9,r/Math.max(.1*p,.001));if(r>0&&i.started){
+var s=we.createRadialGradient(e,t,0,e,t,a+12+3*Math.abs(Math.sin(d/400)));s.addColorStop(0,n+"44"),s.addColorStop(1,n+"00"),we.beginPath(),
+we.arc(e,t,a+12,0,2*Math.PI),we.fillStyle=s,we.fill()}if(we.beginPath(),we.arc(e,t,a,0,2*Math.PI),we.fillStyle=n+"15",we.fill(),c>.01){we.save(),we.beginPath(),
+we.arc(e,t,a-1,0,2*Math.PI),we.clip();var u=t+a-2*c*a,f=i.running?1.2*Math.sin(d/500+42):0,m=we.createLinearGradient(e,u,e,t+a);m.addColorStop(0,n+"66"),
+m.addColorStop(1,n+"99"),we.fillStyle=m,we.beginPath(),we.moveTo(e-a,u+f),we.quadraticCurveTo(e-a/2,u-1.5*f,e,u+f),we.quadraticCurveTo(e+a/2,u+2*f,e+a,u+f),
+we.lineTo(e+a,t+a),we.lineTo(e-a,t+a),we.closePath(),we.fill(),we.globalAlpha=.25,we.strokeStyle="#fff",we.lineWidth=.8,we.beginPath(),we.moveTo(e-.4*a,u+f),
+we.quadraticCurveTo(e,u-f,e+.4*a,u+f),we.stroke(),we.globalAlpha=1,we.restore()}we.beginPath(),we.arc(e,t,a,0,2*Math.PI),we.strokeStyle=n,we.lineWidth=1.5+c,
+we.stroke(),we.fillStyle=n,we.textAlign="center",we.font="bold 9px sans-serif",we.fillText("Ce",e,t+2),we.font="8px monospace",we.fillStyle="#B0D8DC",
+we.fillText(k(l)+" "+o.concUnit,e,t+a+13)}}function Ae(){var e=u[he],t=e.SIM,a=e.PK,r=e.drug;if(a&&a.V1){
+var n="ug"===r.doseUnit,i=t.A1+t.A2+t.A3||.001,o=!a.V3||a.V3<.01,l=[{label:"V1 Plasma",mass:t.A1,col:"#1D4ED8"},{label:"V2 Rapide",mass:t.A2,col:"#2563EB"}]
+;o||l.push({label:"V3 Lente",mass:t.A3,col:"#C026D3"}),w("vizBars").innerHTML=l.map(function(e){var t=e.label,a=e.mass,o=e.col,l=(a/i*100).toFixed(1)
+;return'<div><div style="display:flex;justify-content:space-between;font-size:9px;color:var(--on2);margin-bottom:2px;"><span style="color:'+o+';font-weight:700;">'+t+'<\/span><span style="font-family:monospace,monospace;">'+k(n?a:a/1e3)+" "+r.doseUnit+" ("+l+'%)<\/span><\/div><div style="height:8px;background:var(--out);border-radius:4px;overflow:hidden;"><div style="height:100%;width:'+l+"%;background:"+o+';border-radius:4px;transition:width .3s;"><\/div><\/div><\/div>'
+}).join("");var p=a.CL/a.V1,c=a.Q2/a.V1,s=a.V2>0?a.Q2/a.V2:0,d=a.Q3&&a.V3>0?a.Q3/a.V1:0,f=a.V3>0?a.Q3/a.V3:0,m=[{label:"V1->Elim",val:p*t.A1*60,col:"#B0003A"},{
+label:"V1->V2",val:c*t.A1*60,col:"#2563EB"},{label:"V2->V1",val:s*t.A2*60,col:"#2563EB"}];o||(m.push({label:"V1->V3",val:d*t.A1*60,col:"#C026D3"}),m.push({
+label:"V3->V1",val:f*t.A3*60,col:"#C026D3"})),w("vizFlows").innerHTML=m.map(function(e){var t=e.label,a=e.val
+;return'<div style="background:var(--surf2);border:1px solid var(--out2);border-radius:var(--rs);padding:5px 8px;"><div style="font-size:8px;color:'+e.col+';font-weight:600;text-transform:uppercase;">'+t+'<\/div><div style="font-family:monospace,monospace;font-size:11px;color:var(--on);margin-top:1px;">'+k(n?a:a/1e3)+" "+r.doseUnit+"/h<\/div><\/div>"
+}).join("");var g=[{name:"V1 Plasma",v:a.V1,mass:t.A1,conc:t.A1/a.V1},{name:"V2 Rapide",v:a.V2,mass:t.A2,conc:a.V2>0?t.A2/a.V2:0}];o||g.push({name:"V3 Lente",
+v:a.V3,mass:t.A3,conc:a.V3>0?t.A3/a.V3:0}),w("vizTable").innerHTML=g.map(function(e){
+var t=e.name,a=e.v,i=e.mass,o=e.conc,l=k(n?i:i/1e3),p="ug/mL"===r.concUnit?o/1e3:o
+;return'<tr><td style="padding:4px;border-bottom:1px solid var(--out);">'+t+'<\/td><td style="padding:4px;border-bottom:1px solid var(--out);text-align:right;font-family:monospace,monospace;">'+a.toFixed(2)+'<\/td><td style="padding:4px;border-bottom:1px solid var(--out);text-align:right;font-family:monospace,monospace;">'+l+" "+r.doseUnit+'<\/td><td style="padding:4px;border-bottom:1px solid var(--out);text-align:right;font-family:monospace,monospace;">'+k(p)+" "+r.concUnit+"<\/td><\/tr>"
+}).join("")}}function Te(){var e=u[he];w("vizDrugName").textContent=e.drug.name,
+w("vizModelName").textContent=e.drug.models[e.curModel]&&e.drug.models[e.curModel].name||"--",
+w("vizStatus").textContent=e.SIM.running?"En cours":e.SIM.started?"En pause":"En attente",w("vizTimeBadge").textContent=e.SIM.started?C(e.SIM.t):"--",Ee(),Ae()}
+var Se="sim";function Le(e){Se=e;var t=w("tciScroll"),a=w("vizPanel");"viz"===e?(t.style.display="none",a.style.display="flex",a.style.flexDirection="column",
+w("tabViz").classList.add("tab-v-active"),ke(),Te(),ye||(ye=setInterval(function(){"viz"===Se&&Te()},33))):(t.style.display="",a.style.display="none",
+w("tabViz").classList.remove("tab-v-active"),ye&&(clearInterval(ye),ye=null))}w("tabViz").onclick=function(){Le("viz"===Se?"sim":"viz")},
+w("vizChanA").onclick=function(){he=0,w("vizChanA").classList.add("active"),w("vizChanB").classList.remove("active"),Te()},w("vizChanB").onclick=function(){
+he=1,w("vizChanB").classList.add("active"),w("vizChanA").classList.remove("active"),Te()},window.setPatientData=function(e){if(!e)return!1;var t=function(e){
+return null!=e&&""!==e},a=function(e,t){u.forEach(function(a){a.dom[e]=String(t)})};if(t(e.weight)&&(w("weight").value=e.weight,a("weight",e.weight)),
+t(e.ageYears)||t(e.ageMonths)){var r=t(e.ageYears)?+e.ageYears:0,o=t(e.ageMonths)?+e.ageMonths:0,l=Math.round(100*(r+o/12))/100;w("age").value=l,a("age",l),
+l<=12&&w("pottsPNA")&&(w("pottsPNA").value=Math.max(0,Math.min(624,Math.round(52.18*l))))}if(t(e.height)&&(w("height").value=e.height,a("height",e.height)),
+"m"===e.sex||"f"===e.sex){var c="m"===e.sex?"male":"female";w("sex").value=c,a("sex",c)}return u.forEach(function(e){var t=n,a=i;n=e.drug,i=e.curModel,e.PK=T(),
+n=t,i=a}),p=u[m].PK,ce(),ae(),le(),ut=!0,yt(!0),At("patient"),!0};var De=[{V1:1,CL:1,V2:1,Q2:1,V3:1,Q3:1,ke0:1},{V1:1,CL:1,V2:1,Q2:1,V3:1,Q3:1,ke0:1}],Ve={
+hannivoortBIS:{src:"Hannivoort 2016 \u2014 Dexmedetomidine adulte, sedation ICU/periop",
+cov:"<b>Allometrie 3/4<\/b> sur CL et Q<br><b>Lin&eacute;aire<\/b> sur V<br>Pas de correction age ni sexe"},potts:{
+src:"Potts 2009 \u2014 Dexmedetomidine p&eacute;diatrique | Paediatr Anaesth 2009;19:1119",
+cov:"<b>Allom&eacute;trie 3/4<\/b> sur CL/Q, <b>lin&eacute;aire<\/b> sur V1/V2<br><b>Maturation CL<\/b> (PNA semaines, Hill=1.19, TM50=12.9 sem)<br>ke0=0.0718 /min \u2014 Mason KP 2010"
+},eleveld21:{src:"Eleveld 2.1 \u2014 Propofol g&eacute;n&eacute;ral (avec opio&iuml;de)",
+cov:"<b>Allometrie 3/4<\/b> sur CL, Q<br><b>Fonction maturation (PMA)<\/b><br><b>LBM sexe-d&eacute;pendant<\/b> pour ke0<br><b>Correction &acirc;ge<\/b> >35 ans"},
+eleveld20:{src:"Eleveld 2.0 \u2014 Propofol g&eacute;n&eacute;ral",cov:"<b>Allometrie 3/4<\/b> sur CL, Q<br><b>Fonction maturation (PMA)<\/b>"},schnider:{
+src:"Schnider 1998 \u2014 Propofol adulte",cov:"<b>LBM (Janmahasatian)<\/b> pour CL<br><b>Age<\/b> pour V2 et Q2<br><b>Taille<\/b> dans CL"},geptsFresenius:{
+src:"Gepts 1995 Anesthesiology 83(6):1194 \u2014 Sufentanil adulte",
+cov:"<b>Allom&eacute;trie 3/4<\/b> sur CL et Q<br>CL=0.92 L/min, V1=14.3 L<br>ke0=0.112 /min \u2014 Tpeak=7.05 min"},greeley:{
+src:"Greeley 1987 \u2014 Sufentanil p&eacute;diatrique 0-12 ans",cov:"<b>Allom&eacute;trie 3/4<\/b> sur CL et Q<br>ke0=0.186 /min, Tpeak=5.62 min"},mintoJanma:{
+src:"Minto 1997 + Janmahasatian LBM \u2014 Remifentanil adulte",cov:"<b>LBM Janmahasatian<\/b> pour V1, CL, V2<br><b>Age<\/b>: CL -0.0162*(age-40)"},eleveldRemi:{
+src:"Eleveld 2017 \u2014 Remifentanil g&eacute;n&eacute;ral",cov:"<b>Allometrie 3/4<\/b> sur CL, Q<br><b>Fonction maturation (PMA)<\/b>"},rigbyJones:{
+src:"Rigby-Jones 2007 \u2014 Remifentanil p&eacute;diatrique",cov:"<b>Allometrie 3/4<\/b> sur CL et Q<br>2 compartiments"},shaferVarvel:{
+src:"Shafer 1990 + Varvel 1992 \u2014 Fentanyl adulte",
+cov:"<b>Allom&eacute;trie 3/4<\/b> sur CL et Q<br>V1=12.7 L, CL=0.848 L/min<br>ke0=0.147 /min, Tpeak ~5.6 min"},hudsonCPB:{
+src:"Hudson 1986 \u2014 Fentanyl CEC uniquement",
+cov:"<b>Param&egrave;tres fixes<\/b> \u2014 CEC uniquement<br>H&eacute;modilution int&eacute;gr&eacute;e (V1=14.4 L)"},ginsberg:{
+src:"Ginsberg 1996 \u2014 Fentanyl p&eacute;diatrique",cov:"<b>Allometrie 3/4<\/b> sur CL et Q<br>2 compartiments"},goresky:{
+src:"Goresky 1987 \u2014 Alfentanil adulte",cov:"<b>Allometrie 3/4<\/b> sur CL et Q<br>3 compartiments"},fiset:{
+src:"Fiset 1995 \u2014 Alfentanil p&eacute;diatrique",cov:"<b>Allometrie 3/4<\/b> sur CL et Q<br>3 compartiments"},her:{
+src:"Her 1998 \u2014 K&eacute;tamine adulte",cov:"<b>Allometrie 3/4<\/b> sur CL et Q<br>ke0=0.20 /min \u2014 Sigtermans 2009"},herd:{
+src:"Herd 2007 \u2014 K&eacute;tamine p&eacute;diatrique",cov:"<b>Allometrie 3/4<\/b> sur CL et Q<br>2 compartiments"},deWildt:{
+src:"de-Wildt 2003 \u2014 Midazolam p&eacute;diatrique UCIp | Crit Care Med 2003;31(7):1952",
+cov:'<b>Param&egrave;tres PK fixes<\/b> \u2014 V1=4.3 L, CL=3.01 L/h, 2 compts<br><b>ke0 extrapol&eacute;<\/b> depuis Albrecht 1999 (allom&eacute;trie 1/4-power)<br><i style="color:#D97706;">Non valid&eacute; \u2014 calibration Tpeak EEG recommand&eacute;e<\/i>'
+},albrecht:{src:"Albrecht 1999 \u2014 Midazolam adulte",cov:"<b>Allom&eacute;trie 3/4<\/b> sur CL et Q<br>ke0=0.11 /min (t&frac12;ke0 ~6 min)<br>3 compartiments"
+}},Fe={base:{label:"Baseline x1",V1:1,CL:1,V2:1,Q2:1,V3:1,Q3:1,ke0:1,ref:"Valeurs du modele original sans ajustement",cite:""},norm:{
+label:"CEC normothermique 37\xb0",V1:1.65,CL:.9,V2:1.2,Q2:.9,V3:1.1,Q3:.9,ke0:.95,
+ref:"Hemodilution par amorce (V1 x1.5-1.8). CL faiblement reduit. Normothermie: metabolisme preserve.",
+cite:"Buylaert 1989 Acta Anaesthesiol Scand; Holley 1982 Anesthesiology; Gedney 1996 Br J Anaesth"},h32:{label:"CEC hypothermique 32\xb0",V1:2,CL:.5,V2:1.3,
+Q2:.6,V3:1.15,Q3:.65,ke0:.72,ref:"Hemodilution (V1 x1.8-2.2). CL: reduction enzymatique moderee (Q10~2.5, delta 5\xb0C).",
+cite:"Mathews 2004 Br J Anaesth; Schmitt 1985 Anesthesiology; Leslie 1995 Anesth Analg"},h28:{label:"CEC hypothermique 28\xb0",V1:2.4,CL:.28,V2:1.5,Q2:.38,
+V3:1.2,Q3:.42,ke0:.52,ref:"Hemodilution importante (V1 x2.2-2.6). CL: suppression enzymatique majeure (Q10~2.5, delta 9\xb0C).",
+cite:"Koren 1984 Clin Pharmacol Ther; Booker 1996 Br J Anaesth; Buylaert 1989"},rw:{label:"Rechauffement CEC",V1:1.6,CL:.72,V2:1.35,Q2:.82,V3:1.25,Q3:.88,
+ke0:.85,ref:"CL en recuperation. Relargage du medicament sequestre. Risque re-narcoticisation.",cite:"Buylaert 1989; Russell 1998 Anesth Analg"},post:{
+label:"Post-CEC",V1:1.25,CL:.88,V2:1.12,Q2:.93,V3:1.06,Q3:.94,ke0:.96,ref:"Hemodilution residuelle attenuee. CL quasi-normalisee.",
+cite:"Fiset 1993 Anesthesiology; Mets 1994 Clin Pharmacokinet"}},Ie=!1,ze="base";function Be(){var e=De[m]
+;return 1!==e.V1||1!==e.CL||1!==e.V2||1!==e.Q2||1!==e.V3||1!==e.Q3||1!==e.ke0}function je(){De[m]={V1:1,CL:1,V2:1,Q2:1,V3:1,Q3:1,ke0:1},ze="base",_e(),
+Ne("base"),p=T(),u[m].PK=p,ce(),ae(),le(),de()}function Pe(e){var t=Fe[e];if(t){De[m]={V1:t.V1,CL:t.CL,V2:t.V2,Q2:t.Q2,V3:t.V3,Q3:t.Q3,ke0:t.ke0},ze=e,_e(),
+Ne(e);var a=w("adjCiteBox")
+;a&&(t.cite?(a.style.display="block",a.innerHTML='<b style="color:#7C3AED;">'+t.label+"<\/b> \u2014 "+t.ref+'<br><span style="color:var(--on2);opacity:.8;">Refs: '+t.cite+"<\/span>"):a.style.display="none"),
+p=T(),u[m].PK=p,ce(),ae(),le(),de()}}function Ne(e){document.querySelectorAll(".adj-preset").forEach(function(e){return e.classList.remove("ap-active")})
+;var t=w({base:"adjPresetBase",norm:"adjPresetNorm",h28:"adjPresetH28",h32:"adjPresetH32",rw:"adjPresetRW",post:"adjPresetPost"}[e])
+;t&&t.classList.add("ap-active")}function Qe(e,t){if(!isFinite(e)||!isFinite(t)||e<=0||t<=0)return NaN;if(Math.abs(e-t)<1e-6)return 1/e
+;var a=Math.log(e/t)/(e-t);return a>0?a:NaN}function Ue(e,t){for(var a,r=1.001*t,n=500*t,i=0;i<90;i++){var o=Qe(a=(r+n)/2,t);if(isFinite(o)){
+if(Math.abs(o-e)<.001)break;o>e?r=a:n=a}else r=a}return a}function _e(){var e=A(),t=De[m],a=[{key:"V1",label:"V1 Plasma (L)",base:e.V1,unit:"L"},{key:"CL",
+label:"CL Clairance (L/min)",base:e.CL,unit:"L/min"},{key:"V2",label:"V2 P.rapide (L)",base:e.V2,unit:"L"},{key:"Q2",label:"Q2 CL V2 (L/min)",base:e.Q2,
+unit:"L/min"},{key:"V3",label:"V3 P.lente (L)",base:e.V3,unit:"L"},{key:"Q3",label:"Q3 CL V3 (L/min)",base:e.Q3,unit:"L/min"},{key:"ke0",label:"ke0 (/min)",
+base:e.ke0,unit:"/min"}],r=w("adjGrid");if(r){r.innerHTML="",a.forEach(function(e){
+var a=t[e.key]||1,n=e.base*a,i=100*(a-1),o=Math.abs(i)<1?"var(--on2)":i>0?"#EA580C":"#1D4ED8",l=Math.abs(i)<.5?"baseline":(i>0?"+":"")+i.toFixed(0)+"%",p=document.createElement("div")
+;p.className="adj-row",
+p.innerHTML="<label>"+e.label+'<\/label><div class="adj-mult-wrap"><input class="adj-mult" type="number" step="0.05" min="0.05" max="10" value="'+a.toFixed(2)+'" data-key="'+e.key+'"><span class="adj-computed">&#x2192; '+n.toFixed("ke0"===e.key?4:2)+" "+e.unit+'<\/span><\/div><div class="adj-delta" style="color:'+o+';">&#xD7;'+a.toFixed(2)+" &nbsp; base: "+e.base.toFixed("ke0"===e.key?4:2)+' &nbsp; <span style="font-weight:700;">'+l+"<\/span><\/div>",
+r.appendChild(p)});var n=Qe(e.ke0*t.ke0,e.CL*t.CL/(e.V1*t.V1)),i=Qe(e.ke0,e.CL/e.V1),o=document.createElement("div");o.className="adj-row",
+o.style.gridColumn="1/-1",
+o.innerHTML='<label style="color:#D97706;">Tpeak effet calcule<\/label><div class="adj-tpeak-row-computed" style="font-family:monospace,monospace;font-size:13px;color:#D97706;font-weight:700;">'+(isFinite(n)&&n>0?n.toFixed(2)+" min":"n/a")+'<span style="font-size:9px;color:var(--on2);font-weight:400;"> (baseline: '+(isFinite(i)&&i>0?i.toFixed(2)+" min":"n/a")+")<\/span><\/div>",
+r.appendChild(o);var l=w("adjTpeakCalc");l&&(l.value=isFinite(n)&&n>0?n.toFixed(2):""),r.querySelectorAll(".adj-mult").forEach(function(e){
+e.addEventListener("input",function(){var e=this.dataset.key,t=Math.max(.05,Math.min(10,parseFloat(this.value)||1));De[m][e]=t,ze=null,Ne("")
+;var a=A(),n=a[e]*t,i=100*(t-1),o=Math.abs(i)<1?"var(--on2)":i>0?"#EA580C":"#1D4ED8",l=Math.abs(i)<.5?"baseline":(i>0?"+":"")+i.toFixed(0)+"%",c=this.closest(".adj-row")
+;if(c){var s=c.querySelector(".adj-computed"),d=c.querySelector(".adj-delta"),f="ke0"===e?"/min":e.startsWith("V")?"L":"L/min"
+;s&&(s.textContent="\u2192 "+n.toFixed("ke0"===e?4:2)+" "+f),
+d&&(d.innerHTML="\xd7"+t.toFixed(2)+"&nbsp;&nbsp;base: "+a[e].toFixed("ke0"===e?4:2)+'&nbsp;&nbsp;<span style="font-weight:700;">'+l+"<\/span>",d.style.color=o)}
+var g=r.querySelector(".adj-tpeak-row-computed");if(g){var v=De[m],x=A(),b=Qe(x.ke0*v.ke0,x.CL*v.CL/(x.V1*v.V1)),h=Qe(x.ke0,x.CL/x.V1)
+;g.innerHTML='<b style="color:#D97706;">'+(isFinite(b)&&b>0?b.toFixed(2)+" min":"n/a")+'<\/b><span style="font-size:9px;color:var(--on2);"> (baseline: '+(isFinite(h)&&h>0?h.toFixed(2)+" min":"n/a")+")<\/span>"
+}var y=De[m],M=A(),k=Qe(M.ke0*y.ke0,M.CL*y.CL/(M.V1*y.V1)),C=w("adjTpeakCalc");C&&(C.value=isFinite(k)&&k>0?k.toFixed(2):""),p=T(),u[m].PK=p,ce(),ae(),le(),de()
+})})}}function He(){var e=parseFloat(w("adjTpeakObs").value),t=w("adjTpeakNote");if(isNaN(e)||e<=0)t&&(t.textContent="Tpeak invalide (>0 min requis)");else{
+var a=A(),r=De[m],n=a.V1*r.V1,i=a.CL*r.CL/n,o=Ue(e,i)
+;!isFinite(o)||o<=0?t&&(t.textContent="Impossible: Tpeak trop court pour ce V1/CL (k10="+i.toFixed(4)+")"):(De[m].ke0=o/a.ke0,ze=null,Ne(""),_e(),p=T(),
+u[m].PK=p,
+ce(),ae(),le(),de(),t&&(t.style.color="var(--ok)",t.textContent="ke0 = "+o.toFixed(4)+" /min | mult = x"+De[m].ke0.toFixed(3)+" | Tpeak: "+Qe(o,i).toFixed(2)+" min"),
+w("adjTpeakObs").value="")}}function Re(e){var t=w("adjPanel");t&&(t.className="adj-panel"+(e?" show":""),Ie=e)}function qe(){var e={norm:37,h32:32,h28:28,
+rw:34,post:37}[ze]||37,t=document.getElementById("cecPrimeTemp");t&&!t.value&&(t.value=e);var a=Ve[i],r=w("adjModelSrc");r&&(r.innerHTML=a?a.src:"Modele: "+i)
+;var n=w("adjCovBox");n&&(n.innerHTML=a?a.cov:"Structure covariats non documentee"),_e(),Ne(ze||"base"),Re(!0)}function Oe(){var e=w("adjResetBtn")
+;e&&e.addEventListener("click",je);var t=w("adjApplyTpeak");t&&t.addEventListener("click",He);var a=w("adjTpeakObs")
+;a&&a.addEventListener("keydown",function(e){"Enter"===e.key&&He()});var r={adjPresetBase:"base",adjPresetNorm:"norm",adjPresetH28:"h28",adjPresetH32:"h32",
+adjPresetRW:"rw",adjPresetPost:"post"};Object.entries(r).forEach(function(e){var t=_slicedToArray(e,2),a=t[0],r=t[1],n=w(a)
+;n&&n.addEventListener("click",function(){return Pe(r)})})}var Ke=0;function We(e){
+return"tci"===e?"ug/mL"===n.concUnit?[["ug/mL","ug/mL"]]:[["ng/mL","ng/mL"]]:[["ugkgh","ug/kg/h"],["mgkgh","mg/kg/h"],["mlh","mL/h"]]}function Ge(e){
+if(null==e||isNaN(e))return{h:"",m:""};var t=Math.floor(e/60)%24,a=Math.round(e%60);return 60===a&&(a=0,t=(t+1)%24),{h:String(t).padStart(2,"0"),
+m:String(a).padStart(2,"0")}}function Je(e,t,a){if(""===e||""===t)return null;var r=+e,n=+t;if(isNaN(r)||isNaN(n))return null
+;var i=1440*Math.floor((a||0)/1440)+60*r+n;if(null!=a){for(;i-a>720;)i-=1440;for(;a-i>720;)i+=1440}return i}function Ze(){var e=V[m],t=w("infHistBody")
+;if(t)if(e&&0!==e.length){var a=_toConsumableArray(e).sort(function(e,t){return e.startMin-t.startMin});t.innerHTML="",a.forEach(function(e){
+var a=document.createElement("tr"),r=Ge(e.startMin),n=Ge(e.endMin),i=document.createElement("td")
+;i.innerHTML='<input class="infhist-input" style="width:48px;" type="time" value="'+r.h+":"+r.m+'">';var o=document.createElement("td")
+;o.innerHTML='<input class="infhist-input" style="width:48px;" type="time" value="'+(null!=e.endMin?n.h+":"+n.m:"")+'" placeholder="--:--">'
+;var l=document.createElement("td"),p=document.createElement("select");p.className="infhist-select",[["manuel","Manuel"],["tci","TCI Ce"]].forEach(function(t){
+var a=_slicedToArray(t,2),r=a[0],n=a[1],i=document.createElement("option");i.value=r,i.textContent=n,r===e.mode&&(i.selected=!0),p.appendChild(i)}),
+l.appendChild(p);var c=document.createElement("td"),d=document.createElement("input");d.className="infhist-input",d.type="number",d.step="0.01",d.min="0",
+d.value=e.value,c.appendChild(d);var u=document.createElement("td"),f=document.createElement("select");function g(){f.innerHTML="",
+We(p.value).forEach(function(t){var a=_slicedToArray(t,2),r=a[0],n=a[1],i=document.createElement("option");i.value=r,i.textContent=n,
+r===e.unit&&(i.selected=!0),f.appendChild(i)}),We(p.value).some(function(t){return _slicedToArray(t,1)[0]===e.unit})||(e.unit=We(p.value)[0][0],f.value=e.unit)}
+f.className="infhist-select",g(),u.appendChild(f);var v=document.createElement("td"),x=document.createElement("button");x.className="infhist-del",
+x.textContent="\xd7",v.appendChild(x),a.appendChild(i),a.appendChild(o),a.appendChild(l),a.appendChild(c),a.appendChild(u),a.appendChild(v),t.appendChild(a),
+i.querySelector("input").addEventListener("change",function(t){var a=_slicedToArray(t.target.value.split(":"),2),r=Je(a[0],a[1],s||0);null!=r&&(e.startMin=r)}),
+o.querySelector("input").addEventListener("change",function(t){if(t.target.value){var a=_slicedToArray(t.target.value.split(":"),2),r=a[0],n=a[1]
+;e.endMin=Je(r,n,e.startMin)}else e.endMin=null}),p.addEventListener("change",function(){e.mode=p.value,g()}),d.addEventListener("input",function(){
+e.value=parseFloat(d.value)||0}),f.addEventListener("change",function(){e.unit=f.value}),x.addEventListener("click",function(){var t=V[m].indexOf(e)
+;t>=0&&V[m].splice(t,1),Ze()})})
+}else t.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--on2);padding:8px;font-style:italic;">Aucun segment<\/td><\/tr>'}function Xe(){
+var e=V[m],t=s||0;if(e.length>0){var a=_toConsumableArray(e).sort(function(e,t){return e.startMin-t.startMin}),r=a[a.length-1]
+;t=null!=r.endMin?r.endMin:r.startMin+30}e.push({id:++Ke,startMin:t,endMin:t+30,mode:"manuel",value:"tci"===l?n.tgtDef||1:.1,
+unit:"ug/mL"===n.concUnit?"mlh":"ugkgh"}),Ze()}var Ye={active:!1,windowMin:150,center:0,tStart:0,tNowEnd:30,tMin:0,tMax:150};function $e(){
+var e=w("chartZoomInd"),t=w("chartZoomThumb");if(e&&t){
+var a=Math.max(1,Ye.tNowEnd-Ye.tStart),r=Ye.active?Ye.windowMin:Math.min(150,a),n=(Ye.tMin-Ye.tStart)/a,i=Math.min(1,r/a);t.style.left=100*Math.max(0,n)+"%",
+t.style.width=Math.max(4,100*i)+"%"}}function et(e,t){e=Math.max(5,Math.min(720,e)),Ye.active=!0,Ye.windowMin=e,Ye.center=null!=t?t:Ye.center,le(),$e()}
+function tt(){Ye.active=!1,le(),$e()}function at(){var e=w("pkChart").parentElement;if(e){var t=w("chartZoomIn"),a=w("chartZoomOut"),r=w("chartZoomReset")
+;t&&t.addEventListener("click",function(){var e=Ye.active?Ye.center:(Ye.tMin+Ye.tMax)/2;et(.6*(Ye.active?Ye.windowMin:Ye.tMax-Ye.tMin),e)}),
+a&&a.addEventListener("click",function(){var e=Ye.active?Ye.center:(Ye.tMin+Ye.tMax)/2;et((Ye.active?Ye.windowMin:Ye.tMax-Ye.tMin)/.6,e)}),
+r&&r.addEventListener("click",tt);var n=!1,i=0,o=0;e.addEventListener("pointerdown",function(t){n=!0,i=t.clientX,o=Ye.active?Ye.center:(Ye.tMin+Ye.tMax)/2,
+Ye.active||(Ye.windowMin=Ye.tMax-Ye.tMin,Ye.active=!0,Ye.center=o),e.classList.add("panning"),e.setPointerCapture(t.pointerId)}),
+e.addEventListener("pointermove",function(e){if(n){var t=-c(e.clientX-i);o+=t,Ye.center=o,et(Ye.windowMin,Ye.center),i=e.clientX}}),
+e.addEventListener("pointerup",s),e.addEventListener("pointercancel",s),e.addEventListener("pointerleave",s);var l=0,p=150
+;e.addEventListener("touchstart",function(e){if(2===e.touches.length){var t=_slicedToArray(e.touches,2),a=t[0],r=t[1]
+;l=Math.hypot(r.clientX-a.clientX,r.clientY-a.clientY),p=Ye.active?Ye.windowMin:Ye.tMax-Ye.tMin,Ye.active=!0,Ye.center=Ye.active?Ye.center:(Ye.tMin+Ye.tMax)/2}
+},{passive:!0}),e.addEventListener("touchmove",function(e){if(2===e.touches.length&&l>0){
+var t=_slicedToArray(e.touches,2),a=t[0],r=t[1],n=Math.hypot(r.clientX-a.clientX,r.clientY-a.clientY);et(p*(l/Math.max(1,n)),Ye.center)}},{passive:!0}),
+e.addEventListener("touchend",function(e){e.touches.length<2&&(l=0)})}function c(e){
+return e/(re.getBoundingClientRect().width-50)*(Ye.active?Ye.windowMin:Ye.tMax-Ye.tMin)}function s(t){if(n){n=!1,e.classList.remove("panning");try{
+e.releasePointerCapture(t.pointerId)}catch(e){}}}}function rt(){oe(),g(0),Oe(),at(),lt();var e=w("addSegBtn");e&&e.addEventListener("click",Xe),Ze()
+;var t=w("pottsPNA");t&&t.addEventListener("input",function(){"dex"===r&&"potts"===i&&(p=T(),u[m].PK=p,ce(),ae(),le(),Ie&&_e())});var a=[1,2,4,5,8,10,20,50]
+;w("conc").innerHTML=a.map(function(e){return'<option value="'+e+'"'+(e===n.stdConc?" selected":"")+">"+e+" ug/mL<\/option>"}).join(""),function(){
+var e=u[1],t=n,a=i,r=p;n=e.drug,i=e.curModel,e.PK=T(),n=t,i=a,p=r}(),w("tabA").className="tab-btn tab-active",w("tabB").className="tab-btn",R(),p=T(),u[0].PK=p,
+fe(),ce(),q(),J(),ae(),le(),me(),setInterval(function(){le(),me()},100)}var nt=null;function it(){
+var e=parseFloat(document.getElementById("cecPrimeVol").value),t=parseFloat(document.getElementById("cecPrimeHt").value),a=(parseFloat(document.getElementById("cecPrimeHtPrime").value),
+parseFloat(document.getElementById("cecPrimeTemp").value)||37),r=document.getElementById("cecPrimeResult")
+;if(isNaN(e)||e<=0)return r.innerHTML="Entrez le volume d'amorce pour calculer l'ajustement",null
+;var n=70*(parseFloat(w("weight").value)||70),i=isNaN(t)||t<=0?null:t*n/(n+e),o=A(),l=e/1e3,p=o.V1+l,c=p/o.V1,s=37-a,d=s>0?Math.pow(2.5,-s/5):1,u=i&&t>0?Math.min(1,i/t):1,f=d*u,m=1+l/(o.V2||20)*.5,g=o.V3>.1?1+l/o.V3*.3:1,v=.95*d,x=o.V3>.1?.95*d:1,b=s>0?Math.pow(2.5,-s/10):1,h=i?i.toFixed(1)+"%":"N/A"
+;return r.innerHTML="<b>V1:<\/b> "+o.V1.toFixed(2)+" L &rarr; <b>"+p.toFixed(2)+" L<\/b> (&times;"+c.toFixed(2)+") &mdash; dilution amorce "+e+"mL<br><b>CL:<\/b> &times;"+f.toFixed(3)+" (temp &times;"+d.toFixed(3)+(i?" + Ht "+t.toFixed(0)+"&rarr;"+h+" &times;"+u.toFixed(3):"")+")<br><b>ke0:<\/b> &times;"+b.toFixed(3)+" &mdash; T="+a+"&deg;C<br><b>V2:<\/b> &times;"+m.toFixed(3)+"  <b>V3:<\/b> &times;"+g.toFixed(3),
+{V1:c,CL:f,V2:m,Q2:v,V3:g,Q3:x,ke0:b}}function ot(){var e=it();e&&(De[m]=e,ze="cec-prime",Ne(""),_e(),p=T(),u[m].PK=p,ce(),ae(),le(),de(),
+document.getElementById("cecPrimeResult").innerHTML+='<br><span style="color:var(--ok);font-weight:700;">&#10003; Appliqu\xe9 \xe0 la voie '+(0===m?"A":"B")+"<\/span>")
+}function lt(){
+var e=document.getElementById("cecPrimeVol"),t=document.getElementById("cecPrimeHt"),a=document.getElementById("cecPrimeHtPrime"),r=document.getElementById("cecPrimeTemp"),n=document.getElementById("cecPrimeApply")
+;[e,t,a,r].forEach(function(e){e&&e.addEventListener("input",it)}),n&&n.addEventListener("click",ot)}document.addEventListener("visibilitychange",function(){
+if(document.hidden)nt=Date.now(),u[0].lastTimestamp=null,u[1].lastTimestamp=null;else{if(null===nt)return;var e=(Date.now()-nt)/6e4;nt=null
+;for(var t=0;t<2;t++){var a=u[t];if(a.SIM.running&&a.SIM.started){
+for(var r=Math.ceil(e/y),n=a.SIM.A1,i=a.SIM.A2,o=a.SIM.A3,l=a.SIM.Ce,p=a.SIM.t,c=a.SIM.cumInfUg,s=0;s<r;s++){for(var d=0;d<a.SIM.boluses.length;d++){
+var f=a.SIM.boluses[d];!f.applied&&f.t_min<=p&&(n+=f.doseUg,f.applied=!0)}var g=z(a);c+=g*y;var v=S(n,i,o,l,a.PK,g,y);n=v.A1,i=v.A2,o=v.A3,l=v.Ce,p+=y,
+s%180==0&&a.SIM.history.push({t:p,cp:n/(a.PK.V1||1),ce:l,rate:g})}for(a.SIM.A1=n,a.SIM.A2=i,a.SIM.A3=o,a.SIM.Ce=l,a.SIM.t=p,
+a.SIM.cumInfUg=c;a.SIM.history.length>0&&a.SIM.history[0].t<p-M-5;)a.SIM.history.shift();a.lastTimestamp=null}}me(),u[m].SIM.running&&(ae(),le())}}),rt(),
+w("menuBtn").onclick=function(){w("drawer").classList.add("open"),w("overlay").classList.add("show")},w("closeDrawer").onclick=function(){
+w("drawer").classList.remove("open"),w("overlay").classList.remove("show")},w("overlay").onclick=function(){w("drawer").classList.remove("open"),
+w("overlay").classList.remove("show")},document.querySelectorAll(".drug-btn").forEach(function(e){return e.addEventListener("click",function(){
+se(this.dataset.drug),w("drawer").classList.remove("open"),w("overlay").classList.remove("show"),document.querySelectorAll(".drug-btn").forEach(function(e){
+return e.classList.toggle("active",e.dataset.drug===r)})})});var pt="hug_patient_v1";function ct(){try{return JSON.parse(sessionStorage.getItem(pt))||null
+}catch(e){return null}}window.addEventListener("hug-patient",function(e){e&&e.detail&&window.setPatientData(e.detail)}),
+window.addEventListener("storage",function(e){if(e.key===pt){var t=ct();t&&window.setPatientData(t)}});var st=ct();st&&window.setPatientData(st)
+;var dt=null,ut=!1,ft="",mt=0,gt="",vt="",xt={weight:w("weight").value,age:w("age").value,height:w("height").value,sex:w("sex").value};function bt(e){
+if(null==e||isNaN(e))return"--:--";var t=Math.floor(e/60)%24,a=Math.floor(e%60);return(t<10?"0":"")+t+":"+(a<10?"0":"")+a}function ht(){var e=new Date
+;w("startH").value=e.getHours(),w("startM").value=e.getMinutes(),R()}function yt(e){var t=parseFloat(w("age").value),a=w("pottsPNA");if(a&&!isNaN(t)){
+var r=Math.max(0,Math.round(52.18*t));String(r)!==a.value&&(a.value=r,!1!==e&&a.dispatchEvent(new Event("input",{bubbles:!0})))}}function Mt(e,t){var a=u[e]
+;e===m&&b(e);var r=a.dom||{},n={t:t,mode:"none",value:0,unit:"",reach:0};if("tci"===a.appMode)n.mode="tci",n.value=parseFloat(r.tciTarget)||a.drug.tgtDef||0,
+n.reach=parseFloat(r.tciReachMin)||0;else if("manuel"===a.appMode){var i=parseFloat(r.manTarget||"");if(!isNaN(i)&&i>0)n.mode="tci",n.value=i;else{
+var o=parseFloat(r.manDose||"");!isNaN(o)&&o>0&&(n.mode="manuel",n.value=o,n.unit=r.manDoseUnit||"ugkgh")}}return n}function wt(t){e[t]=[Mt(t,u[t].SIM.t)]}
+function kt(t){var a=u[t];if(!a.SIM.started)return!1;var r=e[t],n=Mt(t,a.SIM.t),i=r[r.length-1]
+;return i?(i.mode!==n.mode||i.value!==n.value||i.unit!==n.unit||i.reach!==n.reach)&&(n.t-i.t<.3?(r[r.length-1]={t:i.t,mode:n.mode,value:n.value,unit:n.unit,
+reach:n.reach},!0):(r.push(n),!1)):(r.push(n),!1)}function Ct(t){var a=u[t],r=(V[t]||[]).slice().sort(function(e,t){return e.startMin-t.startMin
+}),n=a.arrivalMin,i=a.startMin,o=[],l=i;r.length&&null!=n&&n>i&&(r.forEach(function(e){e.startMin>=n||o.push({startMin:e.startMin,
+endMin:null!=e.endMin?Math.min(e.endMin,n):n,mode:e.mode,value:e.value,unit:e.unit})}),l=n);var p=(e[t]||[]).slice().sort(function(e,t){return e.t-t.t
+}),c=null,s=[];return p.forEach(function(e){e.t<=l?c=e:s.push(e)}),c||(c=s.length?s.shift():Mt(t,l)),[c].concat(s).forEach(function(e,t){o.push({
+startMin:0===t?l:e.t,endMin:null,mode:e.mode,value:e.value,unit:e.unit,reach:e.reach})}),o}function Et(e){var t=u[e]
+;if(!t.SIM.started||null==t.startMin)return!1;e===m&&(b(e),t.PK=p);var a=t.startMin,r=t.SIM.t;if(!(r>a))return!1;var n=t.SIM.running;P(e),t.SIM.startT=a,
+t.SIM.boluses.forEach(function(e){e.applied=!1});var i=Q(t,e,a,r,Ct(e));return t.SIM.A1=i.A1,t.SIM.A2=i.A2,t.SIM.A3=i.A3,t.SIM.Ce=i.Ce,t.SIM.history=i.history,
+t.SIM.cumInfUg=i.cumInf,n&&(t.lastTimestamp=null,j(e)),!0}function At(e){setTimeout(qt,300),clearTimeout(dt),dt=setTimeout(function(){
+Et(m)&&(ft="\u21bb Recalcul\xe9 depuis "+bt(u[m].startMin)+" \u2014 les modifications sont prises en compte",mt=Date.now()+5e3,ae(),le()),It()
+},"time"===e||"segs"===e?700:150)}function Tt(){kt(m)&&At("mode"),It()}function St(e){
+return"tci"===e.mode?"TCI Ce "+e.value+" "+n.concUnit:"manuel"===e.mode?"Manuel "+e.value+" "+({ugkgh:"ug/kg/h",mgkgh:"mg/kg/h",mlh:"mL/h"
+}[e.unit]||e.unit):"bolus"===l?"Bolus seul (pas de perfusion)":"Aucun d\xe9bit d\xe9fini"}function Lt(e,t,a,r){var n=document.createElement("button")
+;return n.type="button",
+n.textContent=e,n.style.cssText="border:none;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:600;background:"+t+";color:"+a+";cursor:pointer;text-align:left;line-height:1.3;",
+r&&n.addEventListener("click",function(){Dt(r)}),n}function Dt(e){var t=w(e);if(t){var a=t.closest&&t.closest(".card")||t;try{a.scrollIntoView({
+behavior:"smooth",block:"center"})}catch(e){a.scrollIntoView()}var r=a.style.boxShadow;if(a.style.boxShadow="0 0 0 3px #7C3AED",setTimeout(function(){
+a.style.boxShadow=r},1400),t.focus&&/INPUT|SELECT/.test(t.tagName))try{t.focus({preventScroll:!0})}catch(e){}}}function Vt(){
+var e=document.querySelector("#modelChips .chip.active");if(!e)return""
+;for(var t=e.cloneNode(!0),a=t.querySelectorAll(".pop-badge"),r=0;r<a.length;r++)a[r].remove();return t.textContent.trim()}function Ft(){var e=w("tciScroll")
+;if(e&&!w("wfSum")){var t=document.createElement("div")
+;t.id="wfSum",t.style.cssText="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:16px;padding:10px 12px;",
+t.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><span style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#1D4ED8">R\xe9sum\xe9<\/span><span id="wfStat" style="font-size:11px;font-weight:700;color:#1D4ED8"><\/span><\/div><div id="wfChips" style="display:flex;flex-wrap:wrap;gap:5px"><\/div><div id="wfWarn" style="display:flex;flex-direction:column;gap:5px;margin-top:6px"><\/div><div id="wfNote" style="font-size:10px;color:#059669;font-weight:600;margin-top:5px;min-height:12px"><\/div><div id="wfAct"><\/div>',
+e.insertBefore(t,e.firstChild)}}function It(){if(w("wfSum")){$t()
+;var t=u[m].SIM,a=Mt(m,t.started?t.t:0),r=e[m]||[],n=(V[m]||[]).length,i=t.boluses.length,o="male"===w("sex").value?"M":"F",p=1-m,c=u[p],f=[c.SIM.started,c.SIM.running,c.curDrug,St(Mt(p,0)),jt,m,w("drugName").textContent,Vt(),w("weight").value,w("age").value,w("height").value,o,s,d,St(a),r.length,n,i,t.started].join("|")
+;if(f!==gt){gt=f;var g=w("wfChips");g.innerHTML="",g.appendChild(Lt("\ud83d\udc89 "+w("drugName").textContent,"#DBEAFE","#1D4ED8","drugName")),
+g.appendChild(Lt("\ud83e\uddee "+Vt(),"#F5F3FF","#7C3AED","modelChips")),
+g.appendChild(Lt("\ud83d\udc64 "+w("weight").value+" kg \xb7 "+w("age").value+" ans \xb7 "+w("height").value+" cm \xb7 "+o,"#F0F2F7","#1E2130","weight")),
+g.appendChild(Lt("\u23f1 D\xe9but "+(null!=s?bt(s):"\xe0 l\u2019appui sur D\xe9marrer")+(null!=d?" \u2192 Arriv\xe9e "+bt(d):""),"#F0F2F7","#1E2130","startH"))
+;var v=t.started&&r.length>1?" (depuis "+bt(r[r.length-1].t)+")":""
+;g.appendChild(Lt("\u25b6 "+St(a)+v,"#ECFDF5","#065F46","tci"===a.mode?"tciTarget":"bolus"===l?"bolusTarget":"manDose")),
+g.appendChild(Lt("\ud83d\udc8a "+i+" bolus \xb7 \ud83d\udccb "+n+" segment"+(n>1?"s":""),"#FEF3C7","#78350F",i?"bolusList":"infHistBody"))
+;var x=1-m,b=u[x],h="Voie "+(0===x?"A":"B"),y=Lt("\u2194 "+(b.SIM.started?h+" \xb7 "+b.drug.name+" \xb7 "+St(Mt(x,0))+(b.SIM.running?" \xb7 en cours":" \xb7 pause"):h+" : non utilis\xe9e (optionnelle)"),b.SIM.started?"#FFEDD5":"#F0F2F7",b.SIM.started?"#C2410C":"#6B7185",null)
+;y.addEventListener("click",function(){ge(x)}),g.appendChild(y);var M=w("wfAct");if(M.innerHTML="",t.started){
+var k=Lt(jt?"\u2699 Masquer les r\xe9glages":"\u2699 R\xe9glages : patient, historique","#fff","#1D4ED8",null);k.style.border="1px solid #BFDBFE",
+k.style.marginTop="6px",k.style.marginRight="6px",k.addEventListener("click",function(){jt=!jt,Nt="",It()}),M.appendChild(k)}if(t.started&&r.length>1){
+var C=Lt("\u21ba Appliquer le r\xe9glage actuel depuis le d\xe9but","#fff","#7C3AED",null);C.style.border="1px solid #7C3AED",C.style.marginTop="6px",
+C.addEventListener("click",function(){e[m]=[Mt(m,null!=u[m].startMin?u[m].startMin:t.startT)],At("mode")}),M.appendChild(C)}}var E=[]
+;t.started||null!=s||E.push(["Heure de d\xe9but non d\xe9finie : l\u2019heure actuelle sera utilis\xe9e","startH",null]),
+ut||w("weight").value!==xt.weight||w("age").value!==xt.age||w("height").value!==xt.height||w("sex").value!==xt.sex||E.push(["Patient : valeurs par d\xe9faut ("+xt.weight+" kg \xb7 "+xt.age+" ans), \xe0 v\xe9rifier","weight",null]),
+"none"===a.mode&&"manuel"===l&&E.push(["Aucun d\xe9bit d\xe9fini (mode Manuel) : saisir un d\xe9bit ou une cible Ce","manDose",null]),
+n>0&&null==d&&E.push(["Perfusion ant\xe9rieure d\xe9finie mais heure d\u2019arriv\xe9e manquante : elle est ignor\xe9e","arrivalH",null]),
+n>0&&null!=d&&t.started&&t.t<d&&E.push(["Perfusion ant\xe9rieure pas encore rejou\xe9e : appuyer pour reconstituer jusqu\u2019\xe0 l\u2019arriv\xe9e","jumpBtn","jump"])
+;var A=E.map(function(e){return e[0]}).join("#");if(A!==vt){vt=A;var T=w("wfWarn");T.innerHTML="",E.forEach(function(e){
+var t=Lt("\u26a0 "+e[0],"#FEF3C7","#78350F",e[2]?null:e[1]);t.style.borderLeft="3px solid #B45309",t.style.borderRadius="10px",t.style.width="100%",
+"jump"===e[2]&&t.addEventListener("click",function(){_(),It()}),T.appendChild(t)})}
+w("wfStat").textContent=t.started?t.running?"\u25cf En cours \xb7 "+bt(t.t):"\u23f8 En pause \xb7 "+bt(t.t):"Pr\xeat \xe0 d\xe9marrer",
+w("wfNote").textContent=Date.now()<mt?ft:"";var S=w("wfClr");S||((S=document.createElement("button")).id="wfClr",S.type="button",
+S.textContent="Tout r\xe9initialiser (voies A et B)",
+S.style.cssText="border:none;background:transparent;color:#6B7185;font-size:11px;text-decoration:underline;cursor:pointer;margin-top:6px;padding:0;display:block;",
+S.addEventListener("click",function(){Jt("Tout r\xe9initialiser, voies A et B ? La s\xe9ance enregistr\xe9e sera effac\xe9e.",function(){Ot(),
+window.removeEventListener("pagehide",qt),window.removeEventListener("beforeunload",qt),location.reload()},S)}),w("wfSum").appendChild(S))}}
+var zt="tci_state_v1",Bt=[0,0],jt=!1,Pt=null,Nt="",Qt=["Patient et m\xe9dicament","Historique (facultatif)","Mode de perfusion","V\xe9rifier et d\xe9marrer"],Ut=["V\xe9rifiez poids, \xe2ge, taille, sexe et mod\xe8le.","D\xe9but = d\xe9but de la perfusion, Arriv\xe9e = point actuel. Le graphique montrera tout depuis le d\xe9but jusqu\u2019\xe0 l\u2019arriv\xe9e.","Un seul choix, modifiable en cours de route.","Rien n\u2019est bloquant. Apr\xe8s le d\xe9marrage, tout peut \xeatre corrig\xe9 et sera recalcul\xe9."],_t=["Patient","Historique","Mode","D\xe9marrer"]
+;function Ht(){try{return window.sessionStorage}catch(e){return null}}function Rt(){return b(m),v(m),{v:1,savedAt:Date.now(),active:m,step:Bt,settings:jt,
+pna:w("pottsPNA")?w("pottsPNA").value:null,touched:ut,ch:u.map(function(t,a){return{curDrug:t.curDrug,curModel:t.curModel,opiAdj:t.opiAdj,appMode:t.appMode,
+startMin:t.startMin,arrivalMin:t.arrivalMin,dom:t.dom,adj:De[a],segs:V[a],log:e[a],SIM:{running:t.SIM.running,started:t.SIM.started,t:t.SIM.t,
+startT:t.SIM.startT,A1:t.SIM.A1,A2:t.SIM.A2,A3:t.SIM.A3,Ce:t.SIM.Ce,rate:t.SIM.rate,cumInfUg:t.SIM.cumInfUg,boluses:t.SIM.boluses}}})}}function qt(){var e=Ht()
+;if(e)try{e.setItem(zt,JSON.stringify(Rt()))}catch(e){}}function Ot(){var e=Ht();try{e&&e.removeItem(zt)}catch(e){}}function Kt(){var a,r=Ht(),n=null
+;if(!r)return!1;try{n=r.getItem(zt)}catch(e){return!1}if(!n)return!1;try{a=JSON.parse(n)}catch(e){return!1}
+if(!a||1!==a.v||!a.ch||2!==a.ch.length||Date.now()-a.savedAt>432e5)return!1;var i=Math.max(0,(Date.now()-a.savedAt)/6e4)
+;w("pottsPNA")&&null!=a.pna&&(w("pottsPNA").value=a.pna),a.ch.forEach(function(a,r){var n=u[r];if(t[a.curDrug]){n.curDrug=a.curDrug,n.drug=t[a.curDrug],
+n.curModel=n.drug.models[a.curModel]?a.curModel:n.drug.defaultModel,n.opiAdj=a.opiAdj||"none",n.appMode=a.appMode||"manuel",
+n.startMin=null==a.startMin?null:a.startMin,n.arrivalMin=null==a.arrivalMin?null:a.arrivalMin,n.dom=Object.assign({},n.dom,a.dom||{}),a.adj&&(De[r]=a.adj),
+V[r].length=0,(a.segs||[]).forEach(function(e){V[r].push(e)}),e[r]=a.log||[];var o=n.SIM,l=a.SIM||{};o.running=!!l.running,o.started=!!l.started,o.t=l.t||0,
+o.startT=l.startT||0,o.A1=l.A1||0,o.A2=l.A2||0,o.A3=l.A3||0,o.Ce=l.Ce||0,o.rate=l.rate||0,o.cumInfUg=l.cumInfUg||0,o.boluses=l.boluses||[],o.history=[],
+o.started&&o.running&&(o.t+=i)}}),[1-a.active,a.active].forEach(function(e){m=e,g(e),h(e),fe();var t=u[e].dom.conc;t&&w("conc")&&(w("conc").value=t),p=T(),
+u[e].PK=p,v(e)}),Bt=a.step||[0,0],jt=!!a.settings,ut=!!a.touched,R(),document.querySelectorAll("[data-opi]").forEach(function(e){
+e.classList.toggle("active",e.dataset.opi===o)}),w("tabA").className="tab-btn"+(0===m?" tab-active":""),
+w("tabB").className="tab-btn"+(1===m?" tab-b-active":""),u.forEach(function(e,t){e.SIM.started&&Et(t)}),u.forEach(function(e,t){
+e.SIM.started&&e.SIM.running&&j(t)});var l=c;l.running?(w("startPumpBtn").textContent="Arreter",
+w("runDot").className="dot run"):l.started?(w("startPumpBtn").textContent="Reprendre",
+w("runDot").className="dot stop"):(w("startPumpBtn").textContent="D\xe9marrer",w("runDot").className="dot pause"),me(),J(),Ze(),ce(),ae(),le(),
+ft="\u21bb S\xe9ance restaur\xe9e"+(i>.05&&(u[0].SIM.running||u[1].SIM.running)?" \xb7 "+Math.round(60*i)+" s \xe9coul\xe9es recalcul\xe9es":""),
+mt=Date.now()+8e3;var s=ct();return s&&window.setPatientData(s),!0}function Wt(e,t,a,r){var n=document.createElement("button");return n.type="button",
+n.innerHTML=e,
+n.style.cssText="border:"+(r||"none")+";border-radius:99px;padding:0 16px;height:44px;font-size:14px;font-weight:700;cursor:pointer;background:"+t+";color:"+a+";flex:1;",
+n}function Gt(){var e=w("tciScroll");if(!w("wfWiz")){var a=document.createElement("div");a.id="wfDrug",a.className="card",
+a.innerHTML='<div class="card-hdr"><span class="ctitle">M\xe9dicament<\/span><\/div><div id="wfDrugChips" style="display:flex;flex-wrap:wrap;gap:6px"><\/div>',
+e.appendChild(a);var r=document.createElement("div");r.id="wfWiz",r.style.cssText="background:#fff;border:1px solid #D8DBE4;border-radius:16px;padding:12px;",
+r.innerHTML='<div id="wfSteps" style="display:flex;gap:4px"><\/div><div style="height:3px;background:#E6E9F1;border-radius:2px;margin:10px 0 8px"><div id="wfBar" style="height:3px;background:#1D4ED8;border-radius:2px;width:25%"><\/div><\/div><div id="wfStepT" style="font-size:15px;font-weight:700;color:#1E2130"><\/div><div id="wfStepH" style="font-size:12px;color:#6B7185;margin-top:2px"><\/div>',
+e.appendChild(r);var n=document.createElement("div");n.id="wfNav",n.style.cssText="display:flex;gap:8px;"
+;var i=Wt("\u2039 Retour","#fff","#1D4ED8","1.5px solid #1D4ED8"),o=Wt("Suivant \u203a","#1D4ED8","#fff");i.id="wfBack",o.id="wfNext",n.appendChild(i),
+n.appendChild(o),e.appendChild(n);for(var l=0;l<4;l++)(function(e){var t=document.createElement("button");t.type="button",t.id="wfS"+e,
+t.style.cssText="flex:1;border:none;background:transparent;cursor:pointer;padding:2px 0;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;",
+t.innerHTML='<span class="wfN" style="width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;"><\/span><span>'+_t[e]+"<\/span>",
+t.addEventListener("click",function(){Xt(e)}),w("wfSteps").appendChild(t)})(l);var p=w("wfDrugChips");Object.keys(t).forEach(function(e){
+var a=document.createElement("button");a.type="button",a.dataset.k=e,a.textContent=t[e].name,
+a.style.cssText="border:1.5px solid #D8DBE4;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;background:#fff;color:#6B7185;",
+a.addEventListener("click",function(){u[m].SIM.started||(se(e),It(),Nt="",$t())}),p.appendChild(a)}),i.addEventListener("click",function(){Xt(Bt[m]-1)}),
+o.addEventListener("click",function(){Bt[m]<3?Xt(Bt[m]+1):c.started||N()});var s={},d=[].slice.call(e.children);s.sum=w("wfSum"),s.time=d[1],s.hist=d[2],
+s.pat=d[3],s.chart=d[4],s.tg=d[5],s.mode=d[6],s.flow=d[7],s.bp=d[8],s.disc=d[9],s.drug=a,s.wiz=r,s.nav=n,s.bol=s.bp.children[0],s.pump=s.bp.children[1]
+;var f=w("tttPanel");if(f&&s.flow){var g=s.flow.querySelector(".card-hdr");s.flow.insertBefore(f,g?g.nextSibling:s.flow.firstChild)}
+Object.keys(s).forEach(function(e){var t=s[e];if(t&&!t._wfD){var a=t.style.display;t._wfD=a&&"none"!==a?a:getComputedStyle(t).display}}),
+s.bp._wfGT=s.bp.style.gridTemplateColumns,Pt=s}}function Jt(e,t,a){var r=w("wfAsk");r&&r.parentNode&&r.parentNode.removeChild(r)
+;var n=document.createElement("div")
+;n.id="wfAsk",n.style.cssText="background:#FEF3C7;border:1px solid #B45309;border-left:4px solid #B45309;border-radius:12px;padding:10px 12px;margin-top:8px;color:#78350F;font-size:12px;font-weight:600;line-height:1.5;width:100%;"
+;var i=document.createElement("div");i.textContent=e,n.appendChild(i);var o=document.createElement("div");o.style.cssText="display:flex;gap:8px;margin-top:8px;"
+;var l=document.createElement("button");l.type="button",l.textContent="Oui, r\xe9initialiser",
+l.style.cssText="flex:1;height:40px;border:none;border-radius:99px;background:#B0003A;color:#fff;font-size:13px;font-weight:700;cursor:pointer;"
+;var p=document.createElement("button");function c(){n.parentNode&&n.parentNode.removeChild(n)}p.type="button",p.textContent="Annuler",
+p.style.cssText="flex:1;height:40px;border:1.5px solid #B45309;border-radius:99px;background:#fff;color:#78350F;font-size:13px;font-weight:700;cursor:pointer;",
+l.addEventListener("click",function(){c(),t()}),p.addEventListener("click",c),o.appendChild(l),o.appendChild(p),n.appendChild(o);var s=a||w("wfSum")
+;s.parentNode&&a?s.parentNode.insertBefore(n,s.nextSibling):s.appendChild(n),setTimeout(c,12e3);try{n.scrollIntoView({behavior:"smooth",block:"center"})
+}catch(e){}}function Zt(t){var r=m
+;if(u[r].SIM.started&&!0!==t)Jt("R\xe9initialiser la voie "+(0===r?"A":"B")+" ? Tout sera remis \xe0 z\xe9ro (patient, mode, bolus, historique).",function(){
+Zt(!0)},w("resetBtn"));else{P(r);var n=0===r?"dex":"remifentanil";u[r]=a(n),V[r].length=0,e[r]=[],De[r]={V1:1,CL:1,V2:1,Q2:1,V3:1,Q3:1,ke0:1},g(r),h(r),se(n),
+w("tciTarget").value="",b(r),ze="base",Ie&&(_e(),Ne("base")),document.querySelectorAll("[data-opi]").forEach(function(e){
+e.classList.toggle("active","none"===e.dataset.opi)}),te("manuel"),tt();var i=document.querySelector("#tciScroll .tooltip");i&&(i.style.display="none"),Bt[r]=0,
+jt=!1,ut=!1,ft="",mt=0,gt="",vt="",Nt="",R(),Ze(),J(),me(),ce(),yt(),w("startPumpBtn").textContent="D\xe9marrer",w("runDot").className="dot pause",ae(),le(),
+It(),qt();try{w("wfWiz").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}}function Xt(e){Bt[m]=Math.max(0,Math.min(3,e)),Nt="",$t();try{
+w("wfWiz").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}qt()}function Yt(e,t,a){e&&(e.style.display=t?e._wfD:"none",null!=a&&(e.style.order=a))}
+function $t(){var e=Pt;if(e){var t=u[m].SIM.started,a=Bt[m],r=[m,t,a,jt].join("|");if(r!==Nt){Nt=r;var n="none"===e.chart.style.display;if(t)Yt(e.sum,!0,0),
+Yt(e.wiz,!1),Yt(e.nav,!1),Yt(e.drug,!1),Yt(e.chart,!0,1),Yt(e.flow,!0,2),Yt(e.mode,!0,3),Yt(e.bp,!0,4),Yt(e.bol,!0),Yt(e.pump,!0),
+e.bp.style.gridTemplateColumns=e.bp._wfGT||"",Yt(e.tg,!0,5),Yt(e.pat,jt,6),Yt(e.time,jt,7),Yt(e.hist,jt,8),Yt(e.disc,!0,100);else{Yt(e.sum,!0,0),Yt(e.wiz,!0,1),
+Yt(e.drug,0===a,2),Yt(e.time,1===a,3),Yt(e.hist,1===a,4),Yt(e.pat,0===a,5),Yt(e.chart,!1,6),Yt(e.tg,2===a,7),Yt(e.mode,2===a,8),Yt(e.flow,!1,9),
+Yt(e.bp,1===a||3===a,10),Yt(e.bol,1===a),Yt(e.pump,3===a),e.bp.style.gridTemplateColumns="1fr",Yt(e.nav,!0,98),Yt(e.disc,!0,100),
+w("wfStepT").textContent=a+1+". "+Qt[a],w("wfStepH").textContent=Ut[a],w("wfBar").style.width=25*(a+1)+"%",
+w("wfBack").style.visibility=0===a?"hidden":"visible",w("wfNext").innerHTML=3===a?"\u25b6 D\xe9marrer maintenant":"Suivant \u203a",
+w("wfNext").style.background=3===a?"#059669":"#1D4ED8";for(var i=0;i<4;i++){var o=w("wfS"+i),l=o.querySelector(".wfN"),p=i===a,c=i<a
+;l.textContent=c?"\u2713":String(i+1),l.style.background=p?"#1D4ED8":c?"#D1FAE5":"#F0F2F7",l.style.color=p?"#fff":c?"#065F46":"#6B7185",
+l.style.border=p?"none":"1px solid #D8DBE4",o.style.color=p?"#1D4ED8":"#6B7185"}}if(n&&t)try{window.dispatchEvent(new Event("resize"))}catch(e){}
+for(var s=w("wfDrugChips").children,d=0;d<s.length;d++){var f=s[d].dataset.k===u[m].curDrug;s[d].style.background=f?"#DBEAFE":"#fff",
+s[d].style.color=f?"#1D4ED8":"#6B7185",s[d].style.borderColor=f?"#1D4ED8":"#D8DBE4"}}}}function ea(){Ft(),Gt(),Kt(),
+["weight","age","height","sex","conc"].forEach(function(e){w(e).addEventListener("input",function(){ut=!0,"age"===e&&yt(),At("patient")})});var e=w("pottsPNA")
+;e&&e.addEventListener("input",function(){At("patient")});var t=w("pottsAgePNA");if(t&&!w("wfPnaNote")){var a=document.createElement("div");a.id="wfPnaNote",
+a.style.cssText="font-size:9px;color:#6B7280;margin-top:3px",a.textContent="Semaines calcul\xe9es automatiquement depuis l\u2019\xe2ge (modifiable)",
+t.appendChild(a)}w("modelChips").addEventListener("click",function(){yt(),At("model")});var r=w("adjPanel");["input","change","click"].forEach(function(e){
+r.addEventListener(e,function(){At("model")})}),["startH","startM","arrivalH","arrivalM"].forEach(function(e){w(e).addEventListener("input",function(){
+At("time")})}),["change","input","click"].forEach(function(e){w("infHistBody").addEventListener(e,function(){At("segs")})}),
+w("addSegBtn").addEventListener("click",function(){At("segs")}),["modeManuel","modeTCI","modeBolus"].forEach(function(e){w(e).addEventListener("click",Tt)}),
+["manTarget","manDose","tciTarget","tciReachMin"].forEach(function(e){w(e).addEventListener("input",Tt)}),w("manDoseUnit").addEventListener("change",Tt)
+;var n=w("setStartBtn");if(n&&n.parentNode&&!w("wfNowBtn")){var i=document.createElement("button");i.id="wfNowBtn",i.type="button",i.className="btn-micro dim",
+i.textContent="\u23f1 Maintenant",i.style.marginTop="4px",i.addEventListener("click",function(){ht(),n.onclick&&n.onclick(),At("time"),It()}),
+n.parentNode.insertBefore(i,n.nextSibling)}yt(!1)
+;for(var o=document.querySelectorAll("#tciScroll .field label,#tciScroll label"),l=0;l<o.length;l++)/^A \(h:m\)/.test(o[l].textContent.trim())&&(o[l].textContent="A (h:m) \xb7 vide = maintenant")
+;["tabA","tabB"].forEach(function(e){w(e).addEventListener("click",function(){Nt="",It(),qt()})}),w("startPumpBtn").addEventListener("click",function(){Nt="",
+setTimeout(function(){It(),qt()},50)}),w("resetBtn")&&(w("resetBtn").onclick=Zt),window.addEventListener("pagehide",qt),
+window.addEventListener("beforeunload",qt),document.addEventListener("visibilitychange",function(){document.hidden&&qt()}),setInterval(It,300),
+setInterval(qt,2500),$t(),It()}ea(),window.__TCI_TEST&&(window.__TCI_TEST.get=function(t){var a=u[null==t?m:t];return{A1:a.SIM.A1,A2:a.SIM.A2,A3:a.SIM.A3,
+Ce:a.SIM.Ce,t:a.SIM.t,cum:a.SIM.cumInfUg,boluses:a.SIM.boluses.length,log:e[null==t?m:t].slice()}},window.__TCI_TEST.rebuild=function(){return Et(m)},
+window.__TCI_TEST.hd=function(e){return u[null==e?m:e].SIM.history.map(function(e){return[e.t,e.cp,e.ce,e.rate]})},window.__TCI_TEST.hist=function(e){
+var t=u[null==e?m:e].SIM.history;return{n:t.length,first:t.length?t[0].t:null,last:t.length?t[t.length-1].t:null}})}()}catch(e){
+a("tci-err","#FEE2E2","#7F1D1D","Erreur : "+(e&&e.message?e.message:e)+" | "+String(e&&e.stack||"").split("\n").slice(0,3).join(" > ").replace(/https?:[^ )]*/g,"").slice(0,240))
+}}();
+/*]]>*/
+</script>
