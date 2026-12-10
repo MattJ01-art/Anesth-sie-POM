@@ -1,1 +1,568 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PCEA / PCNA — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PCEA / PCNA — HUG Pédiatrie</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches other repo widgets) */
+#pcea-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs & selects ≥ 16px → prevents iOS auto-zoom on focus
+   (overrides the widget's 14px inline font-size) */
+@media (max-width: 640px) {
+  #pcea-app input[type="number"],
+  #pcea-app input[type="text"],
+  #pcea-app input[type="search"],
+  #pcea-app select,
+  #pcea-app textarea {
+    font-size: 16px !important;
+  }
+
+  /* Keep the checkbox a comfortable tap target */
+  #pcea-app input[type="checkbox"] {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* App padding reduction */
+  #pcea-app { padding: 14px !important; }
+
+  /* Header title/subtitle shrink */
+  #pcea-app > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 15px !important;
+    line-height: 1.3 !important;
+  }
+  #pcea-app > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10px !important;
+  }
+
+  /* 3-col age grid (years / months / weight) → stack to 1 col */
+  #pcea-app > div[style*="grid-template-columns:1fr 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Mode buttons: keep 2 per row instead of forced 3 */
+  #pcea-app #pcea-mode-demand,
+  #pcea-app #pcea-mode-auto,
+  #pcea-app #pcea-mode-cont {
+    flex: 1 1 calc(50% - 4px) !important;
+  }
+
+  /* Result rows: shrink label/value fonts so long strings fit */
+  #pcea-app #pcea-result [style*="font-size:12px"][style*="color:#64748b"] {
+    font-size: 11px !important;
+  }
+  #pcea-app #pcea-result [style*="font-size:13px"][style*="font-weight:bold"][style*="color:#1e293b"] {
+    font-size: 12px !important;
+    word-break: break-word;
+    text-align: right;
+    max-width: 60%;
+  }
+
+  /* Calc/Reset buttons: reduce padding for one row */
+  #pcea-app #pcea-calc-btn,
+  #pcea-app #pcea-reset-btn {
+    padding: 11px 12px !important;
+    font-size: 13px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- PCEA/PCNA – InfusiCalc v3 design, Jimdo-safe -->
+<!-- CONCENTRATIONS VERIFIED:
+     0.1% Ropivacaine  = 1 mg/ml  = 1000 mcg/ml
+     0.2% Ropivacaine  = 2 mg/ml  = 2000 mcg/ml
+     0.0625% L-Bupiv.  = 0.625 mg/ml = 625 mcg/ml
+     Volume formula: V(ml) = Dose(mcg) / Conc(mcg/ml)  -->
+
+<div id="pcea-app" style=
+"font-family:Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.5;box-sizing:border-box;">
+    <div style="background:#7c3aed;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">
+            💊
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                PCEA / PCNA
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;margin-top:2px;">
+                Calculateur de doses — Analgésie contrôlée pédiatrique
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button id="pcea-btn-pcea" style="flex:1;background:#7c3aed;color:white;border:none;border-radius:8px;padding:11px 8px;font-size:13px;font-weight:bold;cursor:pointer;line-height:1.3;">💉
+        PCEA<br />
+        <span style="font-weight:normal;font-size:10px;">Péridurale</span></button> <button id="pcea-btn-pcna" style=
+        "flex:1;background:#e2e8f0;color:#475569;border:none;border-radius:8px;padding:11px 8px;font-size:13px;font-weight:bold;cursor:pointer;line-height:1.3;">💊 PCNA<br />
+        <span style="font-weight:normal;font-size:10px;">Nerfs périphériques</span></button>
+    </div>
+
+    <div style="background:white;border-radius:10px;padding:16px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">
+            Médicament
+        </div>
+        <select id="pcea-med" style="width:100%;padding:10px;border:2px solid #ddd6fe;border-radius:7px;font-size:14px;background:white;box-sizing:border-box;margin-bottom:12px;outline:none;">
+        </select>
+        <div id="pcea-drug-info" style="display:none;background:#f5f3ff;border-left:3px solid #7c3aed;border-radius:0 7px 7px 0;padding:8px 11px;margin-bottom:12px;font-size:11px;color:#4c1d95;">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div>
+                <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">
+                    Années
+                </div>
+                <select id="pcea-years" style="width:100%;padding:9px 8px;border:2px solid #ddd;border-radius:7px;font-size:14px;background:white;box-sizing:border-box;outline:none;">
+                </select>
+            </div>
+
+            <div>
+                <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">
+                    Mois
+                </div>
+                <select id="pcea-months" style="width:100%;padding:9px 8px;border:2px solid #ddd;border-radius:7px;font-size:14px;background:white;box-sizing:border-box;outline:none;">
+                </select>
+            </div>
+
+            <div>
+                <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">
+                    Poids (kg)
+                </div>
+                <input id="pcea-weight" type="number" min="1" max="100" step="0.1" placeholder="ex: 15" style=
+                "width:100%;padding:9px 8px;border:2px solid #ddd;border-radius:7px;font-size:14px;box-sizing:border-box;outline:none;" />
+            </div>
+        </div>
+
+        <div id="pcea-additives-box" style="display:none;">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">
+                Fentanyl (PCEA)
+            </div>
+            <select id="pcea-fentanyl" style="width:100%;padding:10px;border:2px solid #ddd;border-radius:7px;font-size:14px;background:white;box-sizing:border-box;margin-bottom:10px;outline:none;">
+                <option value="">
+                    Aucun
+                </option>
+                <option value="0.5">
+                    0,5 mcg/ml
+                </option>
+                <option value="1">
+                    1 mcg/ml
+                </option>
+                <option value="2">
+                    2 mcg/ml
+                </option>
+            </select>
+        </div>
+        <label id="pcea-clo-label" style="display:none;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;font-size:13px;color:#374151;"><input type="checkbox" id="pcea-clonidine" style=
+        "width:15px;height:15px;cursor:pointer;accent-color:#7c3aed;" /> Ajouter Clonidine</label>
+        <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">
+            Mode d'administration
+        </div>
+
+        <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+            <button id="pcea-mode-demand" style=
+            "flex:1;min-width:120px;background:#7c3aed;color:white;border:none;border-radius:7px;padding:8px 6px;font-size:11px;font-weight:bold;cursor:pointer;line-height:1.3;">Bolus à la
+            demande<br />
+            <span style="font-weight:normal;opacity:0.85;">seul</span></button> <button id="pcea-mode-auto" style=
+            "flex:1;min-width:120px;background:#e2e8f0;color:#475569;border:none;border-radius:7px;padding:8px 6px;font-size:11px;font-weight:bold;cursor:pointer;line-height:1.3;">Bolus auto<br />
+            <span style="font-weight:normal;">+ à la demande</span></button> <button id="pcea-mode-cont" style=
+            "flex:1;min-width:120px;background:#e2e8f0;color:#475569;border:none;border-radius:7px;padding:8px 6px;font-size:11px;font-weight:bold;cursor:pointer;line-height:1.3;">Débit continu<br />
+            <span style="font-weight:normal;">+ à la demande</span></button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+                <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">
+                    Bolus à la demande (mcg/kg)
+                </div>
+                <input id="pcea-bolus-demand" type="number" min="0" step="1" placeholder="ex: 20" style=
+                "width:100%;padding:9px 8px;border:2px solid #ddd;border-radius:7px;font-size:14px;box-sizing:border-box;outline:none;" />
+            </div>
+
+            <div id="pcea-autobolus-box">
+                <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">
+                    Bolus auto (mcg/kg)
+                </div>
+                <input id="pcea-bolus-auto" type="number" min="0" step="1" placeholder="ex: 20" style=
+                "width:100%;padding:9px 8px;border:2px solid #ddd;border-radius:7px;font-size:14px;box-sizing:border-box;outline:none;" />
+            </div>
+
+            <div id="pcea-contrate-box" style="display:none;">
+                <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">
+                    Débit continu (mcg/kg/h)
+                </div>
+                <input id="pcea-cont-rate" type="number" min="0" step="1" placeholder="ex: 100" style=
+                "width:100%;padding:9px 8px;border:2px solid #ddd;border-radius:7px;font-size:14px;box-sizing:border-box;outline:none;" />
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button id="pcea-calc-btn" style="flex:2;padding:12px 16px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#7c3aed;">▶ Calculer</button>
+        <button id="pcea-reset-btn" style="flex:1;padding:12px 16px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6b7280;">↻ Reset</button>
+    </div>
+
+    <div id="pcea-result" style="display:none;">
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  // ── PROTOCOL DATA ─────────────────────────────────────
+  // CONCENTRATIONS (verified):
+  // 0.1%   Ropivacaine = 1 mg/ml = 1000 mcg/ml
+  // 0.2%   Ropivacaine = 2 mg/ml = 2000 mcg/ml
+  // 0.0625% L-Bupivacaine = 0.625 mg/ml = 625 mcg/ml
+  // laConc is in mcg/ml — used as: V(ml) = Dose(mcg) / laConc(mcg/ml)
+
+  var PROTOCOLS = {
+    PCEA: {
+      "Ropivaca\u00efne 0,1% + Sufentanil 0,25 \u00b5g/ml": {
+        concDisplay: { ropivacaine: "0,1% (1 mg/ml = 1000 mcg/ml)", sufentanil: "0,25 mcg/ml" },
+        laConc: 1000,
+        sufentanil: 0.25,
+        dilution: "250 ml pr\u00eat \u00e0 l'emploi", volume: 250,
+        hasFentanyl: true, clonidineConc: 0.6,
+        dosage: { lt3m: 200, m3to12: 300, gt1y: 400 }
+      },
+      "Ropivaca\u00efne 0,1%": {
+        concDisplay: { ropivacaine: "0,1% (1 mg/ml = 1000 mcg/ml)" },
+        laConc: 1000,
+        sufentanil: 0,
+        dilution: "200 ml pr\u00eat \u00e0 l'emploi", volume: 200,
+        hasFentanyl: true, clonidineConc: 0.6,
+        dosage: { lt3m: 200, m3to12: 300, gt1y: 400 }
+      },
+      "Ropivaca\u00efne 0,2%": {
+        concDisplay: { ropivacaine: "0,2% (2 mg/ml = 2000 mcg/ml)" },
+        laConc: 2000,
+        sufentanil: 0,
+        dilution: "200 ml pr\u00eat \u00e0 l'emploi", volume: 200,
+        hasFentanyl: true, clonidineConc: 0.6,
+        dosage: { lt3m: 200, m3to12: 300, gt1y: 400 }
+      },
+      "L-Bupivaca\u00efne 0,0625%": {
+        concDisplay: { lBupivacaine: "0,0625% (0,625 mg/ml = 625 mcg/ml)" },
+        laConc: 625,
+        sufentanil: 0,
+        dilution: "250 ml pr\u00eat \u00e0 l'emploi", volume: 250,
+        hasFentanyl: true, clonidineConc: 0.6,
+        dosage: { lt3m: 200, m3to12: 300, gt1y: 400 }
+      }
+    },
+    PCNA: {
+      "Ropivaca\u00efne 0,1%": {
+        concDisplay: { ropivacaine: "0,1% (1 mg/ml = 1000 mcg/ml)" },
+        laConc: 1000,
+        sufentanil: 0,
+        dilution: "200 ml pr\u00eat \u00e0 l'emploi", volume: 200,
+        hasFentanyl: false, clonidineConc: 0.75,
+        dosage: { lt3m: 200, m3to12: 300, gt1y: 400 }
+      },
+      "Ropivaca\u00efne 0,2%": {
+        concDisplay: { ropivacaine: "0,2% (2 mg/ml = 2000 mcg/ml)" },
+        laConc: 2000,
+        sufentanil: 0,
+        dilution: "200 ml pr\u00eat \u00e0 l'emploi", volume: 200,
+        hasFentanyl: false, clonidineConc: 0.75,
+        dosage: { lt3m: 200, m3to12: 300, gt1y: 400 }
+      }
+    }
+  };
+
+  var INTERVALS = { PCEA: "15\u201360 min", PCNA: "30\u201390 min" };
+  var BOLUS_MAX = "1\u20133 bolus/h";
+
+  var currentType = 'PCEA';
+  var currentMode = 'demand';
+
+  // Populate age selects
+  var yearsEl = document.getElementById('pcea-years');
+  var monthsEl = document.getElementById('pcea-months');
+  for (var y = 0; y <= 18; y++) {
+    var oy = document.createElement('option'); oy.value = y; oy.textContent = y; yearsEl.appendChild(oy);
+  }
+  for (var m = 0; m <= 11; m++) {
+    var om = document.createElement('option'); om.value = m; om.textContent = m; monthsEl.appendChild(om);
+  }
+
+  // ── TYPE SWITCH ────────────────────────────────────────
+  function setType(t) {
+    currentType = t;
+    var btnP = document.getElementById('pcea-btn-pcea');
+    var btnN = document.getElementById('pcea-btn-pcna');
+    btnP.style.background = t === 'PCEA' ? '#7c3aed' : '#e2e8f0';
+    btnP.style.color      = t === 'PCEA' ? 'white'   : '#475569';
+    btnN.style.background = t === 'PCNA' ? '#7c3aed' : '#e2e8f0';
+    btnN.style.color      = t === 'PCNA' ? 'white'   : '#475569';
+    populateMeds();
+    updateAdditives();
+    hideResult();
+  }
+
+  function populateMeds() {
+    var sel = document.getElementById('pcea-med');
+    sel.innerHTML = '<option value="">S\u00e9lectionner<\/option>';
+    var drugs = PROTOCOLS[currentType];
+    for (var key in drugs) {
+      var o = document.createElement('option'); o.value = key; o.textContent = key; sel.appendChild(o);
+    }
+    updateDrugInfo();
+  }
+
+  function updateDrugInfo() {
+    var med = document.getElementById('pcea-med').value;
+    var infoEl = document.getElementById('pcea-drug-info');
+    if (!med || !PROTOCOLS[currentType][med]) { infoEl.style.display = 'none'; return; }
+    var p = PROTOCOLS[currentType][med];
+    var parts = [];
+    for (var k in p.concDisplay) parts.push(p.concDisplay[k]);
+    if (p.sufentanil) parts.push('Sufentanil : ' + p.sufentanil + ' \u00b5g/ml');
+    parts.push(p.dilution);
+    infoEl.style.display = 'block';
+    infoEl.innerHTML = '&#128230; ' + parts.join(' &middot; ');
+  }
+
+  function updateAdditives() {
+    document.getElementById('pcea-additives-box').style.display = currentType === 'PCEA' ? 'block' : 'none';
+    document.getElementById('pcea-clo-label').style.display = 'flex';
+  }
+
+  // ── MODE SWITCH ────────────────────────────────────────
+  function setMode(m) {
+    currentMode = m;
+    var ids = ['pcea-mode-demand','pcea-mode-auto','pcea-mode-cont'];
+    var keys = ['demand','auto','cont'];
+    for (var i = 0; i < ids.length; i++) {
+      var btn = document.getElementById(ids[i]);
+      btn.style.background = keys[i] === m ? '#7c3aed' : '#e2e8f0';
+      btn.style.color      = keys[i] === m ? 'white'   : '#475569';
+    }
+    document.getElementById('pcea-autobolus-box').style.display = m === 'auto' ? 'block' : 'none';
+    document.getElementById('pcea-contrate-box').style.display  = m === 'cont' ? 'block' : 'none';
+  }
+
+  // ── fmt helper ────────────────────────────────────────
+  function fmt(n, dec) {
+    if (dec === undefined) dec = 2;
+    var r = Math.round(n * Math.pow(10,dec)) / Math.pow(10,dec);
+    return String(r).replace('.', ',');
+  }
+
+  // ── CALCULATE ─────────────────────────────────────────
+  function calculate() {
+    var med      = document.getElementById('pcea-med').value;
+    var years    = parseInt(document.getElementById('pcea-years').value)  || 0;
+    var months   = parseInt(document.getElementById('pcea-months').value) || 0;
+    var weight   = parseFloat(document.getElementById('pcea-weight').value);
+    var fentConc = currentType === 'PCEA' ? (parseFloat(document.getElementById('pcea-fentanyl').value) || 0) : 0;
+    var addClo   = document.getElementById('pcea-clonidine').checked;
+    var bolDem   = parseFloat(document.getElementById('pcea-bolus-demand').value) || 0;
+    var bolAuto  = parseFloat(document.getElementById('pcea-bolus-auto').value)   || 0;
+    var contRate = parseFloat(document.getElementById('pcea-cont-rate').value)    || 0;
+
+    var resultEl = document.getElementById('pcea-result');
+    resultEl.style.display = 'block';
+
+    if (!med || isNaN(weight) || weight <= 0) {
+      resultEl.innerHTML = '<div style="background:#fef2f2;border-left:4px solid #dc2626;border-radius:0 8px 8px 0;padding:12px 14px;color:#7f1d1d;font-size:13px;">&#9888;&#65039; Veuillez remplir tous les champs correctement.<\/div>';
+      return;
+    }
+
+    var p       = PROTOCOLS[currentType][med];
+    var totMo   = years * 12 + months;
+    var ageGrp  = totMo < 3 ? 'lt3m' : totMo < 12 ? 'm3to12' : 'gt1y';
+    var ageLbl  = totMo < 3 ? '&lt;3 mois' : totMo < 12 ? '3 mois\u20131 an' : '&gt;1 an';
+    var maxDpkg = p.dosage[ageGrp];          // mcg/kg/h
+    var maxDhr  = maxDpkg * weight;           // mcg/h
+    var vol     = p.volume;                   // ml
+    var laConc  = p.laConc;                   // mcg/ml (VERIFIED CORRECT)
+
+    // Additive amounts per bag
+    var sufAmt  = p.sufentanil * vol;          // mcg  (0.25 mcg/ml × vol ml)
+    var fentAmt = fentConc * vol;              // mcg
+    var cloConc = addClo ? p.clonidineConc : 0;
+    var cloAmt  = cloConc * vol;               // mcg
+
+    // Volume calculations — V(ml) = Dose(mcg) / Conc(mcg/ml)
+    var bolDemMcg  = bolDem  * weight;          // mcg total bolus
+    var bolDemVol  = bolDemMcg  / laConc;       // ml
+    var bolAutoMcg = bolAuto * weight;
+    var bolAutoVol = bolAutoMcg / laConc;
+    var contMcgHr  = contRate * weight;
+    var contVolHr  = contMcgHr / laConc;        // ml/h
+
+    // Total dose per hour for overdose check
+    var totalDHr = bolDemMcg +
+                   (currentMode === 'auto' ? bolAutoMcg : 0) +
+                   (currentMode === 'cont' ? contMcgHr  : 0);
+    var overDose = totalDHr > maxDhr;
+
+    var modeLbl = currentMode === 'demand' ? 'Bolus \u00e0 la demande seul'
+                : currentMode === 'auto'   ? 'Bolus auto + Bolus \u00e0 la demande'
+                :                           'D\u00e9bit continu + Bolus \u00e0 la demande';
+
+    function row(k, v, hi) {
+      return '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid #f1f5f9;' + (hi ? 'background:#ede9fe;margin:0 -4px;padding:6px 4px;border-radius:4px;' : '') + '">' +
+        '<span style="font-size:12px;color:#64748b;">' + k + '<\/span>' +
+        '<span style="font-size:13px;font-weight:bold;color:#1e293b;">' + v + '<\/span><\/div>';
+    }
+    function sec(lbl) {
+      return '<div style="font-size:10px;font-weight:bold;color:#7c3aed;text-transform:uppercase;letter-spacing:0.5px;padding:10px 0 3px;margin-top:4px;border-top:2px solid #ede9fe;">' + lbl + '<\/div>';
+    }
+
+    var html = '<div style="background:white;border-radius:10px;padding:14px 16px;box-shadow:0 2px 6px rgba(0,0,0,0.07);">';
+    html += '<div style="font-size:14px;font-weight:bold;color:#7c3aed;margin-bottom:8px;padding-bottom:8px;border-bottom:2px solid #ede9fe;">R\u00e9sultats<\/div>';
+
+    html += sec('Protocole');
+    html += row('Type', currentType);
+    html += row('M\u00e9dicament', med);
+    var concVals = []; for (var ck in p.concDisplay) concVals.push(p.concDisplay[ck]);
+    html += row('Concentration', concVals.join(', '));
+    html += row('Dilution', p.dilution);
+    if (sufAmt  > 0) html += row('Sufentanil / poche', fmt(sufAmt)  + ' \u00b5g (' + p.sufentanil + ' \u00b5g/ml \u00d7 ' + vol + ' ml)');
+    if (fentAmt > 0) html += row('Fentanyl / poche',   fmt(fentAmt) + ' \u00b5g (' + fentConc + ' mcg/ml \u00d7 ' + vol + ' ml)');
+    if (cloAmt  > 0) html += row('Clonidine / poche',  fmt(cloAmt)  + ' \u00b5g (' + p.clonidineConc + ' mcg/ml \u00d7 ' + vol + ' ml)');
+
+    html += sec('Patient');
+    html += row('\u00c2ge', years + ' ans ' + months + ' mois (' + ageLbl + ')');
+    html += row('Poids', weight + ' kg');
+    html += row('Dosage max', maxDpkg + ' mcg/kg/h');
+    html += row('Dose max / heure', fmt(maxDhr, 1) + ' mcg/h', true);
+
+    html += sec('Administration — ' + modeLbl);
+    html += row('Bolus \u00e0 la demande',
+      fmt(bolDem,1) + ' mcg/kg \u00d7 ' + weight + ' kg = ' +
+      fmt(bolDemMcg,1) + ' mcg \u2192 <strong>' + fmt(bolDemVol,2) + ' ml<\/strong>');
+
+    if (currentMode === 'auto') {
+      html += row('Bolus automatique',
+        fmt(bolAuto,1) + ' mcg/kg \u00d7 ' + weight + ' kg = ' +
+        fmt(bolAutoMcg,1) + ' mcg \u2192 <strong>' + fmt(bolAutoVol,2) + ' ml<\/strong>');
+    }
+    if (currentMode === 'cont') {
+      html += row('D\u00e9bit continu',
+        fmt(contRate,1) + ' mcg/kg/h \u00d7 ' + weight + ' kg = ' +
+        fmt(contMcgHr,1) + ' mcg/h \u2192 <strong>' + fmt(contVolHr,2) + ' ml/h<\/strong>');
+    }
+
+    html += row('Intervalle min.', INTERVALS[currentType]);
+    html += row('Bolus max/h', BOLUS_MAX);
+    html += row('Dose totale / heure', fmt(totalDHr,1) + ' mcg/h', true);
+
+    // Verification box
+    html += '<div style="background:#f8fafc;border-radius:6px;padding:7px 10px;margin-top:8px;font-size:10px;color:#64748b;">';
+    html += '&#128270; V&#233;rif. : ' + fmt(bolDemMcg,1) + ' mcg \u00f7 ' + laConc + ' mcg/ml = ' + fmt(bolDemVol,3) + ' ml';
+    if (currentMode === 'cont') html += ' &middot; D&#233;bit : ' + fmt(contMcgHr,1) + ' mcg/h \u00f7 ' + laConc + ' mcg/ml = ' + fmt(contVolHr,3) + ' ml/h';
+    html += '<\/div>';
+
+    if (overDose) {
+      html += '<div style="background:#fef2f2;border:2px solid #dc2626;border-radius:7px;padding:10px 12px;margin-top:10px;font-size:12px;color:#7f1d1d;font-weight:bold;">&#9888;&#65039; Dose maximale d\u00e9pass\u00e9e ! Max = ' + fmt(maxDhr,1) + ' mcg/h<\/div>';
+    } else {
+      html += '<div style="background:#f0fdf4;border:2px solid #16a34a;border-radius:7px;padding:10px 12px;margin-top:10px;font-size:12px;color:#15803d;font-weight:bold;">&#9989; Dose dans les limites (max ' + fmt(maxDhr,1) + ' mcg/h)<\/div>';
+    }
+
+    html += '<\/div>';
+    resultEl.innerHTML = html;
+  }
+
+  function hideResult() {
+    var r = document.getElementById('pcea-result');
+    r.style.display = 'none'; r.innerHTML = '';
+  }
+
+  function resetForm() {
+    setType('PCEA');
+    document.getElementById('pcea-med').value = '';
+    document.getElementById('pcea-years').value = '0';
+    document.getElementById('pcea-months').value = '0';
+    document.getElementById('pcea-weight').value = '';
+    document.getElementById('pcea-fentanyl').value = '';
+    document.getElementById('pcea-clonidine').checked = false;
+    document.getElementById('pcea-bolus-demand').value = '';
+    document.getElementById('pcea-bolus-auto').value = '';
+    document.getElementById('pcea-cont-rate').value = '';
+    setMode('demand');
+    hideResult();
+  }
+
+  document.getElementById('pcea-btn-pcea').addEventListener('click', function() { setType('PCEA'); });
+  document.getElementById('pcea-btn-pcna').addEventListener('click', function() { setType('PCNA'); });
+  document.getElementById('pcea-mode-demand').addEventListener('click', function() { setMode('demand'); });
+  document.getElementById('pcea-mode-auto').addEventListener('click',   function() { setMode('auto');   });
+  document.getElementById('pcea-mode-cont').addEventListener('click',   function() { setMode('cont');   });
+  document.getElementById('pcea-med').addEventListener('change', function() { updateDrugInfo(); hideResult(); });
+  document.getElementById('pcea-calc-btn').addEventListener('click', calculate);
+  document.getElementById('pcea-reset-btn').addEventListener('click', resetForm);
+
+  setType('PCEA');
+  setMode('demand');
+  updateAdditives();
+
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  // Weight AND age (years + months) are used here.
+  // Empty values clear the corresponding fields.
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function hugInt(v, lo, hi) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return '';
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    var val = (pw > 0) ? pw : '';
+    document.getElementById('pcea-weight').value = val;
+
+    // Age fields (used for the <3m / 3m–1y / >1y dosage bands)
+    var yVal = hugInt(p.ageYears,  0, 18);
+    var mVal = hugInt(p.ageMonths, 0, 11);
+    document.getElementById('pcea-years').value  = (yVal === '') ? '0' : String(yVal);
+    document.getElementById('pcea-months').value = (mVal === '') ? '0' : String(mVal);
+
+    // If everything is in place, refresh the result automatically
+    if (val !== '') {
+      calculate();
+    } else {
+      hideResult();
+    }
+  }
+  // 1) Same page: live update from the profile widget
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  // 2) Another tab changed the profile
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  // 3) On load: pick up the profile already entered
+  applyProfile(hugGet());
+
+}); // DOMContentLoaded
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
