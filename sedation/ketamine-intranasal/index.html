@@ -1,1 +1,595 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kétamine intranasale — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!-- Kétamine Intranasale – inline styles, Jimdo-safe, copy-paste ready -->
+<!-- 0 class=, 0 onclick=, 0 window., 0 classList — accordion via id-based addEventListener -->
+
+<style>
+/* iOS: disable text auto-inflation + tap highlight */
+#ket-inline { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+
+/* Inputs & selects ≥ 16px → prevents iOS auto-zoom on focus */
+@media (max-width: 640px) {
+  #ket-inline input[type="number"],
+  #ket-inline input[type="text"],
+  #ket-inline input[type="search"],
+  #ket-inline select,
+  #ket-inline textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title/subtitle shrink */
+  #ket-inline > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+  }
+  #ket-inline > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10px !important;
+  }
+
+  /* Calc/Reset buttons: reduce padding so they stay on one row */
+  #ket-inline #ket-calc-btn,
+  #ket-inline #ket-reset-btn {
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+  }
+
+  /* Accordion buttons (k-btn-1 … k-btn-11): reduce padding */
+  #ket-inline [id^="k-btn-"] {
+    padding: 12px 14px !important;
+    font-size: 13px !important;
+  }
+
+  /* Accordion panel inner lists / paragraphs: smaller font */
+  #ket-inline [id^="k-pan-"] p,
+  #ket-inline [id^="k-pan-"] li {
+    font-size: 12px !important;
+  }
+
+  /* UMSS table: compact columns */
+  #ket-inline #k-pan-11 table th,
+  #ket-inline #k-pan-11 table td {
+    padding: 6px 7px !important;
+    font-size: 11.5px !important;
+  }
+}
+</style>
+
+<div id="ket-inline" style=
+"font-family:Arial,sans-serif;max-width:620px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#9333ea;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">
+            ⚡
+        </div>
+
+        <div>
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                Kétamine Intranasale
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;">
+                Sédation 3–6 mg/kg · Analgésie 1 mg/kg · max 100 mg · 50 mg/mL
+            </div>
+        </div>
+    </div>
+    <!-- ==== SECTION HELPER PATTERN: btn id=k-btn-X, panel id=k-pan-X ==== -->
+    <!-- 1. Calculateur -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-1" style=
+        "width:100%;background:#9333ea;color:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Calculateur de Dose</span><span id="k-arr-1" style="font-size:11px;flex-shrink:0;">▲</span></button>
+        <div id="k-pan-1" style="display:block;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <div style="background:#f5f0ff;border-radius:8px;padding:14px;">
+                <div style="background:#fff3cd;border-left:4px solid #ffc107;border-radius:6px;padding:9px 12px;margin-bottom:10px;font-size:13px;color:#7a4800;">
+                    ⚠️ Utiliser la solution 100 mg/2 ml (50 mg/ml) — Max sédation : 100 mg
+                </div>
+                <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;" for="ket-age">Âge de l'enfant (années)</label> <input id="ket-age" type="number" min="0"
+                placeholder="Ex : 5" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" />
+                <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;" for="ket-poids">Poids de l'enfant (kg)</label> <input id="ket-poids" type="number" min="0"
+                step="0.1" placeholder="Ex : 15" style=
+                "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" /> <label style=
+                "display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;" for="ket-dose">Dose (mg/kg)</label> <input id="ket-dose" type="number" min="0" step="0.1" placeholder=
+                "Ex : 3 ou 6" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" />
+                <div style="display:flex;gap:10px;margin-top:6px;">
+                    <button id="ket-calc-btn" style="flex:2;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#9333ea;">▶ Calculer
+                    le volume</button> <button id="ket-reset-btn" style=
+                    "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">↺ Reset</button>
+                </div>
+
+                <div id="ket-result" style="display:none;margin-top:12px;background:#f5f0ff;border-left:4px solid #9333ea;border-radius:0 8px 8px 0;padding:13px 15px;font-size:13px;line-height:1.8;">
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 2. Indications -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-2" style=
+        "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Indications</span><span id="k-arr-2" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="k-pan-2" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <h3 style="font-size:14px;font-weight:bold;color:#555;margin:10px 0 6px;">
+                Enfant sans VVP
+            </h3>
+
+            <ul>
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Sédation légère (3 mg/kg) à modérée (6 mg/kg)</strong> : Procédures douloureuses mais courtes (&lt; 10 min), exemple :
+                    <ul>
+                        <li style="margin-bottom:5px;font-size:13px;">Manipulation orthopédique légère
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">Ablation CE auditif
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">Drainage d'un abcès peu volumineux
+                        </li>
+                    </ul>
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Adjuvant</strong> : Si sédation insuffisante, par exemple, dexmédétomidine IN
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Analgésie</strong> : En remplacement aux opiacés, ex. : crise VAO drépanocytaire, douleur qui ne répond pas aux opiacés
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Enfant de &lt; 16 kg : sédation modérée possible
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Enfant de 16–32 kg : sédation légère possible
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Enfant de &gt; 32 kg : sédation improbable mais analgésie possible (problématique de volume maximal par narine)
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- 3. Contre-indications -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-3" style=
+        "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Contre-indications</span><span id="k-arr-3" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="k-pan-3" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <h3 style="font-size:14px;font-weight:bold;color:#555;margin:10px 0 6px;">
+                Absolues
+            </h3>
+
+            <ul>
+                <li style="margin-bottom:5px;font-size:13px;">Enfants de moins de 3 mois
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Troubles psychiatriques
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Trauma nasal – épistaxis actif
+                </li>
+            </ul>
+
+            <h3 style="font-size:14px;font-weight:bold;color:#555;margin:10px 0 6px;">
+                Relatives
+            </h3>
+
+            <ul>
+                <li style="margin-bottom:5px;font-size:13px;">Asthme, bronchospasme, pneumonie
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Malformation voies aériennes supérieures
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Maladie cardiovasculaire
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Masse SNC, hydrocéphalie
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Glaucome, traumatisme oculaire aigu
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Trouble thyroïdien, même traité
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">ASA 2/3
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- 4. Début et Durée d'action -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-4" style=
+        "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Début et Durée d'action</span><span id="k-arr-4" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="k-pan-4" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <ul>
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Début d'action</strong> :
+                    <ul>
+                        <li style="margin-bottom:5px;font-size:13px;">Sédation : 5–8 min
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">Analgésie : 10 min
+                        </li>
+                    </ul>
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Durée d'action</strong> :
+                    <ul>
+                        <li style="margin-bottom:5px;font-size:13px;">Sédation : 35–45 min
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">Analgésie : 60 min
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- 5. Jeûne -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-5" style=
+        "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Jeûne</span><span id="k-arr-5" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="k-pan-5" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <p style="font-size:13px;color:#444;margin:8px 0;">
+                Selon protocole &lt; stratification du risque et protocole jeûne préprocédural &gt;
+            </p>
+        </div>
+    </div>
+    <!-- 6. Préparation / Administration -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-6" style=
+        "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Préparation / Administration</span><span id="k-arr-6" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="k-pan-6" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <ul>
+                <li style="margin-bottom:5px;font-size:13px;">Favoriser environnement propice au sommeil
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>ATTENTION</strong> : Utiliser la solution 100 mg/2 ml
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Patient installé en position semi-assise (45°) ou tête tournée sur le côté
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Avec seringue de 1 ml, prélever dose prescrite et rajouter 0,1 ml afin de purger l'embout
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Bien connecter embout nasal atomiseur (MAD)
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Diviser dose entre deux narines (volume maximal par narine 1 ml)
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Insérer embout dans narine en direction du septum et presser piston (vitesse à ajuster au confort de l'enfant)
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- 7. Surveillance -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-7" style=
+        "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Surveillance</span><span id="k-arr-7" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="k-pan-7" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <ul>
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Dose sédative</strong> : Monitoring cardiorespiratoire, matériel de ventilation et d'aspiration prêt
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Dose analgésique</strong> : Saturométrie en continu
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Documenter signes vitaux (saturation FR FC – score de sédation) aux 5 minutes jusqu'au réveil de l'enfant
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">RAD pas avant 60 minutes après la dose, seulement une fois que tient assis et/ou debout sans difficultés
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Effets secondaires (à documenter dans dossier patient)</strong> :
+                    <ul>
+                        <li style="margin-bottom:5px;font-size:13px;">Laryngospasme transitoire (très rare en IN)
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">Nausée – Vomissements
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">Agitation au réveil
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">Clonus – Hoquet
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">Hypertonie musculaire / mouvements involontaires
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">Rash transitoire sur face et/ou cou
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">Hyper-salivation
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- 8. Dosage sur OM -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-8" style=
+        "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Dosage sur OM</span><span id="k-arr-8" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="k-pan-8" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <ul>
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Sédation</strong> : 3–6 mg/kg, max 100 mg
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Dose unique, double contrôle du dosage
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Analgésique</strong> : 1 mg/kg, max = 50 mg
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">Peut être répétée une fois après 10 minutes
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- 9. Exemple de dosage -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-9" style=
+        "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Exemple de dosage</span><span id="k-arr-9" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="k-pan-9" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <p style="font-size:13px;color:#444;margin:8px 0;">
+                <strong>Exemple de dosage à 6 mg/kg (&lt; 16 kg) — Kétamine 100 mg/2 mL</strong>
+            </p>
+
+            <ul>
+                <li style="margin-bottom:5px;font-size:13px;">15 kg :
+                    <ul>
+                        <li style="margin-bottom:5px;font-size:13px;">1,8 mL
+                        </li>
+
+                        <li style="margin-bottom:5px;font-size:13px;">90 mg
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- 10. Traitement d'effets adverses -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-10" style=
+        "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Traitement d'effets adverses</span><span id="k-arr-10" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="k-pan-10" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <ul>
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Laryngospasme transitoire</strong> : Positionnement, pression positive avec 100% FIO₂, Guanagi, Suxamethonium 0,1 mg/kg en réserve
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Vomissements</strong> : Ondansetron
+                </li>
+
+                <li style="margin-bottom:5px;font-size:13px;">
+                    <strong>Agitation au réveil</strong> : Favoriser environnement calme, stimuli minimes
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- 11. Score UMSS -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="k-btn-11" style=
+        "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">Score de sédation de l'Université de Michigan (UMSS)</span><span id="k-arr-11" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="k-pan-11" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
+            <table style="width:100%;border-collapse:collapse;margin:8px 0;">
+                <tr>
+                    <th style="background:#9333ea;color:white;padding:7px 10px;text-align:left;font-size:12px;">
+                        Score
+                    </th>
+                    <th style="background:#9333ea;color:white;padding:7px 10px;text-align:left;font-size:12px;">
+                        Description
+                    </th>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #e9d5ff;padding:7px 10px;font-size:13px;">
+                        <strong>0</strong>
+                    </td>
+                    <td style="border:1px solid #e9d5ff;padding:7px 10px;font-size:13px;">
+                        Éveillé
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #e9d5ff;padding:7px 10px;font-size:13px;">
+                        <strong>1</strong>
+                    </td>
+                    <td style="border:1px solid #e9d5ff;padding:7px 10px;font-size:13px;">
+                        Sédation minime – somnolent mais peut facilement réveiller
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #e9d5ff;padding:7px 10px;font-size:13px;">
+                        <strong>2</strong>
+                    </td>
+                    <td style="border:1px solid #e9d5ff;padding:7px 10px;font-size:13px;">
+                        Sédation modérée – se réveille avec des stimuli tactiles légers
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #e9d5ff;padding:7px 10px;font-size:13px;">
+                        <strong>3</strong>
+                    </td>
+                    <td style="border:1px solid #e9d5ff;padding:7px 10px;font-size:13px;">
+                        Sédation profonde (peu dissociée – réagit) – ne se réveille qu'avec des stimuli physiques importants
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #e9d5ff;padding:7px 10px;font-size:13px;">
+                        <strong>4</strong>
+                    </td>
+                    <td style="border:1px solid #e9d5ff;padding:7px 10px;font-size:13px;">
+                        Irréveillable – stimuli minimaux
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- end #ket-inline -->
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  var TOTAL = 11;
+
+  // ---- Accordion: one open at a time ----
+  function bindAccordion(n) {
+    var btn = document.getElementById('k-btn-' + n);
+    var pan = document.getElementById('k-pan-' + n);
+    var arr = document.getElementById('k-arr-' + n);
+    if (!btn || !pan) return;
+    btn.addEventListener('click', function() {
+      var isOpen = pan.style.display === 'block';
+      // Close all
+      for (var i = 1; i <= TOTAL; i++) {
+        var p = document.getElementById('k-pan-' + i);
+        var b = document.getElementById('k-btn-' + i);
+        var a = document.getElementById('k-arr-' + i);
+        if (p) p.style.display = 'none';
+        if (b && i !== 1) { b.style.background = 'white'; b.style.color = '#9333ea'; }
+        if (a) a.textContent = '▼';
+      }
+      // Open this one if it was closed
+      if (!isOpen) {
+        pan.style.display = 'block';
+        if (n !== 1) { btn.style.background = '#9333ea'; btn.style.color = 'white'; }
+        arr.textContent = '▲';
+      }
+    });
+  }
+
+  for (var i = 1; i <= TOTAL; i++) { bindAccordion(i); }
+
+  // ---- Calculator ----
+  var calcBtn  = document.getElementById('ket-calc-btn');
+  var resetBtn = document.getElementById('ket-reset-btn');
+
+  if (calcBtn) calcBtn.addEventListener('click', function() {
+    var poids    = parseFloat(document.getElementById('ket-poids').value);
+    var doseMgKg = parseFloat(document.getElementById('ket-dose').value);
+    var resultDiv = document.getElementById('ket-result');
+    resultDiv.style.display = 'block';
+
+    if (!poids || !doseMgKg) {
+      resultDiv.innerHTML = '<span style="color:#dc3545;font-weight:bold;">⚠️ Veuillez remplir tous les champs.<\/span>';
+      return;
+    }
+
+    var concentration = 50; // 100 mg / 2 mL = 50 mg/mL
+    var doseTotaleMg = poids * doseMgKg;
+    var capped = doseTotaleMg > 100;
+    var doseFinaleMg = Math.min(doseTotaleMg, 100);
+    var volumeMl = doseFinaleMg / concentration;
+    var narines = volumeMl > 1 ? '2 narines (max 1 ml par narine)' : '1 narine';
+
+    var capHtml = capped
+      ? '<div style="background:#fff3cd;border-left:3px solid #ffc107;border-radius:4px;padding:7px 10px;margin-top:6px;font-size:12px;color:#7a4800;">⚠️ Dose plafonnée à 100 mg (dose calculée : ' + doseTotaleMg.toFixed(1) + ' mg)<\/div>'
+      : '';
+
+    resultDiv.innerHTML =
+      '<div style="font-size:28px;font-weight:bold;color:#9333ea;line-height:1.2;">' + doseFinaleMg.toFixed(1) + ' <span style="font-size:16px;font-weight:normal;color:#888;">mg<\/span><\/div>' +
+      '<div style="font-size:14px;color:#555;margin-bottom:8px;">' + volumeMl.toFixed(2) + ' ml à 50 mg/ml (solution 100 mg/2 ml)<\/div>' +
+      '<div style="font-size:13px;margin-bottom:3px;"><strong>Poids :<\/strong> ' + poids + ' kg<\/div>' +
+      '<div style="font-size:13px;margin-bottom:3px;"><strong>Dose prescrite :<\/strong> ' + doseMgKg + ' mg/kg<\/div>' +
+      capHtml +
+      '<div style="margin-top:8px;font-size:13px;background:#e9d5ff;border-radius:6px;padding:7px 10px;">💉 Répartir en ' + narines + '<\/div>';
+  });
+
+  if (resetBtn) resetBtn.addEventListener('click', function() {
+    document.getElementById('ket-age').value   = '';
+    document.getElementById('ket-poids').value = '';
+    document.getElementById('ket-dose').value  = '';
+    var resultDiv = document.getElementById('ket-result');
+    resultDiv.innerHTML = '';
+    resultDiv.style.display = 'none';
+  });
+
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  // Weight AND age are used here. Empty values clear the fields.
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function hugInt(v, lo, hi) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return '';
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function applyProfile(p) {
+    if (!p) return;
+
+    // Weight
+    var pw = parseFloat(p.weight);
+    document.getElementById('ket-poids').value = (pw > 0) ? pw : '';
+
+    // Age (years only — the widget has a single "Âge (années)" input).
+    // The profile's ageMonths are folded into ageYears below 12 months
+    // (e.g. 6 months → 0.5 years) so a month-old toddler still gets a
+    // sensible "age" in the field, since the widget only accepts years.
+    var yVal = hugInt(p.ageYears,  0, 18);
+    var mVal = hugInt(p.ageMonths, 0, 11);
+    var ageYears = '';
+    if (yVal !== '' || mVal !== '') {
+      var y = (yVal === '') ? 0 : yVal;
+      var m = (mVal === '') ? 0 : mVal;
+      ageYears = Math.round((y + m / 12) * 100) / 100;
+    }
+    document.getElementById('ket-age').value = (ageYears === '') ? '' : ageYears;
+
+    // Refresh the result only if it was already displayed
+    if (document.getElementById('ket-result').style.display === 'block') {
+      document.getElementById('ket-calc-btn').click();
+    }
+  }
+  // 1) Same page: live update from the profile widget
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  // 2) Another tab changed the profile
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  // 3) On load: pick up the profile already entered
+  applyProfile(hugGet());
+
+}); // end DOMContentLoaded
+})();
+/*]]>*/
+</script>
