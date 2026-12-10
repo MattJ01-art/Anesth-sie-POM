@@ -1,1 +1,751 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ISA de garde — à compléter</title></head><body><h1>ISA de garde</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dossier Pratique ISA — HUG Pédiatrie</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches other repo widgets) */
+#isa-app { width: 100%; -webkit-tap-highlight-color: transparent; }
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title shrink so it wraps cleanly */
+  #isa-app > div:first-child > div > div:nth-child(2) > div:first-child {
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+  }
+  #isa-app > div:first-child > div > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Tab bar: tighter pills so more tabs peek above the fold */
+  #isa-app #isa-tab-1,
+  #isa-app #isa-tab-2,
+  #isa-app #isa-tab-3,
+  #isa-app #isa-tab-4,
+  #isa-app #isa-tab-5,
+  #isa-app #isa-tab-6 {
+    padding: 6px 11px !important;
+    font-size: 10.5px !important;
+  }
+
+  /* Sticky tab bar: adjust top so it sits flush under the mobile header */
+  #isa-app > div:nth-of-type(2) {
+    top: 88px !important;
+  }
+
+  /* Sticky header padding reduction */
+  #isa-app > div:first-child { padding: 12px 14px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Dossier Pratique ISA — Garde de Weekend / Nuit en Pédiatrie — Jimdo-safe M3-style widget -->
+<!-- All styles inline, interactions via id-based addEventListener -->
+
+<div id="isa-app" style=
+"width:100%;max-width:640px;margin:0 auto;padding-bottom:24px;line-height:1.5;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1D1B20;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#6750A4;padding:16px 20px;position:sticky;top:0;z-index:20;color:#FFFFFF;box-sizing:border-box;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="display:flex;align-items:center;gap:16px;">
+            <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+                🆘
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:20px;font-weight:500;letter-spacing:0.15px;line-height:1.2;">
+                    Dossier Pratique ISA
+                </div>
+
+                <div style="font-size:12px;opacity:0.8;margin-top:2px;">
+                    Garde de weekend ou de nuit en pédiatrie · HUG
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- TAB BAR -->
+
+    <div style="background:#fff;padding:10px 12px;display:flex;overflow-x:auto;gap:6px;border-bottom:1px solid #E7E0EB;position:sticky;top:80px;z-index:19;box-sizing:border-box;-webkit-overflow-scrolling:touch;">
+        <button id="isa-tab-1" style=
+        "flex-shrink:0;border:none;border-radius:50px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;background:#6750A4;color:#FFFFFF;font-family:'Google Sans',Roboto,sans-serif;">
+        🧭 Anticipation</button> <button id="isa-tab-2" style=
+        "flex-shrink:0;border:none;border-radius:50px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">
+        🌞 Garde Jour/Nuit</button> <button id="isa-tab-3" style=
+        "flex-shrink:0;border:none;border-radius:50px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">
+        🚨 Urgences &amp; Annonces</button> <button id="isa-tab-4" style=
+        "flex-shrink:0;border:none;border-radius:50px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">
+        💉 VVP &amp; MEOPA</button> <button id="isa-tab-5" style=
+        "flex-shrink:0;border:none;border-radius:50px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">
+        🩹 Algorithme Antalgie</button> <button id="isa-tab-6" style=
+        "flex-shrink:0;border:none;border-radius:50px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">
+        🗺️ Repères &amp; Plan</button>
+    </div>
+    <!-- ══════════════════════════════════════════
+         TAB 1 : ANTICIPATION
+    ══════════════════════════════════════════ -->
+
+    <div id="isa-panel-1">
+        <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin:12px 12px 8px;font-size:12px;color:#78350F;box-sizing:border-box;">
+            ☎️ Avant de débuter sa garde : noter les numéros du médecin de piquet et du consultant (documents à côté du téléphone de la SSPI).
+        </div>
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#6750A4;">
+                Vendredi précédant le weekend de garde
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    • Solliciter l'infirmier d'antalgie pour un rapport détaillé des enfants suivis
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Discuter des stratégies à adopter en cas de difficultés
+                </div>
+
+                <div>
+                    • Se renseigner sur les éventuels piquets organisés pour les prises en charge délicates (fin de vie)
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#49454F;">
+                Responsabilités et ressources
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="color:#B3261E;font-weight:700;margin-bottom:6px;">
+                    L'activité de l'ISA est sous la responsabilité d'un médecin anesthésiste.
+                </div>
+
+                <div style="margin-top:8px;margin-bottom:6px;">
+                    <strong>Médecin de piquet</strong> — présent au bloc jusqu'à 19h en semaine · disponible par téléphone 24h/24 · doit être présent en pédiatrie dans la ½ heure si besoin
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    En son absence : <strong>CDC du BOU (bip 33501)</strong> est le superviseur de l'ISA
+                </div>
+
+                <div style="margin-top:8px;">
+                    <strong>Médecin consultant</strong> (adjoint de Pédiatrie) — atteignable par téléphone 24h/24 · à contacter impérativement pour complications anesthésiques ou situation
+                    conflictuelle · présent en pédiatrie dans l'heure si besoin
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;color:#78350F;box-sizing:border-box;">
+            📚 Ressources : protocoles du livret de pédiatrie (PDF) · classeurs · <strong>wiki anesthésie pédiatrique</strong> (hcuge.ch) · ISA de la maternité (au téléphone)
+        </div>
+    </div>
+    <!-- ══════════════════════════════════════════
+         TAB 2 : GARDE JOUR / NUIT
+    ══════════════════════════════════════════ -->
+
+    <div id="isa-panel-2" style="display:none;">
+        <div style="background:#fff;margin:12px 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#B5650A;">
+                🌞 Garde de jour le weekend
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    • Vérifier si des cas sont déjà planifiés sur le tableau d'organisation du bloc
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Ouverture de la salle d'urgence n°4 et des postes de réveil (1 poste sas salle 4, 1 poste en SSPI), ouverture de la salle de plâtres
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Vérification du DUV (date de péremption des culots)
+                </div>
+
+                <div style="margin-top:8px;font-weight:700;color:#6750A4;margin-bottom:6px;">
+                    Antalgie
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Visite d'antalgie <strong>obligatoire</strong> le samedi et le dimanche durant la journée
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Si déplacement impossible (travail au bloc) → contacter les services par téléphone
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Les USI gèrent l'antalgie de leurs patients porteurs d'une PCA, mais l'ISA doit suivre les enfants bénéficiant d'une <strong>PCEA</strong>
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Le matin, dès que possible : visite d'antalgie + saisie des données
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • L'après-midi : 2ème tour antalgie pour les enfants qui le nécessitent + saisie des données
+                </div>
+
+                <div>
+                    • Vérifier la quantité de soluté dans les poches de PCA pour la nuit ; sinon donner une nouvelle poche en réserve avec étiquette nom/prénom de l'enfant
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#1e293b;">
+                🌙 Garde de nuit en semaine ou le weekend
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    • Vérifier si des cas sont déjà planifiés sur le tableau d'organisation du bloc
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Selon les situations d'antalgie, reprendre contact avec les services pour anticiper des difficultés nocturnes
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Dès que possible : préparation des gros cas du lendemain matin selon les protocoles (classeurs : chirurgie cardiaque, spondylodèse, neurochirurgie, etc.) et les demandes notées
+                    sur le programme opératoire de la SSPI — <strong>~1 heure</strong>
+                </div>
+
+                <div>
+                    • En fin de garde de nuit : contacter l'<strong>IRES de coordination au 32778</strong> pour transmettre l'activité de la nuit
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ══════════════════════════════════════════
+         TAB 3 : URGENCES & ANNONCES
+    ══════════════════════════════════════════ -->
+
+    <div id="isa-panel-3" style="display:none;">
+        <div style="background:#fff;margin:12px 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#B3261E;">
+                Annonce d'un cas à prendre au bloc en urgence
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    L'indication opératoire est posée par un médecin/chirurgien du <strong>DEA</strong>. Il contacte le <strong>33501</strong> et conviennent ensemble de l'heure de prise en charge
+                    selon le degré d'urgence et le jeûne de l'enfant.
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    Le chirurgien contacte les instrumentistes de piquet — <strong>30 minutes</strong> pour arriver.
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    Selon l'activité de l'équipe du BOU, le 33501 (ou un collègue) vient assurer la prise en charge en Pédiatrie ou fait venir le médecin anesthésiste de piquet.
+                </div>
+
+                <div style="margin-top:8px;font-weight:700;color:#6750A4;margin-bottom:6px;">
+                    Le 33501 doit contacter le médecin consultant pour :
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    – Tout enfant de moins de 3 ans
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    – Intervention importante (chirurgie cardiaque, greffe, neurochirurgie…)
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    – Prise en charge hors-bloc (IRM, Scanner…)
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    – Induction inhalatoire
+                </div>
+
+                <div style="margin-top:8px;margin-bottom:6px;">
+                    Patients privés : prise en charge en présence du consultant ou d'un médecin adjoint du BOU jusqu'à <strong>22h00</strong>.
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <strong>L'ISA n'a besoin de prévenir personne</strong> — c'est le médecin anesthésiste qui prend en charge l'enfant qui la contacte.
+                </div>
+
+                <div>
+                    Si plusieurs cas à la suite : le sas de la salle 4 sert de SSPI pour réduire l'intervalle entre les enchaînements.
+                </div>
+            </div>
+        </div>
+
+        <div style=
+        "background:#FFDAD6;color:#BA1A1A;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;font-weight:600;line-height:1.5;box-sizing:border-box;">
+            🔴 Le binôme d'anesthésie ne doit pas quitter le bloc tant qu'un enfant est présent en salle d'opération, même pour une urgence au BOU ou une urgence en antalgie. Seules exceptions, à
+            évaluer au cas par cas : l'annonce d'un box 10 ou un bip réa.
+        </div>
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#c2660a;">
+                Annonce d'une urgence zéro et/ou d'un box 10
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    Un médecin du DEA prévient le <strong>33501</strong>, qui prévient l'ISA avant de se rendre immédiatement en pédiatrie pour la prise en charge de l'enfant.
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    Dans un 2ème temps, le médecin anesthésiste de piquet ou le consultant peuvent éventuellement être sollicités.
+                </div>
+
+                <div>
+                    <strong>L'ISA n'a besoin de prévenir personne.</strong>
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#7f1d1d;">
+                Appel pour une réanimation
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="font-size:11px;color:#79747E;margin-bottom:6px;">
+                    (tout service de Pédiatrie <strong>sauf</strong> Unité de Développement, Néonatologie et Maternité)
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    Lorsqu'un bouton de réanimation est activé au sein du DEA (Hôpital des enfants et MEA), une alarme est déclenchée via le <strong>144</strong>.
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    Un récapitulatif de l'engagement de la Team Réa Ped est affiché en SSPI au-dessus des ordinateurs.
+                </div>
+
+                <div>
+                    Si déplacement nécessaire (lieu inscrit sur le Bip de réa) : l'ISA emporte le <strong>sac d'intubation bleu</strong> et la <strong>valise de médicaments</strong> (chariot
+                    d'intubation SSPI) ainsi que le <strong>module de transport + câbles</strong> (placard SSPI).
+                </div>
+            </div>
+        </div>
+
+        <div style=
+        "background:#FFDAD6;color:#BA1A1A;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;font-weight:600;line-height:1.5;box-sizing:border-box;">
+            ⚠️ Le GSM du 33501 ne reçoit pas ces alarmes ! En cas de besoin, il faut l'appeler ou le faire appeler.
+        </div>
+    </div>
+    <!-- ══════════════════════════════════════════
+         TAB 4 : VVP & MEOPA
+    ══════════════════════════════════════════ -->
+
+    <div id="isa-panel-4" style="display:none;">
+        <div style="background:#fff;margin:12px 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#0369a1;">
+                Appel pour une pose de voie veineuse périphérique
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="font-weight:700;color:#6750A4;margin-bottom:6px;">
+                    Demander à la personne qui vous contacte :
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • L'indication de la VVP et la durée prévue du traitement IV
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Le numéro EDS de l'enfant pour consulter son dossier (geste déjà réalisé ? MEOPA, Emla, hypnose, AG…)
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Qu'une feuille de demande de voie veineuse papier soit remplie et descendue en SSPI, ou directement remplie sur DPI
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • De principe, piquer <strong>une heure</strong> après la pose de crème EMLA, sous garrot, de préférence sur les saphènes et le dos de la main
+                </div>
+
+                <div>
+                    • L'infirmier de l'unité doit participer à l'acte : il comptabilise le sang requis, identifie les tubes et assure leur acheminement si labo demandé
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;color:#78350F;box-sizing:border-box;">
+            Après 2 à 3 tentatives infructueuses par l'ISA : rediscuter l'indication et les alternatives avec le médecin répondant. Si la VVP est indispensable, solliciter par ordre de priorité :
+            <strong>médecin anesthésiste de piquet → 33501 → médecin adjoint de Pédiatrie</strong>. Remplir une feuille d'acte isolé avec commentaires sur DPI.<br />
+            Si prélèvement sanguin demandé pour bilan préopératoire : suggérer qu'il soit prélevé au bloc le jour de la chirurgie.
+        </div>
+
+        <div style=
+        "background:#FFDAD6;color:#BA1A1A;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;font-weight:600;line-height:1.5;box-sizing:border-box;">
+            🔴 INDICATIONS URGENTES NÉCESSITANT L'APPEL À TOUTE HEURE DU MÉDECIN ADJOINT DE PÉDIATRIE (en cas d'échec de l'infirmier, sans passer par le 33501 ou le médecin de piquet) :<br />
+            – Méningite<br />
+            – Brûlures de plus de 10% de la surface corporelle<br />
+            – Traitement d'immunoglobulines
+        </div>
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#49454F;">
+                Attention
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    • Si les fonctions vitales de l'enfant sont en jeu, penser à l'<strong>intra-osseuse</strong>
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Si c'est un enfant cardiaque, le stress du geste génère un risque important pour l'enfant
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    • Nous n'intervenons pas en néonatologie
+                </div>
+
+                <div>
+                    • Pas de ponction artérielle par les ISA
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#3f7d20;">
+                MEOPA
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    Les infirmiers des services sont presque tous formés : c'est donc eux qui font le MEOPA pour les enfants de <strong>plus de 4 ans</strong>. Pour tous les enfants de <strong>moins
+                    de 4 ans</strong>, c'est l'ISA qui s'en charge.
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    Prescription médicale obligatoire, avec anamnèse spécifique pour la procédure. <strong>2 heures de jeûne</strong> nécessaires avant l'acte.
+                </div>
+
+                <div>
+                    Bonbonnes de MEOPA (Kalinox®) et manuel d'utilisation dans les services. Procédure en ligne : hug-ge.ch/procedures-de-soins/administration-meopa-kalinoxr
+                </div>
+            </div>
+        </div>
+
+        <div style=
+        "background:#FFDAD6;color:#BA1A1A;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;font-weight:600;line-height:1.5;box-sizing:border-box;">
+            ⚠️ Pas de MEOPA chez l'enfant de moins de 2 ans (sauf si accord du médecin anesthésiste).
+        </div>
+    </div>
+    <!-- ══════════════════════════════════════════
+         TAB 5 : ALGORITHME ANTALGIE (PCA / PCEA)
+    ══════════════════════════════════════════ -->
+
+    <div id="isa-panel-5" style="display:none;">
+        <div style=
+        "background:#6750A4;color:#FFFFFF;text-align:center;font-size:13px;border-radius:12px;padding:10px 13px;margin:12px 12px 8px;font-weight:600;line-height:1.5;box-sizing:border-box;">
+            ⭐ ENFANT ALGIQUE → Priorités : soulager l'enfant, rassurer l'enfant et sa famille
+        </div>
+
+        <div style="text-align:center;font-size:18px;color:#CAC4D0;margin:2px 0;">
+            ↓
+        </div>
+
+        <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;color:#78350F;box-sizing:border-box;">
+            <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">1</span>Évaluer l'enfant : type de
+            douleur, intensité, localisation, apparition, anxiété ; évaluer aussi les traitements prescrits, les réserves, les heures d'administration. Au besoin, le faire venir en SSPI.
+        </div>
+
+        <div style="text-align:center;font-size:18px;color:#CAC4D0;margin:2px 0;">
+            ↓ se répartit en 3 branches selon le contexte ↓
+        </div>
+        <!-- Branche PCA -->
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#0369a1;">
+                🔵 Enfant avec PCA
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">2</span>Évaluer le cathéter :
+                    viable (distance à la peau, couture, déconnexion) ? perméable (tester à la seringue) ? position (migration) ? état du pansement (imbibé) ?
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">3</span>Titration IV avec la
+                    pompe (bolus médecin)
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">5</span>Évaluer la
+                    programmation de la PCA : molécule utilisée, débit continu ou non, doses, intervalles, refusées/tentées
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    → Instaurer un débit continu pas pour pouvoir l'augmenter
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    → Augmenter les bolus par paliers de 30%
+                </div>
+
+                <div>
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">9</span>Réévaluer l'enfant
+                </div>
+            </div>
+        </div>
+        <!-- Branche PCEA -->
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#854d0e;">
+                🟡 Enfant avec PCEA
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">2</span>Identifier un
+                    problème de cathéter
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">4</span>Évaluer le bloc puis
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">5</span>évaluer la
+                    programmation de la PCEA
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    → Si besoin : titration IV en attendant d'avoir un bloc efficace
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    → Bolus avec AL plus concentré ou adjuvant sur prescription du médecin anesthésiste
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    → Si échec d'antalgie : envisager avec le médecin anesthésiste de stopper l'ALR
+                </div>
+
+                <div>
+                    → Ajustement PCA si besoin · Saisir les données
+                </div>
+            </div>
+        </div>
+        <!-- Branche pas de PCA/PCEA -->
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#c2660a;">
+                🟠 Pas de PCA ou de PCEA
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">3</span>Titration de
+                    morphinique IV selon protocole du DEA
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">4</span>Faire un test au
+                    froid (difficile chez le petit enfant), puis bolus médecin pour monter le niveau
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    → PCA pas nécessaire → adaptation antalgie par médecin de l'étage
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    → PCA nécessaire → <span style=
+                    "display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">6</span>contacter un médecin anesthésiste
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">7</span>Préparer et installer
+                    la PCA
+                </div>
+
+                <div>
+                    <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">9</span>Réévaluer l'enfant
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;color:#78350F;box-sizing:border-box;">
+            <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">6</span>Contacter par ordre de
+            priorité : le médecin anesthésiste de piquet, le consultant, puis le 33501. Évaluer avec lui les indications et contre-indications à une PCA. La prescription peut être remplie par l'ISA,
+            validée oralement par l'anesthésiste, puis signée ultérieurement — ou envoyée par pneu au 33501 pour signature.
+        </div>
+
+        <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;color:#78350F;box-sizing:border-box;">
+            <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">7</span>On ne prépare pas de PCA pour
+            les USI pour tout problème d'antalgie non-postopératoire, mais on leur fournit le matériel.
+        </div>
+
+        <div style=
+        "background:#FFDAD6;color:#BA1A1A;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;font-weight:600;line-height:1.5;box-sizing:border-box;">
+            ⚠️ Un cathéter souillé de selles doit être retiré. Attention aux anticoagulants !
+        </div>
+
+        <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;color:#78350F;box-sizing:border-box;">
+            <span style="display:inline-block;background:#6750A4;color:#fff;border-radius:50px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:4px;">9</span>Devant une douleur qui reste
+            ingérable malgré la titration et la programmation de la PCA/PCEA au maximum, contacter par ordre de priorité : le médecin anesthésiste de piquet, le consultant, puis le 33501.
+        </div>
+
+        <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:12px;color:#78350F;box-sizing:border-box;">
+            📋 Un tableau récapitulatif des différents opiacés utilisés et de leurs doses max est affiché dans le placard antalgie de la SSPI, ainsi que le protocole de titration de Morphine.
+        </div>
+    </div>
+    <!-- ══════════════════════════════════════════
+         TAB 6 : REPÈRES & PLAN
+    ══════════════════════════════════════════ -->
+
+    <div id="isa-panel-6" style="display:none;">
+        <div style="background:#fff;margin:12px 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#49454F;">
+                Activité hors de la pédiatrie
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    L'activité en pédiatrie est <strong>prioritaire</strong> sur celle des autres secteurs. Si appelé en renfort dans un autre bloc ou pour une pose de VVP à Beau-Séjour, s'assurer de
+                    pouvoir être immédiatement libéré en cas d'urgence zéro ou de réanimation en pédiatrie.
+                </div>
+
+                <div style="margin-top:8px;font-weight:700;color:#6750A4;margin-bottom:6px;">
+                    2 vélos à disposition
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    🚲 1 vélo marron n°361 — Code cadenas <strong>085</strong>
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    🚲 1 vélo noir n°485 — Code cadenas <strong>845</strong>
+                </div>
+
+                <div>
+                    Codes enregistrés dans les contacts du bip ISA <strong>32768</strong>. Vélos à l'étage R, parc à vélo.
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#7f1d1d;">
+                📍 Emplacements stratégiques au bloc de pédiatrie
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    <span style="background:#F9DEDC;color:#7f1d1d;border-radius:6px;padding:2px 8px;font-weight:700;">Dantrolène</span> — entrée SSPI
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <span style="background:#F9DEDC;color:#7f1d1d;border-radius:6px;padding:2px 8px;font-weight:700;">Intralipides</span> — au-dessus salles 2/3/4 (pharmacie)
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <span style="background:#F9DEDC;color:#7f1d1d;border-radius:6px;padding:2px 8px;font-weight:700;">Intra-osseuse / Défibrillateur / Valise médicaments / Sac intubation</span> —
+                    proche SSPI
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <span style="background:#F9DEDC;color:#7f1d1d;border-radius:6px;padding:2px 8px;font-weight:700;">Chariot intubation difficile</span> — zone salle des plâtres
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <span style="background:#F9DEDC;color:#7f1d1d;border-radius:6px;padding:2px 8px;font-weight:700;">Fibroscope C-MAC</span> — zone salle des plâtres
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <span style="background:#F9DEDC;color:#7f1d1d;border-radius:6px;padding:2px 8px;font-weight:700;">Aimant</span> — tableau blanc central
+                </div>
+
+                <div style="margin-top:8px;font-size:11px;color:#79747E;">
+                    Plan détaillé : SSPI · Salles 1 à 6 · Salle des plâtres · Pharmacie — voir plan papier affiché au bloc (annexe du dossier).
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;background:#6750A4;">
+                ☎️ Numéros clés
+            </div>
+
+            <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+                <div style="margin-bottom:6px;">
+                    <strong>33501</strong> — CDC du BOU / superviseur ISA
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <strong>32778</strong> — IRES de coordination (fin de garde de nuit)
+                </div>
+
+                <div style="margin-bottom:6px;">
+                    <strong>32768</strong> — Bip ISA (contacts codes vélos)
+                </div>
+
+                <div>
+                    <strong>144</strong> — Alarme réanimation pédiatrique (déclenchée automatiquement)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- DISCLAIMER -->
+
+    <div style=
+    "margin:12px 12px 0;border-radius:16px;padding:14px 16px;display:flex;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);border:1px solid #E7E0EB;background:#fff;font-size:11px;color:#49454F;line-height:1.5;box-sizing:border-box;">
+        <div style="font-size:18px;">
+            ⚠️
+        </div>
+
+        <div>
+            Dossier pratique pour l'ISA de garde — HUG, Département APSI, Unité d'anesthésie pédiatrique. Document de référence interne ; en cas de doute, toujours se référer aux protocoles à jour et
+            solliciter le médecin de piquet.
+        </div>
+    </div>
+</div>
+<!-- end #isa-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+  var TOTAL = 6;
+
+  function showTab(n) {
+    for (var i = 1; i <= TOTAL; i++) {
+      var btn = document.getElementById('isa-tab-' + i);
+      var pan = document.getElementById('isa-panel-' + i);
+      if (!btn || !pan) continue;
+      if (i === n) {
+        btn.style.background = '#6750A4';
+        btn.style.color = '#FFFFFF';
+        btn.style.boxShadow = '0 2px 4px rgba(103,80,164,0.3)';
+        pan.style.display = 'block';
+      } else {
+        btn.style.background = '#EADDFF';
+        btn.style.color = '#21005D';
+        btn.style.boxShadow = 'none';
+        pan.style.display = 'none';
+      }
+    }
+  }
+
+  for (var t = 1; t <= TOTAL; t++) {
+    (function(n) {
+      var el = document.getElementById('isa-tab-' + n);
+      if (el) el.addEventListener('click', function() { showTab(n); });
+    })(t);
+  }
+
+  showTab(1);
+}); // DOMContentLoaded
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
