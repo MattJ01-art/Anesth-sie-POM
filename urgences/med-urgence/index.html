@@ -1,1 +1,1123 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Médecine d’urgence — à compléter</title></head><body><h1>Médecine d’urgence</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Médicaments d'Urgence Pédiatriques — HUG</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches other repo widgets) */
+#urg-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title shrink so the subtitle wraps on 2 lines max */
+  #urg-app > div:first-child > div:nth-child(2) > div:nth-child(1) {
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+  }
+  #urg-app > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Drug card result badges: shrink + allow wrap so long results
+     ("0,5 mg → 0,05 mL") don't push the drug name off */
+  #urg-app [id^="urg-res-"] {
+    font-size: 11px !important;
+    max-width: 88px !important;
+    word-break: break-word;
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  /* Drug card subtitle (I.V.D. · 6mg/2mL · 0,1mg/kg) tighter */
+  #urg-app [id^="urg-btn-"] > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10px !important;
+  }
+
+  /* Weight input: keep its large 22px tap target, reduce padding slightly */
+  #urg-app #urg-weight {
+    padding: 10px 14px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Médicaments d'Urgence Pédiatriques HUG — style Doses Péd/ITG — Jimdo-safe -->
+
+<div id="urg-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.45;">
+    <!-- TOP APP BAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">
+            🚨
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Médicaments d'Urgence
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                HUG · Réa Pédiatrique · Mise à jour Septembre 2020
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <div role="button" tabindex="0" id="urg-lang-fr" style=
+            "padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;background:#FFFFFF;color:#6750A4;">
+                FR
+            </div>
+
+            <div role="button" tabindex="0" id="urg-lang-en" style=
+            "padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;background:rgba(255,255,255,0.2);color:#FFFFFF;">
+                EN
+            </div>
+        </div>
+    </div>
+    <!-- ALERT BANNER -->
+
+    <div style="background:#fff;border:2px solid #B3261E;border-radius:16px;padding:12px 14px;margin:12px 12px 8px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+        <div id="urg-banner-1" style="font-size:12.5px;font-weight:700;color:#B3261E;margin-bottom:2px;">
+            ⚠️ Chariots de réa du DEA et box 10 du SAUP uniquement
+        </div>
+
+        <div id="urg-banner-2" style="font-size:11.5px;color:#7F1D1D;">
+            I.V.D. = I.V. Direct · I.V.L. = I.V. Lent 3 à 5 min
+        </div>
+    </div>
+    <!-- WEIGHT INPUT -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);padding:14px;position:sticky;top:0;z-index:10;">
+        <div id="urg-weight-label" style="font-size:11px;font-weight:700;letter-spacing:0.6px;color:#6750A4;text-transform:uppercase;margin-bottom:8px;">
+            ⚖️ Poids de l'enfant (kg)
+        </div>
+        <input id="urg-weight" type="number" min="0.5" max="100" step="0.1" placeholder="Ex : 8,5" style=
+        "width:100%;padding:12px 16px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:22px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;" />
+        <div id="urg-weight-hint" style="font-size:11px;color:#79747E;margin-top:8px;">
+            Entrer le poids → toutes les doses se calculent automatiquement
+        </div>
+    </div>
+    <!-- ══════════ MÉDICAMENTS IV ══════════ -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:#6750A4;">
+        — Médicaments I.V. —
+    </div>
+    <!-- 1. ADÉNOSINE — yellow -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-1" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B45309;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                💛
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Adénosine
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 6mg/2mL · 0,1mg/kg
+                </div>
+            </div>
+            <span id="urg-res-1" style="font-size:13px;font-weight:800;color:#B45309;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-1" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-1" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-1" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 2. ADRÉNALINE — pink/red -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-2" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B3261E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F9DEDC;">
+                ❤️
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Adrénaline
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 0,1mg/1mL · 0,01mg/kg
+                </div>
+            </div>
+            <span id="urg-res-2" style="font-size:13px;font-weight:800;color:#B3261E;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-2" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-2" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-2" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 3. AMIODARONE — blue -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-3" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #1D4ED8;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DBEAFE;">
+                💙
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Amiodarone
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.L. · 150mg/3mL · 5mg/kg
+                </div>
+            </div>
+            <span id="urg-res-3" style="font-size:13px;font-weight:800;color:#1D4ED8;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-3" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-3" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-3" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 4. ATROPINE — green -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-4" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #15803D;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DCFCE7;">
+                💚
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Atropine <em style="font-weight:400;font-size:12px;color:#79747E;">(bradycardie)</em>
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 0,2mg/1mL · 0,02mg/kg
+                </div>
+            </div>
+            <span id="urg-res-4" style="font-size:13px;font-weight:800;color:#15803D;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-4" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-4" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-4" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 5. BICARBONATE — grey -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-5" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #79747E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F1F5F9;">
+                ⚪
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Bicarbonate de Na
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 4,2% (0,5mEq/mL) · 1mEq/kg
+                </div>
+            </div>
+            <span id="urg-res-5" style="font-size:13px;font-weight:800;color:#79747E;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-5" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-5" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-5" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 6. CALCIUM GLUCONATE — orange -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-6" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #D97706;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                🧡
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Calcium gluconate 10%
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    100mg/1mL · 1mL/kg
+                </div>
+            </div>
+            <span id="urg-res-6" style="font-size:13px;font-weight:800;color:#D97706;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-6" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-6" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-6" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+
+            <div id="urg-cave-6" style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:0 8px 8px 0;padding:8px 11px;margin-top:8px;font-size:11.5px;color:#78350F;line-height:1.55;">
+                ⚠️ Avec pouls : IVL non dilué (5–10 min) · ACR : IVD (10–20 sec)
+            </div>
+        </div>
+    </div>
+    <!-- 7. CLÉMASTINE — purple -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-7" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #7C3AED;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F3E8FF;">
+                💜
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Clémastine <span style="font-size:10px;color:#B3261E;font-weight:800;background:#F9DEDC;padding:1px 6px;border-radius:50px;margin-left:4px;">À DILUER</span>
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 2mg/2mL→10mL · 0,015mg/kg
+                </div>
+            </div>
+            <span id="urg-res-7" style="font-size:13px;font-weight:800;color:#7C3AED;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-7" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-7" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-7" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 8. CLONAZÉPAM — purple -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-8" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #7C3AED;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F3E8FF;">
+                💜
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Clonazépam <span style="font-size:10px;color:#B3261E;font-weight:800;background:#F9DEDC;padding:1px 6px;border-radius:50px;margin-left:4px;">À DILUER</span>
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 1mg/1mL→10mL · 0,02mg/kg
+                </div>
+            </div>
+            <span id="urg-res-8" style="font-size:13px;font-weight:800;color:#7C3AED;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-8" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-8" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-8" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 9. DEXAMÉTHASONE — yellow -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-9" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B45309;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                💛
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Dexaméthasone
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.L. 10min · 3mg/1mL (base) · 1mg/kg
+                </div>
+            </div>
+            <span id="urg-res-9" style="font-size:13px;font-weight:800;color:#B45309;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-9" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-9" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-9" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+
+            <div id="urg-cave-9" style="background:#FEF3C7;border-left:3px solid #B45309;border-radius:0 8px 8px 0;padding:8px 11px;margin-top:8px;font-size:11.5px;color:#78350F;line-height:1.55;">
+                💡 Prescription en base · = 4mg/1mL (sel)
+            </div>
+        </div>
+    </div>
+    <!-- 10. ESMOLOL — blue -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-10" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #1D4ED8;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DBEAFE;">
+                💙
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Esmolol
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.L. · 100mg/10mL · 0,5mg/kg
+                </div>
+            </div>
+            <span id="urg-res-10" style="font-size:13px;font-weight:800;color:#1D4ED8;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-10" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-10" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-10" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 11. ETOMIDATE — green -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-11" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #15803D;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DCFCE7;">
+                💚
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Etomidate
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 2mg/1mL · 0,3mg/kg
+                </div>
+            </div>
+            <span id="urg-res-11" style="font-size:13px;font-weight:800;color:#15803D;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-11" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-11" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-11" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 12. FENTANYL IV — yellow -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-12" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B45309;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                💛
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Fentanyl IV
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.L. · 100mcg/10mL (0,01mg/mL) · 1mcg/kg
+                </div>
+            </div>
+            <span id="urg-res-12" style="font-size:13px;font-weight:800;color:#B45309;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-12" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-12" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-12" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 13. FLUMAZÉNIL — grey -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-13" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #79747E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F1F5F9;">
+                ⚪
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Flumazénil
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 0,5mg/5mL · 0,01mg/kg
+                </div>
+            </div>
+            <span id="urg-res-13" style="font-size:13px;font-weight:800;color:#79747E;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-13" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-13" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-13" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 14. FUROSÉMIDE — green -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-14" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #15803D;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DCFCE7;">
+                💚
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Furosémide
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.L. · 20mg/2mL · 1mg/kg
+                </div>
+            </div>
+            <span id="urg-res-14" style="font-size:13px;font-weight:800;color:#15803D;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-14" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-14" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-14" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 15. GLUCOSE 10% — yellow -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-15" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B45309;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                💛
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Glucose 10%
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 100g/L · 0,5g/kg
+                </div>
+            </div>
+            <span id="urg-res-15" style="font-size:13px;font-weight:800;color:#B45309;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-15" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-15" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-15" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 16. HYDROCORTISONE — yellow -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-16" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B45309;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                💛
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Hydrocortisone
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 100mg/2mL · 5mg/kg
+                </div>
+            </div>
+            <span id="urg-res-16" style="font-size:13px;font-weight:800;color:#B45309;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-16" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-16" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-16" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 17. LÉVÉTIRACÉTAM — blue -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-17" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #1D4ED8;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DBEAFE;">
+                💙
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Lévétiracétam
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.L. 15min · 500mg/5mL · 40mg/kg
+                </div>
+            </div>
+            <span id="urg-res-17" style="font-size:13px;font-weight:800;color:#1D4ED8;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-17" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-17" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-17" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 18. LIDOCAÏNE — green -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-18" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #15803D;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DCFCE7;">
+                💚
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Lidocaïne 1% <em style="font-weight:400;font-size:11px;color:#79747E;">(Rapidocaïne®)</em>
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 10mg/1mL · 1mg/kg
+                </div>
+            </div>
+            <span id="urg-res-18" style="font-size:13px;font-weight:800;color:#15803D;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-18" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-18" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-18" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 19. MANNITOL — blue -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-19" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #1D4ED8;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DBEAFE;">
+                💙
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Mannitol <em style="font-weight:400;font-size:11px;color:#79747E;">(avec filtre)</em>
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.L. 10min · 20% · 0,5g/kg
+                </div>
+            </div>
+            <span id="urg-res-19" style="font-size:13px;font-weight:800;color:#1D4ED8;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-19" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-19" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-19" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 20. MORPHINE — pink -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-20" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #DB2777;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FDF2F8;">
+                💗
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Morphine
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.L. · 1mg/1mL · 0,1mg/kg
+                </div>
+            </div>
+            <span id="urg-res-20" style="font-size:13px;font-weight:800;color:#DB2777;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-20" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-20" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-20" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 21. NaCl 3% — grey -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-21" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #79747E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F1F5F9;">
+                ⚪
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    NaCl 3%
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.L. · 3g/100mL · 3mL/kg
+                </div>
+            </div>
+            <span id="urg-res-21" style="font-size:13px;font-weight:800;color:#79747E;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-21" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-21" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-21" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 22. NALOXONE — green -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-22" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #15803D;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#DCFCE7;">
+                💚
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Naloxone
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. ou I.M. · 0,4mg/1mL · 0,1mg/kg
+                </div>
+            </div>
+            <span id="urg-res-22" style="font-size:13px;font-weight:800;color:#15803D;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-22" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-22" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-22" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 23. SUXAMÉTHONIUM — red vif -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-23" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B3261E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F9DEDC;">
+                🔴
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Suxaméthonium 1%
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    I.V.D. · 10mg/1mL · 1,5mg/kg
+                </div>
+            </div>
+            <span id="urg-res-23" style="font-size:13px;font-weight:800;color:#B3261E;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-23" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-23" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-23" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- ══════════ VOIES NON IV ══════════ -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:16px 20px 6px;color:#6750A4;">
+        — Voies non IV —
+    </div>
+    <!-- 24. FENTANYL INTRANASAL — yellow -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-24" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B45309;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FEF3C7;">
+                👃
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Fentanyl Intranasal
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    100mcg/2mL · 1mcg/kg · ≥ 1 an
+                </div>
+            </div>
+            <span id="urg-res-24" style="font-size:13px;font-weight:800;color:#B45309;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-24" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-24" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-24" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 25. MIDAZOLAM INTRANASAL — purple -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-25" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #7C3AED;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F3E8FF;">
+                👃
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Midazolam Intranasal <em style="font-weight:400;font-size:11px;color:#79747E;">(convulsions)</em>
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    5mg/1mL · 0,2mg/kg
+                </div>
+            </div>
+            <span id="urg-res-25" style="font-size:13px;font-weight:800;color:#7C3AED;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-25" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-25" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-25" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 26. DIAZÉPAM RECTAL — grey -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-26" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #79747E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F1F5F9;">
+                💊
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Diazépam rectal
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    5 &amp; 10mg/2,5mL · 0,5mg/kg
+                </div>
+            </div>
+            <span id="urg-res-26" style="font-size:13px;font-weight:800;color:#79747E;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-26" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-26" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-26" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- 27. DÉFIBRILLATION — red -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+        <div role="button" tabindex="0" id="urg-btn-27" style=
+        "width:100%;border:none;padding:13px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-left:4px solid #B3261E;font-family:inherit;">
+            <div style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#F9DEDC;">
+                ⚡
+            </div>
+
+            <div style="flex:1;text-align:left;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">
+                    Défibrillation
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">
+                    4 J/kg · max 150–200 J
+                </div>
+            </div>
+            <span id="urg-res-27" style="font-size:13px;font-weight:800;color:#B3261E;flex-shrink:0;text-align:right;"></span> <span id="urg-arr-27" style=
+            "font-size:11px;color:#79747E;flex-shrink:0;width:18px;text-align:center;">▾</span>
+        </div>
+
+        <div id="urg-pan-27" style="display:none;padding:12px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div id="urg-detail-27" style="font-size:13px;color:#1D1B20;line-height:1.65;">
+            </div>
+        </div>
+    </div>
+    <!-- DISCLAIMER -->
+
+    <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;margin:8px 12px 0;font-size:11.5px;color:#78350F;line-height:1.5;">
+        <span id="urg-disclaimer">⚠️ HUG · Réa Pédiatrique · Sept. 2020 — Chariots DEA et box 10 SAUP uniquement. Calculateur indicatif, ne remplace pas le jugement clinique.</span>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+'use strict';
+
+function init() {
+    var lang = 'fr';
+    var TOTAL = 27;
+
+    var DRUGS = [
+        { dose: 0.1,   unit: 'mg',  conc: 3,    volUnit: 'mL' },
+        { dose: 0.01,  unit: 'mg',  conc: 0.1,  volUnit: 'mL' },
+        { dose: 5,     unit: 'mg',  conc: 50,   volUnit: 'mL' },
+        { dose: 0.02,  unit: 'mg',  conc: 0.2,  volUnit: 'mL' },
+        { dose: 1,     unit: 'mEq', conc: 0.5,  volUnit: 'mL' },
+        { dose: 1,     unit: 'mL',  conc: 100,  volUnit: 'mL', calciumVol: true },
+        { dose: 0.015, unit: 'mg',  conc: 0.2,  volUnit: 'mL' },
+        { dose: 0.02,  unit: 'mg',  conc: 0.1,  volUnit: 'mL' },
+        { dose: 1,     unit: 'mg',  conc: 3,    volUnit: 'mL' },
+        { dose: 0.5,   unit: 'mg',  conc: 10,   volUnit: 'mL' },
+        { dose: 0.3,   unit: 'mg',  conc: 2,    volUnit: 'mL' },
+        { dose: 1,     unit: 'mcg', conc: 10,   volUnit: 'mL' },
+        { dose: 0.01,  unit: 'mg',  conc: 0.1,  volUnit: 'mL' },
+        { dose: 1,     unit: 'mg',  conc: 10,   volUnit: 'mL' },
+        { dose: 0.5,   unit: 'g',   conc: 0.1,  volUnit: 'mL' },
+        { dose: 5,     unit: 'mg',  conc: 50,   volUnit: 'mL' },
+        { dose: 40,    unit: 'mg',  conc: 100,  volUnit: 'mL' },
+        { dose: 1,     unit: 'mg',  conc: 10,   volUnit: 'mL' },
+        { dose: 0.5,   unit: 'g',   conc: 0.2,  volUnit: 'mL' },
+        { dose: 0.1,   unit: 'mg',  conc: 1,    volUnit: 'mL' },
+        { dose: 3,     unit: 'mL',  conc: 1,    volUnit: 'mL', directVol: true },
+        { dose: 0.1,   unit: 'mg',  conc: 0.4,  volUnit: 'mL' },
+        { dose: 1.5,   unit: 'mg',  conc: 10,   volUnit: 'mL' },
+        { dose: 1,     unit: 'mcg', conc: 50,   volUnit: 'mL', minAge: true },
+        { dose: 0.2,   unit: 'mg',  conc: 5,    volUnit: 'mL' },
+        { dose: 0.5,   unit: 'mg',  conc: null, volUnit: 'mg', rectal: true },
+        { dose: 4,     unit: 'J',   conc: null, volUnit: 'J',  defib: true }
+    ];
+
+    var T = {
+        fr: {
+            banner1: '⚠️ Chariots de réa du DEA et box 10 du SAUP uniquement',
+            banner2: 'I.V.D. = I.V. Direct · I.V.L. = I.V. Lent 3 à 5 min',
+            weightLabel: '⚖️ Poids de l\'enfant (kg)',
+            weightHint: 'Entrer le poids → toutes les doses se calculent automatiquement',
+            disclaimer: '⚠️ HUG · Réa Pédiatrique · Sept. 2020 — Chariots DEA et box 10 SAUP uniquement. Calculateur indicatif, ne remplace pas le jugement clinique.',
+            dose: 'Dose', vol: 'Volume', result: 'Dose calculée',
+            noWeight: 'Entrer le poids',
+            minAgeNote: '⚠️ Uniquement ≥ 1 an',
+            rectalNote: function(d) { return 'Dose calculée : ' + d + ' mg → utiliser suppo 5 mg ou 10 mg selon disponibilité'; },
+            defibNote: function(j) { return j + ' J — cap 200 J max'; },
+            naclNote: function(ml, mg) { return ml + ' mL (= ' + mg + ' mg de NaCl)'; },
+            bicarNote: function(meq, ml) { return meq + ' mEq (= ' + ml + ' mL de bic. 4,2%)'; },
+            glucNote: function(g, ml) { return g + ' g (= ' + ml + ' mL de G10%)'; },
+            manitNote: function(g, ml) { return g + ' g (= ' + ml + ' mL de Mannitol 20%)'; },
+            calciumNote: function(ml, mg) { return ml + ' mL (= ' + mg + ' mg de Calcium gluconate 10%)'; }
+        },
+        en: {
+            banner1: '⚠️ DEA resuscitation carts and SAUP box 10 only',
+            banner2: 'I.V.D. = IV Direct · I.V.L. = Slow IV 3–5 min',
+            weightLabel: '⚖️ Child\'s weight (kg)',
+            weightHint: 'Enter weight → all doses calculated automatically',
+            disclaimer: '⚠️ HUG · Paed ICU · Sept. 2020 — DEA carts and SAUP box 10 only. Calculator is indicative only.',
+            dose: 'Dose', vol: 'Volume', result: 'Calculated dose',
+            noWeight: 'Enter weight',
+            minAgeNote: '⚠️ Only ≥ 1 year',
+            rectalNote: function(d) { return 'Calculated dose: ' + d + ' mg → use 5 mg or 10 mg suppository as available'; },
+            defibNote: function(j) { return j + ' J — cap 200 J max'; },
+            naclNote: function(ml, mg) { return ml + ' mL (= ' + mg + ' mg NaCl)'; },
+            bicarNote: function(meq, ml) { return meq + ' mEq (= ' + ml + ' mL bicarb 4.2%)'; },
+            glucNote: function(g, ml) { return g + ' g (= ' + ml + ' mL G10%)'; },
+            manitNote: function(g, ml) { return g + ' g (= ' + ml + ' mL Mannitol 20%)'; },
+            calciumNote: function(ml, mg) { return ml + ' mL (= ' + mg + ' mg Calcium gluconate 10%)'; }
+        }
+    };
+
+    function s() { return lang === 'fr' ? ',' : '.'; }
+    function fmt(v, dec) {
+        if (dec === undefined) dec = 1;
+        var m = Math.pow(10, dec);
+        var r = Math.round(v * m) / m;
+        return String(r).replace('.', s());
+    }
+    function fmt2(v) { return fmt(v, 2); }
+
+    function calcAll() {
+        var w = parseFloat(document.getElementById('urg-weight').value);
+        var hasW = w && w > 0;
+
+        for (var i = 0; i < DRUGS.length; i++) {
+            var n = i + 1;
+            var d = DRUGS[i];
+            var resEl    = document.getElementById('urg-res-' + n);
+            var detailEl = document.getElementById('urg-detail-' + n);
+            if (!resEl || !detailEl) continue;
+
+            if (!hasW) {
+                resEl.textContent    = '';
+                detailEl.innerHTML   = '<span style="color:#79747E;">' + T[lang].noWeight + '<\/span>';
+                continue;
+            }
+
+            var doseRaw = w * d.dose;
+            var L = T[lang];
+
+            if (d.calciumVol) {
+                var mlCa  = fmt(doseRaw);
+                var mgCa  = Math.round(doseRaw * d.conc);
+                resEl.textContent  = fmt(doseRaw) + ' mL';
+                detailEl.innerHTML = '<strong>' + L.result + ' :<\/strong> ' + L.calciumNote(mlCa, mgCa);
+                continue;
+            }
+
+            if (d.directVol) {
+                var ml  = fmt(doseRaw);
+                var mgV = Math.round(w * 3 * 30);
+                resEl.textContent  = fmt(doseRaw) + ' mL';
+                detailEl.innerHTML = '<strong>' + L.result + ' :<\/strong> ' + L.naclNote(fmt(doseRaw), mgV);
+                continue;
+            }
+
+            if (d.defib) {
+                var j = Math.min(Math.round(w * 4), 200);
+                resEl.textContent  = j + ' J';
+                detailEl.innerHTML = '<strong>' + L.result + ' :<\/strong> ' + L.defibNote(j);
+                continue;
+            }
+
+            if (d.rectal) {
+                var dRaw = w * 0.5;
+                var dCap = dRaw <= 7.5 ? 5 : 10;
+                resEl.textContent  = dCap + ' mg';
+                detailEl.innerHTML = '<strong>' + L.result + ' :<\/strong> ' + L.rectalNote(fmt(dRaw));
+                continue;
+            }
+
+            if (d.minAge) {
+                resEl.textContent  = fmt(doseRaw) + ' ' + d.unit;
+                var vol24 = fmt2(doseRaw / d.conc);
+                detailEl.innerHTML =
+                    '<strong>' + L.result + ' :<\/strong> ' + fmt(doseRaw) + ' mcg → <strong>' + vol24 + ' mL<\/strong> (50 mcg/mL)<br/>' +
+                    '<span style="color:#B3261E;">' + L.minAgeNote + '<\/span>';
+                continue;
+            }
+
+            if (d.unit === 'mEq') {
+                var meq = fmt(doseRaw);
+                var volB = fmt(doseRaw / 0.5);
+                resEl.textContent  = meq + ' mEq → ' + volB + ' mL';
+                detailEl.innerHTML = '<strong>' + L.result + ' :<\/strong> ' + L.bicarNote(meq, volB);
+                continue;
+            }
+
+            if (n === 15) {
+                var g = fmt(doseRaw);
+                var volG = fmt(doseRaw / 0.1);
+                resEl.textContent  = g + ' g → ' + volG + ' mL';
+                detailEl.innerHTML = '<strong>' + L.result + ' :<\/strong> ' + L.glucNote(g, volG);
+                continue;
+            }
+
+            if (n === 19) {
+                var gM = fmt(doseRaw);
+                var volM = fmt(doseRaw / 0.2);
+                resEl.textContent  = gM + ' g → ' + volM + ' mL';
+                detailEl.innerHTML = '<strong>' + L.result + ' :<\/strong> ' + L.manitNote(gM, volM);
+                continue;
+            }
+
+            var vol = fmt2(doseRaw / d.conc);
+            var doseStr = fmt(doseRaw) + ' ' + d.unit;
+            resEl.textContent  = doseStr + ' → ' + vol + ' mL';
+            detailEl.innerHTML =
+                '<strong>' + L.result + ' :<\/strong> <span style="font-size:15px;font-weight:800;">' + doseStr + '<\/span>' +
+                ' → <span style="font-size:15px;font-weight:800;">' + vol + ' mL<\/span>' +
+                '<br/><span style="color:#79747E;font-size:11px;">' + fmt(d.dose) + ' ' + d.unit + '/kg × ' + fmt(w) + ' kg<\/span>';
+        }
+    }
+
+    document.getElementById('urg-weight').addEventListener('input', calcAll);
+
+    function setLang(l) {
+        lang = l;
+        var frBtn = document.getElementById('urg-lang-fr');
+        var enBtn = document.getElementById('urg-lang-en');
+        frBtn.style.cssText = (l === 'fr') ? 'padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;background:#FFFFFF;color:#6750A4;' : 'padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;background:rgba(255,255,255,0.2);color:#FFFFFF;';
+        enBtn.style.cssText = (l === 'en') ? 'padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;background:#FFFFFF;color:#6750A4;' : 'padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:0.3px;cursor:pointer;background:rgba(255,255,255,0.2);color:#FFFFFF;';
+        document.getElementById('urg-banner-1').textContent    = T[l].banner1;
+        document.getElementById('urg-banner-2').textContent    = T[l].banner2;
+        document.getElementById('urg-weight-label').textContent = T[l].weightLabel;
+        document.getElementById('urg-weight-hint').textContent  = T[l].weightHint;
+        document.getElementById('urg-disclaimer').textContent   = T[l].disclaimer;
+        calcAll();
+    }
+
+    function bindAccordion(n) {
+        var btn = document.getElementById('urg-btn-' + n);
+        var pan = document.getElementById('urg-pan-' + n);
+        var arr = document.getElementById('urg-arr-' + n);
+        if (!btn || !pan) return;
+        btn.addEventListener('click', function() {
+            var isOpen = pan.style.display === 'block';
+            for (var i = 1; i <= TOTAL; i++) {
+                var p = document.getElementById('urg-pan-' + i);
+                var a = document.getElementById('urg-arr-' + i);
+                if (p) p.style.display = 'none';
+                if (a) a.textContent = '▾';
+            }
+            if (!isOpen) {
+                pan.style.display = 'block';
+                arr.textContent = '▴';
+            }
+        });
+    }
+
+    for (var i = 1; i <= TOTAL; i++) { bindAccordion(i); }
+
+    document.getElementById('urg-lang-fr').addEventListener('click', function() { setLang('fr'); });
+    document.getElementById('urg-lang-en').addEventListener('click', function() { setLang('en'); });
+
+    calcAll();
+
+    var HUG_KEY = 'hug_patient_v1';
+    function hugGet() {
+        try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+        catch (e) { return null; }
+    }
+    function applyProfile(p) {
+        if (!p) return;
+        var pw = parseFloat(p.weight);
+        document.getElementById('urg-weight').value = (pw > 0) ? pw : '';
+        calcAll();
+    }
+    addEventListener('hug-patient', function(e) {
+        if (e && e.detail) applyProfile(e.detail);
+    });
+    addEventListener('storage', function(e) {
+        if (e.key === HUG_KEY) applyProfile(hugGet());
+    });
+    applyProfile(hugGet());
+
+    window.setPatientData = function(data) {
+        if (!data) return false;
+        var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+        if (weight !== undefined && weight > 0) { document.getElementById('urg-weight').value = weight; } else { document.getElementById('urg-weight').value = ''; }
+        calcAll();
+        return true;
+    };
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
