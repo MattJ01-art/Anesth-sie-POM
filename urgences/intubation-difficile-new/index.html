@@ -1,1 +1,778 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Intubation difficile — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intubation Difficile Imprévue — HUG Pédiatrie</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches other repo widgets) */
+#id-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs ≥ 16px → prevents iOS auto-zoom (no inputs in this widget but keeps the rule consistent) */
+@media (max-width: 640px) {
+  #id-app input,
+  #id-app select,
+  #id-app textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title shrink so the pills below still fit */
+  #id-app > div:first-child > div:nth-child(2) {
+    font-size: 17px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* All 2-column grids stack to 1 column
+     (decision OK/❌ boxes, Tiroir 3 "bacs supérieurs" 2-col material list) */
+  #id-app div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Plan header rows: allow the badge to wrap below the title
+     (Plan A/B/C headers use flex space-between with a long pill like "TECHNIQUE ALTERNATIVE") */
+  #id-app div[style*="display:flex"][style*="justify-content:space-between"] {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  /* Plan header pills (VIDÉOLARYNGOSCOPIE, TECHNIQUE ALTERNATIVE, FIBROSCOPIE) shrink */
+  #id-app div[style*="background:rgba(255,255,255,0.22)"] {
+    font-size: 9px !important;
+    padding: 2px 7px !important;
+  }
+
+  /* Tab pills tighten so more are visible above the fold */
+  #id-app #id-tab-1,
+  #id-app #id-tab-2,
+  #id-app #id-tab-3,
+  #id-app #id-tab-4 {
+    padding: 6px 10px !important;
+    font-size: 10.5px !important;
+  }
+
+  /* "ÉCHEC INTUBATION" badges: shrink slightly so the arrow line keeps space */
+  #id-app div[style*="background:#1e293b"][style*="white-space:nowrap"] {
+    font-size: 9.5px !important;
+    padding: 4px 9px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Algorithme Intubation Difficile Imprévue — Pédiatrie — HUG, M3 redesign -->
+
+<div id="id-app" style=
+"font-family:'Segoe UI',Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#f5f7fb;border-radius:16px;padding:0 0 20px 0;box-shadow:0 2px 8px rgba(0,0,0,0.10);color:#1a1a1a;line-height:1.5;box-sizing:border-box;overflow:hidden;">
+    <!-- ══ HEADER ══ -->
+
+    <div style="background:linear-gradient(135deg,#0c2d52 0%,#0057A8 60%,#1d72c4 100%);color:white;padding:18px 18px 14px 18px;">
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;opacity:0.75;margin-bottom:3px;">
+            HUG · Anesthésiologie · Pédiatrie
+        </div>
+
+        <div style="font-size:20px;font-weight:700;letter-spacing:-0.3px;margin-bottom:4px;">
+            🫁 Intubation Difficile Imprévue
+        </div>
+
+        <div style="font-size:11px;opacity:0.82;margin-bottom:12px;">
+            Algorithme pédiatrique · Plans A–D · CICV/CICO
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div style="background:rgba(255,255,255,0.18);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;">
+                📞 ORL 33938
+            </div>
+
+            <div style="background:rgba(255,255,255,0.18);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;">
+                MPEL / FCSO 2014
+            </div>
+        </div>
+    </div>
+    <!-- ══ TAB BAR ══ -->
+
+    <div style="background:#fff;padding:10px 12px 10px;display:flex;overflow-x:auto;gap:7px;scrollbar-width:none;-ms-overflow-style:none;border-bottom:1px solid #e7ecf3;-webkit-overflow-scrolling:touch;">
+        <button id="id-tab-1" style=
+        "flex-shrink:0;background:#0057A8;color:white;border:none;border-radius:50px;padding:7px 14px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;letter-spacing:0.2px;box-shadow:0 2px 6px rgba(0,87,168,0.35);">
+        🔀 Algorithme général</button> <button id="id-tab-2" style=
+        "flex-shrink:0;background:#f1f5f9;color:#64748b;border:none;border-radius:50px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;">⛔ CICV / CICO</button>
+        <button id="id-tab-3" style=
+        "flex-shrink:0;background:#f1f5f9;color:#64748b;border:none;border-radius:50px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;">🧰 Tiroirs &amp;
+        matériel</button> <button id="id-tab-4" style=
+        "flex-shrink:0;background:#f1f5f9;color:#64748b;border:none;border-radius:50px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;">🔬 Technique
+        fibroscopie</button>
+    </div>
+
+    <div style="padding:14px 14px 0;">
+        <!-- ══════════════════════════════════════════
+       TAB 1 : ALGORITHME GÉNÉRAL (Plans A → D)
+  ══════════════════════════════════════════ -->
+
+        <div id="id-panel-1">
+            <div style="background:#fef9c3;border-left:3px solid #f59e0b;border-radius:0 10px 10px 0;padding:9px 12px;margin-bottom:10px;font-size:11px;color:#78350f;">
+                <strong>Échec après une laryngoscopie</strong> → Appel à l'aide immédiat
+            </div>
+            <!-- Plan A -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.07);overflow:hidden;">
+                <div style="background:#0057A8;color:white;padding:11px 14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:13px;font-weight:700;">Plan A — Tiroir N°1</span> <span style=
+                        "background:rgba(255,255,255,0.22);border-radius:20px;padding:2px 10px;font-size:10px;font-weight:700;">VIDÉOLARYNGOSCOPIE</span>
+                    </div>
+                </div>
+
+                <div style="padding:11px 14px;font-size:12px;color:#1e293b;line-height:1.7;">
+                    <div style="background:#eff6ff;border-radius:8px;padding:7px 10px;margin-bottom:6px;">
+                        🥇 <strong>1er choix : C-MAC</strong>
+                    </div>
+
+                    <div style="background:#f1f5f9;border-radius:8px;padding:7px 10px;">
+                        🥈 2ème choix : <strong>McGrath</strong> ou <strong>AirTraq</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin:4px 0;">
+                <div style="background:#1e293b;color:white;border-radius:8px;padding:5px 11px;font-size:10px;font-weight:700;white-space:nowrap;">
+                    ÉCHEC INTUBATION
+                </div>
+
+                <div style="flex:1;height:2px;background:#cbd5e1;">
+                </div>
+
+                <div style="font-size:18px;color:#94a3b8;">
+                    ↓
+                </div>
+            </div>
+            <!-- Decision ventilation 1 -->
+
+            <div style="background:#fef3c7;border-radius:10px;padding:9px 12px;margin-bottom:6px;text-align:center;font-size:11px;font-weight:700;color:#92400e;">
+                ◆ VENTILATION possible au masque ?
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
+                <div style="background:#f0fdf4;border:1px solid #16a34a;border-radius:8px;padding:8px 10px;text-align:center;">
+                    <div style="font-size:10px;font-weight:700;color:#16a34a;margin-bottom:3px;">
+                        ✅ Ventilation OK
+                    </div>
+
+                    <div style="font-size:11px;color:#14532d;">
+                        → Réveil de l'enfant<br />
+                        discuter alternative à froid
+                    </div>
+                </div>
+
+                <div style="background:#fef2f2;border:1px solid #dc2626;border-radius:8px;padding:8px 10px;text-align:center;">
+                    <div style="font-size:10px;font-weight:700;color:#dc2626;margin-bottom:3px;">
+                        ❌ Poursuite plan
+                    </div>
+
+                    <div style="font-size:11px;color:#7f1d1d;">
+                        → Plan B
+                    </div>
+                </div>
+            </div>
+            <!-- Plan B -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.07);overflow:hidden;">
+                <div style="background:#3f7d20;color:white;padding:11px 14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:13px;font-weight:700;">Plan B — Tiroir N°2</span> <span style=
+                        "background:rgba(255,255,255,0.22);border-radius:20px;padding:2px 10px;font-size:10px;font-weight:700;">TECHNIQUE ALTERNATIVE</span>
+                    </div>
+                </div>
+
+                <div style="padding:11px 14px;font-size:12px;color:#1e293b;line-height:1.7;">
+                    <div>
+                        • <strong>Masques laryngés</strong> (intubation à travers ou maintien ventilation)
+                    </div>
+
+                    <div>
+                        • Mandrin de Wendel
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin:4px 0;">
+                <div style="background:#1e293b;color:white;border-radius:8px;padding:5px 11px;font-size:10px;font-weight:700;white-space:nowrap;">
+                    ÉCHEC INTUBATION
+                </div>
+
+                <div style="flex:1;height:2px;background:#cbd5e1;">
+                </div>
+
+                <div style="font-size:18px;color:#94a3b8;">
+                    ↓
+                </div>
+            </div>
+            <!-- Decision ventilation 2 -->
+
+            <div style="background:#fef3c7;border-radius:10px;padding:9px 12px;margin-bottom:6px;text-align:center;font-size:11px;font-weight:700;color:#92400e;">
+                ◆ VENTILATION possible ? <span style="font-weight:400;">(ou chirurgie vitale → Plan D directement)</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
+                <div style="background:#f0fdf4;border:1px solid #16a34a;border-radius:8px;padding:8px 10px;text-align:center;">
+                    <div style="font-size:10px;font-weight:700;color:#16a34a;margin-bottom:3px;">
+                        ✅ Ventilation OK
+                    </div>
+
+                    <div style="font-size:11px;color:#14532d;">
+                        → Réveil de l'enfant
+                    </div>
+                </div>
+
+                <div style="background:#fef2f2;border:1px solid #dc2626;border-radius:8px;padding:8px 10px;text-align:center;">
+                    <div style="font-size:10px;font-weight:700;color:#dc2626;margin-bottom:3px;">
+                        ❌ Poursuite plan
+                    </div>
+
+                    <div style="font-size:11px;color:#7f1d1d;">
+                        → Plan C
+                    </div>
+                </div>
+            </div>
+            <!-- Plan C -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.07);overflow:hidden;">
+                <div style="background:#c2660a;color:white;padding:11px 14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:13px;font-weight:700;">Plan C — Tiroir N°3</span> <span style=
+                        "background:rgba(255,255,255,0.22);border-radius:20px;padding:2px 10px;font-size:10px;font-weight:700;">FIBROSCOPIE</span>
+                    </div>
+                </div>
+
+                <div style="padding:11px 14px;font-size:12px;color:#1e293b;line-height:1.7;">
+                    <div>
+                        • Intubation au fibroscope
+                    </div>
+
+                    <div>
+                        • À travers masque laryngé ou masque facial
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin:4px 0 10px;">
+                <div style="background:#1e293b;color:white;border-radius:8px;padding:5px 11px;font-size:10px;font-weight:700;white-space:nowrap;">
+                    ÉCHEC INTUBATION
+                </div>
+
+                <div style="flex:1;height:2px;background:#cbd5e1;">
+                </div>
+
+                <div style="font-size:18px;color:#94a3b8;">
+                    ↓
+                </div>
+            </div>
+
+            <div style="background:#f5f3ff;border-radius:10px;padding:9px 12px;margin-bottom:10px;text-align:center;font-size:12px;color:#4c1d95;font-weight:600;">
+                🟣 Ventilation et réveil de l'enfant si possible
+            </div>
+            <!-- Plan D -->
+
+            <div style="background:#7f1d1d;color:white;border-radius:14px;padding:13px 14px;text-align:center;">
+                <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;opacity:0.85;margin-bottom:4px;">
+                    Si chirurgie vitale
+                </div>
+
+                <div style="font-size:14px;font-weight:700;margin-bottom:4px;">
+                    Plan D — Appel ORL 33938
+                </div>
+
+                <div style="font-size:12px;opacity:0.92;">
+                    Technique de sauvetage = Tiroir N°4<br />
+                    Ventrain · Tubes MLS · Cricothyrotomie / Trachéotomie
+                </div>
+            </div>
+        </div>
+        <!-- end tab 1 -->
+        <!-- ══════════════════════════════════════════
+       TAB 2 : CICV / CICO
+  ══════════════════════════════════════════ -->
+
+        <div id="id-panel-2" style="display:none;">
+            <div style="background:#1a1a1a;color:white;border-radius:12px;padding:13px 14px;margin-bottom:10px;text-align:center;">
+                <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;opacity:0.7;margin-bottom:3px;">
+                    Cannot Intubate
+                </div>
+
+                <div style="font-size:17px;font-weight:700;">
+                    CANNOT VENTILATE ?
+                </div>
+            </div>
+
+            <div style="background:#fef9c3;border-left:3px solid #f59e0b;border-radius:0 10px 10px 0;padding:9px 12px;margin-bottom:10px;font-size:11px;color:#78350f;">
+                <strong>Échec après une laryngoscopie</strong> → Appel à l'aide immédiat
+            </div>
+            <!-- Plan A -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.07);overflow:hidden;">
+                <div style="background:#0057A8;color:white;padding:11px 14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:13px;font-weight:700;">Plan A — Tiroir N°1</span> <span style=
+                        "background:rgba(255,255,255,0.22);border-radius:20px;padding:2px 10px;font-size:10px;font-weight:700;">VIDÉOLARYNGOSCOPIE</span>
+                    </div>
+                </div>
+
+                <div style="padding:11px 14px;font-size:12px;color:#1e293b;line-height:1.7;">
+                    <div style="background:#eff6ff;border-radius:8px;padding:7px 10px;margin-bottom:6px;">
+                        🥇 <strong>1er choix : C-MAC</strong>
+                    </div>
+
+                    <div style="background:#f1f5f9;border-radius:8px;padding:7px 10px;">
+                        🥈 2ème choix : <strong>McGrath</strong> ou <strong>AirTraq</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin:4px 0;">
+                <div style="background:#1e293b;color:white;border-radius:8px;padding:5px 11px;font-size:10px;font-weight:700;white-space:nowrap;">
+                    ÉCHEC INTUBATION
+                </div>
+
+                <div style="flex:1;height:2px;background:#cbd5e1;">
+                </div>
+            </div>
+
+            <div style="background:#1a1a1a;color:white;border-radius:10px;padding:9px 12px;margin:6px 0 10px;text-align:center;font-size:12px;font-weight:700;">
+                ⚫ VENTILATION IMPOSSIBLE
+            </div>
+            <!-- Tiroir 2 -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,0.07);overflow:hidden;">
+                <div style="background:#3f7d20;color:white;padding:11px 14px;">
+                    <span style="font-size:13px;font-weight:700;">Tiroir N°2</span>
+                </div>
+
+                <div style="padding:11px 14px;font-size:12px;color:#1e293b;">
+                    Maintien de la ventilation <strong>par masque laryngé</strong>
+                </div>
+            </div>
+
+            <div style="background:#1a1a1a;color:white;border-radius:10px;padding:9px 12px;margin:6px 0 10px;text-align:center;font-size:12px;font-weight:700;">
+                ⚫ VENTILATION IMPOSSIBLE
+            </div>
+            <!-- Plan D rescue -->
+
+            <div style="background:#7f1d1d;color:white;border-radius:14px;padding:14px;text-align:center;">
+                <div style="font-size:15px;font-weight:700;margin-bottom:6px;">
+                    📞 Appel ORL 33938
+                </div>
+
+                <div style="font-size:12px;opacity:0.92;">
+                    Technique de sauvetage = Tiroir N°4<br />
+                    Ventrain · Tubes MLS · Cricothyrotomie / Trachéotomie
+                </div>
+            </div>
+
+            <div style="background:#f0fdf4;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:11px;color:#14532d;text-align:center;">
+                🟣 Dès que la ventilation redevient possible à n'importe quelle étape → réveil de l'enfant
+            </div>
+        </div>
+        <!-- end tab 2 -->
+        <!-- ══════════════════════════════════════════
+       TAB 3 : TIROIRS & MATÉRIEL — détail complet
+  ══════════════════════════════════════════ -->
+
+        <div id="id-panel-3" style="display:none;">
+            <div style="background:#374151;color:white;border-radius:12px;padding:11px 14px;margin-bottom:10px;">
+                <div style="font-size:13px;font-weight:700;">
+                    Chariot d'intubation difficile — Pédiatrie
+                </div>
+
+                <div style="font-size:10px;opacity:0.8;margin-top:2px;">
+                    HUG · Département APSI · Unité d'anesthésie pédiatrique
+                </div>
+            </div>
+            <!-- Côté gauche -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+                <div style="background:#475569;color:white;padding:9px 13px;font-size:12px;font-weight:700;">
+                    Côté gauche
+                </div>
+
+                <div style="padding:11px 13px;font-size:11px;color:#374151;line-height:1.7;">
+                    <div>
+                        • Ambu — S et L · Stéthoscope · 1 pince en cœur
+                    </div>
+
+                    <div style="margin-top:6px;font-weight:700;color:#1e293b;">
+                        Mandrins de Cook
+                    </div>
+
+                    <div>
+                        1× 8F/35cm béquillé · 1× 8F/45cm · 2× 11F/100cm
+                    </div>
+
+                    <div>
+                        1× S-Guide 15F &amp; S-Guide 11F · 1× Tritube · 1× Cook Staged Extubation Set
+                    </div>
+                </div>
+            </div>
+            <!-- Bacs supérieurs -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+                <div style="background:#475569;color:white;padding:9px 13px;font-size:12px;font-weight:700;">
+                    Bacs supérieurs
+                </div>
+
+                <div style="padding:11px 13px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11px;color:#374151;line-height:1.7;">
+                    <div>
+                        <div>
+                            5× Seringues 10 ml
+                        </div>
+
+                        <div>
+                            1 fl. NaCl 0,9% 100 ml
+                        </div>
+
+                        <div>
+                            5× Aiguilles roses
+                        </div>
+
+                        <div>
+                            3 amp. Lidocaïne 1% 10 ml
+                        </div>
+
+                        <div>
+                            Gelée de cocaïne 5% (Pixis)
+                        </div>
+
+                        <div>
+                            1× Ciseaux
+                        </div>
+                    </div>
+
+                    <div>
+                        <div>
+                            1× Paquet coton-tiges
+                        </div>
+
+                        <div>
+                            2× Mèches
+                        </div>
+
+                        <div>
+                            2× Anti-buée de fogger
+                        </div>
+
+                        <div>
+                            2× Gelées lubrifiantes (tube)
+                        </div>
+
+                        <div>
+                            5× Paquets compresses 5×5
+                        </div>
+
+                        <div>
+                            1× Silkospray
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Tiroir 1 -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+                <div style="background:#0057A8;color:white;padding:9px 13px;font-size:12px;font-weight:700;">
+                    Tiroir N°1 — Vidéolaryngoscopie
+                </div>
+
+                <div style="padding:11px 13px;font-size:11px;color:#374151;line-height:1.7;">
+                    <div>
+                        Lames McGrath 1-2-3-4 et X-Blade 3 (2 de chaque)
+                    </div>
+
+                    <div>
+                        AirTraq (violet · gris · bleu · vert) — 1 de chaque
+                    </div>
+
+                    <div>
+                        2 batteries pour McGrath
+                    </div>
+
+                    <div>
+                        Mandrins d'intubation (1 petit · 1 grand)
+                    </div>
+                </div>
+            </div>
+            <!-- Tiroir 2 -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+                <div style="background:#3f7d20;color:white;padding:9px 13px;font-size:12px;font-weight:700;">
+                    Tiroir N°2 — Technique alternative d'intubation
+                </div>
+
+                <div style="padding:11px 13px;font-size:11px;color:#374151;line-height:1.7;">
+                    <div>
+                        <strong>Wendel</strong> — 1 de chaque taille 6-7-8 et 12-14-16-18
+                    </div>
+
+                    <div>
+                        <strong>Masques laryngés Ambu</strong> — 1 de chaque taille : 1 / 1.5 / 2 / 2.5 / 3 / 4
+                    </div>
+                </div>
+            </div>
+            <!-- Tiroir 3 -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+                <div style="background:#c2660a;color:white;padding:9px 13px;font-size:12px;font-weight:700;">
+                    Tiroir N°3 — Fibroscopie
+                </div>
+
+                <div style="padding:11px 13px;font-size:11px;color:#374151;line-height:1.7;">
+                    <div>
+                        1 masque de fibroscopie de chaque taille : 1 / 3 / 5 (masque à trou)
+                    </div>
+
+                    <div>
+                        2 canules fendues pour fibroscopie de chaque taille : 0 – 2 – 4
+                    </div>
+
+                    <div>
+                        1 champ stérile
+                    </div>
+
+                    <div>
+                        2 raccords Swivel — blanc et vert
+                    </div>
+                </div>
+            </div>
+            <!-- Tiroir 4 -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+                <div style="background:#7f1d1d;color:white;padding:9px 13px;font-size:12px;font-weight:700;">
+                    Tiroir N°4 — Technique de sauvetage
+                </div>
+
+                <div style="padding:11px 13px;font-size:11px;color:#374151;line-height:1.7;">
+                    <div>
+                        1 set Ventrain
+                    </div>
+
+                    <div>
+                        2 tubes MLS #4.0 — 2 tubes MLS #5.0
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#f8fafc;border-radius:10px;padding:10px 13px;font-size:10px;color:#94a3b8;text-align:right;">
+                GUQU / LERY / VEFC — 04.2026
+            </div>
+        </div>
+        <!-- end tab 3 -->
+        <!-- ══════════════════════════════════════════
+       TAB 4 : TECHNIQUE FIBROSCOPIE
+  ══════════════════════════════════════════ -->
+
+        <div id="id-panel-4" style="display:none;">
+            <div style="background:#b45309;color:white;border-radius:12px;padding:11px 14px;margin-bottom:10px;">
+                <div style="font-size:13px;font-weight:700;">
+                    🔬 Intubation au fibroscope en pédiatrie
+                </div>
+
+                <div style="font-size:10px;opacity:0.85;margin-top:2px;">
+                    HUG · Département APSI · Service d'anesthésiologie
+                </div>
+            </div>
+            <!-- Voie d'accès -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+                <div style="background:#374151;color:white;padding:9px 13px;font-size:12px;font-weight:700;">
+                    Voie d'accès
+                </div>
+
+                <div style="padding:11px 13px;font-size:11px;color:#374151;line-height:1.7;">
+                    <div style="background:#eff6ff;border-radius:8px;padding:8px 11px;margin-bottom:7px;">
+                        <strong style="color:#1d4ed8;">Voie préférentielle = Nasale</strong><br />
+                        Facilite la réalisation du geste<br />
+                        Mise en place du gel de cocaïne<br />
+                        Coton-tiges si l'enfant est réveillé (collaboration nécessaire)<br />
+                        <strong>ou</strong> Éphédrine dans la narine (1 mg/ml — 1 cc)
+                    </div>
+
+                    <div style="background:#f8fafc;border-radius:8px;padding:8px 11px;">
+                        <strong>Voie buccale</strong> — mise en place d'une Guedel fendue
+                    </div>
+                </div>
+            </div>
+            <!-- Déroulement -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+                <div style="background:#0369a1;color:white;padding:9px 13px;font-size:12px;font-weight:700;">
+                    Déroulement de la fibroscopie
+                </div>
+
+                <div style="padding:11px 13px;font-size:11px;color:#374151;line-height:1.8;">
+                    <div>
+                        • Oxygénation spontanée au masque facial troué (masque de Frei)
+                    </div>
+
+                    <div>
+                        • Sévoflurane : FE ≥ 5%
+                    </div>
+
+                    <div>
+                        • Seringue de Propofol Luer-Lock connectée
+                    </div>
+
+                    <div>
+                        • Stéthoscope précordial (souvent pas de capno)
+                    </div>
+
+                    <div>
+                        • Matériel prêt (cf ci-dessous)
+                    </div>
+
+                    <div>
+                        • ± Anesthésie locale de la glotte et de la carène
+                    </div>
+                </div>
+            </div>
+            <!-- Matériel à disposition -->
+
+            <div style="background:white;border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+                <div style="background:#374151;color:white;padding:9px 13px;font-size:12px;font-weight:700;">
+                    Matériel à disposition
+                </div>
+
+                <div style="padding:11px 13px;font-size:11px;color:#374151;line-height:1.8;">
+                    <div>
+                        • Champ
+                    </div>
+
+                    <div>
+                        • Connecteur aspi + bouchon noir
+                    </div>
+
+                    <div>
+                        • Gel
+                    </div>
+
+                    <div>
+                        • Antibuée
+                    </div>
+
+                    <div>
+                        • Compresses sèches
+                    </div>
+
+                    <div>
+                        • Ciseau (pour fendre l'opercule du masque troué et couper le tuyau d'aspiration)
+                    </div>
+
+                    <div>
+                        • 2 seringues 10cc avec Xylocaïne 1% 1 ml et 9 ml d'air
+                    </div>
+
+                    <div>
+                        • Vasoconstricteur (gel cocaïne ou éphédrine diluée à 1 mg/ml)
+                    </div>
+
+                    <div>
+                        • Seringue 10 ml si tube à ballonnet
+                    </div>
+
+                    <div>
+                        • 1 source O₂
+                    </div>
+
+                    <div>
+                        • 1 aspiration
+                    </div>
+
+                    <div>
+                        • NaCl 100 ml (pour tester aspi)
+                    </div>
+                </div>
+            </div>
+            <!-- Intubation en urgence sous fibroscopie -->
+
+            <div style="background:#7f1d1d;color:white;border-radius:14px;padding:13px 14px;">
+                <div style="font-size:13px;font-weight:700;margin-bottom:8px;">
+                    ⚠️ Intubation en urgence sous fibroscopie
+                </div>
+
+                <div style="font-size:12px;line-height:1.7;">
+                    <div>
+                        • Accès par le nez à privilégier
+                    </div>
+
+                    <div style="margin-top:6px;">
+                        • En cas de fibroscopie au travers d'un masque laryngé :
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.15);border-radius:8px;padding:8px 11px;margin-top:5px;font-weight:600;">
+                        Avoir 2 tubes à disposition montés sur le fibroscope — le 2ème doit avoir ½ taille inférieure ; il servira de poussoir pour enfoncer le premier.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end tab 4 -->
+    </div>
+    <!-- end inner padding -->
+
+    <div style="text-align:center;font-size:9px;color:#9ca3af;margin-top:14px;letter-spacing:1px;text-transform:uppercase;">
+        HUG · Anesthésiologie · Pédiatrie · Usage clinique uniquement
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  var tabCfg = {
+    1: { color: '#0057A8', shadow: 'rgba(0,87,168,0.35)' },
+    2: { color: '#1a1a1a', shadow: 'rgba(26,26,26,0.35)' },
+    3: { color: '#374151', shadow: 'rgba(55,65,81,0.35)' },
+    4: { color: '#b45309', shadow: 'rgba(180,83,9,0.35)' }
+  };
+
+  function showTab(n) {
+    for (var i = 1; i <= 4; i++) {
+      var btn = document.getElementById('id-tab-' + i);
+      var pan = document.getElementById('id-panel-' + i);
+      if (!btn || !pan) continue;
+      if (i === n) {
+        btn.style.background = tabCfg[i].color;
+        btn.style.color = 'white';
+        btn.style.boxShadow = '0 2px 6px ' + tabCfg[i].shadow;
+        btn.style.fontWeight = '700';
+        pan.style.display = 'block';
+      } else {
+        btn.style.background = '#f1f5f9';
+        btn.style.color = '#64748b';
+        btn.style.boxShadow = 'none';
+        btn.style.fontWeight = '600';
+        pan.style.display = 'none';
+      }
+    }
+  }
+
+  for (var t = 1; t <= 4; t++) {
+    (function(n) {
+      var el = document.getElementById('id-tab-' + n);
+      if (el) el.addEventListener('click', function() { showTab(n); });
+    })(t);
+  }
+
+  showTab(1);
+
+}); // DOMContentLoaded
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
