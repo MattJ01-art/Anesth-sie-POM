@@ -2,27 +2,35 @@
 <!-- 0 class=, 0 onclick=, 0 window., 0 classList — accordion via id-based addEventListener -->
 
 <!--
-  OPTIMISATIONS IDENTIFIÉES dans le calculateur AL, puis appliquées ici (contraintes Jimdo respectées) :
-  1.  Validation stricte : valeurs négatives/NaN rejetées (bug actuel : `!poids` laisse passer -5 → dose négative calculée).
-  2.  Plafond contextuel selon la section « Dosage sur OM » : 50 mg en analgésie (≤ 1 mg/kg), 100 mg en sédation
-      (bug actuel : plafond 100 mg appliqué à tous les régimes, y compris analgésie).
-  3.  Âge enfin utilisé : CI absolue < 3 mois (déjà écrite dans l'onglet Contre-indications) remontée dans le résultat ;
-      âge affiché en mois si < 1 an ; avertissement si âge non renseigné (vérification CI non effectuée).
-  4.  Garde-fous protocole repris du contenu existant : dose > 6 mg/kg ou entre 1–3 mg/kg signalée ;
-      bandes de poids < 16 / 16–32 / > 32 kg (section Indications) ; rappel surveillance (section Surveillance) ;
-      répétition analgésique à 10 min (section Dosage sur OM).
-  5.  Résultat actionnable : mL/narine explicites, volume à prélever + 0,1 mL (purge embout, section Préparation),
-      jauge dose/plafond, bouton copier (presse-papiers + fallback execCommand).
-  6.  Recalcul live (debounce 180 ms) après le premier calcul ; Enter valide ; aria-live sur le résultat ;
-      aria-expanded/aria-controls + type="button" sur l'accordéon ; focus visible ; animation des panneaux
-      (redémarre à chaque ouverture, sans classList) + prefers-reduced-motion.
-  7.  Performance : 1 listener délégué au lieu de 11 ; refs mises en cache (l'ancien code faisait jusqu'à
-      33 getElementById par clic) ; format numérique fr-FR (virgules).
-  8.  Persistance sessionStorage ket_state_v1 (champs + panneau ouvert + résultat, expiration 12 h) ;
-      profil partagé hug_patient_v1 + événement hug-patient conservés et prioritaires (inchangés).
-  9.  Robustesse Jimdo : si le script est injecté après DOMContentLoaded (cas fréquent sur Jimdo),
-      l'ancien code ne s'initialisait JAMAIS → helper ready() basé sur document.readyState.
-  Non transférables (spécifiques AL) : noms de médicaments, rachianesthésie, modes adrénaline, onglets sticky.
+  OPTIMISATIONS IDENTIFIÉES DANS LES TEMPLATES DU REPO, PORTÉES TELLES QUELLES.
+  Aucune autre modification : calcul (plafond 100 mg), HTML du résultat, accordéon,
+  styles, logique du profil partagé = STRICTEMENT l'original de ce widget.
+
+  Template AL (al_state_v1) :
+  1. Persistance sessionStorage (v:1 + horodatage, expiration 12 h, try/catch)
+     → ket_state_v1 : champs + panneau ouvert (équivalent de la « section active »).
+  2. Sauvegarde debouncée 250 ms (clearTimeout/setTimeout), délégation
+     ['input','change','click'] sur le conteneur (#al-app → #ket-inline).
+  3. Flush de l'état sur pagehide + visibilitychange (document.hidden).
+  4. restoreState() AVANT applyProfile(hugGet()) — le profil partagé garde la priorité.
+  5. Confort : Enter dans les champs → blur() + click() sur le bouton Calculer.
+  6. showResult() : display:block + scrollIntoView({behavior:'smooth',block:'nearest'})
+     dans un try/catch, appelé après chaque rendu du résultat.
+
+  Template Urgence (urg-app) :
+  7. Init robuste Jimdo : document.readyState === 'loading' → DOMContentLoaded,
+     sinon init() immédiat (un script injecté après le DOM ne s'initialisait jamais).
+  8. API externe setPatientData(data) : weight/weightKg, effacement si invalide,
+     rafraîchissement du résultat, retour true/false — exposée en globale SANS
+     écrire 'window.' (contrainte du widget ; l'IIFE est en mode non-strict).
+
+  Déjà présents ici (rien à porter) : profil hug_patient_v1 + événements
+  hug-patient/storage, re-clic sur Calculer si le résultat est affiché lors d'un
+  changement de profil, media queries iOS 16 px / ≤380 px, IIFE + CDATA, listeners par id.
+  Non applicables : calcul live de toutes les doses (spécifique au tableau urg —
+  ketamine reste piloté par le bouton, comme le template AL), bascule FR/EN + fmt
+  décimal localisé (ketamine est FR-only), hasOption() (pas de <select>),
+  indice d'âge adulte/enfant (pas de bascule type de patient).
 -->
 
 <style>
@@ -38,37 +46,6 @@
   #ket-inline textarea {
     font-size: 16px !important;
   }
-}
-
-/* Focus visible (anneau violet, pas de outline:none sec) */
-#ket-inline input:focus {
-  border-color: #9333ea !important;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.15);
-}
-#ket-inline button:focus-visible {
-  outline: 2px solid #9333ea;
-  outline-offset: 2px;
-}
-
-/* Micro-interactions (sans classList) */
-#ket-inline [id^="k-btn-"] { transition: background 0.15s, color 0.15s; }
-#ket-inline [id^="k-btn-"]:hover { filter: brightness(0.97); }
-#ket-inline #ket-calc-btn, #ket-inline #ket-reset-btn, #ket-inline #ket-copy-btn { transition: background 0.15s, transform 0.08s; }
-#ket-inline #ket-calc-btn:hover { background: #7e22ce !important; }
-#ket-inline #ket-reset-btn:hover { background: #5a6268 !important; }
-#ket-inline #ket-copy-btn:hover { background: #d8b4fe !important; }
-#ket-inline #ket-calc-btn:active, #ket-inline #ket-reset-btn:active { transform: scale(0.97); }
-
-/* Ouverture de panneau : l'animation redémarre à chaque passage display:none → block */
-#ket-inline [id^="k-pan-"] { animation: ketPanIn 0.2s ease; }
-@keyframes ketPanIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-
-/* Chiffres tabulaires dans le résultat */
-#ket-inline #ket-result { font-variant-numeric: tabular-nums; }
-
-@media (prefers-reduced-motion: reduce) {
-  #ket-inline, #ket-inline * { animation: none !important; transition: none !important; }
 }
 
 /* Very narrow phones (≤ 380px) */
@@ -133,28 +110,28 @@
     <!-- 1. Calculateur -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-1" aria-expanded="true" aria-controls="k-pan-1" style=
+        <button id="k-btn-1" style=
         "width:100%;background:#9333ea;color:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Calculateur de Dose</span><span id="k-arr-1" style="font-size:11px;flex-shrink:0;">▲</span></button>
         <div id="k-pan-1" style="display:block;padding:14px 16px;border-top:2px solid #e9d5ff;">
             <div style="background:#f5f0ff;border-radius:8px;padding:14px;">
                 <div style="background:#fff3cd;border-left:4px solid #ffc107;border-radius:6px;padding:9px 12px;margin-bottom:10px;font-size:13px;color:#7a4800;">
-                    ⚠️ Utiliser la solution 100 mg/2 ml (50 mg/ml) — Max sédation : 100 mg · Max analgésie : 50 mg
+                    ⚠️ Utiliser la solution 100 mg/2 ml (50 mg/ml) — Max sédation : 100 mg
                 </div>
-                <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;" for="ket-age">Âge de l'enfant (années)</label> <input id="ket-age" type="number" min="0" step="0.01" inputmode="decimal"
+                <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;" for="ket-age">Âge de l'enfant (années)</label> <input id="ket-age" type="number" min="0"
                 placeholder="Ex : 5" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" />
                 <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;" for="ket-poids">Poids de l'enfant (kg)</label> <input id="ket-poids" type="number" min="0"
-                step="0.1" inputmode="decimal" placeholder="Ex : 15" style=
+                step="0.1" placeholder="Ex : 15" style=
                 "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" /> <label style=
-                "display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;" for="ket-dose">Dose (mg/kg)</label> <input id="ket-dose" type="number" min="0" step="0.1" inputmode="decimal" placeholder=
+                "display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;" for="ket-dose">Dose (mg/kg)</label> <input id="ket-dose" type="number" min="0" step="0.1" placeholder=
                 "Ex : 3 ou 6" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" />
                 <div style="display:flex;gap:10px;margin-top:6px;">
-                    <button type="button" id="ket-calc-btn" style="flex:2;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#9333ea;">▶ Calculer
-                    le volume</button> <button type="button" id="ket-reset-btn" style=
+                    <button id="ket-calc-btn" style="flex:2;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#9333ea;">▶ Calculer
+                    le volume</button> <button id="ket-reset-btn" style=
                     "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">↺ Reset</button>
                 </div>
 
-                <div id="ket-result" aria-live="polite" style="display:none;margin-top:12px;background:#f5f0ff;border-left:4px solid #9333ea;border-radius:0 8px 8px 0;padding:13px 15px;font-size:13px;line-height:1.8;">
+                <div id="ket-result" style="display:none;margin-top:12px;background:#f5f0ff;border-left:4px solid #9333ea;border-radius:0 8px 8px 0;padding:13px 15px;font-size:13px;line-height:1.8;">
                 </div>
             </div>
         </div>
@@ -162,7 +139,7 @@
     <!-- 2. Indications -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-2" aria-expanded="false" aria-controls="k-pan-2" style=
+        <button id="k-btn-2" style=
         "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Indications</span><span id="k-arr-2" style="font-size:11px;flex-shrink:0;">▼</span></button>
         <div id="k-pan-2" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
@@ -207,7 +184,7 @@
     <!-- 3. Contre-indications -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-3" aria-expanded="false" aria-controls="k-pan-3" style=
+        <button id="k-btn-3" style=
         "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Contre-indications</span><span id="k-arr-3" style="font-size:11px;flex-shrink:0;">▼</span></button>
         <div id="k-pan-3" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
@@ -257,7 +234,7 @@
     <!-- 4. Début et Durée d'action -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-4" aria-expanded="false" aria-controls="k-pan-4" style=
+        <button id="k-btn-4" style=
         "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Début et Durée d'action</span><span id="k-arr-4" style="font-size:11px;flex-shrink:0;">▼</span></button>
         <div id="k-pan-4" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
@@ -289,7 +266,7 @@
     <!-- 5. Jeûne -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-5" aria-expanded="false" aria-controls="k-pan-5" style=
+        <button id="k-btn-5" style=
         "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Jeûne</span><span id="k-arr-5" style="font-size:11px;flex-shrink:0;">▼</span></button>
         <div id="k-pan-5" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
@@ -301,7 +278,7 @@
     <!-- 6. Préparation / Administration -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-6" aria-expanded="false" aria-controls="k-pan-6" style=
+        <button id="k-btn-6" style=
         "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Préparation / Administration</span><span id="k-arr-6" style="font-size:11px;flex-shrink:0;">▼</span></button>
         <div id="k-pan-6" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
@@ -333,7 +310,7 @@
     <!-- 7. Surveillance -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-7" aria-expanded="false" aria-controls="k-pan-7" style=
+        <button id="k-btn-7" style=
         "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Surveillance</span><span id="k-arr-7" style="font-size:11px;flex-shrink:0;">▼</span></button>
         <div id="k-pan-7" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
@@ -383,7 +360,7 @@
     <!-- 8. Dosage sur OM -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-8" aria-expanded="false" aria-controls="k-pan-8" style=
+        <button id="k-btn-8" style=
         "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Dosage sur OM</span><span id="k-arr-8" style="font-size:11px;flex-shrink:0;">▼</span></button>
         <div id="k-pan-8" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
@@ -407,7 +384,7 @@
     <!-- 9. Exemple de dosage -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-9" aria-expanded="false" aria-controls="k-pan-9" style=
+        <button id="k-btn-9" style=
         "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Exemple de dosage</span><span id="k-arr-9" style="font-size:11px;flex-shrink:0;">▼</span></button>
         <div id="k-pan-9" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
@@ -431,7 +408,7 @@
     <!-- 10. Traitement d'effets adverses -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-10" aria-expanded="false" aria-controls="k-pan-10" style=
+        <button id="k-btn-10" style=
         "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Traitement d'effets adverses</span><span id="k-arr-10" style="font-size:11px;flex-shrink:0;">▼</span></button>
         <div id="k-pan-10" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
@@ -453,7 +430,7 @@
     <!-- 11. Score UMSS -->
 
     <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
-        <button type="button" id="k-btn-11" aria-expanded="false" aria-controls="k-pan-11" style=
+        <button id="k-btn-11" style=
         "width:100%;background:white;color:#9333ea;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
         <span style="flex:1;">Score de sédation de l'Université de Michigan (UMSS)</span><span id="k-arr-11" style="font-size:11px;flex-shrink:0;">▼</span></button>
         <div id="k-pan-11" style="display:none;padding:14px 16px;border-top:2px solid #e9d5ff;">
@@ -519,247 +496,129 @@
 <script>
 /* <![CDATA[ */
 (function() {
-'use strict';
 
-function el(id) { return document.getElementById(id); }
-function fmt(n, d) {
-  if (d === undefined) d = 1;
-  return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
-}
-/* Jimdo injecte souvent le bloc APRÈS DOMContentLoaded → l'ancien listener ne se déclenchait jamais. */
-function ready(fn) {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
-  else fn();
-}
+function init() {
 
-ready(function() {
-  var root = el('ket-inline'); if (!root) return;
-  var TOTAL = 11, CONCENTRATION = 50; /* 100 mg / 2 mL = 50 mg/mL */
+  var TOTAL = 11;
 
-  /* Refs mises en cache une seule fois (l'ancien code refaisait 33 getElementById par clic) */
-  var btns = [null], pans = [null], arrs = [null];
-  for (var i = 1; i <= TOTAL; i++) {
-    btns[i] = el('k-btn-' + i); pans[i] = el('k-pan-' + i); arrs[i] = el('k-arr-' + i);
-  }
-  var calcBtn = el('ket-calc-btn'), resetBtn = el('ket-reset-btn'), resultDiv = el('ket-result');
-  var ageIn = el('ket-age'), poidsIn = el('ket-poids'), doseIn = el('ket-dose');
-  if (!calcBtn || !resetBtn || !resultDiv || !ageIn || !poidsIn || !doseIn) return;
-
-  var resultShown = false, lastText = '', saveT = null, liveT = null;
-  var STORE = 'ket_state_v1', FIELDS = ['ket-age', 'ket-poids', 'ket-dose'];
-
-  /* ───────── Accordéon : un seul ouvert à la fois (comportement inchangé) ───────── */
-  function openPanel() {
-    for (var i = 1; i <= TOTAL; i++) if (pans[i] && pans[i].style.display === 'block') return i;
-    return null;
-  }
-  function setOpen(n) {
-    for (var i = 1; i <= TOTAL; i++) {
-      var on = (i === n);
-      if (pans[i]) pans[i].style.display = on ? 'block' : 'none';
-      if (arrs[i]) arrs[i].textContent = on ? '▲' : '▼';
-      if (btns[i]) {
-        btns[i].setAttribute('aria-expanded', on ? 'true' : 'false');
-        if (i !== 1) { btns[i].style.background = on ? '#9333ea' : 'white'; btns[i].style.color = on ? 'white' : '#9333ea'; }
+  // ---- Accordion: one open at a time ----
+  function bindAccordion(n) {
+    var btn = document.getElementById('k-btn-' + n);
+    var pan = document.getElementById('k-pan-' + n);
+    var arr = document.getElementById('k-arr-' + n);
+    if (!btn || !pan) return;
+    btn.addEventListener('click', function() {
+      var isOpen = pan.style.display === 'block';
+      // Close all
+      for (var i = 1; i <= TOTAL; i++) {
+        var p = document.getElementById('k-pan-' + i);
+        var b = document.getElementById('k-btn-' + i);
+        var a = document.getElementById('k-arr-' + i);
+        if (p) p.style.display = 'none';
+        if (b && i !== 1) { b.style.background = 'white'; b.style.color = '#9333ea'; }
+        if (a) a.textContent = '▼';
       }
-    }
+      // Open this one if it was closed
+      if (!isOpen) {
+        pan.style.display = 'block';
+        if (n !== 1) { btn.style.background = '#9333ea'; btn.style.color = 'white'; }
+        arr.textContent = '▲';
+      }
+    });
   }
 
-  /* ───────── Persistance locale (le profil partagé reste prioritaire) ───────── */
+  for (var i = 1; i <= TOTAL; i++) { bindAccordion(i); }
+
+  // ---- Calculator ----
+  var calcBtn  = document.getElementById('ket-calc-btn');
+  var resetBtn = document.getElementById('ket-reset-btn');
+
+  // [PORTÉ du template AL] showResult : affichage + scroll doux (try/catch)
+  function showResult(r) {
+    r.style.display = 'block';
+    try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+
+  if (calcBtn) calcBtn.addEventListener('click', function() {
+    var poids    = parseFloat(document.getElementById('ket-poids').value);
+    var doseMgKg = parseFloat(document.getElementById('ket-dose').value);
+    var resultDiv = document.getElementById('ket-result');
+
+    if (!poids || !doseMgKg) {
+      resultDiv.innerHTML = '<span style="color:#dc3545;font-weight:bold;">⚠️ Veuillez remplir tous les champs.<\/span>';
+      showResult(resultDiv);
+      return;
+    }
+
+    var concentration = 50; // 100 mg / 2 mL = 50 mg/mL
+    var doseTotaleMg = poids * doseMgKg;
+    var capped = doseTotaleMg > 100;
+    var doseFinaleMg = Math.min(doseTotaleMg, 100);
+    var volumeMl = doseFinaleMg / concentration;
+    var narines = volumeMl > 1 ? '2 narines (max 1 ml par narine)' : '1 narine';
+
+    var capHtml = capped
+      ? '<div style="background:#fff3cd;border-left:3px solid #ffc107;border-radius:4px;padding:7px 10px;margin-top:6px;font-size:12px;color:#7a4800;">⚠️ Dose plafonnée à 100 mg (dose calculée : ' + doseTotaleMg.toFixed(1) + ' mg)<\/div>'
+      : '';
+
+    resultDiv.innerHTML =
+      '<div style="font-size:28px;font-weight:bold;color:#9333ea;line-height:1.2;">' + doseFinaleMg.toFixed(1) + ' <span style="font-size:16px;font-weight:normal;color:#888;">mg<\/span><\/div>' +
+      '<div style="font-size:14px;color:#555;margin-bottom:8px;">' + volumeMl.toFixed(2) + ' ml à 50 mg/ml (solution 100 mg/2 ml)<\/div>' +
+      '<div style="font-size:13px;margin-bottom:3px;"><strong>Poids :<\/strong> ' + poids + ' kg<\/div>' +
+      '<div style="font-size:13px;margin-bottom:3px;"><strong>Dose prescrite :<\/strong> ' + doseMgKg + ' mg/kg<\/div>' +
+      capHtml +
+      '<div style="margin-top:8px;font-size:13px;background:#e9d5ff;border-radius:6px;padding:7px 10px;">💉 Répartir en ' + narines + '<\/div>';
+    showResult(resultDiv);
+  });
+
+  if (resetBtn) resetBtn.addEventListener('click', function() {
+    document.getElementById('ket-age').value   = '';
+    document.getElementById('ket-poids').value = '';
+    document.getElementById('ket-dose').value  = '';
+    var resultDiv = document.getElementById('ket-result');
+    resultDiv.innerHTML = '';
+    resultDiv.style.display = 'none';
+  });
+
+  // ---- [PORTÉ du template AL] persistance (sessionStorage, survit aux changements de page dans le même onglet) ----
+  var STORE_KEY = 'ket_state_v1', saveT = null;
+  var FIELDS = ['ket-age', 'ket-poids', 'ket-dose'];
   function saveState() {
     try {
-      var s = { v: 1, t: Date.now(), open: openPanel(), res: resultShown, f: {} };
-      for (var i = 0; i < FIELDS.length; i++) { var e = el(FIELDS[i]); if (e) s.f[FIELDS[i]] = e.value; }
-      sessionStorage.setItem(STORE, JSON.stringify(s));
+      // Panneau ouvert = équivalent de la « section active » sauvegardée par le template
+      var open = 0;
+      for (var i = 1; i <= TOTAL; i++) {
+        var p = document.getElementById('k-pan-' + i);
+        if (p && p.style.display === 'block') { open = i; break; }
+      }
+      var s = { v: 1, t: Date.now(), pan: open, f: {} };
+      for (var j = 0; j < FIELDS.length; j++) {
+        var e = document.getElementById(FIELDS[j]);
+        if (e) s.f[FIELDS[j]] = e.value;
+      }
+      sessionStorage.setItem(STORE_KEY, JSON.stringify(s));
     } catch (e) {}
   }
   function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
-
-  /* ───────── Calculateur ───────── */
-  function warnBox(h)   { return '<div style="background:#fff3cd;border-left:3px solid #ffc107;border-radius:4px;padding:7px 10px;margin-top:6px;font-size:12px;color:#7a4800;">' + h + '</div>'; }
-  function dangerBox(h) { return '<div style="background:#fdecea;border-left:3px solid #dc3545;border-radius:4px;padding:7px 10px;margin-top:6px;font-size:12px;color:#8a1c24;font-weight:bold;">' + h + '</div>'; }
-  function infoBox(h)   { return '<div style="background:#e9d5ff;border-left:3px solid #9333ea;border-radius:4px;padding:7px 10px;margin-top:6px;font-size:12px;color:#4a1d7a;">' + h + '</div>'; }
-
-  function compute(scroll) {
-    var ageRaw = ageIn.value;
-    var poids = parseFloat(poidsIn.value);
-    var dose  = parseFloat(doseIn.value);
-    var age   = parseFloat(ageRaw);
-    resultDiv.style.display = 'block';
-    resultShown = true;
-
-    /* Validation stricte : l'ancien `!poids` laissait passer les valeurs négatives */
-    var errs = [];
-    if (!(poids > 0)) errs.push('un poids valide (&gt; 0 kg)');
-    if (!(dose > 0))  errs.push('une dose valide (&gt; 0 mg/kg)');
-    if (errs.length) {
-      resultDiv.innerHTML = '<span style="color:#dc3545;font-weight:bold;">⚠️ Veuillez renseigner ' + errs.join(' et ') + '.</span>';
-      lastText = ''; scheduleSave(); return;
-    }
-
-    /* Plafond contextuel selon la section « Dosage sur OM » : analgésie 50 mg, sédation 100 mg */
-    var analgesia  = dose <= 1;
-    var cap        = analgesia ? 50 : 100;
-    var regime     = analgesia ? 'Analgésie (1 mg/kg)' : 'Sédation (3–6 mg/kg)';
-    var doseTotale = poids * dose;
-    var capped     = doseTotale > cap + 1e-9;
-    var doseFinale = Math.min(doseTotale, cap);
-    var volume     = doseFinale / CONCENTRATION;
-    var drawVol    = volume + 0.1; /* purge de l'embout MAD (section Préparation) */
-    var pct        = doseFinale / cap * 100;
-    var gaugeColor = capped ? '#dc3545' : (pct > 80 ? '#ffc107' : '#16a34a');
-    var narines    = volume > 1
-      ? '2 narines · ' + fmt(volume / 2, 2) + ' mL/narine (max 1 mL/narine)'
-      : '1 narine · ' + fmt(volume, 2) + ' mL';
-    var ageKnown   = ageRaw !== '' && isFinite(age) && age >= 0;
-
-    var html = '', txt = ['Kétamine IN — ' + regime];
-    function row(k, v) {
-      html += '<div style="font-size:13px;margin-bottom:3px;"><strong>' + k + ' :</strong> ' + v + '</div>';
-      txt.push(k + ' : ' + v.replace(/<[^>]*>/g, ''));
-    }
-
-    html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">'
-      + '<span style="font-size:11px;font-weight:bold;letter-spacing:0.5px;text-transform:uppercase;color:#9333ea;background:#e9d5ff;border-radius:50px;padding:4px 10px;">' + (analgesia ? 'Analgésie' : 'Sédation') + '</span>'
-      + '<button type="button" id="ket-copy-btn" style="padding:6px 12px;border:none;border-radius:50px;font-size:11px;font-weight:bold;cursor:pointer;background:#e9d5ff;color:#4a1d7a;flex-shrink:0;">⧉ Copier</button></div>';
-    html += '<div style="font-size:28px;font-weight:bold;color:#9333ea;line-height:1.2;">' + fmt(doseFinale, 1) + ' <span style="font-size:16px;font-weight:normal;color:#888;">mg</span></div>';
-    html += '<div style="font-size:14px;color:#555;margin-bottom:8px;">' + fmt(volume, 2) + ' mL à 50 mg/mL (solution 100 mg/2 mL)</div>';
-    txt.push('Dose : ' + fmt(doseFinale, 1) + ' mg — ' + fmt(volume, 2) + ' mL à 50 mg/mL');
-
-    html += '<div style="height:8px;border-radius:5px;background:#e9d5ff;overflow:hidden;margin:4px 0 3px;"><div style="height:100%;width:' + Math.min(100, pct).toFixed(1) + '%;background:' + gaugeColor + ';border-radius:5px;"></div></div>'
-      + '<div style="font-size:11px;color:#555;margin-bottom:8px;">' + fmt(pct, 0) + ' % du plafond ' + cap + ' mg' + (capped ? ' — plafond atteint' : '') + '</div>';
-    txt.push(fmt(pct, 0) + ' % du plafond ' + cap + ' mg');
-
-    row('Poids', fmt(poids, 1) + ' kg');
-    row('Dose prescrite', fmt(dose, 1) + ' mg/kg');
-    if (ageKnown) row('Âge', age < 1 ? fmt(age * 12, 0) + ' mois' : fmt(age, age % 1 ? 1 : 0) + ' ans');
-    row('Régime', regime + ' · plafond ' + cap + ' mg');
-
-    if (capped) {
-      html += warnBox('⚠️ Dose plafonnée à ' + cap + ' mg (dose calculée : ' + fmt(doseTotale, 1) + ' mg)');
-      txt.push('Dose plafonnée à ' + cap + ' mg (calculée : ' + fmt(doseTotale, 1) + ' mg)');
-    }
-    if (dose > 6) {
-      html += warnBox('⚠️ Dose &gt; 6 mg/kg : hors protocole sédation (3–6 mg/kg) — vérifier la prescription.');
-      txt.push('Dose > 6 mg/kg : hors protocole sédation.');
-    } else if (dose > 1 && dose < 3) {
-      html += warnBox('⚠️ Dose entre analgésie (1 mg/kg) et sédation (3–6 mg/kg) — hors plage protocole.');
-      txt.push('Dose hors plage protocole (entre 1 et 3 mg/kg).');
-    } else if (dose < 1) {
-      html += warnBox('⚠️ Dose &lt; 1 mg/kg : sous la dose analgésique du protocole (1 mg/kg).');
-      txt.push('Dose < 1 mg/kg : sous la dose analgésique protocole.');
-    }
-
-    /* CI absolue reprise de l'onglet Contre-indications */
-    if (ageKnown && age < 0.25 - 1e-9) {
-      html += dangerBox('⛔ Âge &lt; 3 mois : contre-indication absolue (voir Contre-indications).');
-      txt.push('CI absolue : âge < 3 mois.');
-    } else if (!ageKnown) {
-      html += warnBox('⚠️ Âge non renseigné : vérification de la CI &lt; 3 mois non effectuée.');
-    }
-
-    /* Bandes de poids reprises de l'onglet Indications (sédation) */
-    if (!analgesia) {
-      if (poids > 32) {
-        html += warnBox('⚠️ &gt; 32 kg : sédation improbable — analgésie possible (volume maximal par narine).');
-        txt.push('> 32 kg : sédation improbable, analgésie possible.');
-      } else if (poids >= 16) {
-        html += infoBox('ℹ️ 16–32 kg : sédation légère possible.');
-      } else {
-        html += infoBox('ℹ️ &lt; 16 kg : sédation modérée possible.');
-      }
-    } else {
-      html += infoBox('ℹ️ Dose analgésique : peut être répétée une fois après 10 minutes.');
-      txt.push('Analgésie : répétable une fois après 10 min.');
-    }
-
-    html += '<div style="margin-top:8px;font-size:13px;background:#e9d5ff;border-radius:6px;padding:7px 10px;">💉 Prélever ' + fmt(volume, 2) + ' mL + 0,1 mL (purge embout) = <strong>' + fmt(drawVol, 2) + ' mL</strong><br>Répartir en ' + narines + '</div>';
-    txt.push('Prélever ' + fmt(volume, 2) + ' mL + 0,1 mL (purge) = ' + fmt(drawVol, 2) + ' mL ; répartir en ' + narines);
-
-    html += infoBox(analgesia
-      ? '👁 Surveillance : saturométrie en continu.'
-      : '👁 Surveillance : monitoring cardiorespiratoire, matériel de ventilation et d\'aspiration prêt.');
-    html += '<div style="margin-top:8px;font-size:11px;color:#7a4800;background:#fff3cd;border-left:3px solid #ffc107;border-radius:4px;padding:7px 10px;">⚠️ Calcul indicatif — double contrôle du dosage et protocole local.</div>';
-    txt.push('Calcul indicatif — double contrôle du dosage et protocole local.');
-
-    resultDiv.innerHTML = html;
-    lastText = txt.join('\n');
-    if (scroll) { try { resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
-    scheduleSave();
-  }
-
-  calcBtn.addEventListener('click', function() { compute(true); });
-  resetBtn.addEventListener('click', function() {
-    ageIn.value = ''; poidsIn.value = ''; doseIn.value = '';
-    resultDiv.innerHTML = ''; resultDiv.style.display = 'none';
-    resultShown = false; lastText = '';
-    scheduleSave();
-  });
-
-  /* ───────── Copie presse-papiers (+ fallback sans clipboard API) ───────── */
-  function doCopy(text, btn) {
-    if (!text) return;
-    var orig = '⧉ Copier';
-    function ok() { btn.textContent = '✓ Copié'; setTimeout(function() { btn.textContent = orig; }, 1600); }
-    function legacy() {
-      var ta = document.createElement('textarea');
-      ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); ok(); }
-      catch (e) { btn.textContent = '⚠ Échec'; setTimeout(function() { btn.textContent = orig; }, 1600); }
-      document.body.removeChild(ta);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, legacy);
-    else legacy();
-  }
-
-  /* ───────── 1 listener délégué : accordéon + copie (au lieu de 11 bindings) ───────── */
-  root.addEventListener('click', function(e) {
-    var t = e.target; if (!t || !t.closest) return;
-    var b = t.closest('[id^="k-btn-"]');
-    if (b && root.contains(b)) {
-      var n = parseInt(b.id.slice(6), 10);
-      if (n >= 1 && n <= TOTAL && pans[n]) {
-        var isOpen = pans[n].style.display === 'block';
-        setOpen(isOpen ? null : n);
-        scheduleSave();
-      }
-      return;
-    }
-    var c = t.closest('#ket-copy-btn');
-    if (c) doCopy(lastText, c);
-  });
-
-  /* ───────── Live refresh (après premier calcul) + Enter valide + sauvegarde ───────── */
-  root.addEventListener('input', function(e) {
-    var id = e.target.id;
-    if ((id === 'ket-age' || id === 'ket-poids' || id === 'ket-dose') && resultShown) {
-      clearTimeout(liveT); liveT = setTimeout(function() { compute(false); }, 180);
-    }
-    scheduleSave();
-  });
-  root.addEventListener('keydown', function(e) {
-    if (e.key !== 'Enter') return;
-    var id = e.target && e.target.id;
-    if (id === 'ket-age' || id === 'ket-poids' || id === 'ket-dose') {
-      e.preventDefault(); e.target.blur(); compute(true);
-    }
-  });
-
-  /* ───────── Restauration état local (avant le profil partagé, qui garde la priorité) ───────── */
   function restoreState() {
     var raw = null, s;
-    try { raw = sessionStorage.getItem(STORE); } catch (e) { return; }
+    try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
     if (!raw) return;
     try { s = JSON.parse(raw); } catch (e) { return; }
     if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
     var f = s.f || {};
-    for (var i = 0; i < FIELDS.length; i++) if (f[FIELDS[i]] !== undefined) el(FIELDS[i]).value = f[FIELDS[i]];
-    if ('open' in s) setOpen(s.open || null);
-    resultShown = !!s.res;
+    function setv(id) { var e = document.getElementById(id); if (f[id] !== undefined && e) e.value = f[id]; }
+    setv('ket-age'); setv('ket-poids'); setv('ket-dose');
+    // Restaure le panneau ouvert via son bouton (listeners déjà bindés ci-dessus)
+    if (typeof s.pan === 'number') {
+      if (s.pan === 0) { var b1 = document.getElementById('k-btn-1'); if (b1) b1.click(); }
+      else if (s.pan >= 2 && s.pan <= TOTAL) { var bn = document.getElementById('k-btn-' + s.pan); if (bn) bn.click(); }
+    }
   }
+  restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
 
-  /* ── SHARED PATIENT PROFILE (from the "Profil patient" widget) — inchangé ───── */
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  // Weight AND age are used here. Empty values clear the fields.
   var HUG_KEY = 'hug_patient_v1';
   function hugGet() {
     try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
@@ -772,9 +631,16 @@ ready(function() {
   }
   function applyProfile(p) {
     if (!p) return;
+
+    // Weight
     var pw = parseFloat(p.weight);
-    poidsIn.value = (pw > 0) ? pw : '';
-    var yVal = hugInt(p.ageYears, 0, 18);
+    document.getElementById('ket-poids').value = (pw > 0) ? pw : '';
+
+    // Age (years only — the widget has a single "Âge (années)" input).
+    // The profile's ageMonths are folded into ageYears below 12 months
+    // (e.g. 6 months → 0.5 years) so a month-old toddler still gets a
+    // sensible "age" in the field, since the widget only accepts years.
+    var yVal = hugInt(p.ageYears,  0, 18);
     var mVal = hugInt(p.ageMonths, 0, 11);
     var ageYears = '';
     if (yVal !== '' || mVal !== '') {
@@ -782,21 +648,63 @@ ready(function() {
       var m = (mVal === '') ? 0 : mVal;
       ageYears = Math.round((y + m / 12) * 100) / 100;
     }
-    ageIn.value = (ageYears === '') ? '' : ageYears;
-    if (resultShown) compute(false);
-    scheduleSave();
+    document.getElementById('ket-age').value = (ageYears === '') ? '' : ageYears;
+
+    // Refresh the result only if it was already displayed
+    if (document.getElementById('ket-result').style.display === 'block') {
+      document.getElementById('ket-calc-btn').click();
+    }
   }
-  addEventListener('hug-patient', function(e) { if (e && e.detail) applyProfile(e.detail); });
-  addEventListener('storage', function(e) { if (e.key === HUG_KEY) applyProfile(hugGet()); });
-
-  /* ───────── Init ───────── */
-  restoreState();
+  // 1) Same page: live update from the profile widget
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  // 2) Another tab changed the profile
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  // 3) On load: pick up the profile already entered
   applyProfile(hugGet());
-  if (resultShown) compute(false);
 
+  // ── [PORTÉ du template urg] API externe setPatientData ─────
+  // Globale sans écrire 'window.' (contrainte Jimdo du widget ; IIFE en mode non-strict).
+  setPatientData = function(data) {
+    if (!data) return false;
+    var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+    if (weight !== undefined && weight > 0) { document.getElementById('ket-poids').value = weight; }
+    else { document.getElementById('ket-poids').value = ''; }
+    // Refresh the result only if it was already displayed (même logique que applyProfile)
+    if (document.getElementById('ket-result').style.display === 'block') {
+      document.getElementById('ket-calc-btn').click();
+    }
+    scheduleSave();
+    return true;
+  };
+
+  // ── [PORTÉ du template AL] confort : Enter valide, état sauvegardé à chaque changement ──
+  var app = document.getElementById('ket-inline');
+  if (app) {
+    app.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter') return;
+      var id = e.target && e.target.id;
+      if (id === 'ket-age' || id === 'ket-poids' || id === 'ket-dose') {
+        e.target.blur();
+        document.getElementById('ket-calc-btn').click();
+      }
+    });
+    ['input', 'change', 'click'].forEach(function(ev) { app.addEventListener(ev, scheduleSave); });
+  }
   addEventListener('pagehide', saveState);
   document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
-});
+
+}
+
+// [PORTÉ du template urg] init robuste : si le DOM est déjà prêt (injection Jimdo tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
 })();
 /*]]>*/
 </script>
