@@ -1,1 +1,413 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protocole aérosol SSPI — à compléter</title></head><body><h1>Protocole aérosol SSPI</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Protocoles Aérosols en SSPI — HUG</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches other repo widgets) */
+#aero-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs ≥ 16px → prevents iOS auto-zoom on focus
+   (the weight input is already 17px, safe — this keeps the pattern) */
+@media (max-width: 640px) {
+  #aero-app input[type="number"],
+  #aero-app input[type="text"],
+  #aero-app input[type="search"],
+  #aero-app select,
+  #aero-app textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* App padding reduction */
+  #aero-app { padding: 14px !important; }
+
+  /* Header title shrink */
+  #aero-app > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+  }
+  #aero-app > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10px !important;
+  }
+
+  /* Two big protocol buttons: stack vertically on tiny phones
+     (each gets full width instead of the current 50% calc) */
+  #aero-app #btn-broncho,
+  #aero-app #btn-stridor {
+    flex-basis: 100% !important;
+    padding: 14px 12px !important;
+    font-size: 14px !important;
+  }
+
+  /* Severity / corticoide pills: tighten */
+  #aero-app #sev-light,
+  #aero-app #sev-severe,
+  #aero-app #cortico-dexa,
+  #aero-app #cortico-pred,
+  #aero-app #cortico-methylpred {
+    font-size: 11.5px !important;
+    padding: 9px 10px !important;
+  }
+
+  /* Result boxes: smaller padding */
+  #aero-app #result-salbu,
+  #aero-app #result-ipra,
+  #aero-app #result-cortico,
+  #aero-app #result-adrenaline,
+  #aero-app #result-dexa-stridor {
+    padding: 12px 13px !important;
+    font-size: 13px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Protocoles Aérosols en SSPI — Calculateur de doses -->
+
+<div id="aero-app" style=
+"font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;width:100%;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#0d6efd;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;">
+            <svg viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentcolor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 18v-6a6 6 0 0 1 12 0v6">
+            </path>
+            <path d="M4 18h4v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2z">
+            </path>
+            <path d="M16 18h4v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2z">
+            </path></svg>
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                Protocoles Aérosols en SSPI
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;margin-top:2px;">
+                Calculateur de doses pédiatriques
+            </div>
+        </div>
+    </div>
+    <!-- PATIENT WEIGHT (always visible, feeds both protocols) -->
+
+    <div style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:0;font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;">
+                Poids du patient
+            </div>
+            <button id="weight-reset" style="flex-shrink:0;padding:5px 12px;border:none;border-radius:20px;cursor:pointer;font-size:11px;font-weight:bold;color:#333;background:#e9ecef;">↺ Nouveau
+            patient</button>
+        </div>
+
+        <div style="margin-top:12px;display:flex;align-items:center;gap:10px;">
+            <input id="weight-input" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Poids (kg)" style=
+            "width:100%;padding:11px 13px;border-radius:8px;border:1.5px solid #dde5ff;font-size:17px;font-weight:bold;color:#1a1a2e;background:#f8f9fa;box-sizing:border-box;" /> <span style=
+            "font-size:15px;font-weight:bold;color:#666;">kg</span>
+        </div>
+
+        <div id="weight-note" style="font-size:12px;color:#666;margin-top:10px;">
+        </div>
+    </div>
+    <!-- FRONT PAGE: condition selector -->
+
+    <div id="front-page" style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">
+            Sélectionner le protocole
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button id="btn-broncho" style=
+            "display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 calc(50% - 10px);padding:16px 12px;border:none;border-radius:8px;cursor:pointer;font-size:15px;font-weight:bold;color:white;background:#0d6efd;">
+            <svg viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentcolor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 18v-6a6 6 0 0 1 12 0v6">
+            </path>
+            <path d="M4 18h4v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2z">
+            </path>
+            <path d="M16 18h4v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2z">
+            </path></svg> <span>Bronchospasme</span></button> <button id="btn-stridor" style=
+            "display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 calc(50% - 10px);padding:16px 12px;border:none;border-radius:8px;cursor:pointer;font-size:15px;font-weight:bold;color:white;background:#dc3545;">
+            <svg viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentcolor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+            </path>
+            <line x1="12" y1="9" x2="12" y2="13">
+            </line>
+            <line x1="12" y1="17" x2="12.01" y2="17">
+            </line></svg> <span>Stridor</span></button>
+        </div>
+    </div>
+    <!-- ==== BRONCHOSPASME PANEL ==== -->
+
+    <div id="panel-broncho" style="display:none;background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+            <span style="background:#0d6efd;color:white;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:bold;">Bronchospasme</span> <button id="btn-exit-broncho" style=
+            "margin-left:auto;padding:5px 12px;border:none;border-radius:20px;cursor:pointer;font-size:12px;font-weight:bold;color:#333;background:#e9ecef;">↩ Menu</button>
+        </div>
+
+        <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+            Sévérité de la crise
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+            <button id="sev-light" style="flex:1;padding:10px 12px;border-radius:20px;border:1.5px solid #ddd;background:white;font-size:12.5px;font-weight:bold;color:#444;cursor:pointer;">Crise
+            légère</button> <button id="sev-severe" style=
+            "flex:1;padding:10px 12px;border-radius:20px;border:1.5px solid #ddd;background:white;font-size:12.5px;font-weight:bold;color:#444;cursor:pointer;">Crise sévère</button>
+        </div>
+
+        <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+            Salbutamol (Ventolin®) — solution 5 mg/ml, fiole de 20 ml
+        </div>
+
+        <div id="result-salbu" style="border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.6;margin-bottom:14px;border-left:4px solid #6c757d;background:#e9ecef;color:#444;">
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:0;font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;">
+                Ipratropium (Atrovent®)
+            </div>
+            <button id="ipra-toggle" style="flex-shrink:0;padding:6px 14px;border:none;border-radius:20px;cursor:pointer;font-size:12px;font-weight:bold;color:#333;background:#e9ecef;">Associer :
+            Non</button>
+        </div>
+
+        <div id="result-ipra" style="display:none;border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.6;margin-bottom:14px;border-left:4px solid #6c757d;background:#e9ecef;color:#444;">
+        </div>
+
+        <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+            Corticoïdes — penser à associer
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            <button id="cortico-dexa" style=
+            "flex:1 1 auto;padding:10px 12px;border-radius:20px;border:1.5px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;">Dexaméthasone</button> <button id=
+            "cortico-pred" style=
+            "flex:1 1 auto;padding:10px 12px;border-radius:20px;border:1.5px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;">Prednisone</button> <button id=
+            "cortico-methylpred" style=
+            "flex:1 1 auto;padding:10px 12px;border-radius:20px;border:1.5px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;">Méthylprednisolone</button>
+        </div>
+
+        <div id="result-cortico" style="border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.6;border-left:4px solid #6c757d;background:#e9ecef;color:#444;">
+        </div>
+    </div>
+    <!-- ==== STRIDOR PANEL ==== -->
+
+    <div id="panel-stridor" style="display:none;background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+            <span style="background:#dc3545;color:white;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:bold;">Stridor</span> <button id="btn-exit-stridor" style=
+            "margin-left:auto;padding:5px 12px;border:none;border-radius:20px;cursor:pointer;font-size:12px;font-weight:bold;color:#333;background:#e9ecef;">↩ Menu</button>
+        </div>
+
+        <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+            Adrénaline 1 mg/ml
+        </div>
+
+        <div id="result-adrenaline" style="border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.6;margin-bottom:14px;border-left:4px solid #6c757d;background:#e9ecef;color:#444;">
+        </div>
+
+        <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+            Corticoïdes — penser à associer
+        </div>
+
+        <div id="result-dexa-stridor" style="border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.6;border-left:4px solid #6c757d;background:#e9ecef;color:#444;">
+        </div>
+    </div>
+
+    <div style="font-size:11px;color:#888;text-align:center;margin-top:16px;line-height:1.7;">
+        Rédaction : FYBO · Validation : LAVU, VEFC · Version 27.08.2026<br />
+        HUG · Département de Médecine Aiguë · Anesthésiologie
+    </div>
+</div>
+<!-- end #aero-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  var state = { severity: 'light', ipra: false, cortico: null };
+
+  var ACTIVE = ['#d1fae5', '#198754', '#0a3d20'];
+  var WARN   = ['#fff3cd', '#ffc107', '#7a4800'];
+  var NEUTRAL = ['#e9ecef', '#6c757d', '#444'];
+
+  function getWeight() {
+    var v = parseFloat(document.getElementById('weight-input').value);
+    if (isNaN(v) || v <= 0) return null;
+    return v;
+  }
+  function round1(x) { return Math.round(x * 10) / 10; }
+  function paintBox(id, colors, html) {
+    var el = document.getElementById(id);
+    el.style.background = colors[0];
+    el.style.borderColor = colors[1];
+    el.style.color = colors[2];
+    el.innerHTML = html;
+  }
+  function setSeg(btnId, active, activeColor) {
+    var el = document.getElementById(btnId);
+    if (active) { el.style.background = activeColor; el.style.borderColor = activeColor; el.style.color = 'white'; }
+    else { el.style.background = 'white'; el.style.borderColor = '#ddd'; el.style.color = '#444'; }
+  }
+
+  function renderWeightNote() {
+    var w = getWeight();
+    var note = document.getElementById('weight-note');
+    note.textContent = w === null ? 'Entrez le poids pour calculer les doses.' : 'Poids retenu : ' + w + ' kg';
+  }
+
+  function renderBroncho() {
+    setSeg('sev-light', state.severity === 'light', '#0d6efd');
+    setSeg('sev-severe', state.severity === 'severe', '#0d6efd');
+
+    var w = getWeight();
+    if (w === null) {
+      paintBox('result-salbu', NEUTRAL, 'Entrez le poids du patient pour afficher la dose.');
+    } else {
+      var under20 = w < 20;
+      var dose, detail;
+      if (state.severity === 'light') {
+        dose = under20 ? 2.5 : 5;
+        detail = dose + ' mg dans NaCl 3 ml, en 15 minutes';
+      } else {
+        dose = under20 ? 7.5 : 15;
+        detail = dose + ' mg sur une heure';
+      }
+      paintBox('result-salbu', ACTIVE, '<strong>' + detail + '<\/strong><br>' +
+        '<span style="font-size:12px;opacity:0.85;">Palier appliqu\u00E9 : poids ' + (under20 ? '&lt; 20 kg' : '\u2265 20 kg') + '<\/span>');
+    }
+
+    var ipraBtn = document.getElementById('ipra-toggle');
+    ipraBtn.textContent = 'Associer : ' + (state.ipra ? 'Oui' : 'Non');
+    ipraBtn.style.background = state.ipra ? '#0d6efd' : '#e9ecef';
+    ipraBtn.style.color = state.ipra ? 'white' : '#333';
+    var ipraBox = document.getElementById('result-ipra');
+    if (state.ipra) {
+      ipraBox.style.display = 'block';
+      if (w === null) {
+        paintBox('result-ipra', NEUTRAL, 'Entrez le poids du patient pour afficher la dose.');
+      } else {
+        var ipraDose = w < 30 ? 250 : 500;
+        paintBox('result-ipra', ACTIVE, '<strong>' + ipraDose + ' microg<\/strong> (unidose)<br>' +
+          '<span style="font-size:12px;opacity:0.85;">Peut \u00EAtre m\u00E9lang\u00E9 avec le salbutamol \u00B7 palier : poids ' + (w < 30 ? '&lt; 30 kg' : '\u2265 30 kg') + '<\/span>');
+      }
+    } else {
+      ipraBox.style.display = 'none';
+    }
+
+    setSeg('cortico-dexa', state.cortico === 'dexa', '#0d6efd');
+    setSeg('cortico-pred', state.cortico === 'pred', '#0d6efd');
+    setSeg('cortico-methylpred', state.cortico === 'methylpred', '#0d6efd');
+    if (!state.cortico) {
+      paintBox('result-cortico', NEUTRAL, 'S\u00E9lectionnez un corticoïde.');
+    } else if (w === null) {
+      paintBox('result-cortico', NEUTRAL, 'Entrez le poids du patient pour afficher la dose.');
+    } else {
+      var html = '', capped = false;
+      if (state.cortico === 'dexa') {
+        var raw = w * 0.3, dose2 = Math.min(raw, 12);
+        capped = raw > 12;
+        html = '<strong>Dexam\u00E9thasone orale ou IV : ' + round1(dose2) + ' mg<\/strong><br><span style="font-size:12px;opacity:0.85;">0.3 mg/kg, max 12 mg' + (capped ? ' \u2014 dose plafonn\u00E9e' : '') + '<\/span>';
+      } else if (state.cortico === 'pred') {
+        var raw2 = w * 1, dose3 = Math.min(raw2, 50);
+        capped = raw2 > 50;
+        html = '<strong>Prednisone orale : ' + round1(dose3) + ' mg<\/strong><br><span style="font-size:12px;opacity:0.85;">1 mg/kg, max 50 mg' + (capped ? ' \u2014 dose plafonn\u00E9e' : '') + '<\/span>';
+      } else {
+        var lo = Math.min(w * 1, 80), hi = Math.min(w * 2, 80);
+        capped = (w * 2) > 80;
+        html = '<strong>M\u00E9thylprednisolone IV : ' + round1(lo) + '\u2013' + round1(hi) + ' mg<\/strong><br><span style="font-size:12px;opacity:0.85;">1\u20132 mg/kg, max 80 mg' + (capped ? ' \u2014 dose plafonn\u00E9e' : '') + '<\/span>';
+      }
+      paintBox('result-cortico', capped ? WARN : ACTIVE, html);
+    }
+  }
+
+  function renderStridor() {
+    var w = getWeight();
+    if (w === null) {
+      paintBox('result-adrenaline', NEUTRAL, 'Entrez le poids du patient pour afficher la dose.');
+      paintBox('result-dexa-stridor', NEUTRAL, 'Entrez le poids du patient pour afficher la dose.');
+      return;
+    }
+    var rawAdr = w * 0.5, doseAdr = Math.min(rawAdr, 5), cappedAdr = rawAdr > 5;
+    paintBox('result-adrenaline', cappedAdr ? WARN : ACTIVE,
+      '<strong>' + round1(doseAdr) + ' mg<\/strong> dans NaCl pour a\u00E9rosol de 5 ml, en 15 minutes<br>' +
+      '<span style="font-size:12px;opacity:0.85;">0.5 mg/kg, max 5 mg' + (cappedAdr ? ' \u2014 dose plafonn\u00E9e' : '') + '<\/span>');
+
+    var rawDex = w * 0.6, doseDex = Math.min(rawDex, 12), cappedDex = rawDex > 12;
+    paintBox('result-dexa-stridor', cappedDex ? WARN : ACTIVE,
+      '<strong>Dexam\u00E9thasone orale ou IV : ' + round1(doseDex) + ' mg<\/strong><br>' +
+      '<span style="font-size:12px;opacity:0.85;">0.6 mg/kg, max 12 mg' + (cappedDex ? ' \u2014 dose plafonn\u00E9e' : '') + '<\/span>');
+  }
+
+  function renderAll() { renderWeightNote(); renderBroncho(); renderStridor(); }
+
+  function showPanel(id) {
+    document.getElementById('front-page').style.display = 'none';
+    document.getElementById(id).style.display = 'block';
+  }
+  function exitPanel(id) {
+    document.getElementById(id).style.display = 'none';
+    document.getElementById('front-page').style.display = 'block';
+  }
+
+  document.getElementById('weight-input').addEventListener('input', renderAll);
+  document.getElementById('weight-reset').addEventListener('click', function() {
+    document.getElementById('weight-input').value = '';
+    state.severity = 'light'; state.ipra = false; state.cortico = null;
+    renderAll();
+  });
+
+  document.getElementById('btn-broncho').addEventListener('click', function() { showPanel('panel-broncho'); });
+  document.getElementById('btn-stridor').addEventListener('click', function() { showPanel('panel-stridor'); });
+  document.getElementById('btn-exit-broncho').addEventListener('click', function() { exitPanel('panel-broncho'); });
+  document.getElementById('btn-exit-stridor').addEventListener('click', function() { exitPanel('panel-stridor'); });
+
+  document.getElementById('sev-light').addEventListener('click', function() { state.severity = 'light'; renderBroncho(); });
+  document.getElementById('sev-severe').addEventListener('click', function() { state.severity = 'severe'; renderBroncho(); });
+  document.getElementById('ipra-toggle').addEventListener('click', function() { state.ipra = !state.ipra; renderBroncho(); });
+  document.getElementById('cortico-dexa').addEventListener('click', function() { state.cortico = 'dexa'; renderBroncho(); });
+  document.getElementById('cortico-pred').addEventListener('click', function() { state.cortico = 'pred'; renderBroncho(); });
+  document.getElementById('cortico-methylpred').addEventListener('click', function() { state.cortico = 'methylpred'; renderBroncho(); });
+
+  renderAll();
+
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  // Only the weight is used here. Empty weight clears the field.
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    document.getElementById('weight-input').value = (pw > 0) ? pw : '';
+    renderAll();
+  }
+  // 1) Same page: live update from the profile widget
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  // 2) Another tab changed the profile
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  // 3) On load: pick up the profile already entered
+  applyProfile(hugGet());
+
+});
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
