@@ -1,1 +1,370 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IRM — à compléter</title></head><body><h1>IRM</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IRM 81 Pédiatrie — HUG · PAAU</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches other repo widgets) */
+#irm-app { width: 100%; -webkit-tap-highlight-color: transparent; }
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header: tighter padding + smaller title/subtitle */
+  #irm-app > div:first-child { padding: 12px 16px !important; }
+  #irm-app > div:first-child > div:nth-child(2) { font-size: 18px !important; line-height: 1.25 !important; }
+  #irm-app > div:first-child > div:nth-child(3) { font-size: 11px !important; line-height: 1.35 !important; }
+
+  /* Two-column age/weight grid: stack to 1 col so the "Propofol PSE 10–12 mg/kg/h" text isn't squeezed */
+  #irm-app > div[style*="grid-template-columns:1fr 1fr"]:not(#dp-quick) {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Reduce side margins on cards for more usable width */
+  #irm-app > div[style*="margin:0 12px 8px"],
+  #irm-app > div[style*="margin:12px 12px 8px"] {
+    margin-left: 8px !important;
+    margin-right: 8px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- IRM 81 Pédiatrie — HUG · PAAU · Jimdo-safe M3-style widget -->
+<!-- All styles inline — static reference protocol, no script needed -->
+
+<div id="irm-app" style=
+"width:100%;max-width:640px;margin:0 auto;padding-bottom:24px;line-height:1.5;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1D1B20;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#6750A4;color:#FFFFFF;padding:16px 20px;position:sticky;top:0;z-index:20;box-shadow:0 2px 4px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:0.75;margin-bottom:3px;">
+            HUG · Département APSI · Pédiatrie
+        </div>
+
+        <div style="font-size:20px;font-weight:500;letter-spacing:0.15px;">
+            🧲 IRM 81 Pédiatrie
+        </div>
+
+        <div style="font-size:12px;opacity:0.85;margin-top:4px;">
+            Protocole anesthésie pour imagerie par résonance magnétique
+        </div>
+
+        <div style="display:inline-block;background:rgba(255,255,255,0.2);border-radius:50px;padding:4px 14px;font-size:11px;font-weight:600;margin-top:10px;">
+            🚨 Chariot REA + défibrillateur → local en face de l'IRM
+        </div>
+    </div>
+    <!-- ATTENTION métal -->
+
+    <div style=
+    "background:#FFDAD6;color:#BA1A1A;padding:12px 16px;margin:12px 12px 8px;border-radius:0 12px 12px 0;border-left:4px solid #BA1A1A;font-size:12px;font-weight:700;line-height:1.5;box-sizing:border-box;">
+        ⚠️ ATTENTION à tout ce qui est en métal — chez vous, chez le patient :<br />
+        stylo · téléphone · montre · bijoux · attelle perf · fixation bande · barettes…
+    </div>
+    <!-- Protocole selon âge/poids -->
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 12px 8px;">
+        <div style="background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,0.1);border-left:4px solid #B3261E;box-sizing:border-box;">
+            <div style="font-size:10px;font-weight:700;color:#B3261E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                Enfant &lt; 1 an OU &lt; 8–10 kg
+            </div>
+
+            <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                Lunettes O₂/CO₂
+            </div>
+
+            <div style="font-size:11px;color:#49454F;margin-top:2px;">
+                2 L/min + Sévo <strong>3%</strong>
+            </div>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,0.1);border-left:4px solid #6750A4;box-sizing:border-box;">
+            <div style="font-size:10px;font-weight:700;color:#6750A4;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                Enfant ≥ 1 an OU ≥ 8–10 kg
+            </div>
+
+            <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                Lunettes O₂/CO₂
+            </div>
+
+            <div style="font-size:11px;color:#49454F;margin-top:2px;">
+                2 L/min + Propofol PSE <strong>10–12 mg/kg/h</strong>
+            </div>
+        </div>
+    </div>
+    <!-- PHASE 1 : SAS INDUCTION -->
+
+    <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;gap:10px;background:#0369a1;">
+            <span style="font-size:18px;">1️⃣</span> SAS Induction
+        </div>
+
+        <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Accueil enfant + parents — <span style="color:#B3261E;font-weight:700;">CAVE</span> tout ce qui est métallique chez l'enfant et chez vous !!
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Induction inhalatoire Sévoflurane avec SpO₂ ± ECG (<span style="text-decoration:underline;">électrodes usuelles NON compatibles IRM</span>) ± PNI
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Présence des parents possible jusqu'à endormissement de l'enfant
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Pose VVP + rallonge + seringue NaCl 10 ml Luer Lock
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Lunettes O₂/CO₂ avec <span style="color:#6750A4;font-weight:700;">diminution du débit oxygène à 2 L/min</span>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Protections oculaires
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Propofol <strong>1 mg/kg IV</strong> · retrait câble SpO₂, ECG, PNI → départ IRM
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- PHASE 2 : DANS L'IRM -->
+
+    <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;gap:10px;background:#0c4a6e;">
+            <span style="font-size:18px;">2️⃣</span> Dans l'IRM
+        </div>
+
+        <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Positionner le patient avec le/la technicien/ne
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Brancher lunettes sur l'O₂ du <span style="color:#6750A4;font-weight:700;">Ventilateur</span> (si Sévo) ou du mur (si Propofol) à l'aide d'un raccord plastique conique — gros
+                    embout sur tuyau O₂, petit embout sur lunettes — sécuriser les connexions avec du scotch
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Brancher CO₂ sur le tuyau CO₂ du Moniteur Invivo IRM · ne pas oublier le raccord adéquat ! C'est bien d'en avoir un dans la poche 😉 ainsi qu'un rouleau scotch transparent !
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Brancher PSE Propofol à <strong>10–12 mg/kg/h</strong> → c'est bien aussi d'avoir fait passer la <span style="color:#B3261E;font-weight:700;text-decoration:underline;">longue
+                    tubulure spirale</span> (en demander aux TRM) avant et mis le PSE en marche à <strong>0,1 ml/h</strong>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Mettre SpO₂ sans fils IRM au pied · mettre électrodes compatibles IRM (demander technicien) et câbles ECG IRM si nécessaire · brassard PNI IRM si besoin
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Vérifier la présence du <strong>Jackson Rees</strong> rapidement utilisable, du masque de l'enfant, d'une aspiration, d'une seringue de Propofol et d'une seringue de NaCl 0,9%
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- PHASE 3 : PENDANT L'IRM -->
+
+    <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;gap:10px;background:#49454F;">
+            <span style="font-size:18px;">3️⃣</span> Pendant l'IRM
+        </div>
+
+        <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Surveiller les paramètres sur le répétiteur
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    <span style="color:#15803D;font-weight:700;">Remplir le dossier MetaVision</span>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Entrer le lit de l'enfant du côté réveil
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- PHASE 4 : RÉVEIL -->
+
+    <div style="background:#fff;margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;gap:10px;background:#15803D;">
+            <span style="font-size:18px;">4️⃣</span> Réveil
+        </div>
+
+        <div style="padding:14px 16px;font-size:13px;color:#49454F;box-sizing:border-box;">
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Rincer VVP · mettre bouchons
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Installer enfant dans le lit + O₂ + SpO₂
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #E7E0EB;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Faire entrer les parents
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;line-height:1.5;">
+                <div style=
+                "flex-shrink:0;width:22px;height:22px;border-radius:50px;background:#EADDFF;color:#6750A4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;">
+                    ●
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    Transfert dès réveil complet avec infirmière de l'unité
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- FOOTER -->
+
+    <div style="text-align:center;font-size:10px;color:#79747E;margin-top:16px;letter-spacing:1px;text-transform:uppercase;">
+        PAAU / Février 2017 · HUG · Usage clinique uniquement
+    </div>
+</div>
+<!-- end #irm-app -->
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
