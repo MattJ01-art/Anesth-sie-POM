@@ -1,1 +1,1302 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,1,initial-scale=1"><title>Antalgie PCA IV — à compléter</title><body><h1>Antalgie PCA IV</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gestion de la douleur pédiatrique — HUG</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches other repo widgets) */
+#pgd { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs ≥ 16px → prevents iOS auto-zoom on focus
+   !important overrides the inline 14px on inputs/selects */
+@media (max-width: 640px) {
+  #pgd input[type="number"],
+  #pgd input[type="text"],
+  #pgd input[type="search"],
+  #pgd select,
+  #pgd textarea {
+    font-size: 16px !important;
+  }
+
+  /* The dilutions table has 8 columns and cannot shrink below ~900px
+     without becoming unreadable. Force min-width so the parent
+     overflow-x:auto wrapper actually scrolls horizontally. */
+  #pgd table {
+    min-width: 900px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* App padding reduction for more usable width */
+  #pgd { padding: 12px !important; }
+
+  /* Header title smaller so it wraps on 2 lines cleanly */
+  #pgd > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+  }
+  #pgd > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Mode cards: shrink min-width so 2 columns still fit */
+  #pgd [data-mode] {
+    min-width: 0 !important;
+    padding: 10px 8px !important;
+  }
+
+  /* Decision / result buttons: allow wrap on tiny screens */
+  #pgd [id^="decision"] button {
+    margin-bottom: 6px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="pgd" style=
+"font-family:Arial,sans-serif;width:100%;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#0d6efd;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">
+            🏥
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                Gestion de la douleur pédiatrique
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;margin-top:2px;">
+                Hôpitaux Universitaires Genève – Unité d'Anesthésie Pédiatrique
+            </div>
+        </div>
+    </div>
+
+    <div style="background:#fff3cd;border-left:4px solid #ffc107;border-radius:6px;padding:9px 12px;margin-bottom:14px;font-size:13px;color:#7a4800;">
+        ⚠️ <strong>Usage professionnel uniquement.</strong> Ne stocke pas de données patient.
+    </div>
+
+    <div id="pgd-errorContainer" style=
+    "display:none;background:#f8d7da;border:1px solid #f5c2c7;border-radius:8px;padding:10px 14px;margin-bottom:12px;color:#842029;font-weight:bold;font-size:14px;text-align:center;">
+    </div>
+    <!-- MODE SELECTION -->
+
+    <div style="background:white;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+        <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;">
+            Sélectionner le mode
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <div id="pgd-card-titration" data-mode="titration" style=
+            "flex:1 1 calc(33% - 8px);min-width:140px;background:#f0f4ff;border:2px solid #c7d8ff;border-radius:8px;padding:12px 10px;cursor:pointer;position:relative;">
+                <div id="pgd-dot-titration" style="display:none;position:absolute;top:8px;right:8px;width:10px;height:10px;background:#0d6efd;border-radius:50%;">
+                </div>
+
+                <div style="font-weight:bold;font-size:14px;color:#1a1a2e;margin-bottom:4px;">
+                    Titration initiale
+                </div>
+
+                <div style="font-size:12px;color:#666;">
+                    Administrer des médicaments IV en salle de réveil.
+                </div>
+            </div>
+
+            <div id="pgd-card-pca" data-mode="pca" style=
+            "flex:1 1 calc(33% - 8px);min-width:140px;background:#f0f4ff;border:2px solid #c7d8ff;border-radius:8px;padding:12px 10px;cursor:pointer;position:relative;">
+                <div id="pgd-dot-pca" style="display:none;position:absolute;top:8px;right:8px;width:10px;height:10px;background:#0d6efd;border-radius:50%;">
+                </div>
+
+                <div style="font-weight:bold;font-size:14px;color:#1a1a2e;margin-bottom:4px;">
+                    Configuration PCA
+                </div>
+
+                <div style="font-size:12px;color:#666;">
+                    Configurer une pompe PCA pour la douleur continue.
+                </div>
+            </div>
+
+            <div id="pgd-card-oralHydromorphone" data-mode="oralHydromorphone" style=
+            "flex:1 1 calc(33% - 8px);min-width:140px;background:#f0f4ff;border:2px solid #c7d8ff;border-radius:8px;padding:12px 10px;cursor:pointer;position:relative;">
+                <div id="pgd-dot-oralHydromorphone" style="display:none;position:absolute;top:8px;right:8px;width:10px;height:10px;background:#0d6efd;border-radius:50%;">
+                </div>
+
+                <div style="font-weight:bold;font-size:14px;color:#1a1a2e;margin-bottom:4px;">
+                    Hydromorphone orale
+                </div>
+
+                <div style="font-size:12px;color:#666;">
+                    Passer à l'hydromorphone orale après IV/PCA.
+                </div>
+            </div>
+
+            <div id="pgd-card-pcaBackCalc" data-mode="pcaBackCalc" style=
+            "flex:1 1 calc(33% - 8px);min-width:140px;background:#f0f4ff;border:2px solid #c7d8ff;border-radius:8px;padding:12px 10px;cursor:pointer;position:relative;">
+                <div id="pgd-dot-pcaBackCalc" style="display:none;position:absolute;top:8px;right:8px;width:10px;height:10px;background:#0d6efd;border-radius:50%;">
+                </div>
+
+                <div style="font-weight:bold;font-size:14px;color:#1a1a2e;margin-bottom:4px;">
+                    Calcul rétroactif PCA
+                </div>
+
+                <div style="font-size:12px;color:#666;">
+                    Calculer mcg/kg à partir des volumes PCA.
+                </div>
+            </div>
+
+            <div id="pgd-card-dilutionsPCA" data-mode="dilutionsPCA" style=
+            "flex:1 1 calc(33% - 8px);min-width:140px;background:#f0f4ff;border:2px solid #c7d8ff;border-radius:8px;padding:12px 10px;cursor:pointer;position:relative;">
+                <div id="pgd-dot-dilutionsPCA" style="display:none;position:absolute;top:8px;right:8px;width:10px;height:10px;background:#0d6efd;border-radius:50%;">
+                </div>
+
+                <div style="font-weight:bold;font-size:14px;color:#1a1a2e;margin-bottom:4px;">
+                    Dilutions PCA
+                </div>
+
+                <div style="font-size:12px;color:#666;">
+                    Consulter les dilutions et paramètres PCA.
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- PATIENT INFO -->
+
+    <div style="background:white;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+        <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;">
+            Informations patient
+        </div>
+
+        <div style="display:flex;gap:12px;">
+            <div style="flex:1;min-width:0;">
+                <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:0 0 4px;" for="pgd-years">Âge – Années</label> <input style=
+                "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;" type="number" id="pgd-years" min="0" max="18"
+                value="0" />
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:0 0 4px;" for="pgd-months">Âge – Mois</label> <input style=
+                "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;" type="number" id="pgd-months" min="0" max="11"
+                value="0" />
+            </div>
+        </div>
+        <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:10px 0 4px;" for="pgd-weight">Poids (kg)</label> <input style=
+        "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;" type="number" id="pgd-weight" min="0" step="0.1" />
+    </div>
+    <!-- ===== TITRATION SECTION ===== -->
+
+    <div id="titrationSection" style="display:none;">
+        <div style="background:#fff3cd;border-left:4px solid #ffc107;border-radius:6px;padding:9px 12px;margin-bottom:10px;font-size:13px;color:#7a4800;">
+            ⚠️ Réservé à la salle de réveil.
+        </div>
+
+        <div style="background:white;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <div style="background:#0d6efd;color:white;border-radius:8px;padding:10px 14px;text-align:center;margin-bottom:14px;font-size:13px;line-height:1.5;">
+                <strong>Hôpitaux Universitaires Genève – Unité d'Anesthésie Pédiatrique</strong><br />
+                Score de DAN, FLACC ou EVA ≥ 4 ou analgésie insuffisante
+            </div>
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+                Configuration titration
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;" for="pgd-drugChoice">Médicament</label> <select style=
+            "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;" id="pgd-drugChoice">
+                <option value="">
+                    Sélectionner
+                </option>
+                <option value="morphine">
+                    Morphine
+                </option>
+                <option value="nalbuphine">
+                    Nalbuphine
+                </option>
+                <option value="fentanyl">
+                    Fentanyl
+                </option>
+                <option value="hydromorphone">
+                    Hydromorphone
+                </option>
+            </select>
+            <div id="pgd-doseReminder" style="display:none;background:#e8f4f8;border-left:4px solid #0d6efd;border-radius:6px;padding:9px 12px;margin-top:8px;font-size:13px;color:#1a3a5c;">
+            </div>
+
+            <div style="margin-top:10px;">
+                <button id="btn-resetTitration" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">↺
+                Réinitialiser</button>
+            </div>
+        </div>
+
+        <div style="text-align:center;font-size:22px;color:#0d6efd;margin:4px 0;">
+            ↓
+        </div>
+        <!-- 1ère dose -->
+
+        <div style="background:white;border:2px solid #c7d8ff;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;margin-bottom:10px;">
+                1ère administration
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Dose appliquée :</label>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <input style="flex:1;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;" type="number" id="initialAppliedDosePerKg" step="0.01" />
+                <span id="initialDosePerKgUnit" style="font-size:13px;color:#666;white-space:nowrap;">/kg</span>
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Total appliqué :</label>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <input style="flex:1;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:#f5f5f5;" type="number" id="initialAppliedDose" step="0.1" readonly=
+                "readonly" /> <span id="initialDoseUnit" style="font-size:13px;color:#666;white-space:nowrap;"></span>
+            </div>
+            <button id="btn-calcInitial" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;">Calculer</button>
+        </div>
+
+        <div id="arrow1" style="display:none;text-align:center;font-size:22px;color:#0d6efd;margin:4px 0;">
+            ↓
+        </div>
+
+        <div id="decision1" style="display:none;background:#e8f0fe;border:2px solid #0d6efd;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <p style="margin:0 0 8px;font-size:14px;">
+                Évaluation 10' plus tard<br />
+                FR, Sédation, SaO2, score de DAN, FLACC ou EVA<br />
+                <strong>Réduction de la douleur ?</strong>
+            </p>
+            <button id="btn-d1yes" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Oui</button>
+            <button id="btn-d1no" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">Non</button>
+        </div>
+
+        <div id="arrow2" style="display:none;text-align:center;font-size:22px;color:#0d6efd;margin:4px 0;">
+            ↓
+        </div>
+
+        <div id="decision1-yes" style="display:none;background:white;border:2px solid #c7d8ff;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <strong>Oui</strong>
+            <p style="font-size:14px;">
+                Effets secondaires ?
+            </p>
+            <button id="btn-d1se-yes" style=
+            "padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Oui</button> <button id="btn-d1se-no"
+            style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">Non</button>
+            <p id="decision1-yes-secondary-yes" style="display:none;">
+                Oui : Passer à une analgésie moindre.
+            </p>
+
+            <p id="decision1-yes-secondary-no" style="display:none;">
+                Non : Continuer la surveillance.
+            </p>
+
+            <div style="margin-top:10px;">
+                <button id="btn-d1-toPCA" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Passer
+                à PCA</button> <button id="btn-d1-toOral" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">Passer
+                à Hydromorphone orale</button>
+            </div>
+        </div>
+
+        <div id="decision1-no" style="display:none;background:white;border:2px solid #c7d8ff;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <strong>Non</strong>
+            <p style="font-size:14px;">
+                Administration supplémentaire (max 2)
+            </p>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Dose appliquée :</label>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <input style="flex:1;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;" type="number" id="supplementaryAppliedDosePerKg" step=
+                "0.01" /> <span id="supplementaryDosePerKgUnit" style="font-size:13px;color:#666;white-space:nowrap;">/kg</span>
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Total appliqué :</label>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <input style="flex:1;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:#f5f5f5;" type="number" id="supplementaryAppliedDose" step="0.1"
+                readonly="readonly" /> <span id="supplementaryDoseUnit" style="font-size:13px;color:#666;white-space:nowrap;"></span>
+            </div>
+            <button id="btn-calcSupp" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;">Calculer</button>
+        </div>
+
+        <div id="arrow3" style="display:none;text-align:center;font-size:22px;color:#0d6efd;margin:4px 0;">
+            ↓
+        </div>
+
+        <div id="decision2" style="display:none;background:#e8f0fe;border:2px solid #0d6efd;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <p style="margin:0 0 8px;font-size:14px;">
+                Évaluation 10' plus tard<br />
+                FR, Sédation, SaO2, score de DAN, FLACC ou EVA<br />
+                <strong>Réduction de la douleur ?</strong>
+            </p>
+            <button id="btn-d2yes" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Oui</button>
+            <button id="btn-d2no" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">Non</button>
+        </div>
+
+        <div id="arrow4" style="display:none;text-align:center;font-size:22px;color:#0d6efd;margin:4px 0;">
+            ↓
+        </div>
+
+        <div id="decision2-yes" style="display:none;background:white;border:2px solid #c7d8ff;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <strong>Oui</strong>
+            <p style="font-size:14px;">
+                Effets secondaires ?
+            </p>
+            <button id="btn-d2se-yes" style=
+            "padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Oui</button> <button id="btn-d2se-no"
+            style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">Non</button>
+            <p id="decision2-yes-secondary-yes" style="display:none;">
+                Oui : Passer à une analgésie moindre.
+            </p>
+
+            <p id="decision2-yes-secondary-no" style="display:none;">
+                Non : Continuer la surveillance.
+            </p>
+
+            <div style="margin-top:10px;">
+                <button id="btn-d2-toPCA" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Passer
+                à PCA</button> <button id="btn-d2-toOral" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">Passer
+                à Hydromorphone orale</button>
+            </div>
+        </div>
+
+        <div id="decision2-no" style="display:none;background:white;border:2px solid #c7d8ff;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <strong>Non</strong>
+            <p style="font-size:14px;">
+                Score de DAN, FLACC ou EVA ≥ 4<br />
+                FR = valeur de base, Sédation ≤ 3, SaO2 ≥ 95%
+            </p>
+        </div>
+
+        <div id="arrow5" style="display:none;text-align:center;font-size:22px;color:#0d6efd;margin:4px 0;">
+            ↓
+        </div>
+        <!-- 3ème dose -->
+
+        <div id="escalation" style="display:none;background:white;border:2px solid #c7d8ff;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;margin-bottom:10px;">
+                3ème administration
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Dose appliquée :</label>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <input style="flex:1;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;" type="number" id="escalationAppliedDosePerKg" step="0.01" />
+                <span id="escalationDosePerKgUnit" style="font-size:13px;color:#666;white-space:nowrap;">/kg</span>
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Total appliqué :</label>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <input style="flex:1;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:#f5f5f5;" type="number" id="escalationAppliedDose" step="0.1"
+                readonly="readonly" /> <span id="escalationDoseUnit" style="font-size:13px;color:#666;white-space:nowrap;"></span>
+            </div>
+            <button id="btn-calcEscalation" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;">Calculer</button>
+        </div>
+
+        <div id="arrow6" style="display:none;text-align:center;font-size:22px;color:#0d6efd;margin:4px 0;">
+            ↓
+        </div>
+
+        <div id="decision3" style="display:none;background:#e8f0fe;border:2px solid #0d6efd;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <p style="margin:0 0 8px;font-size:14px;">
+                Évaluation 10' plus tard<br />
+                FR, Sédation, SaO2, score de DAN, FLACC ou EVA<br />
+                <strong>Réduction de la douleur ?</strong>
+            </p>
+            <button id="btn-d3yes" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Oui</button>
+            <button id="btn-d3no" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">Non</button>
+        </div>
+
+        <div id="arrow7" style="display:none;text-align:center;font-size:22px;color:#0d6efd;margin:4px 0;">
+            ↓
+        </div>
+
+        <div id="decision3-yes" style="display:none;background:white;border:2px solid #c7d8ff;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <strong>Oui</strong>
+            <p style="font-size:14px;">
+                Effets secondaires ?
+            </p>
+            <button id="btn-d3se-yes" style=
+            "padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Oui</button> <button id="btn-d3se-no"
+            style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">Non</button>
+            <p id="decision3-yes-secondary-yes" style="display:none;">
+                Oui : Passer à une analgésie moindre.
+            </p>
+
+            <p id="decision3-yes-secondary-no" style="display:none;">
+                Non : Continuer la surveillance.
+            </p>
+
+            <div style="margin-top:10px;">
+                <button id="btn-d3-toPCA" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Passer
+                à PCA</button> <button id="btn-d3-toOral" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">Passer
+                à Hydromorphone orale</button>
+            </div>
+        </div>
+
+        <div id="decision3-no" style="display:none;background:#fff0f3;border:2px solid #dc3545;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <strong>Non – Appeler l'anesthésiste (GSM 32030/33501)</strong>
+            <div style="margin-top:10px;">
+                <button id="btn-callAttending" style=
+                "padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#dc3545;margin-right:8px;">Confirmer appel</button> <button id=
+                "btn-d3no-toPCA" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Passer à
+                PCA</button> <button id="btn-d3no-toOral" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">Passer
+                à Hydromorphone orale</button>
+            </div>
+        </div>
+        <!-- Cumulative / Naloxone -->
+
+        <div id="warning" style="display:none;background:#fff8e1;border:2px solid #ffc107;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+            <div style="background:#f8d7da;border-left:4px solid #dc3545;border-radius:6px;padding:9px 12px;margin-bottom:8px;font-size:13px;color:#842029;font-weight:bold;">
+                ⚠️ <strong>Attention : Dépression respiratoire ?</strong><br />
+                Naloxone 0,001 mg/kg/dose, répéter après 1 min<br />
+                <span id="naloxoneDose" style="display:none;"></span>
+            </div>
+
+            <div style="font-size:14px;">
+                <strong>Dose cumulée :</strong> <span id="cumulativeDoseText">0</span><br />
+                <span id="doseCountText">Doses : 0 (max 3)</span>
+            </div>
+        </div>
+    </div>
+    <!-- ===== PCA SECTION ===== -->
+
+    <div id="pcaSection" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <div style="background:#0d6efd;color:white;border-radius:8px;padding:10px 14px;text-align:center;margin-bottom:14px;font-size:13px;line-height:1.5;">
+                <strong>Hôpitaux Universitaires Genève – Unité d'Anesthésie Pédiatrique</strong><br />
+                Configuration PCA pour douleur continue
+            </div>
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;margin-bottom:10px;">
+                Configuration PCA
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;" for="pgd-pcaDrug">Médicament</label> <select style=
+            "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:10px;" id="pgd-pcaDrug">
+                <option value="nalbuphine">
+                    Nalbuphine
+                </option>
+                <option value="morphine">
+                    Morphine
+                </option>
+                <option value="fentanyl">
+                    Fentanyl
+                </option>
+                <option value="hydromorphone">
+                    Hydromorphone
+                </option>
+            </select>
+            <div style="display:flex;gap:12px;margin-bottom:10px;">
+                <div style="flex:1;min-width:0;">
+                    <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Débit basal</label>
+                    <div id="basalRateRange" style="font-size:11px;color:#666;padding:3px 6px;background:#f0f4ff;border-radius:4px;display:inline-block;margin-bottom:4px;">
+                    </div>
+                    <input style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;" type="number" id="basalRate"
+                    step="0.1" />
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Dose bolus</label>
+                    <div id="bolusDoseRange" style="font-size:11px;color:#666;padding:3px 6px;background:#f0f4ff;border-radius:4px;display:inline-block;margin-bottom:4px;">
+                    </div>
+                    <input style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;" type="number" id="bolusDose"
+                    step="0.1" />
+                </div>
+            </div>
+            <button id="btn-calcPCA" style=
+            "padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Calculer</button> <button id=
+            "btn-resetPCA" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#dc3545;">↺ Réinitialiser</button>
+        </div>
+    </div>
+    <!-- ===== ORAL HYDROMORPHONE SECTION ===== -->
+
+    <div id="oralHydromorphoneSection" style="display:none;">
+        <div style="background:#fff3cd;border-left:4px solid #ffc107;border-radius:6px;padding:9px 12px;margin-bottom:10px;font-size:13px;color:#7a4800;">
+            ⚠️ Enfants &gt; 6 mois. Arrêter PCA/PCEA 2h après 1ère dose orale.
+        </div>
+
+        <div style="background:white;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <div style="background:#0d6efd;color:white;border-radius:8px;padding:10px 14px;text-align:center;margin-bottom:14px;font-size:13px;line-height:1.5;">
+                <strong>Hôpitaux Universitaires Genève – Unité d'Anesthésie Pédiatrique</strong><br />
+                Transition vers hydromorphone orale
+            </div>
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;margin-bottom:10px;">
+                Hydromorphone orale
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Dose (mg/kg/dose)</label>
+            <div style="font-size:11px;color:#666;padding:3px 6px;background:#f0f4ff;border-radius:4px;display:inline-block;margin-bottom:4px;">
+                Plage : 0,03 à 0,05 mg/kg/dose
+            </div>
+            <input style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:10px;" type="number" id=
+            "hydromorphoneDose" min="0.03" max="0.05" step="0.01" /> <button id="btn-calcOralHydro" style=
+            "padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Calculer</button> <button id=
+            "btn-resetOralHydro" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#dc3545;">↺ Réinitialiser</button>
+        </div>
+    </div>
+    <!-- ===== PCA BACK CALC SECTION ===== -->
+
+    <div id="pcaBackCalcSection" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <div style="background:#0d6efd;color:white;border-radius:8px;padding:10px 14px;text-align:center;margin-bottom:14px;font-size:13px;line-height:1.5;">
+                <strong>Hôpitaux Universitaires Genève – Unité d'Anesthésie Pédiatrique</strong><br />
+                Calcul rétroactif PCA à partir des volumes
+            </div>
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;margin-bottom:10px;">
+                Calcul rétroactif PCA
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Médicament</label> <select style=
+            "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:10px;" id="pgd-pcaBackCalcDrug">
+                <option value="nalbuphine">
+                    Nalbuphine
+                </option>
+                <option value="morphine">
+                    Morphine
+                </option>
+                <option value="fentanyl">
+                    Fentanyl
+                </option>
+                <option value="hydromorphone">
+                    Hydromorphone
+                </option>
+            </select> <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Concentration</label>
+            <div id="concentrationInfo" style="font-size:11px;color:#666;padding:3px 6px;background:#f0f4ff;border-radius:4px;display:inline-block;margin-bottom:4px;">
+            </div>
+            <input style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:10px;" type="number" id=
+            "pcaConcentration" step="0.1" />
+            <div style="display:flex;gap:12px;margin-bottom:10px;">
+                <div style="flex:1;min-width:0;">
+                    <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Débit basal (mL/h)</label> <input style=
+                    "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;" type="number" id="backCalcBasalRate" step=
+                    "0.01" />
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Dose bolus (mL)</label> <input style=
+                    "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;" type="number" id="backCalcBolusDose" step=
+                    "0.01" />
+                </div>
+            </div>
+            <button id="btn-calcBackCalc" style=
+            "padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Calculer</button> <button id=
+            "btn-resetBackCalc" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#dc3545;">↺ Réinitialiser</button>
+        </div>
+    </div>
+    <!-- ===== DILUTIONS PCA SECTION ===== -->
+
+    <div id="dilutionsPCASection" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <div style="background:#0d6efd;color:white;border-radius:8px;padding:10px 14px;text-align:center;margin-bottom:14px;font-size:13px;line-height:1.5;">
+                <strong>Hôpitaux Universitaires Genève – Unité d'Anesthésie Pédiatrique</strong><br />
+                Référence des dilutions et paramètres PCA
+            </div>
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;margin-bottom:10px;">
+                Tableau de référence PCA
+            </div>
+
+            <div style="overflow-x:auto;margin-bottom:10px;-webkit-overflow-scrolling:touch;">
+                <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                    <tr>
+                        <th style="background:#0d6efd;color:white;padding:8px 10px;text-align:left;">
+                            Type de PCA
+                        </th>
+                        <th style="background:#0d6efd;color:white;padding:8px 10px;text-align:left;">
+                            Selon poids
+                        </th>
+                        <th style="background:#0d6efd;color:white;padding:8px 10px;text-align:left;">
+                            Type de flex
+                        </th>
+                        <th style="background:#0d6efd;color:white;padding:8px 10px;text-align:left;">
+                            Concentration
+                        </th>
+                        <th style="background:#0d6efd;color:white;padding:8px 10px;text-align:left;">
+                            Programmation
+                        </th>
+                        <th style="background:#0d6efd;color:white;padding:8px 10px;text-align:left;">
+                            Additif
+                        </th>
+                        <th style="background:#0d6efd;color:white;padding:8px 10px;text-align:left;">
+                            Compatible
+                        </th>
+                        <th style="background:#0d6efd;color:white;padding:8px 10px;text-align:left;">
+                            Précautions
+                        </th>
+                    </tr>
+
+                    <tr>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;" rowspan="3">
+                            Morphine IV
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            &gt;10 kg
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            100 mL prêt à l'emploi
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            1 mg/mL
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            DC: 0-30 mcg/kg/h<br />
+                            Bolus: 0-30 mcg/kg<br />
+                            Interv: 7-15 min<br />
+                            Bolus max/h: 4-6
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Clonidine: 150 mcg (1.5 mcg/mL)
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            -
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            ATTENTION si INSUFFISANCE RÉNALE
+                        </td>
+                    </tr>
+
+                    <tr style="background:#f0f4ff;">
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            5-10 kg
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            100 mL prêt à l'emploi
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            500 mcg/mL
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            DC: 0-30 mcg/kg/h<br />
+                            Bolus: 0-30 mcg/kg<br />
+                            Interv: 7-15 min<br />
+                            Bolus max/h: 4-6
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Clonidine: 150 mcg (1.5 mcg/mL)
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            -
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            ATTENTION si INSUFFISANCE RÉNALE
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            &lt;5 kg
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            100 mL prêt à l'emploi
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            100 mcg/mL
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            DC: 0-30 mcg/kg/h<br />
+                            Bolus: 0-30 mcg/kg<br />
+                            Interv: 7-15 min<br />
+                            Bolus max/h: 4-6
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Clonidine: 150 mcg (1.5 mcg/mL)
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            -
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            ATTENTION si INSUFFISANCE RÉNALE
+                        </td>
+                    </tr>
+
+                    <tr style="background:#f0f4ff;">
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Hydromorphone IV
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Tous poids
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            100 mL prêt à l'emploi
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            200 mcg/mL
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            DC: 0-4 mcg/kg/h<br />
+                            Bolus: 0-4 mcg/kg<br />
+                            Interv: 7-15 min<br />
+                            Bolus max/h: 4-6
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Clonidine: 150 mcg (1.5 mcg/mL)
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Incompatible bicarbonates
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            -
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Fentanyl IV
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Tous poids
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            100 mL prêt à l'emploi
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            10 mcg/mL
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            DC: 0-1 mcg/kg/h<br />
+                            Bolus: 0-1 mcg/kg<br />
+                            Interv: 10-15 min<br />
+                            Bolus max/h: 2-5
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Clonidine: 150 mcg (1.5 mcg/mL)
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            -
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Choix dans insuffisance rénale
+                        </td>
+                    </tr>
+
+                    <tr style="background:#f0f4ff;">
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;" rowspan="2">
+                            Nalbuphine IV
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            &lt;5 kg
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            100 mL prêt à l'emploi
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            100 mcg/mL
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            DC: 0-30 mcg/kg/h<br />
+                            Bolus: 0-30 mcg/kg<br />
+                            Interv: 7-15 min<br />
+                            Bolus max/h: 4-6
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Clonidine: 150 mcg (1.5 mcg/mL)
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            -
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            ATTENTION si INSUFFISANCE RÉNALE
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            5-10 kg
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            100 mL prêt à l'emploi
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            500 mcg/mL
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            DC: 0-30 mcg/kg/h<br />
+                            Bolus: 0-30 mcg/kg<br />
+                            Interv: 7-15 min<br />
+                            Bolus max/h: 4-6
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            Clonidine: 150 mcg (1.5 mcg/mL)
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            -
+                        </td>
+                        <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                            ATTENTION si INSUFFISANCE RÉNALE
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="background:#fff3cd;border-left:4px solid #ffc107;border-radius:6px;padding:9px 12px;margin-bottom:10px;font-size:13px;color:#7a4800;">
+                ⚠️ Remplacer le flex et tubulure pour PCA après 96h d'utilisation (stabilité)
+            </div>
+            <button id="btn-resetDilutions" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#dc3545;">↩ Retour</button>
+        </div>
+    </div>
+    <!-- RESULT BOX -->
+
+    <div id="pgd-result" style="display:none;background:white;border-radius:10px;padding:16px;margin-top:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  var weight = 0, drug = '', doseUnit = '', doseCount = 0, cumulativeDose = 0, attendingCalled = false;
+  var currentMode = null;
+
+  var allModes = ['titration','pca','oralHydromorphone','pcaBackCalc','dilutionsPCA'];
+  var modeSections = {
+    titration: 'titrationSection', pca: 'pcaSection',
+    oralHydromorphone: 'oralHydromorphoneSection', pcaBackCalc: 'pcaBackCalcSection',
+    dilutionsPCA: 'dilutionsPCASection'
+  };
+
+  function showError(msg) {
+    var el = document.getElementById('pgd-errorContainer');
+    el.textContent = msg; el.style.display = 'block';
+    setTimeout(function() { el.style.display = 'none'; el.textContent = ''; }, 5000);
+  }
+
+  function selectMode(mode) {
+    currentMode = mode;
+    allModes.forEach(function(m) {
+      document.getElementById(modeSections[m]).style.display = 'none';
+      var dot = document.getElementById('pgd-dot-' + m);
+      var card = document.getElementById('pgd-card-' + m);
+      if (dot) dot.style.display = 'none';
+      if (card) { card.style.background = '#f0f4ff'; card.style.borderColor = '#c7d8ff'; }
+    });
+    document.getElementById(modeSections[mode]).style.display = 'block';
+    var dot = document.getElementById('pgd-dot-' + mode);
+    var card = document.getElementById('pgd-card-' + mode);
+    if (dot) dot.style.display = 'block';
+    if (card) { card.style.background = '#dce8ff'; card.style.borderColor = '#0d6efd'; }
+    document.getElementById('pgd-result').style.display = 'none';
+    document.getElementById('pgd-result').innerHTML = '';
+    if (mode === 'titration') { resetTitration(); updateDoseReminder(); }
+    else if (mode === 'pca') { updatePCADoseRanges(); }
+    else if (mode === 'pcaBackCalc') { updatePCAConcentration(); }
+  }
+
+  // Mode card clicks
+  allModes.forEach(function(m) {
+    var card = document.getElementById('pgd-card-' + m);
+    if (card) card.addEventListener('click', function() { selectMode(m); });
+  });
+
+  // ---- Dose reminder ----
+  function updateDoseReminder() {
+    var drugEl = document.getElementById('pgd-drugChoice');
+    var reminderEl = document.getElementById('pgd-doseReminder');
+    drug = drugEl ? drugEl.value : '';
+    var txt = '';
+    if (drug === 'morphine')      { txt = 'Morphine : 10 à 30 mcg/kg';              doseUnit = 'mcg'; }
+    else if (drug === 'nalbuphine')  { txt = 'Nalbuphine : 10 à 30 mcg/kg';         doseUnit = 'mcg'; }
+    else if (drug === 'fentanyl')    { txt = 'Fentanyl : 0,5 à 1,0 mcg/kg';        doseUnit = 'mcg'; }
+    else if (drug === 'hydromorphone') { txt = 'Hydromorphone : 0,001 à 0,003 mg/kg'; doseUnit = 'mg'; }
+    if (reminderEl) { reminderEl.textContent = txt; reminderEl.style.display = txt ? 'block' : 'none'; }
+    ['initial','supplementary','escalation'].forEach(function(step) {
+      var u1 = document.getElementById(step + 'DoseUnit');
+      var u2 = document.getElementById(step + 'DosePerKgUnit');
+      if (u1) u1.textContent = doseUnit;
+      if (u2) u2.textContent = doseUnit + '/kg';
+    });
+    weight = parseFloat((document.getElementById('pgd-weight') || {}).value || 0);
+    if (weight > 0) {
+      var nalEl = document.getElementById('naloxoneDose');
+      if (nalEl) { nalEl.textContent = 'Dose : ' + (0.001 * weight).toFixed(3) + ' mg'; nalEl.style.display = 'inline'; }
+      document.getElementById('warning').style.display = 'block';
+      document.getElementById('cumulativeDoseText').textContent = cumulativeDose.toFixed(drug === 'hydromorphone' ? 3 : 1) + ' ' + doseUnit;
+      document.getElementById('doseCountText').textContent = 'Doses : ' + doseCount + ' (max 3)';
+    }
+  }
+
+  var drugChoiceEl = document.getElementById('pgd-drugChoice');
+  if (drugChoiceEl) drugChoiceEl.addEventListener('change', updateDoseReminder);
+  var weightEl = document.getElementById('pgd-weight');
+  if (weightEl) weightEl.addEventListener('input', updateDoseReminder);
+
+  // ---- Calculate titration dose ----
+  function calculateDose(step) {
+    weight = parseFloat((document.getElementById('pgd-weight') || {}).value || 0);
+    drug   = (document.getElementById('pgd-drugChoice') || {}).value || '';
+    var perKgEl    = document.getElementById(step + 'AppliedDosePerKg');
+    var totalEl    = document.getElementById(step + 'AppliedDose');
+    var resultDiv  = document.getElementById('pgd-result');
+    var perKg      = parseFloat(perKgEl.value || 0);
+
+    if (!drug) { showError('Veuillez sélectionner un médicament.'); return; }
+    if (!weight || weight <= 0) { showError('Poids invalide. Doit être > 0 kg.'); return; }
+    if (!perKg || perKg <= 0) { showError('Dose appliquée invalide. Doit être > 0.'); return; }
+
+    var minD, maxD;
+    if (drug === 'morphine' || drug === 'nalbuphine') { minD = 10; maxD = 30; }
+    else if (drug === 'fentanyl')    { minD = 0.5; maxD = 1; }
+    else if (drug === 'hydromorphone') { minD = 0.001; maxD = 0.003; }
+
+    if (perKg < minD || perKg > maxD) { showError('Dose doit être entre ' + minD + ' et ' + maxD + ' ' + doseUnit + '/kg pour ' + drug + '.'); return; }
+    if (doseCount >= 3 && !attendingCalled && step !== 'escalation') { showError('Maximum 3 doses. Appelez l\'anesthésiste (GSM 32030/33501).'); return; }
+
+    doseCount = step === 'initial' ? 1 : step === 'supplementary' ? 2 : 3;
+    var dec = drug === 'hydromorphone' ? 3 : 1;
+    var total = (perKg * weight).toFixed(dec);
+    totalEl.value = total;
+
+    var d1 = parseFloat((document.getElementById('initialAppliedDose') || {}).value || 0);
+    var d2 = parseFloat((document.getElementById('supplementaryAppliedDose') || {}).value || 0);
+    var d3 = parseFloat((document.getElementById('escalationAppliedDose') || {}).value || 0);
+    cumulativeDose = d1 + d2 + d3;
+
+    document.getElementById('cumulativeDoseText').textContent = cumulativeDose.toFixed(dec) + ' ' + doseUnit;
+    document.getElementById('doseCountText').textContent = 'Doses : ' + doseCount + ' (max 3)';
+
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = '<h3 style="color:#0d6efd;margin-top:0;">Résultat Titration (' + step + ')<\/h3>' +
+      '<p><strong>Médicament :<\/strong> ' + drug + '<\/p>' +
+      '<p><strong>Poids :<\/strong> ' + weight + ' kg<\/p>' +
+      '<p><strong>Dose appliquée :<\/strong> ' + perKg + ' ' + doseUnit + '/kg<\/p>' +
+      '<p><strong>Dose totale :<\/strong> ' + total + ' ' + doseUnit + '<\/p>' +
+      '<p><strong>Dose cumulée :<\/strong> ' + cumulativeDose.toFixed(dec) + ' ' + doseUnit + '<\/p>' +
+      '<p><strong>Nombre de doses :<\/strong> ' + doseCount + ' (max 3)<\/p>';
+
+    if (step === 'initial') { show('arrow1'); show('decision1'); }
+    else if (step === 'supplementary') { show('arrow3'); show('decision2'); }
+    else if (step === 'escalation') { show('arrow6'); show('decision3'); }
+  }
+
+  // ---- Helpers ----
+  function show(id) { var el = document.getElementById(id); if (el) el.style.display = 'block'; }
+  function hide(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }
+  function hideAll(ids) { ids.forEach(hide); }
+
+  // ---- Reset titration ----
+  function resetTitration() {
+    ['pgd-drugChoice'].forEach(function(id) { var el = document.getElementById(id); if (el) el.value = ''; });
+    var reminderEl = document.getElementById('pgd-doseReminder');
+    if (reminderEl) { reminderEl.textContent = ''; reminderEl.style.display = 'none'; }
+    ['initial','supplementary','escalation'].forEach(function(step) {
+      ['AppliedDosePerKg','AppliedDose','DoseUnit','DosePerKgUnit'].forEach(function(suffix) {
+        var el = document.getElementById(step + suffix);
+        if (el) { if (el.tagName === 'INPUT') el.value = ''; else el.textContent = ''; }
+      });
+    });
+    var nalEl = document.getElementById('naloxoneDose');
+    if (nalEl) { nalEl.textContent = ''; nalEl.style.display = 'none'; }
+    document.getElementById('cumulativeDoseText').textContent = '0';
+    document.getElementById('doseCountText').textContent = 'Doses : 0 (max 3)';
+    hideAll(['decision1-yes','decision1-no','arrow1','decision1','decision2','arrow2','decision2-yes','decision2-no',
+      'arrow3','arrow4','escalation','arrow5','decision3','arrow6','decision3-yes','decision3-no','arrow7','warning',
+      'decision1-yes-secondary-yes','decision1-yes-secondary-no','decision2-yes-secondary-yes',
+      'decision2-yes-secondary-no','decision3-yes-secondary-yes','decision3-yes-secondary-no']);
+    document.getElementById('pgd-result').style.display = 'none';
+    document.getElementById('pgd-result').innerHTML = '';
+    weight = 0; drug = ''; doseUnit = ''; doseCount = 0; cumulativeDose = 0; attendingCalled = false;
+  }
+
+  // ---- Handle decisions ----
+  function handleDecision(n, choice) {
+    var d1 = parseFloat((document.getElementById('initialAppliedDose') || {}).value || 0);
+    var d2 = parseFloat((document.getElementById('supplementaryAppliedDose') || {}).value || 0);
+    var d3 = parseFloat((document.getElementById('escalationAppliedDose') || {}).value || 0);
+    var dec = drug === 'hydromorphone' ? 3 : 1;
+
+    if (n === 1) {
+      cumulativeDose = d1;
+      hideAll(['decision1-yes','decision1-no','arrow2','decision2','arrow3','decision2-yes','decision2-no',
+        'arrow4','escalation','arrow5','decision3','arrow6','decision3-yes','decision3-no','arrow7',
+        'decision1-yes-secondary-yes','decision1-yes-secondary-no']);
+      if (choice === 'yes') { show('decision1-yes'); }
+      else {
+        if (doseCount >= 3 && !attendingCalled) { showError('Maximum 3 doses. Appelez l\'anesthésiste.'); return; }
+        show('decision1-no'); show('arrow2');
+      }
+    } else if (n === 2) {
+      cumulativeDose = d1 + d2;
+      hideAll(['decision2-yes','decision2-no','arrow4','escalation','arrow5','decision3','arrow6','decision3-yes',
+        'decision3-no','arrow7','decision2-yes-secondary-yes','decision2-yes-secondary-no']);
+      if (choice === 'yes') { show('decision2-yes'); }
+      else {
+        if (doseCount >= 3 && !attendingCalled) { showError('Maximum 3 doses. Appelez l\'anesthésiste.'); return; }
+        show('decision2-no'); show('arrow4'); show('escalation'); show('arrow5');
+      }
+    } else if (n === 3) {
+      cumulativeDose = d1 + d2 + d3;
+      hideAll(['decision3-yes','decision3-no','arrow7','decision3-yes-secondary-yes','decision3-yes-secondary-no']);
+      if (choice === 'yes') { show('decision3-yes'); }
+      else { show('decision3-no'); show('arrow7'); }
+    }
+    document.getElementById('cumulativeDoseText').textContent = cumulativeDose.toFixed(dec) + ' ' + doseUnit;
+  }
+
+  function handleSecondaryEffects(n, choice) {
+    var yesEl = document.getElementById('decision' + n + '-yes-secondary-yes');
+    var noEl  = document.getElementById('decision' + n + '-yes-secondary-no');
+    if (yesEl) yesEl.style.display = 'none';
+    if (noEl)  noEl.style.display  = 'none';
+    if (choice === 'yes' && yesEl) yesEl.style.display = 'block';
+    else if (noEl) noEl.style.display = 'block';
+  }
+
+  // ---- Button bindings: Titration ----
+  var calcInitBtn = document.getElementById('btn-calcInitial');
+  var calcSuppBtn = document.getElementById('btn-calcSupp');
+  var calcEscBtn  = document.getElementById('btn-calcEscalation');
+  var resetTBtn   = document.getElementById('btn-resetTitration');
+  if (calcInitBtn) calcInitBtn.addEventListener('click', function() { calculateDose('initial'); });
+  if (calcSuppBtn) calcSuppBtn.addEventListener('click', function() { calculateDose('supplementary'); });
+  if (calcEscBtn)  calcEscBtn.addEventListener('click',  function() { calculateDose('escalation'); });
+  if (resetTBtn)   resetTBtn.addEventListener('click',   resetTitration);
+
+  // Decision buttons
+  document.getElementById('btn-d1yes').addEventListener('click', function() { handleDecision(1,'yes'); });
+  document.getElementById('btn-d1no').addEventListener('click',  function() { handleDecision(1,'no'); });
+  document.getElementById('btn-d2yes').addEventListener('click', function() { handleDecision(2,'yes'); });
+  document.getElementById('btn-d2no').addEventListener('click',  function() { handleDecision(2,'no'); });
+  document.getElementById('btn-d3yes').addEventListener('click', function() { handleDecision(3,'yes'); });
+  document.getElementById('btn-d3no').addEventListener('click',  function() { handleDecision(3,'no'); });
+
+  document.getElementById('btn-d1se-yes').addEventListener('click', function() { handleSecondaryEffects(1,'yes'); });
+  document.getElementById('btn-d1se-no').addEventListener('click',  function() { handleSecondaryEffects(1,'no'); });
+  document.getElementById('btn-d2se-yes').addEventListener('click', function() { handleSecondaryEffects(2,'yes'); });
+  document.getElementById('btn-d2se-no').addEventListener('click',  function() { handleSecondaryEffects(2,'no'); });
+  document.getElementById('btn-d3se-yes').addEventListener('click', function() { handleSecondaryEffects(3,'yes'); });
+  document.getElementById('btn-d3se-no').addEventListener('click',  function() { handleSecondaryEffects(3,'no'); });
+
+  // Switch mode buttons
+  ['btn-d1-toPCA','btn-d2-toPCA','btn-d3-toPCA','btn-d3no-toPCA'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.addEventListener('click', function() { selectMode('pca'); });
+  });
+  ['btn-d1-toOral','btn-d2-toOral','btn-d3-toOral','btn-d3no-toOral'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.addEventListener('click', function() { selectMode('oralHydromorphone'); });
+  });
+
+  document.getElementById('btn-callAttending').addEventListener('click', function() {
+    attendingCalled = true;
+    showError('Anesthésiste appelé. Vous pouvez continuer si autorisé.');
+    doseCount = 0;
+    document.getElementById('doseCountText').textContent = 'Doses : 0 (max 3)';
+  });
+
+  // ---- PCA ----
+  function updatePCADoseRanges() {
+    var d = (document.getElementById('pgd-pcaDrug') || {}).value || 'nalbuphine';
+    var br = document.getElementById('basalRateRange');
+    var bd = document.getElementById('bolusDoseRange');
+    var brIn = document.getElementById('basalRate');
+    var bdIn = document.getElementById('bolusDose');
+    if (!br || !bd) return;
+    if (d === 'nalbuphine' || d === 'morphine') {
+      br.textContent = 'Plage : 0 à 30 microg/kg/h'; bd.textContent = 'Plage : 0 à 30 microg/kg';
+      brIn.max = 30; bdIn.max = 30;
+    } else if (d === 'fentanyl') {
+      br.textContent = 'Plage : 0 à 1 microg/kg/h'; bd.textContent = 'Plage : 0 à 1 microg/kg';
+      brIn.max = 1; bdIn.max = 1;
+    } else if (d === 'hydromorphone') {
+      br.textContent = 'Plage : 0 à 4 microg/kg/h'; bd.textContent = 'Plage : 0 à 4 microg/kg';
+      brIn.max = 4; bdIn.max = 4;
+    }
+  }
+  var pcaDrugEl = document.getElementById('pgd-pcaDrug');
+  if (pcaDrugEl) pcaDrugEl.addEventListener('change', updatePCADoseRanges);
+
+  function calculatePCASettings() {
+    var years    = parseInt((document.getElementById('pgd-years') || {}).value || 0);
+    var months   = parseInt((document.getElementById('pgd-months') || {}).value || 0);
+    weight = parseFloat((document.getElementById('pgd-weight') || {}).value || 0);
+    var d        = (document.getElementById('pgd-pcaDrug') || {}).value || '';
+    var basalRate  = parseFloat((document.getElementById('basalRate') || {}).value || 0);
+    var bolusDose  = parseFloat((document.getElementById('bolusDose') || {}).value || 0);
+
+    if (!weight || weight <= 0) { showError('Poids invalide.'); return; }
+    if (isNaN(basalRate) || isNaN(bolusDose)) { showError('Valeurs invalides.'); return; }
+
+    var maxB, maxBol, unit, concentration, preparation, interdictions, lockout, maxBolH;
+    if (d === 'nalbuphine' || d === 'morphine') {
+      maxB = 30; maxBol = 30; unit = 'microg';
+      concentration = weight < 5 ? 100 : (weight < 10 ? 500 : 1000);
+      preparation   = 'Concentration : ' + concentration + ' microg/mL';
+      interdictions = 'ATTENTION si INSUFFISANCE RÉNALE'; lockout = '7-15 min'; maxBolH = '4-6';
+    } else if (d === 'fentanyl') {
+      maxB = 1; maxBol = 1; unit = 'microg'; concentration = 10;
+      preparation = 'Concentration : 10 microg/mL'; interdictions = 'Médicament de choix dans l\'insuffisance rénale';
+      lockout = '10-15 min'; maxBolH = '2-5';
+    } else if (d === 'hydromorphone') {
+      maxB = 4; maxBol = 4; unit = 'microg'; concentration = 200;
+      preparation = 'Concentration : 200 microg/mL'; interdictions = 'Incompatible avec les bicarbonates';
+      lockout = '7-15 min'; maxBolH = '4-6';
+    } else { showError('Médicament non sélectionné.'); return; }
+
+    if (basalRate > maxB || bolusDose > maxBol) { showError('Doses dépassent les limites.'); return; }
+
+    var bRH = (basalRate * weight).toFixed(2);
+    var bDA = (bolusDose * weight).toFixed(2);
+    var bRHml = (parseFloat(bRH) / concentration).toFixed(2) + ' mL/h';
+    var bDAml = (parseFloat(bDA) / concentration).toFixed(2) + ' mL';
+
+    var resultDiv = document.getElementById('pgd-result');
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = '<h3 style="color:#0d6efd;margin-top:0;">Paramètres PCA<\/h3>' +
+      '<p><strong>Âge :<\/strong> ' + years + ' ans ' + months + ' mois<\/p>' +
+      '<p><strong>Poids :<\/strong> ' + weight + ' kg<\/p>' +
+      '<p><strong>Médicament :<\/strong> ' + d + '<\/p>' +
+      '<p><strong>Débit basal :<\/strong> ' + basalRate + ' ' + unit + '/kg/h (' + bRH + ' ' + unit + '/h, ' + bRHml + ')<\/p>' +
+      '<p><strong>Dose bolus :<\/strong> ' + bolusDose + ' ' + unit + '/kg (' + bDA + ' ' + unit + ', ' + bDAml + ')<\/p>' +
+      '<p><strong>Verrouillage :<\/strong> ' + lockout + '<\/p>' +
+      '<p><strong>Max bolus/h :<\/strong> ' + maxBolH + '<\/p>' +
+      '<p><strong>Préparation :<\/strong> ' + preparation + '<\/p>' +
+      '<p style="color:#dc3545;font-weight:bold;"><strong>Précautions :<\/strong> ' + interdictions + '<\/p>';
+  }
+  var calcPCABtn = document.getElementById('btn-calcPCA');
+  var resetPCABtn = document.getElementById('btn-resetPCA');
+  if (calcPCABtn) calcPCABtn.addEventListener('click', calculatePCASettings);
+  if (resetPCABtn) resetPCABtn.addEventListener('click', resetForm);
+
+  // ---- PCA Back Calc ----
+  function updatePCAConcentration() {
+    var d = (document.getElementById('pgd-pcaBackCalcDrug') || {}).value || 'nalbuphine';
+    weight = parseFloat((document.getElementById('pgd-weight') || {}).value || 0);
+    var conc = document.getElementById('pcaConcentration');
+    var info = document.getElementById('concentrationInfo');
+    if (!conc || !info) return;
+    if (d === 'nalbuphine' || d === 'morphine') {
+      var def = weight < 5 ? 100 : (weight < 10 ? 500 : 1000);
+      info.textContent = 'Par défaut : ' + def + ' microg/mL'; conc.value = def;
+    } else if (d === 'fentanyl') { info.textContent = 'Par défaut : 10 microg/mL'; conc.value = 10; }
+    else if (d === 'hydromorphone') { info.textContent = 'Par défaut : 200 microg/mL'; conc.value = 200; }
+  }
+  var backCalcDrugEl = document.getElementById('pgd-pcaBackCalcDrug');
+  if (backCalcDrugEl) backCalcDrugEl.addEventListener('change', updatePCAConcentration);
+
+  function calculatePCABackCalc() {
+    weight = parseFloat((document.getElementById('pgd-weight') || {}).value || 0);
+    var d     = (document.getElementById('pgd-pcaBackCalcDrug') || {}).value || '';
+    var conc  = parseFloat((document.getElementById('pcaConcentration') || {}).value || 0);
+    var bRate = parseFloat((document.getElementById('backCalcBasalRate') || {}).value || 0);
+    var bDose = parseFloat((document.getElementById('backCalcBolusDose') || {}).value || 0);
+    if (!weight || weight <= 0) { showError('Poids invalide.'); return; }
+    if (!conc || conc <= 0) { showError('Concentration invalide.'); return; }
+
+    var totalB = (bRate * conc).toFixed(2);
+    var totalBo = (bDose * conc).toFixed(2);
+    var bPerKg  = (parseFloat(totalB) / weight).toFixed(2);
+    var boPerKg = (parseFloat(totalBo) / weight).toFixed(2);
+
+    var maxB, maxBo;
+    if (d === 'fentanyl') { maxB = 1; maxBo = 1; }
+    else if (d === 'hydromorphone') { maxB = 4; maxBo = 4; }
+    else { maxB = 30; maxBo = 30; }
+
+    var warn = (parseFloat(bPerKg) > maxB || parseFloat(boPerKg) > maxBo)
+      ? '<p style="color:#dc3545;font-weight:bold;">⚠️ Doses dépassent les limites recommandées. Surveiller surdosage.<\/p>' : '';
+
+    var resultDiv = document.getElementById('pgd-result');
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = '<h3 style="color:#0d6efd;margin-top:0;">Calcul Rétroactif PCA<\/h3>' +
+      '<p><strong>Médicament :<\/strong> ' + d + '<\/p>' +
+      '<p><strong>Concentration :<\/strong> ' + conc + ' microg/mL<\/p>' +
+      '<p><strong>Débit basal :<\/strong> ' + bRate + ' mL/h → ' + totalB + ' microg/h → ' + bPerKg + ' microg/kg/h<\/p>' +
+      '<p><strong>Dose bolus :<\/strong> ' + bDose + ' mL → ' + totalBo + ' microg → ' + boPerKg + ' microg/kg<\/p>' + warn;
+  }
+  var calcBCBtn   = document.getElementById('btn-calcBackCalc');
+  var resetBCBtn  = document.getElementById('btn-resetBackCalc');
+  if (calcBCBtn)  calcBCBtn.addEventListener('click', calculatePCABackCalc);
+  if (resetBCBtn) resetBCBtn.addEventListener('click', resetForm);
+
+  // ---- Oral Hydromorphone ----
+  function calculateOralHydromorphone() {
+    var years   = parseInt((document.getElementById('pgd-years') || {}).value || 0);
+    var months  = parseInt((document.getElementById('pgd-months') || {}).value || 0);
+    weight = parseFloat((document.getElementById('pgd-weight') || {}).value || 0);
+    var dose    = parseFloat((document.getElementById('hydromorphoneDose') || {}).value || 0);
+    var totalAge = years * 12 + months;
+    if (totalAge < 6) { showError('Hydromorphone orale pour enfants > 6 mois.'); return; }
+    if (!weight || weight <= 0) { showError('Poids invalide.'); return; }
+    if (dose < 0.03 || dose > 0.05) { showError('Dose entre 0,03 et 0,05 mg/kg/dose.'); return; }
+    var total = (dose * weight).toFixed(3);
+    var resultDiv = document.getElementById('pgd-result');
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = '<h3 style="color:#0d6efd;margin-top:0;">Hydromorphone Orale<\/h3>' +
+      '<p><strong>Âge :<\/strong> ' + years + ' ans ' + months + ' mois<\/p>' +
+      '<p><strong>Poids :<\/strong> ' + weight + ' kg<\/p>' +
+      '<p><strong>Dose :<\/strong> ' + dose + ' mg/kg/dose<\/p>' +
+      '<p><strong>Dose totale :<\/strong> ' + total + ' mg/dose<\/p>' +
+      '<p><strong>Instructions :<\/strong> Toutes les 4h si nécessaire. Arrêter PCA/PCEA 2h après 1ère dose.<\/p>';
+  }
+  var calcOHBtn  = document.getElementById('btn-calcOralHydro');
+  var resetOHBtn = document.getElementById('btn-resetOralHydro');
+  if (calcOHBtn)  calcOHBtn.addEventListener('click', calculateOralHydromorphone);
+  if (resetOHBtn) resetOHBtn.addEventListener('click', resetForm);
+
+  // ---- Dilutions reset ----
+  var resetDBtn = document.getElementById('btn-resetDilutions');
+  if (resetDBtn) resetDBtn.addEventListener('click', resetForm);
+
+  // ---- Global reset ----
+  function resetForm() {
+    document.getElementById('pgd-result').style.display = 'none';
+    document.getElementById('pgd-result').innerHTML = '';
+    var hydEl = document.getElementById('hydromorphoneDose');
+    if (hydEl) hydEl.value = '';
+    var bREl = document.getElementById('basalRate');
+    var bDEl = document.getElementById('bolusDose');
+    if (bREl) bREl.value = '';
+    if (bDEl) bDEl.value = '';
+    var bBREl = document.getElementById('backCalcBasalRate');
+    var bBDEl = document.getElementById('backCalcBolusDose');
+    if (bBREl) bBREl.value = '';
+    if (bBDEl) bBDEl.value = '';
+    updatePCADoseRanges();
+    updatePCAConcentration();
+  }
+
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  // Weight AND age are used here. Empty values clear the fields.
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function hugInt(v, lo, hi) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return '';
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    var val = (pw > 0) ? pw : '';
+    document.getElementById('pgd-weight').value = val;
+
+    // Age fields (used by oral hydromorphone > 6 months gate and result display)
+    document.getElementById('pgd-years').value  = hugInt(p.ageYears,  0, 18);
+    document.getElementById('pgd-months').value = hugInt(p.ageMonths, 0, 11);
+
+    // Recompute everything that depends on weight
+    updateDoseReminder();
+    updatePCAConcentration();
+    if (val !== '') {
+      weight = pw;
+      // Recompute concentration-dependent fields in the back-calc mode
+      var d = (document.getElementById('pgd-pcaBackCalcDrug') || {}).value || 'nalbuphine';
+      var concEl = document.getElementById('pcaConcentration');
+      if (concEl && d && (d === 'nalbuphine' || d === 'morphine')) {
+        concEl.value = pw < 5 ? 100 : (pw < 10 ? 500 : 1000);
+      }
+    }
+  }
+  // 1) Same page: live update from the profile widget
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  // 2) Another tab changed the profile
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  // 3) On load: pick up the profile already entered
+  applyProfile(hugGet());
+
+}); // end DOMContentLoaded
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
