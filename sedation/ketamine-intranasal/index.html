@@ -1,44 +1,41 @@
-<!-- Kétamine Intranasale – inline styles, Jimdo-safe, copy-paste ready -->
-<!-- 0 class=, 0 onclick=, 0 window., 0 classList — accordion via id-based addEventListener -->
-
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9333ea">
+<title>Kétamine Intranasale — HUG</title>
 <!--
-  OPTIMISATIONS IDENTIFIÉES DANS LES TEMPLATES DU REPO, PORTÉES TELLES QUELLES.
-  Aucune autre modification : calcul (plafond 100 mg), HTML du résultat, accordéon,
-  styles, logique du profil partagé = STRICTEMENT l'original de ce widget.
-
-  Template AL (al_state_v1) :
-  1. Persistance sessionStorage (v:1 + horodatage, expiration 12 h, try/catch)
-     → ket_state_v1 : champs + panneau ouvert (équivalent de la « section active »).
-  2. Sauvegarde debouncée 250 ms (clearTimeout/setTimeout), délégation
-     ['input','change','click'] sur le conteneur (#al-app → #ket-inline).
-  3. Flush de l'état sur pagehide + visibilitychange (document.hidden).
-  4. restoreState() AVANT applyProfile(hugGet()) — le profil partagé garde la priorité.
-  5. Confort : Enter dans les champs → blur() + click() sur le bouton Calculer.
-  6. showResult() : display:block + scrollIntoView({behavior:'smooth',block:'nearest'})
-     dans un try/catch, appelé après chaque rendu du résultat.
-
-  Template Urgence (urg-app) :
-  7. Init robuste Jimdo : document.readyState === 'loading' → DOMContentLoaded,
-     sinon init() immédiat (un script injecté après le DOM ne s'initialisait jamais).
-  8. API externe setPatientData(data) : weight/weightKg, effacement si invalide,
-     rafraîchissement du résultat, retour true/false — exposée en globale SANS
-     écrire 'window.' (contrainte du widget ; l'IIFE est en mode non-strict).
-
-  Déjà présents ici (rien à porter) : profil hug_patient_v1 + événements
-  hug-patient/storage, re-clic sur Calculer si le résultat est affiché lors d'un
-  changement de profil, media queries iOS 16 px / ≤380 px, IIFE + CDATA, listeners par id.
-  Non applicables : calcul live de toutes les doses (spécifique au tableau urg —
-  ketamine reste piloté par le bouton, comme le template AL), bascule FR/EN + fmt
-  décimal localisé (ketamine est FR-only), hasOption() (pas de <select>),
-  indice d'âge adulte/enfant (pas de bascule type de patient).
+  OPTIMISATIONS D'AFFICHAGE IDENTIFIÉES DANS LES TEMPLATES (captures 1 vs 2), PORTÉES TELLES QUELLES :
+  1. <meta viewport width=device-width, initial-scale=1, viewport-fit=cover> — SANS lui, le mobile
+     utilise un viewport de mise en page ~980 px → le widget apparaît rétréci/centré (capture 2).
+  2. html text-size-adjust + body{margin:0} + padding bas calc(84px + env(safe-area-inset-bottom))
+     → réserve la place de la pilule flottante (template AL).
+  3. Conteneur aligné sur le standard repo : max-width 640 px (template urg : « matches other repo widgets »).
+  4. Plein écran sur téléphone : @media ≤640 px → border-radius:0 + box-shadow:none (template AL),
+     boutons touch-action:manipulation (template AL).
+  5. meta theme-color à la couleur du widget.
+  6. Pilule flottante Accueil/Retour : <script src="/Anesth-sie-POM/assets/floating-nav.js" defer>
+     (asset partagé repo, présent dans les deux templates).
+  Le bloc widget reste Jimdo-safe (0 class=, 0 onclick=, 0 window., 0 classList) et son contenu,
+  ses styles internes et sa logique de calcul sont STRICTEMENT inchangés.
+  Ports fonctionnels des templates conservés : persistance ket_state_v1 (debounce 250 ms, 12 h,
+  pagehide/visibilitychange), restoreState avant profil partagé, Enter→Calculer, showResult scroll,
+  init readyState (template urg), API setPatientData sans 'window.'.
 -->
-
 <style>
-/* iOS: disable text auto-inflation + tap highlight */
+/* iOS: disable text auto-inflation (template) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FFFFFF; }
+
+/* iOS: disable tap highlight */
 #ket-inline { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#ket-inline button { touch-action: manipulation; }
 
 /* Inputs & selects ≥ 16px → prevents iOS auto-zoom on focus */
 @media (max-width: 640px) {
+  /* Plein écran sur téléphone, comme les templates (template AL : border-radius:0!important) */
+  #ket-inline { border-radius: 0 !important; box-shadow: none !important; }
   #ket-inline input[type="number"],
   #ket-inline input[type="text"],
   #ket-inline input[type="search"],
@@ -86,9 +83,14 @@
   }
 }
 </style>
+</head>
+<body>
+
+<!-- Kétamine Intranasale – inline styles, Jimdo-safe, copy-paste ready -->
+<!-- 0 class=, 0 onclick=, 0 window., 0 classList — accordion via id-based addEventListener -->
 
 <div id="ket-inline" style=
-"font-family:Arial,sans-serif;max-width:620px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+"font-family:Arial,sans-serif;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
     <!-- HEADER -->
 
     <div style="background:#9333ea;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
@@ -533,7 +535,7 @@ function init() {
   var calcBtn  = document.getElementById('ket-calc-btn');
   var resetBtn = document.getElementById('ket-reset-btn');
 
-  // [PORTÉ du template AL] showResult : affichage + scroll doux (try/catch)
+  // [Template AL] showResult : affichage + scroll doux (try/catch)
   function showResult(r) {
     r.style.display = 'block';
     try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
@@ -580,12 +582,11 @@ function init() {
     resultDiv.style.display = 'none';
   });
 
-  // ---- [PORTÉ du template AL] persistance (sessionStorage, survit aux changements de page dans le même onglet) ----
+  // ---- [Template AL] persistance (sessionStorage, survit aux changements de page dans le même onglet) ----
   var STORE_KEY = 'ket_state_v1', saveT = null;
   var FIELDS = ['ket-age', 'ket-poids', 'ket-dose'];
   function saveState() {
     try {
-      // Panneau ouvert = équivalent de la « section active » sauvegardée par le template
       var open = 0;
       for (var i = 1; i <= TOTAL; i++) {
         var p = document.getElementById('k-pan-' + i);
@@ -609,7 +610,6 @@ function init() {
     var f = s.f || {};
     function setv(id) { var e = document.getElementById(id); if (f[id] !== undefined && e) e.value = f[id]; }
     setv('ket-age'); setv('ket-poids'); setv('ket-dose');
-    // Restaure le panneau ouvert via son bouton (listeners déjà bindés ci-dessus)
     if (typeof s.pan === 'number') {
       if (s.pan === 0) { var b1 = document.getElementById('k-btn-1'); if (b1) b1.click(); }
       else if (s.pan >= 2 && s.pan <= TOTAL) { var bn = document.getElementById('k-btn-' + s.pan); if (bn) bn.click(); }
@@ -666,14 +666,13 @@ function init() {
   // 3) On load: pick up the profile already entered
   applyProfile(hugGet());
 
-  // ── [PORTÉ du template urg] API externe setPatientData ─────
+  // ── [Template urg] API externe setPatientData ─────
   // Globale sans écrire 'window.' (contrainte Jimdo du widget ; IIFE en mode non-strict).
   setPatientData = function(data) {
     if (!data) return false;
     var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
     if (weight !== undefined && weight > 0) { document.getElementById('ket-poids').value = weight; }
     else { document.getElementById('ket-poids').value = ''; }
-    // Refresh the result only if it was already displayed (même logique que applyProfile)
     if (document.getElementById('ket-result').style.display === 'block') {
       document.getElementById('ket-calc-btn').click();
     }
@@ -681,7 +680,7 @@ function init() {
     return true;
   };
 
-  // ── [PORTÉ du template AL] confort : Enter valide, état sauvegardé à chaque changement ──
+  // ── [Template AL] confort : Enter valide, état sauvegardé à chaque changement ──
   var app = document.getElementById('ket-inline');
   if (app) {
     app.addEventListener('keydown', function(e) {
@@ -699,7 +698,7 @@ function init() {
 
 }
 
-// [PORTÉ du template urg] init robuste : si le DOM est déjà prêt (injection Jimdo tardive), init immédiat
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 } else {
@@ -708,3 +707,9 @@ if (document.readyState === 'loading') {
 })();
 /*]]>*/
 </script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
