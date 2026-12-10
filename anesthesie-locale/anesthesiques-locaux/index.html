@@ -1,1 +1,1011 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anesthésiques locaux — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!-- Anesthésiques Locaux — calculateur de doses -->
+<!-- Jimdo-safe: 0 <style>, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll -->
+<!-- Calculateur = 1) dose maximale simple (live)  2) dilution personnalisée -->
+<!-- Profil patient partagé : poids, taille, âge via sessionStorage hug_patient_v1 + événement hug-patient -->
+
+<style>
+/* iOS: disable text auto-inflation + tap highlight */
+#al-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+
+/* Inputs & selects ≥ 16px → prevents iOS auto-zoom on focus */
+@media (max-width: 640px) {
+  #al-app input[type="number"],
+  #al-app input[type="text"],
+  #al-app input[type="search"],
+  #al-app select,
+  #al-app textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title/subtitle shrink */
+  #al-app > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 17px !important;
+    line-height: 1.2 !important;
+  }
+  #al-app > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10px !important;
+  }
+
+  /* Nav buttons: reduce padding so they stay on one row */
+  #al-app #nav-theory,
+  #al-app #nav-calculator,
+  #al-app #nav-intralipid {
+    padding: 7px 14px !important;
+    font-size: 12px !important;
+  }
+
+  /* Chips: reduce padding/font */
+  #al-app [id^="chip-"] {
+    padding: 5px 11px !important;
+    font-size: 11px !important;
+  }
+
+  /* Calc/Reset buttons: reduce padding */
+  #al-app #al-calcBtn,
+  #al-app #al-resetBtn,
+  #al-app #al-ilCalcBtn,
+  #al-app #al-ilResetBtn,
+  #al-app #al-resetPatientBtn {
+    padding: 11px 14px !important;
+    font-size: 13px !important;
+  }
+}
+</style>
+
+<div id="al-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.5;">
+    <!-- TOP APP BAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            🧪
+        </div>
+
+        <div style="flex:1;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Anesthésiques Locaux
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                SFAR · ADARPEF · ESRA · ASRA 2023–2024
+            </div>
+        </div>
+    </div>
+    <!-- NAV -->
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0;margin-bottom:4px;">
+        <button id="nav-theory" style=
+        "padding:8px 18px;border:none;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Théorie</button>
+        <button id="nav-calculator" style=
+        "padding:8px 18px;border:none;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;background:#6750A4;color:#FFFFFF;font-family:'Google Sans',Roboto,sans-serif;">Calculateur
+        AL</button> <button id="nav-intralipid" style=
+        "padding:8px 18px;border:none;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Intralipid®</button>
+    </div>
+    <!-- ═══════════════════════════════════════ -->
+    <!-- THEORY                                  -->
+    <!-- ═══════════════════════════════════════ -->
+
+    <div id="sec-theory" style="display:none;">
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:12px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Pharmacologie
+            </div>
+
+            <p style="font-size:13px;color:#49454F;margin-bottom:8px;line-height:1.65;">
+                Les anesthésiques locaux (AL) inhibent les canaux sodiques voltage-dépendants, bloquant la conduction nerveuse. Ils sont classés en <strong>amides</strong> (métabolisme hépatique) et
+                <strong>esters</strong> (hydrolyse par pseudocholinestérases). Ce résumé suit les recommandations SFAR, ADARPEF, ESRA, ASRA (2023–2024), avec des doses conservatoires.
+            </p>
+
+            <p style="font-size:13px;color:#49454F;margin-bottom:10px;line-height:1.65;">
+                Les AL varient en puissance (liposolubilité : bupivacaïne &gt; lidocaïne), durée d'action, et toxicité. L'adrénaline prolonge l'effet, mais est contre-indiquée dans certains cas (ex.
+                rachianesthésie).
+            </p>
+
+            <ul style="padding-left:18px;font-size:13px;line-height:1.7;color:#49454F;">
+                <li style="margin-bottom:6px;">
+                    <strong>Toxicité systémique (TSAL) :</strong> Neurologique (vertiges, convulsions), cardiovasculaire (arythmies, collapsus). Bupivacaïne : forte cardiotoxicité. Traitement :
+                    émulsion lipidique 20%.
+                </li>
+
+                <li>
+                    <strong>Pédiatrie :</strong> Risque TSAL accru &lt;1 an (métabolisme immature). Préférer lévobupivacaïne/ropivacaïne. Interdit &lt;6 mois sauf lidocaïne/prilocaïne topiques
+                    (EMLA).
+                </li>
+            </ul>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Anesthésiques Locaux
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                <button id="chip-lidocaine" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Lidocaïne</button>
+                <button id="chip-lidocaine_co2" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Lidocaïne
+                CO2</button> <button id="chip-mepivacaine" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Mépivacaïne</button>
+                <button id="chip-prilocaine" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Prilocaïne</button>
+                <button id="chip-prilocaine_hyperbare" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Prilocaïne
+                hyperbare</button> <button id="chip-bupivacaine" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Bupivacaïne</button>
+                <button id="chip-bupivacaine_hyperbare" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Bupivacaïne
+                hyperbare</button> <button id="chip-levobupivacaine" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Lévobupivacaïne</button>
+                <button id="chip-ropivacaine" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Ropivacaïne</button>
+                <button id="chip-procaine" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Procaïne</button>
+                <button id="chip-tetracaine" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Tétracaïne</button>
+                <button id="chip-chloroprocaine" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Chloroprocaïne</button>
+            </div>
+
+            <div id="theory-lidocaine" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Amides &#160;|&#160; <strong>Durée :</strong> 1–2h &#160;|&#160; <strong>Concentration :</strong> 1%, 2%<br />
+                <strong>Dose max sans adrénaline :</strong> 4,5 mg/kg (300 mg) &#160;|&#160; <strong>Avec adrénaline :</strong> 7 mg/kg (500 mg)<br />
+                <strong>Indications :</strong> Infiltration, blocs (&gt;1 an) &#160;|&#160; <strong>CI :</strong> Allergie, &lt;6 mois
+            </div>
+
+            <div id="theory-lidocaine_co2" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Amides &#160;|&#160; <strong>Durée :</strong> 1–2h &#160;|&#160; <strong>Concentration :</strong> 2%<br />
+                <strong>Dose max sans adrénaline :</strong> 4,5 mg/kg (300 mg) &#160;|&#160; <strong>Avec adrénaline :</strong> 7 mg/kg (500 mg)<br />
+                <strong>Indications :</strong> Blocs nerveux (&gt;1 an) &#160;|&#160; <strong>CI :</strong> Allergie, &lt;6 mois
+            </div>
+
+            <div id="theory-mepivacaine" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Amides &#160;|&#160; <strong>Durée :</strong> 1–2h &#160;|&#160; <strong>Concentration :</strong> 1%, 1,5%, 2%<br />
+                <strong>Dose max sans adrénaline :</strong> 4,5 mg/kg (400 mg) &#160;|&#160; <strong>Avec adrénaline :</strong> 7 mg/kg (550 mg)<br />
+                <strong>Indications :</strong> Dentisterie, blocs (&gt;3 ans) &#160;|&#160; <strong>CI :</strong> &lt;3 ans, allergie
+            </div>
+
+            <div id="theory-prilocaine" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Amides &#160;|&#160; <strong>Durée :</strong> 1–2h &#160;|&#160; <strong>Concentration :</strong> 0,5%, 1%<br />
+                <strong>Dose max sans adrénaline :</strong> 6 mg/kg (400 mg) &#160;|&#160; <strong>Avec adrénaline :</strong> 8 mg/kg (600 mg)<br />
+                <strong>Indications :</strong> Infiltration, EMLA (&gt;3 mois) &#160;|&#160; <strong>CI :</strong> &lt;3 mois, méthémoglobinémie
+            </div>
+
+            <div id="theory-prilocaine_hyperbare" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Amides &#160;|&#160; <strong>Durée :</strong> 1–2h &#160;|&#160; <strong>Concentration :</strong> 2%<br />
+                <strong>Dose max :</strong> 40–60 mg (rachianesthésie)<br />
+                <strong>Indications :</strong> Rachianesthésie (&gt;1 an) &#160;|&#160; <strong>CI :</strong> &lt;1 an, allergie
+            </div>
+
+            <div id="theory-bupivacaine" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Amides &#160;|&#160; <strong>Durée :</strong> 4–8h &#160;|&#160; <strong>Concentration :</strong> 0,25%, 0,5%<br />
+                <strong>Dose max sans adrénaline :</strong> 2 mg/kg (150 mg) &#160;|&#160; <strong>Avec adrénaline :</strong> 2,5 mg/kg (175 mg)<br />
+                <strong>Indications :</strong> Blocs, péridurale (&gt;1 an) &#160;|&#160; <strong>CI :</strong> &lt;1 an, cardiotoxicité
+            </div>
+
+            <div id="theory-bupivacaine_hyperbare" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Amides &#160;|&#160; <strong>Durée :</strong> 4–8h &#160;|&#160; <strong>Concentration :</strong> 0,5%<br />
+                <strong>Dose max :</strong> 10–15 mg (rachianesthésie)<br />
+                <strong>Indications :</strong> Rachianesthésie (&gt;1 an) &#160;|&#160; <strong>CI :</strong> &lt;1 an, allergie
+            </div>
+
+            <div id="theory-levobupivacaine" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Amides &#160;|&#160; <strong>Durée :</strong> 4–8h &#160;|&#160; <strong>Concentration :</strong> 0,25%, 0,5%<br />
+                <strong>Dose max sans adrénaline :</strong> 2 mg/kg (150 mg) &#160;|&#160; <strong>Avec adrénaline :</strong> 2,5 mg/kg (175 mg)<br />
+                <strong>Indications :</strong> Blocs, péridurale (&gt;1 an) &#160;|&#160; <strong>CI :</strong> &lt;1 an, allergie
+            </div>
+
+            <div id="theory-ropivacaine" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Amides &#160;|&#160; <strong>Durée :</strong> 4–8h &#160;|&#160; <strong>Concentration :</strong> 0,2%, 0,5%<br />
+                <strong>Dose max sans adrénaline :</strong> 3 mg/kg (225 mg) &#160;|&#160; <strong>Avec adrénaline :</strong> 3,5 mg/kg (250 mg)<br />
+                <strong>Indications :</strong> Blocs, péridurale (&gt;1 an) &#160;|&#160; <strong>CI :</strong> &lt;1 an, allergie
+            </div>
+
+            <div id="theory-procaine" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Esters &#160;|&#160; <strong>Durée :</strong> 0,5–1h &#160;|&#160; <strong>Concentration :</strong> 1%<br />
+                <strong>Dose max sans adrénaline :</strong> 7 mg/kg (500 mg) &#160;|&#160; <strong>Avec adrénaline :</strong> 9 mg/kg (600 mg)<br />
+                <strong>Indications :</strong> Infiltration (&gt;1 an) &#160;|&#160; <strong>CI :</strong> &lt;1 an, allergie PABA
+            </div>
+
+            <div id="theory-tetracaine" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Esters &#160;|&#160; <strong>Durée :</strong> 3–5h &#160;|&#160; <strong>Concentration :</strong> 1%<br />
+                <strong>Dose max sans adrénaline :</strong> 1,5 mg/kg (100 mg) &#160;|&#160; <strong>Avec adrénaline :</strong> 2 mg/kg (150 mg)<br />
+                <strong>Indications :</strong> Topique (&gt;150 cm) &#160;|&#160; <strong>CI :</strong> &lt;150 cm, allergie
+            </div>
+
+            <div id="theory-chloroprocaine" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Classe :</strong> Esters &#160;|&#160; <strong>Durée :</strong> 0,5–1h &#160;|&#160; <strong>Concentration :</strong> 3%<br />
+                <strong>Dose max sans adrénaline :</strong> 11 mg/kg (800 mg) &#160;|&#160; <strong>Avec adrénaline :</strong> 14 mg/kg (1000 mg)<br />
+                <strong>Indications :</strong> Péridurale (&gt;1 an) &#160;|&#160; <strong>CI :</strong> &lt;1 an, allergie PABA
+            </div>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Adjuvants
+            </div>
+
+            <p style="font-size:13px;color:#49454F;margin-bottom:12px;">
+                Les adjuvants améliorent l'analgésie, mais augmentent les risques d'effets secondaires.
+            </p>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                <button id="chip-clonidine_adj" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Clonidine</button>
+                <button id="chip-fentanyl_adj" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Fentanyl</button>
+                <button id="chip-dexamethasone_adj" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Dexaméthasone</button>
+                <button id="chip-dexmedetomidine_adj" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Dexmédétomidine</button>
+                <button id="chip-morphine_adj" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Morphine
+                intrathécale</button> <button id="chip-sufentanil_adj" style=
+                "padding:6px 14px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">Sufentanil</button>
+            </div>
+
+            <div id="adj-clonidine_adj" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Dose :</strong> 30–150 µg (intrathécal) &#160;|&#160; <strong>Concentration :</strong> 15–150 µg/mL &#160;|&#160; <strong>Précautions :</strong> Hypotension, sédation
+            </div>
+
+            <div id="adj-fentanyl_adj" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Dose :</strong> 10–25 µg (rachianesthésie) &#160;|&#160; <strong>Concentration :</strong> 5–50 µg/mL &#160;|&#160; <strong>Précautions :</strong> Prurit, dépression
+                respiratoire
+            </div>
+
+            <div id="adj-dexamethasone_adj" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Dose :</strong> 4 mg (périnerveux) &#160;|&#160; <strong>Concentration :</strong> 1–4 mg/mL &#160;|&#160; <strong>Précautions :</strong> Effets métaboliques
+            </div>
+
+            <div id="adj-dexmedetomidine_adj" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Dose :</strong> 0,5–1 µg/kg (périnerveux) &#160;|&#160; <strong>Concentration :</strong> 50–100 µg/mL &#160;|&#160; <strong>Précautions :</strong> Bradycardie, hypotension
+            </div>
+
+            <div id="adj-morphine_adj" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Dose :</strong> 200–1000 µg &#160;|&#160; <strong>Concentration :</strong> 100–500 µg/mL &#160;|&#160; <strong>Précautions :</strong> Surveillance respiratoire
+            </div>
+
+            <div id="adj-sufentanil_adj" style=
+            "display:none;background:#F7F2FA;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;color:#49454F;line-height:1.7;border-left:4px solid #6750A4;">
+                <strong>Dose :</strong> 2,5–10 µg (intrathécal) &#160;|&#160; <strong>Concentration :</strong> 2,5–10 µg/mL &#160;|&#160; <strong>Précautions :</strong> Prurit, nausées
+            </div>
+        </div>
+
+        <div style="background:#FFDAD6;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 13px;margin:0 12px 8px;font-size:13px;color:#410002;line-height:1.6;">
+            ⚠️ <strong>Gestion de la TSAL :</strong> Arrêt AL, oxygène, RCP<br />
+            💉 <strong>Intralipid® 20% :</strong> Bolus 1,5 mL/kg, perfusion 15 mL/kg/h, max 12 mL/kg
+        </div>
+    </div>
+    <!-- ═══════════════════════════════════════ -->
+    <!-- CALCULATOR                              -->
+    <!-- ═══════════════════════════════════════ -->
+
+    <div id="sec-calculator" style="display:block;">
+        <!-- CARD 1 : DOSE MAXIMALE -->
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:12px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                1 · Dose maximale par anesthésique
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:9px 13px;margin-bottom:12px;font-size:12px;color:#49454F;line-height:1.55;">
+                📋 Basé sur SFAR, ASRA, ESRA (2023–2024). La dose maximale s'affiche dès que le poids et l'anesthésique sont choisis. La dilution personnalisée est plus bas (2).
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Type de patient
+            </div>
+            <select id="al-patientType" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#1D1B20;margin-bottom:12px;font-family:'Google Sans',Roboto,sans-serif;">
+                <option value="adult">
+                    Adulte
+                </option>
+                <option value="child">
+                    Enfant
+                </option>
+            </select>
+            <div id="al-ageContainer" style="display:none;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                    <div>
+                        <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                            Ans
+                        </div>
+                        <input id="al-ageYears" type="number" min="0" placeholder="0" style=
+                        "width:100%;padding:10px 12px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:14px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                    </div>
+
+                    <div>
+                        <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                            Mois
+                        </div>
+                        <input id="al-ageMonths" type="number" min="0" max="11" placeholder="0" style=
+                        "width:100%;padding:10px 12px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:14px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div style="font-size:12px;font-weight:700;color:#49454F;">
+                    ⚖️ Poids (kg)
+                </div>
+
+                <div id="w-sync-note" style="font-size:10px;color:#79747E;">
+                    utilisé pour les doses max
+                </div>
+            </div>
+            <input id="al-weight" type="number" min="0.1" step="0.1" placeholder="Poids" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;box-sizing:border-box;outline:none;font-family:'Google Sans',Roboto,sans-serif;" />
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Taille (cm)
+            </div>
+            <input id="al-height" type="number" min="0.1" step="0.1" placeholder="Taille" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;box-sizing:border-box;outline:none;font-family:'Google Sans',Roboto,sans-serif;" />
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Anesthésique
+            </div>
+            <select id="al-anesthetic" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#1D1B20;margin-bottom:12px;font-family:'Google Sans',Roboto,sans-serif;">
+            </select>
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Concentration standard (mg/mL)
+            </div>
+            <select id="al-standardConcentration" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#1D1B20;margin-bottom:12px;font-family:'Google Sans',Roboto,sans-serif;">
+            </select>
+            <div id="al-customConcContainer" style="display:none;">
+                <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                    Concentration personnalisée (mg/mL)
+                </div>
+                <input id="al-customConc" type="number" min="0.1" step="0.1" placeholder="Concentration" style=
+                "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;box-sizing:border-box;outline:none;font-family:'Google Sans',Roboto,sans-serif;" />
+            </div>
+
+            <div id="al-maxBox" style="margin-top:4px;margin-bottom:12px;">
+            </div>
+            <button id="al-resetPatientBtn" style=
+            "width:100%;padding:12px 18px;border:none;border-radius:50px;font-size:13px;font-weight:700;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">↺
+            Reset patient &amp; produit</button>
+        </div>
+        <!-- CARD 2 : DILUTION -->
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                2 · Dilution personnalisée
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:9px 13px;margin-bottom:12px;font-size:12px;color:#49454F;line-height:1.55;">
+                📋 Utilise le patient, l'anesthésique et la concentration standard choisis en (1). Vérifiez que le volume total souhaité correspond à votre intention (ex. 250 mL pour inclure NaCl).
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Concentration cible (%)
+            </div>
+            <input id="al-targetConc" type="number" min="0.01" step="0.01" placeholder="Ex. 0,1" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;box-sizing:border-box;outline:none;font-family:'Google Sans',Roboto,sans-serif;" />
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Volume total souhaité (mL)
+            </div>
+            <input id="al-volume" type="number" min="0.1" step="0.1" placeholder="Ex. 250" value="250" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;box-sizing:border-box;outline:none;font-family:'Google Sans',Roboto,sans-serif;" />
+            <div style="background:#F7F2FA;border-radius:12px;padding:14px 16px;margin-bottom:12px;">
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:#6750A4;margin-bottom:10px;">
+                    Adjuvants
+                </div>
+
+                <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                    Type d'entrée
+                </div>
+                <select id="al-adjuvantType" style=
+                "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#1D1B20;margin-bottom:12px;font-family:'Google Sans',Roboto,sans-serif;">
+                    <option value="dose">
+                        Dose
+                    </option>
+                    <option value="concentration">
+                        Concentration
+                    </option>
+                </select>
+                <div id="al-doseInputs">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Fentanyl (mcg)
+                            </div>
+                            <input id="al-fentanylValue" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Clonidine (mcg)
+                            </div>
+                            <input id="al-clonidineValue" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Dexaméthasone (mg)
+                            </div>
+                            <input id="al-dexamethasoneValue" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Dexmédétomidine (mcg)
+                            </div>
+                            <input id="al-dexmedetomidineValue" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Morphine (mcg)
+                            </div>
+                            <input id="al-morphineValue" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Sufentanil (mcg)
+                            </div>
+                            <input id="al-sufentanilValue" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Adrénaline (mcg)
+                            </div>
+                            <input id="al-adrenalineValue" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+                    </div>
+                </div>
+
+                <div id="al-concInputs" style="display:none;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Fentanyl (µg/mL)
+                            </div>
+                            <input id="al-fentanylConc" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Clonidine (µg/mL)
+                            </div>
+                            <input id="al-clonidineConc" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Dexaméthasone (mg/mL)
+                            </div>
+                            <input id="al-dexamethasoneConc" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Dexmédétomidine (µg/mL)
+                            </div>
+                            <input id="al-dexmedetomidineConc" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Morphine (µg/mL)
+                            </div>
+                            <input id="al-morphineConc" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Sufentanil (µg/mL)
+                            </div>
+                            <input id="al-sufentanilConc" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:#49454F;margin-bottom:3px;">
+                                Adrénaline (µg/mL)
+                            </div>
+                            <input id="al-adrenalineConc" type="number" min="0" step="0.1" placeholder="0" style=
+                            "width:100%;padding:9px 10px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-size:13px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <button id="al-calcBtn" style=
+                "flex:2;padding:13px 18px;border:none;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;background:#6750A4;color:#fff;font-family:'Google Sans',Roboto,sans-serif;">▶
+                Calculer</button> <button id="al-resetBtn" style=
+                "flex:1;padding:13px 18px;border:none;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">↺
+                Reset</button>
+            </div>
+
+            <div id="al-result" style=
+            "display:none;background:#FEF7FF;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:14px 16px;margin-top:12px;font-size:13px;line-height:1.8;color:#1D1B20;">
+            </div>
+        </div>
+    </div>
+    <!-- ═══════════════════════════════════════ -->
+    <!-- INTRALIPID                              -->
+    <!-- ═══════════════════════════════════════ -->
+
+    <div id="sec-intralipid" style="display:none;">
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:12px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Calculateur Intralipid® 20%
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:9px 13px;margin-bottom:12px;font-size:12px;color:#49454F;line-height:1.55;">
+                📋 Basé sur ASRA 2020 pour TSAL.
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Poids (kg)
+            </div>
+            <input id="al-ilWeight" type="number" min="0.1" step="0.1" placeholder="Poids" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;box-sizing:border-box;outline:none;font-family:'Google Sans',Roboto,sans-serif;" />
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <button id="al-ilCalcBtn" style=
+                "flex:2;padding:13px 18px;border:none;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;background:#6750A4;color:#fff;font-family:'Google Sans',Roboto,sans-serif;">▶
+                Calculer</button> <button id="al-ilResetBtn" style=
+                "flex:1;padding:13px 18px;border:none;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">↺
+                Reset</button>
+            </div>
+
+            <div id="al-ilResult" style=
+            "display:none;background:#FEF7FF;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:14px 16px;margin-top:12px;font-size:13px;line-height:1.8;color:#1D1B20;">
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end #al-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  function el(id) { return document.getElementById(id); }
+
+  var profileYears = null;
+  var profileMonths = null;
+
+  var SECTIONS = ['sec-theory', 'sec-calculator', 'sec-intralipid'];
+  var NAV_BTNS = ['nav-theory', 'nav-calculator', 'nav-intralipid'];
+
+  function showSection(target) {
+    for (var i = 0; i < SECTIONS.length; i++) { el(SECTIONS[i]).style.display = 'none'; }
+    el(target).style.display = 'block';
+    for (var j = 0; j < NAV_BTNS.length; j++) {
+      var btn = el(NAV_BTNS[j]);
+      var active = ('sec-' + btn.id.slice(4)) === target;
+      btn.style.background = active ? '#6750A4' : '#EADDFF';
+      btn.style.color = active ? '#FFFFFF' : '#21005D';
+    }
+  }
+  el('nav-theory').addEventListener('click', function() { showSection('sec-theory'); });
+  el('nav-calculator').addEventListener('click', function() { showSection('sec-calculator'); });
+  el('nav-intralipid').addEventListener('click', function() { showSection('sec-intralipid'); });
+
+  var THEORY_KEYS = ['lidocaine','lidocaine_co2','mepivacaine','prilocaine','prilocaine_hyperbare',
+    'bupivacaine','bupivacaine_hyperbare','levobupivacaine','ropivacaine','procaine','tetracaine','chloroprocaine'];
+
+  function closeAllTheoryChips() {
+    for (var i = 0; i < THEORY_KEYS.length; i++) {
+      el('theory-' + THEORY_KEYS[i]).style.display = 'none';
+      var b = el('chip-' + THEORY_KEYS[i]);
+      b.style.background = '#EADDFF'; b.style.color = '#21005D';
+    }
+  }
+  function bindTheoryChip(key) {
+    el('chip-' + key).addEventListener('click', function() {
+      var panel = el('theory-' + key);
+      var isOpen = panel.style.display === 'block';
+      closeAllTheoryChips();
+      if (!isOpen) {
+        panel.style.display = 'block';
+        var b = el('chip-' + key);
+        b.style.background = '#6750A4'; b.style.color = '#FFFFFF';
+      }
+    });
+  }
+  for (var ti = 0; ti < THEORY_KEYS.length; ti++) { bindTheoryChip(THEORY_KEYS[ti]); }
+
+  var ADJ_KEYS = ['clonidine_adj','fentanyl_adj','dexamethasone_adj','dexmedetomidine_adj','morphine_adj','sufentanil_adj'];
+
+  function closeAllAdjChips() {
+    for (var i = 0; i < ADJ_KEYS.length; i++) {
+      el('adj-' + ADJ_KEYS[i]).style.display = 'none';
+      var b = el('chip-' + ADJ_KEYS[i]);
+      b.style.background = '#EADDFF'; b.style.color = '#21005D';
+    }
+  }
+  function bindAdjChip(key) {
+    el('chip-' + key).addEventListener('click', function() {
+      var panel = el('adj-' + key);
+      var isOpen = panel.style.display === 'block';
+      closeAllAdjChips();
+      if (!isOpen) {
+        panel.style.display = 'block';
+        var b = el('chip-' + key);
+        b.style.background = '#6750A4'; b.style.color = '#FFFFFF';
+      }
+    });
+  }
+  for (var ai = 0; ai < ADJ_KEYS.length; ai++) { bindAdjChip(ADJ_KEYS[ai]); }
+
+  var anesthetics = {
+    lidocaine:            { adult:{ sa:{pk:4.5,abs:300}, ca:{pk:7,abs:500} },   child:{ sa:{pk:4.5,abs:200}, ca:{pk:7,abs:300} } },
+    lidocaine_co2:        { adult:{ sa:{pk:4.5,abs:300}, ca:{pk:7,abs:500} },   child:{ sa:{pk:4.5,abs:200}, ca:{pk:7,abs:300} } },
+    mepivacaine:          { adult:{ sa:{pk:4.5,abs:400}, ca:{pk:7,abs:550} },   child:{ sa:{pk:4.5,abs:300}, ca:{pk:7,abs:400} } },
+    prilocaine:           { adult:{ sa:{pk:6,abs:400},   ca:{pk:8,abs:600} },   child:{ sa:{pk:6,abs:300},   ca:{pk:8,abs:400} } },
+    prilocaine_hyperbare: { adult:{ sa:{pk:6,abs:400},   ca:{pk:8,abs:600} },   child:{ sa:{pk:6,abs:300},   ca:{pk:8,abs:400} } },
+    bupivacaine:          { adult:{ sa:{pk:2,abs:150},   ca:{pk:2.5,abs:175} }, child:{ sa:{pk:2,abs:100},   ca:{pk:2.5,abs:125} } },
+    bupivacaine_hyperbare:{ adult:{ sa:{pk:2,abs:150},   ca:{pk:2.5,abs:175} }, child:{ sa:{pk:2,abs:100},   ca:{pk:2.5,abs:125} } },
+    levobupivacaine:      { adult:{ sa:{pk:2,abs:150},   ca:{pk:2.5,abs:175} }, child:{ sa:{pk:2,abs:100},   ca:{pk:2.5,abs:125} } },
+    ropivacaine:          { adult:{ sa:{pk:3,abs:225},   ca:{pk:3.5,abs:250} }, child:{ sa:{pk:3,abs:150},   ca:{pk:3.5,abs:175} } },
+    procaine:             { adult:{ sa:{pk:7,abs:500},   ca:{pk:9,abs:600} },   child:{ sa:{pk:7,abs:400},   ca:{pk:9,abs:500} } },
+    tetracaine:           { adult:{ sa:{pk:1.5,abs:100}, ca:{pk:2,abs:150} },   child:{ sa:{pk:1.5,abs:100}, ca:{pk:2,abs:150} } },
+    chloroprocaine:       { adult:{ sa:{pk:11,abs:800},  ca:{pk:14,abs:1000} }, child:{ sa:{pk:11,abs:600},  ca:{pk:14,abs:800} } }
+  };
+
+  var DRUG_NAMES = {
+    lidocaine:'Lidocaïne', lidocaine_co2:'Lidocaïne CO2', mepivacaine:'Mépivacaïne',
+    prilocaine:'Prilocaïne', prilocaine_hyperbare:'Prilocaïne hyperbare',
+    bupivacaine:'Bupivacaïne', bupivacaine_hyperbare:'Bupivacaïne hyperbare',
+    levobupivacaine:'Lévobupivacaïne', ropivacaine:'Ropivacaïne',
+    procaine:'Procaïne', tetracaine:'Tétracaïne', chloroprocaine:'Chloroprocaine'
+  };
+  var DRUG_ORDER = ['lidocaine','lidocaine_co2','mepivacaine','prilocaine','prilocaine_hyperbare',
+    'bupivacaine','bupivacaine_hyperbare','levobupivacaine','ropivacaine','procaine','tetracaine','chloroprocaine'];
+
+  var CONCS = {
+    lidocaine:[10,20], lidocaine_co2:[20], mepivacaine:[10,15,20],
+    prilocaine:[5,10], prilocaine_hyperbare:[20], bupivacaine:[2.5,5],
+    bupivacaine_hyperbare:[5], levobupivacaine:[2.5,5], ropivacaine:[2,5],
+    procaine:[10], tetracaine:[10], chloroprocaine:[30]
+  };
+
+  function getStdConc() {
+    var sel = el('al-standardConcentration').value;
+    if (sel === 'custom') return parseFloat(el('al-customConc').value) || 0;
+    return parseFloat(sel) || 0;
+  }
+
+  function maxRowHtml(title, d, w, stdConc, bg, border, color) {
+    var byKg = d.pk * w;
+    var capped = byKg > d.abs;
+    var mg = capped ? d.abs : byKg;
+    var detail = capped
+      ? ('plafond absolu ' + d.abs + ' mg (' + d.pk + ' mg/kg × ' + w.toFixed(1) + ' kg = ' + byKg.toFixed(1) + ' mg)')
+      : (d.pk + ' mg/kg × ' + w.toFixed(1) + ' kg (plafond ' + d.abs + ' mg)');
+    var vol = stdConc > 0 ? ('\u2248 ' + (mg / stdConc).toFixed(2) + ' mL') : '\u2248 \u2014 mL';
+    return '<div style="flex:1;min-width:0;border-radius:12px;padding:11px 12px;background:' + bg + ';border:2px solid ' + border + ';color:' + color + ';">'
+      + '<div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">' + title + '<\/div>'
+      + '<div style="font-size:20px;font-weight:800;line-height:1.2;">' + mg.toFixed(1) + ' mg<\/div>'
+      + '<div style="font-size:14px;font-weight:700;">' + vol + '<\/div>'
+      + '<div style="font-size:10px;margin-top:4px;opacity:0.85;line-height:1.4;">' + detail + '<\/div>'
+      + '<\/div>';
+  }
+
+  function updateMaxDose() {
+    var box = el('al-maxBox');
+    var a = el('al-anesthetic').value;
+    var type = el('al-patientType').value;
+    if (!a || !anesthetics[a]) { box.innerHTML = ''; return; }
+    var d = anesthetics[a][type];
+    var w = parseFloat(el('al-weight').value);
+    var stdConc = getStdConc();
+    var who = (type === 'adult') ? 'adulte' : 'enfant';
+
+    var ref = '<div style="font-size:11px;color:#49454F;line-height:1.5;margin-top:6px;">'
+      + 'R\u00E9f. ' + who + ' : sans adr\u00E9naline ' + d.sa.pk + ' mg/kg (max ' + d.sa.abs + ' mg) \u00B7 avec adr\u00E9naline ' + d.ca.pk + ' mg/kg (max ' + d.ca.abs + ' mg)<\/div>';
+
+    var head = '<div style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:6px;">Dose maximale \u2014 ' + DRUG_NAMES[a] + ' (' + who + ')<\/div>';
+
+    if (isNaN(w) || w <= 0) {
+      box.innerHTML = head
+        + '<div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;font-size:13px;color:#78350F;line-height:1.55;">\u2696\uFE0F Entrer le poids pour afficher la dose maximale.<\/div>'
+        + ref;
+      return;
+    }
+
+    var warn = '';
+    if (type === 'child') {
+      var yRaw = el('al-ageYears').value, mRaw = el('al-ageMonths').value;
+      if (yRaw !== '' || mRaw !== '') {
+        var ageYr = (parseFloat(yRaw) || 0) + ((parseFloat(mRaw) || 0) / 12);
+        if (ageYr < 1) {
+          warn = '<div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:9px 12px;margin-top:8px;font-size:12px;color:#78350F;line-height:1.5;">\u26A0\uFE0F &lt; 1 an : risque de TSAL accru (m\u00E9tabolisme immature). Voir l\'onglet Th\u00E9orie.<\/div>';
+        }
+      }
+    }
+
+    box.innerHTML = head
+      + '<div style="display:flex;gap:8px;">'
+      + maxRowHtml('Sans adr\u00E9naline', d.sa, w, stdConc, '#DCFCE7', '#16A34A', '#14532D')
+      + maxRowHtml('Avec adr\u00E9naline', d.ca, w, stdConc, '#EADDFF', '#6750A4', '#21005D')
+      + '<\/div>'
+      + (stdConc > 0 ? '' : '<div style="font-size:11px;color:#B3261E;margin-top:6px;">mL non calculable sans concentration standard.<\/div>')
+      + warn
+      + '<div style="font-size:11px;color:#49454F;margin-top:6px;">Concentration standard : ' + (stdConc > 0 ? (stdConc.toFixed(1) + ' mg/mL (' + (stdConc / 10).toFixed(2) + '%)') : '\u2014') + '<\/div>';
+  }
+
+  el('al-patientType').addEventListener('change', function() {
+    el('al-ageContainer').style.display = this.value === 'child' ? 'block' : 'none';
+    if (this.value === 'child') {
+      if (profileYears !== null && el('al-ageYears').value === '') el('al-ageYears').value = profileYears;
+      if (profileMonths !== null && el('al-ageMonths').value === '') el('al-ageMonths').value = profileMonths;
+    }
+    updateMaxDose();
+  });
+
+  el('al-adjuvantType').addEventListener('change', function() {
+    el('al-doseInputs').style.display = this.value === 'dose' ? 'block' : 'none';
+    el('al-concInputs').style.display = this.value === 'concentration' ? 'block' : 'none';
+  });
+
+  el('al-anesthetic').addEventListener('change', updateConcentrationOptions);
+  el('al-standardConcentration').addEventListener('change', function() {
+    el('al-customConcContainer').style.display = this.value === 'custom' ? 'block' : 'none';
+    updateMaxDose();
+  });
+
+  function updateAnestheticOptions() {
+    var sel = el('al-anesthetic');
+    sel.innerHTML = '';
+    for (var i = 0; i < DRUG_ORDER.length; i++) {
+      var k = DRUG_ORDER[i];
+      var o = document.createElement('option');
+      o.value = k; o.text = DRUG_NAMES[k]; sel.appendChild(o);
+    }
+    updateConcentrationOptions();
+  }
+
+  function updateConcentrationOptions() {
+    var a = el('al-anesthetic').value;
+    var sel = el('al-standardConcentration');
+    sel.innerHTML = '';
+    var list = CONCS[a];
+    if (list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        var o = document.createElement('option');
+        o.value = c; o.text = c + ' mg/mL (' + (c/10) + '%)'; sel.appendChild(o);
+      }
+    }
+    var custom = document.createElement('option');
+    custom.value = 'custom'; custom.text = 'Personnalisée'; sel.appendChild(custom);
+    el('al-customConcContainer').style.display = 'none';
+    updateMaxDose();
+  }
+
+  el('al-weight').addEventListener('input', updateMaxDose);
+  el('al-ageYears').addEventListener('input', updateMaxDose);
+  el('al-ageMonths').addEventListener('input', updateMaxDose);
+  el('al-customConc').addEventListener('input', updateMaxDose);
+
+  el('al-calcBtn').addEventListener('click', function() {
+    var patientType = el('al-patientType').value;
+    var yVal = parseFloat(el('al-ageYears').value) || 0;
+    var mVal = parseFloat(el('al-ageMonths').value) || 0;
+    var age = patientType === 'child' ? (yVal + (mVal / 12)) : 50;
+    var weightRaw = parseFloat(el('al-weight').value);
+    var weightOk = weightRaw > 0;
+    var weight = weightOk ? weightRaw : 1;
+    var height = parseFloat(el('al-height').value) || 1;
+    var anesthetic = el('al-anesthetic').value;
+    var stdConc = getStdConc();
+    var targetPct = parseFloat(el('al-targetConc').value) || 0;
+    var targetConc = targetPct * 10;
+    var desiredVol = parseFloat(el('al-volume').value) || 0;
+    var adjType = el('al-adjuvantType').value;
+
+    var adjList = [
+      { name:'Fentanyl',        doseId:'al-fentanylValue',       concId:'al-fentanylConc',       stockConc:50,   unit:'mcg' },
+      { name:'Clonidine',       doseId:'al-clonidineValue',      concId:'al-clonidineConc',      stockConc:150,  unit:'mcg' },
+      { name:'Dexaméthasone',   doseId:'al-dexamethasoneValue',  concId:'al-dexamethasoneConc',  stockConc:4,    unit:'mg'  },
+      { name:'Dexmédétomidine', doseId:'al-dexmedetomidineValue',concId:'al-dexmedetomidineConc',stockConc:100,  unit:'mcg' },
+      { name:'Morphine',        doseId:'al-morphineValue',       concId:'al-morphineConc',       stockConc:1000, unit:'mcg' },
+      { name:'Sufentanil',      doseId:'al-sufentanilValue',     concId:'al-sufentanilConc',     stockConc:5,    unit:'mcg' },
+      { name:'Adrénaline',      doseId:'al-adrenalineValue',     concId:'al-adrenalineConc',     stockConc:1000, unit:'mcg' }
+    ];
+
+    var totalAdjVol = 0, adjDetails = '', hasAdj = false, adrenalineDose = 0;
+    for (var ai2 = 0; ai2 < adjList.length; ai2++) {
+      var adj = adjList[ai2];
+      var inputId = adjType === 'dose' ? adj.doseId : adj.concId;
+      var val = parseFloat(el(inputId).value) || 0;
+      var vol = 0;
+      if (adjType === 'dose' && val > 0) { vol = val / adj.stockConc; }
+      else if (adjType === 'concentration' && val > 0 && desiredVol > 0) { vol = (val * desiredVol) / adj.stockConc; }
+      if (val > 0) {
+        hasAdj = true; totalAdjVol += vol;
+        var effConc = adjType === 'dose' ? ((val / desiredVol) || 0) : val;
+        adjDetails += '\u2013 ' + adj.name + ' : ' + val.toFixed(1) + ' ' + adj.unit + ' (' + vol.toFixed(2) + ' mL \u00E0 ' + effConc.toFixed(2) + ' ' + adj.unit + '/mL)<br>';
+        if (adj.name === 'Adrénaline') adrenalineDose = val;
+      }
+    }
+
+    var md = adrenalineDose > 0 ? anesthetics[anesthetic][patientType].ca : anesthetics[anesthetic][patientType].sa;
+    var maxDose = Math.min(md.pk * weight, md.abs);
+    var anDose = targetConc * desiredVol;
+    var anVol = stdConc > 0 ? anDose / stdConc : 0;
+    var totalAnAdj = anVol + totalAdjVol;
+    var dilVol = Math.max(0, desiredVol - totalAnAdj);
+    var totVol = totalAnAdj + dilVol;
+
+    var maxDoseVolMl = stdConc > 0 ? maxDose / stdConc : 0;
+    var exceedsMax = weightOk && anDose > 0 && anDose > maxDose;
+
+    var spinalInfo = '';
+    var spinalDrugs = ['bupivacaine_hyperbare','levobupivacaine','prilocaine_hyperbare'];
+    var isSpinal = spinalDrugs.indexOf(anesthetic) !== -1;
+    if (isSpinal && age >= 1) {
+      var hAdj = height < 160 ? 2 : (height > 180 ? 3 : 2.5);
+      var rDose = anesthetic === 'prilocaine_hyperbare' ? 20*hAdj : 5*hAdj;
+      var vEst = hAdj;
+      if (patientType === 'child' && age < 6) { rDose = Math.min(rDose, 10); vEst = rDose / (anesthetic === 'prilocaine_hyperbare' ? 20 : 5); }
+      spinalInfo = '<br><strong>Dose recommandée rachianesthésie :<\/strong> ' + rDose.toFixed(1) + ' mg \u2013 Volume estimé : ' + vEst.toFixed(1) + ' mL<br>';
+    } else if (isSpinal && age < 1) {
+      spinalInfo = '<br><span style="color:#B3261E;font-weight:bold;">Contre-indiqué (&lt;1 an).<\/span><br>';
+    }
+
+    var maxDoseBox;
+    if (!weightOk) {
+      maxDoseBox = '<div style="border-radius:12px;padding:12px 15px;margin-top:12px;font-size:14px;font-weight:bold;line-height:1.6;border:2px solid #B45309;background:#FEF3C7;color:#78350F;">'
+        + '\u26A0\uFE0F Poids non renseign\u00E9 \u2014 dose maximale non \u00E9valu\u00E9e.<\/div>';
+    } else {
+      var maxBoxBg = exceedsMax ? '#FFDAD6' : '#DCFCE7';
+      var maxBoxBorder = exceedsMax ? '#BA1A1A' : '#16A34A';
+      var maxBoxColor = exceedsMax ? '#410002' : '#14532D';
+      maxDoseBox = '<div style="border-radius:12px;padding:12px 15px;margin-top:12px;font-size:14px;font-weight:bold;line-height:1.6;border:2px solid ' + maxBoxBorder + ';background:' + maxBoxBg + ';color:' + maxBoxColor + ';">'
+        + (exceedsMax ? '\u26A0\uFE0F Dose maximale DÉPASSÉE' : '\u2705 Dose maximale') + (adrenalineDose > 0 ? ' (avec adrénaline)' : '') + ' :<br>'
+        + maxDose.toFixed(1) + ' mg'
+        + (stdConc > 0 ? ' &nbsp;\u2248&nbsp; ' + maxDoseVolMl.toFixed(2) + ' mL' : ' &nbsp;(mL non calculable sans concentration standard)')
+        + '<\/div>';
+    }
+
+    var html = '<strong>Résultat ' + (patientType === 'adult' ? 'adulte' : 'enfant') + '<\/strong><br><br>';
+    if (weightOk) html += '<strong>Poids :<\/strong> ' + weight.toFixed(1) + ' kg<br>';
+    if (height > 1) html += '<strong>Taille :<\/strong> ' + height.toFixed(1) + ' cm<br>';
+    if (age > 0) html += '<strong>Âge :<\/strong> ' + age.toFixed(1) + ' ans<br>';
+    html += '<strong>Anesthésique :<\/strong> ' + anesthetic + '<br>';
+    if (stdConc > 0) html += '<strong>Concentration standard :<\/strong> ' + stdConc.toFixed(1) + ' mg/mL (' + (stdConc/10).toFixed(2) + '%)<br>';
+    if (targetConc > 0) html += '<strong>Concentration cible :<\/strong> ' + targetConc.toFixed(1) + ' mg/mL (' + targetPct.toFixed(2) + '%)<br>';
+    if (desiredVol > 0) html += '<strong>Volume total souhaité :<\/strong> ' + desiredVol.toFixed(1) + ' mL<br>';
+    if (anDose > 0) html += '<strong>Dose anesthésique :<\/strong> ' + anDose.toFixed(1) + ' mg<br>';
+    if (anVol > 0) html += '<strong>Volume anesthésique :<\/strong> ' + anVol.toFixed(2) + ' mL<br>';
+    html += hasAdj ? ('<strong>Adjuvants :<\/strong><br>' + adjDetails) : '<strong>Adjuvants :<\/strong> Aucun<br>';
+    if (totalAdjVol > 0) html += '<strong>Volume adjuvants :<\/strong> ' + totalAdjVol.toFixed(2) + ' mL<br>';
+    if (dilVol > 0) html += '<strong>Volume NaCl :<\/strong> ' + dilVol.toFixed(2) + ' mL<br>';
+    html += '<strong>Volume total calculé :<\/strong> ' + totVol.toFixed(2) + ' mL<br>';
+    html += spinalInfo;
+    html += maxDoseBox;
+    html += '<br><div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;font-size:13px;color:#78350F;line-height:1.55;">\u26A0\uFE0F Ces calculs sont indicatifs. Vérifiez avec les guidelines locales (SFAR, ASRA) et ajustez selon le contexte clinique.<\/div>';
+
+    var r = el('al-result');
+    r.style.display = 'block';
+    r.innerHTML = html;
+  });
+
+  el('al-resetBtn').addEventListener('click', function() {
+    el('al-targetConc').value = '';
+    el('al-volume').value = '250';
+    el('al-adjuvantType').value = 'dose';
+    el('al-doseInputs').style.display = 'block';
+    el('al-concInputs').style.display = 'none';
+    var adjIds = ['al-fentanylValue','al-clonidineValue','al-dexamethasoneValue','al-dexmedetomidineValue',
+      'al-morphineValue','al-sufentanilValue','al-adrenalineValue',
+      'al-fentanylConc','al-clonidineConc','al-dexamethasoneConc','al-dexmedetomidineConc',
+      'al-morphineConc','al-sufentanilConc','al-adrenalineConc'];
+    for (var j = 0; j < adjIds.length; j++) { var e = el(adjIds[j]); if (e) e.value = ''; }
+    var r = el('al-result'); r.innerHTML = ''; r.style.display = 'none';
+  });
+
+  el('al-resetPatientBtn').addEventListener('click', function() {
+    el('al-patientType').value = 'adult';
+    el('al-ageContainer').style.display = 'none';
+    var clearIds = ['al-ageYears','al-ageMonths','al-weight','al-height','al-customConc'];
+    for (var i = 0; i < clearIds.length; i++) { el(clearIds[i]).value = ''; }
+    var r = el('al-result'); r.innerHTML = ''; r.style.display = 'none';
+    updateAnestheticOptions();
+  });
+
+  el('al-ilCalcBtn').addEventListener('click', function() {
+    var w = parseFloat(el('al-ilWeight').value);
+    var r = el('al-ilResult');
+    r.style.display = 'block';
+    if (isNaN(w) || w <= 0) {
+      r.innerHTML = '<span style="color:#B3261E;font-weight:bold;">\u26A0\uFE0F Poids invalide.<\/span>';
+      return;
+    }
+    r.innerHTML = '<strong>Protocole Intralipid&reg; 20% pour TSAL<\/strong><br><br>'
+      + '<strong>Poids :<\/strong> ' + w.toFixed(1) + ' kg<br>'
+      + '<strong>Bolus initial :<\/strong> ' + (1.5*w).toFixed(1) + ' mL (1,5 mL/kg) IV en 1 minute<br>'
+      + '<strong>Perfusion :<\/strong> ' + (15*w).toFixed(1) + ' mL/h (15 mL/kg/h)<br>'
+      + '<strong>Dose cumulative maximale :<\/strong> ' + (12*w).toFixed(1) + ' mL (12 mL/kg)<br><br>'
+      + '<div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;font-size:13px;color:#78350F;line-height:1.55;">\u26A0\uFE0F Continuer perfusion \u226510 min après stabilisation. Surveillance 4\u20136h.<\/div>';
+  });
+
+  el('al-ilResetBtn').addEventListener('click', function() {
+    el('al-ilWeight').value = '';
+    var r = el('al-ilResult'); r.innerHTML = ''; r.style.display = 'none';
+  });
+
+  updateAnestheticOptions();
+
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function hugInt(v, lo, hi) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return '';
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    var ph = parseFloat(p.height);
+    var yVal = hugInt(p.ageYears,  0, 18);
+    var mVal = hugInt(p.ageMonths, 0, 11);
+    var wVal = (pw > 0) ? pw : '';
+    el('al-weight').value    = wVal;
+    el('al-ilWeight').value  = wVal;
+    el('al-height').value = (ph > 0) ? ph : '';
+    profileYears  = (yVal === '') ? null : yVal;
+    profileMonths = (mVal === '') ? null : mVal;
+    if (el('al-patientType').value === 'child') {
+      el('al-ageYears').value  = (yVal === '') ? '0' : String(yVal);
+      el('al-ageMonths').value = (mVal === '') ? '0' : String(mVal);
+    }
+    updateMaxDose();
+    if (el('al-result').style.display === 'block') {
+      el('al-calcBtn').click();
+    }
+  }
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  applyProfile(hugGet());
+
+});
+})();
+/*]]>*/
+</script>
