@@ -1,1 +1,709 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laryngospasme — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laryngospasme Pédiatrique — HUG / CAMR / ADARPEF</title>
+<style>
+/* iOS: disable text auto-inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0; background: #FFFFFF; }
+
+/* Container: fill screen, cap at 640px (matches other repo widgets) */
+#lary-app { width: 100%; max-width: 640px; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs ≥ 16px → the current 20px weight input is already safe;
+   this rule protects any future inputs and overrides the inherited
+   font-size cascade */
+@media (max-width: 640px) {
+  #lary-app input[type="number"],
+  #lary-app input[type="text"],
+  #lary-app input[type="search"],
+  #lary-app select,
+  #lary-app textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title shrink so the subtitle + URGENCE badge all fit */
+  #lary-app > div:first-child > div:nth-child(2) > div:nth-child(1) {
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+  }
+  #lary-app > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* All 2-column grids (définition, incomplet/complet, sans-VVP) stack to 1 col
+     because the "sans VVP" cards have long sub-labels that get crushed */
+  #lary-app div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Weight input row: allow wrap so the "utilisé dans tous les calculs"
+     hint doesn't get squeezed off */
+  #lary-app > div[style*="display:flex"][style*="align-items:center"][style*="gap:12px"] {
+    flex-wrap: wrap;
+  }
+
+  /* Succinylcholine card badges (IV/IM/IO pills): keep on their own row */
+  #lary-app div[style*="flex-wrap:wrap"] > div[style*="border-radius:50px"] {
+    padding: 3px 8px !important;
+    font-size: 9.5px !important;
+  }
+
+  /* Shrink the "ÉLIMINER :" dashed box padding for tiny screens */
+  #lary-app div[style*="border:1px dashed"] {
+    padding: 8px 12px !important;
+    font-size: 11.5px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="lary-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;background:#F7F2FA;width:100%;max-width:640px;margin:0 auto;padding-bottom:24px;color:#1D1B20;border-radius:16px;overflow:hidden;box-sizing:border-box;">
+    <!-- TOPBAR -->
+
+    <div style="background:#DC2626;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(220,38,38,0.3);position:sticky;top:0;z-index:30;">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            🚨
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Laryngospasme Pédiatrique
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.85);margin-top:2px;">
+                HUG · CAMR / ADARPEF · déc. 2019
+            </div>
+        </div>
+
+        <div style=
+        "background:rgba(0,0,0,0.25);color:#FFFFFF;border-radius:50px;padding:4px 12px;font-size:10px;font-weight:700;letter-spacing:0.5px;border:1px solid rgba(255,255,255,0.4);flex-shrink:0;">
+            URGENCE
+        </div>
+    </div>
+    <!-- APPEL À L'AIDE -->
+
+    <div style="margin:12px 12px 8px;background:#DC2626;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 6px rgba(220,38,38,0.25);">
+        <div style="width:40px;height:40px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">
+            📢
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;font-weight:700;color:#FFFFFF;text-transform:uppercase;letter-spacing:0.6px;">
+                Appel à l'aide immédiat
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.9);margin-top:2px;">
+                Dès suspicion de laryngospasme — ne pas attendre
+            </div>
+        </div>
+    </div>
+    <!-- SECTION TITLE -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 6px;">
+        — Définition &amp; facteurs favorisants —
+    </div>
+    <!-- DÉFINITION & FACTEURS -->
+
+    <div style="margin:0 12px 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="background:#FEF3C7;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#B45309;border-bottom:1px solid #FDE68A;">
+                ⚠️ Définition
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;border-bottom:1px solid #E7E0EB;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span>Fermeture réflexe des cordes vocales
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;border-bottom:1px solid #E7E0EB;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span>Obstruction brutale des VAS
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span>Évolution rapide vers la <strong style="color:#DC2626;">désaturation</strong>
+            </div>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="background:#F9DEDC;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#B3261E;border-bottom:1px solid #FECACA;">
+                ⚡ Favorisants
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;border-bottom:1px solid #E7E0EB;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span>Nourrisson · infection des VAS
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;border-bottom:1px solid #E7E0EB;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span>Stimulation en stade intermédiaire d'anesthésie
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span><strong style="color:#B45309;">90%</strong> à l'induction ou au réveil
+            </div>
+        </div>
+    </div>
+    <!-- ÉLIMINER -->
+
+    <div style="margin:0 12px 8px;background:#F7F2FA;border:1px dashed #CAC4D0;border-radius:12px;padding:10px 14px;font-size:12px;color:#79747E;line-height:1.55;">
+        <span style="color:#1D1B20;font-weight:700;">ÉLIMINER :</span> bronchospasme · obstruction des VAS · corps étranger des VAS (compresse)
+    </div>
+    <!-- TOUJOURS FAIRE -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#DC2626;padding:14px 20px 6px;">
+        — Toujours faire — à faire immédiatement (tous cas) —
+    </div>
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style=
+            "width:26px;height:26px;border-radius:50px;background:#F9DEDC;color:#DC2626;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;margin-top:1px;">
+                1
+            </div>
+
+            <div style="font-size:13px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                <strong>Arrêt de toute stimulation</strong>
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style=
+            "width:26px;height:26px;border-radius:50px;background:#F9DEDC;color:#DC2626;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;margin-top:1px;">
+                2
+            </div>
+
+            <div style="font-size:13px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                <strong>FiO₂ = 1</strong> (oxygène pur)
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style=
+            "width:26px;height:26px;border-radius:50px;background:#F9DEDC;color:#DC2626;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;margin-top:1px;">
+                3
+            </div>
+
+            <div style="font-size:13px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                <strong>Subluxation mandibulaire</strong> — libérer les VAS<br />
+                <span style="font-size:11px;color:#79747E;">Ouvrir la bouche · décoller la langue du pharynx</span>
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;">
+            <div style=
+            "width:26px;height:26px;border-radius:50px;background:#F9DEDC;color:#DC2626;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;margin-top:1px;">
+                4
+            </div>
+
+            <div style="font-size:13px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                <strong>Ventilation en mode manuel ou sur respirateur</strong><br />
+                <span style="font-size:11px;color:#79747E;">Pression positive limitée :</span><br />
+                <span style="font-size:11px;color:#79747E;"><span style="color:#DC2626;font-weight:700;">&lt; 15 cmH₂O</span> avant 1 an · <span style="color:#DC2626;font-weight:700;">&lt; 30
+                cmH₂O</span> après 1 an</span><br />
+                <span style="font-size:11px;color:#79747E;">Pression continue → relâchement après un effort inspiratoire</span><br />
+                <span style="font-size:11px;color:#79747E;">Ou : volumes faibles, fréquence élevée</span>
+            </div>
+        </div>
+    </div>
+    <!-- TYPE DE LARYNGOSPASME -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#B45309;padding:14px 20px 6px;">
+        — Type de laryngospasme —
+    </div>
+
+    <div style="margin:0 12px 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="background:#FEF3C7;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#B45309;border-bottom:1px solid #FDE68A;">
+                🔊 Incomplet (bruyant)
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;border-bottom:1px solid #E7E0EB;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span>VS : efforts inspiratoires, signes de lutte, <strong style="color:#B45309;">stridor</strong>
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;border-bottom:1px solid #E7E0EB;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span>Ventilation assistée : difficile, dilatation gastrique
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span>Entrée d'air à l'auscultation ± capnogramme présent
+            </div>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="background:#F9DEDC;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#B3261E;border-bottom:1px solid #FECACA;">
+                🔇 Complet (silencieux)
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;border-bottom:1px solid #E7E0EB;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span><strong style="color:#DC2626;">Aucun</strong> passage d'air à l'auscultation, avec ou sans mouvements respiratoires
+            </div>
+
+            <div style="padding:9px 14px;font-size:12px;color:#49454F;line-height:1.5;display:flex;gap:8px;">
+                <span style="color:#CAC4D0;flex-shrink:0;">·</span><strong style="color:#DC2626;">Ventilation impossible</strong> au MF ou ML — fuites, pas de capno
+            </div>
+        </div>
+    </div>
+    <!-- TRAITEMENT INCOMPLET -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#B45309;padding:14px 20px 6px;">
+        — Traitement · incomplet —
+    </div>
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style="font-size:18px;width:26px;text-align:center;flex-shrink:0;margin-top:1px;">
+                💨
+            </div>
+
+            <div style="font-size:13px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                <strong>Ventilation en pression positive</strong> (ou CPAP en VS)
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;">
+            <div style="font-size:18px;width:26px;text-align:center;flex-shrink:0;margin-top:1px;">
+                💉
+            </div>
+
+            <div style="font-size:13px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                <strong>Approfondissement de l'anesthésie</strong> — induction ou entretien<br />
+                <span style="font-size:11px;color:#79747E;">→ <span style="color:#B45309;font-weight:700;">Propofol 1 à 2 mg/kg</span> IV</span><br />
+                <span style="font-size:11px;color:#79747E;">→ ± Curarisation</span>
+            </div>
+        </div>
+    </div>
+    <!-- TRAITEMENT COMPLET -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#DC2626;padding:14px 20px 6px;">
+        — Traitement · complet —
+    </div>
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style="font-size:18px;width:26px;text-align:center;flex-shrink:0;margin-top:1px;">
+                💨
+            </div>
+
+            <div style="font-size:13px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                <strong>Ventilation en pression positive</strong>
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style="font-size:18px;width:26px;text-align:center;flex-shrink:0;margin-top:1px;">
+                ✋
+            </div>
+
+            <div style="font-size:13px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                <strong>Manœuvre de Larson</strong><br />
+                <span style="font-size:11px;color:#79747E;">Traction forte sur le condyle de la mandibule <em>en avant de la mastoïde</em></span><br />
+                <span style="font-size:11px;color:#79747E;font-style:italic;">📍 Point pour manœuvre de Larson : en avant de la mastoïde</span>
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;">
+            <div style="font-size:18px;width:26px;text-align:center;flex-shrink:0;margin-top:1px;">
+                ⚡
+            </div>
+
+            <div style="font-size:13px;color:#1D1B20;line-height:1.55;flex:1;min-width:0;">
+                <strong>Si échec → administration IV RAPIDE avant désaturation</strong><br />
+                <span style="font-size:11px;color:#79747E;">→ <span style="color:#DC2626;font-weight:700;">Propofol 1–2 mg/kg</span> IV <em>OU</em></span><br />
+                <span style="font-size:11px;color:#79747E;">→ <span style="color:#DC2626;font-weight:700;">Succinylcholine 1–2 mg/kg</span> IV ± Atropine 0,02 mg/kg</span>
+            </div>
+        </div>
+    </div>
+    <!-- CALCULATEUR -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:14px 20px 6px;">
+        — Calculateur de doses —
+    </div>
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="font-size:11px;color:#6750A4;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">
+            Poids
+        </div>
+        <input id="jimdo-weight" type="number" min="1" max="120" placeholder="—" style=
+        "width:80px;padding:10px 12px;background:#F7F2FA;border:2px solid #CAC4D0;border-radius:12px;font-size:20px;font-weight:600;color:#6750A4;text-align:center;outline:none;-webkit-appearance:none;appearance:none;font-family:'Google Sans',Roboto,sans-serif;"
+        oninput="jimdoCalc()" />
+        <div style="font-size:13px;color:#49454F;font-weight:600;">
+            kg
+        </div>
+
+        <div style="font-size:11px;color:#79747E;margin-left:auto;">
+            utilisé dans tous les calculs
+        </div>
+    </div>
+    <!-- Propofol -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="padding:12px 16px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;display:flex;align-items:center;gap:10px;">
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                    💊 Propofol
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:1px;">
+                    1–2 mg/kg IV — approfondissement / laryngospasme complet
+                </div>
+            </div>
+
+            <div style="background:#F9DEDC;color:#DC2626;border-radius:50px;padding:3px 10px;font-size:10px;font-weight:700;">
+                IV
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style="font-size:16px;flex-shrink:0;">
+                🔻
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                    Dose minimale · 1 mg/kg
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:1px;">
+                    Approfondissement standard
+                </div>
+            </div>
+
+            <div style="font-size:16px;font-weight:800;color:#DC2626;flex-shrink:0;" id="jimdo-proplo">
+                —
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style="font-size:16px;flex-shrink:0;">
+                🔺
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                    Dose maximale · 2 mg/kg
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:1px;">
+                    Laryngospasme complet / résistant
+                </div>
+            </div>
+
+            <div style="font-size:16px;font-weight:800;color:#DC2626;flex-shrink:0;" id="jimdo-prophi">
+                —
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;background:#F7F2FA;">
+            <div style="font-size:16px;flex-shrink:0;">
+                📊
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#DC2626;">
+                    Fourchette
+                </div>
+            </div>
+
+            <div style="font-size:14px;font-weight:800;color:#DC2626;flex-shrink:0;" id="jimdo-proprange">
+                — à —
+            </div>
+        </div>
+    </div>
+    <!-- Succinylcholine -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="padding:12px 16px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                    ⚡ Succinylcholine
+                </div>
+
+                <div style="font-size:11px;color:#79747E;margin-top:1px;">
+                    Curare dépolarisant — laryngospasme complet
+                </div>
+            </div>
+
+            <div style="background:#F9DEDC;color:#DC2626;border-radius:50px;padding:3px 9px;font-size:10px;font-weight:700;">
+                IV
+            </div>
+
+            <div style="background:#FEF3C7;color:#B45309;border-radius:50px;padding:3px 9px;font-size:10px;font-weight:700;">
+                IM
+            </div>
+
+            <div style="background:#DBEAFE;color:#1D4ED8;border-radius:50px;padding:3px 9px;font-size:10px;font-weight:700;">
+                IO
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style="font-size:16px;flex-shrink:0;">
+                💉
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                    IV · 1 mg/kg
+                </div>
+
+                <div style="font-size:11px;color:#79747E;">
+                    Dose minimale voie veineuse
+                </div>
+            </div>
+
+            <div style="font-size:16px;font-weight:800;color:#DC2626;flex-shrink:0;" id="jimdo-suxivlo">
+                —
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style="font-size:16px;flex-shrink:0;">
+                💉
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                    IV · 2 mg/kg
+                </div>
+
+                <div style="font-size:11px;color:#79747E;">
+                    Dose maximale voie veineuse
+                </div>
+            </div>
+
+            <div style="font-size:16px;font-weight:800;color:#DC2626;flex-shrink:0;" id="jimdo-suxivhi">
+                —
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #E7E0EB;">
+            <div style="font-size:16px;flex-shrink:0;">
+                🦵
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                    IM · 4 mg/kg <span style="background:#FEF3C7;color:#B45309;border-radius:50px;padding:1px 8px;font-size:9.5px;font-weight:700;margin-left:4px;">Sans VVP</span>
+                </div>
+
+                <div style="font-size:11px;color:#79747E;">
+                    Intramusculaire si échec VVP
+                </div>
+            </div>
+
+            <div style="font-size:16px;font-weight:800;color:#B45309;flex-shrink:0;" id="jimdo-suxim">
+                —
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;">
+            <div style="font-size:16px;flex-shrink:0;">
+                🦴
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                    IO · 1–2 mg/kg <span style="background:#DBEAFE;color:#1D4ED8;border-radius:50px;padding:1px 8px;font-size:9.5px;font-weight:700;margin-left:4px;">Sans VVP</span>
+                </div>
+
+                <div style="font-size:11px;color:#79747E;">
+                    Intraosseuse si échec VVP
+                </div>
+            </div>
+
+            <div style="font-size:14px;font-weight:800;color:#1D4ED8;flex-shrink:0;" id="jimdo-suxio">
+                — à —
+            </div>
+        </div>
+    </div>
+    <!-- Atropine -->
+
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="padding:12px 16px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;">
+            <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                🫀 Atropine — 0,02 mg/kg
+            </div>
+
+            <div style="font-size:11px;color:#79747E;margin-top:1px;">
+                Associée à la Succinylcholine si besoin — prévention bradycardie
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;">
+            <div style="font-size:16px;flex-shrink:0;">
+                💊
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#1D1B20;">
+                    Dose calculée
+                </div>
+            </div>
+
+            <div style="font-size:16px;font-weight:800;color:#15803D;flex-shrink:0;" id="jimdo-atropine">
+                —
+            </div>
+        </div>
+    </div>
+    <!-- SANS VOIE VEINEUSE -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#B45309;padding:14px 20px 6px;">
+        — Sans voie veineuse / échec VVP —
+    </div>
+
+    <div style="margin:0 12px 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="background:#fff;border-radius:16px;border:2px solid #DBEAFE;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#1D4ED8;margin-bottom:8px;">
+                🦴 Intraosseuse
+            </div>
+
+            <div style="font-size:12px;color:#49454F;margin-bottom:2px;">
+                <strong>Succinylcholine</strong>
+            </div>
+
+            <div style="font-size:16px;font-weight:800;color:#1D4ED8;" id="jimdo-suxio2">
+                —
+            </div>
+
+            <div style="font-size:10px;color:#79747E;">
+                (1–2 mg/kg)
+            </div>
+
+            <div style="font-size:12px;color:#49454F;margin-top:10px;margin-bottom:2px;">
+                <strong>± Atropine</strong>
+            </div>
+
+            <div style="font-size:14px;font-weight:800;color:#1D4ED8;" id="jimdo-atroio">
+                —
+            </div>
+
+            <div style="font-size:10px;color:#79747E;">
+                (0,02 mg/kg)
+            </div>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;border:2px solid #FDE68A;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#B45309;margin-bottom:8px;">
+                🦵 Intramusculaire
+            </div>
+
+            <div style="font-size:12px;color:#49454F;margin-bottom:2px;">
+                <strong>Succinylcholine</strong>
+            </div>
+
+            <div style="font-size:16px;font-weight:800;color:#B45309;" id="jimdo-suxim2">
+                —
+            </div>
+
+            <div style="font-size:10px;color:#79747E;">
+                (4 mg/kg)
+            </div>
+
+            <div style="font-size:12px;color:#49454F;margin-top:10px;margin-bottom:2px;">
+                <strong>± Atropine</strong>
+            </div>
+
+            <div style="font-size:14px;font-weight:800;color:#B45309;" id="jimdo-atroim">
+                —
+            </div>
+
+            <div style="font-size:10px;color:#79747E;">
+                (0,02 mg/kg)
+            </div>
+        </div>
+    </div>
+    <!-- APRÈS L'ÉPISODE -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#15803D;padding:14px 20px 6px;">
+        — Après l'épisode —
+    </div>
+
+    <div style="background:#DCFCE7;border-left:4px solid #15803D;border-radius:0 12px 12px 0;margin:0 12px 8px;padding:10px 14px;font-size:12px;color:#14532D;line-height:1.55;">
+        <strong style="color:#15803D;">SSPI + levé au propofol :</strong> Intubation non nécessaire → réveil et surveillance prolongée — <strong>risque élevé de récidive</strong>
+    </div>
+
+    <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;margin:0 12px 8px;padding:10px 14px;font-size:12px;color:#78350F;line-height:1.55;">
+        <strong style="color:#B45309;">Distension gastrique :</strong> ± Décompression gastrique avec sonde — <strong>ne pas appuyer sur l'estomac</strong>
+    </div>
+
+    <div style="background:#F9DEDC;border-left:4px solid #B3261E;border-radius:0 12px 12px 0;margin:0 12px 8px;padding:10px 14px;font-size:12px;color:#7F1D1D;line-height:1.55;">
+        <strong style="color:#B3261E;">Si intubation trachéale : toujours difficile</strong> — prévoir matériel difficile, anticiper
+    </div>
+
+    <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;margin:0 12px 8px;padding:10px 14px;font-size:12px;color:#78350F;line-height:1.55;">
+        <strong style="color:#B45309;">⚠️ Surveillance prolongée en SSPI</strong> — risque d'<strong>OAP à pression négative</strong>
+    </div>
+    <!-- FOOTER -->
+
+    <div style="margin:12px 12px 0;padding:12px 0;font-size:10px;color:#79747E;text-align:center;border-top:1px solid #E7E0EB;">
+        Réalisée en décembre 2019 par le CAMR et l'ADARPEF
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+function jimdoCalc(){
+  var w = parseFloat(document.getElementById('jimdo-weight').value);
+  var ok = !isNaN(w) && w > 0;
+  
+  /* 2 decimals: keeps atropine exact at infant weights (e.g. 3 kg → 0.06 mg) */
+  function r(v){ return Math.round(v*100)/100; }
+  
+  document.getElementById('jimdo-proplo').textContent = ok ? r(w*1)+' mg' : '—';
+  document.getElementById('jimdo-prophi').textContent = ok ? r(w*2)+' mg' : '—';
+  document.getElementById('jimdo-proprange').textContent = ok ? r(w*1)+' → '+r(w*2)+' mg' : '— à —';
+  
+  document.getElementById('jimdo-suxivlo').textContent = ok ? r(w*1)+' mg' : '—';
+  document.getElementById('jimdo-suxivhi').textContent = ok ? r(w*2)+' mg' : '—';
+  document.getElementById('jimdo-suxim').textContent = ok ? r(w*4)+' mg' : '—';
+  document.getElementById('jimdo-suxio').textContent = ok ? r(w*1)+' → '+r(w*2)+' mg' : '— à —';
+  
+  var atro = ok ? r(w*0.02) : null;
+  document.getElementById('jimdo-atropine').textContent = atro !== null ? atro+' mg' : '—';
+  
+  document.getElementById('jimdo-suxio2').textContent = ok ? r(w*1)+'–'+r(w*2)+' mg' : '—';
+  document.getElementById('jimdo-atroio').textContent = atro !== null ? atro+' mg' : '—';
+  document.getElementById('jimdo-suxim2').textContent = ok ? r(w*4)+' mg' : '—';
+  document.getElementById('jimdo-atroim').textContent = atro !== null ? atro+' mg' : '—';
+}
+/*]]>*/
+</script> 
+<script>
+/* <![CDATA[ */
+/* ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ───── */
+/* Only the weight is used here. Empty weight clears the field.       */
+(function () {
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    document.getElementById('jimdo-weight').value = (pw > 0) ? pw : '';
+    jimdoCalc();
+  }
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  applyProfile(hugGet());
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
