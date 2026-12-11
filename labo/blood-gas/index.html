@@ -1,1 +1,1280 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood Gas — à compléter</title></head><body><h1>Blood Gas</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<title>Blood Gas Analyzer — Interpréteur ABG / VBG</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #bg-app {
+      max-width: 100% !important;
+      border-radius: 0 !important;
+    }
+    #bg-app input[type="number"],
+    #bg-app input[type="text"],
+    #bg-app select,
+    #bg-app textarea {
+      font-size: 16px !important;
+    }
+    #bg-app button {
+      touch-action: manipulation;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Blood Gas Analyzer (ABG / VBG) – InfusiCalc v3 design -->
+<!-- Jimdo-safe: 0 <style>, 0 class=, 0 onclick=, 0 classList, 0 localStorage, 0 querySelectorAll -->
+<!-- Scientific fixes: Winter's formula in kPa, met alk compensation in kPa,
+     Berlin ARDS P/F criteria, corrected acuity logic, full mixed disorder detection -->
+
+<div id="bg-app" style="font-family:Arial,sans-serif;max-width:680px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#0d6efd;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">
+            🫁
+        </div>
+
+        <div style="flex:1;">
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                Blood Gas Analyzer
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;">
+                Arterial (ABG) &amp; Venous (VBG) · kPa · EN / FR
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="bg-lang-en" style="background:rgba(255,255,255,0.9);color:#0d6efd;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;touch-action:manipulation;">EN</button>
+            <button id="bg-lang-fr" style="background:rgba(255,255,255,0.3);color:white;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;touch-action:manipulation;">FR</button>
+        </div>
+    </div>
+    <!-- ===== SCREEN: HOME ===== -->
+
+    <div id="bg-home" style="display:block;">
+        <!-- Theory accordion -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="bg-theory-btn" style=
+            "width:100%;background:white;color:#0d6efd;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:bold;touch-action:manipulation;">
+            <span id="bg-theory-label">📖 Blood Gas Theory</span><span id="bg-theory-arr" style="font-size:11px;">▼</span></button>
+            <div id="bg-theory-panel" style="display:none;padding:16px;border-top:2px solid #dbeafe;">
+                <!-- Theory section 1 -->
+
+                <div style="margin-bottom:14px;">
+                    <div id="th-h1" style="font-size:14px;font-weight:bold;color:#0d6efd;margin-bottom:6px;">
+                        1. Overview
+                    </div>
+
+                    <p id="th-p1" style="font-size:13px;color:#333;margin:0 0 8px;line-height:1.7;">
+                        Blood gas analysis provides real-time insight into acid-base balance, oxygenation, and ventilatory status. Arterial (ABG): PaO₂ 10.0–13.3 kPa, PaCO₂ 4.7–6.0 kPa. Venous (VBG):
+                        PvO₂ 4.7–6.0 kPa, PvCO₂ 5.3–6.7 kPa. Key parameters: pH, PCO₂, HCO₃⁻, SO₂, lactate, electrolytes, Hb, glucose; derived values: anion gap (AG), base excess (BE), A-a gradient,
+                        P/F ratio.
+                    </p>
+                </div>
+                <!-- Theory section 2 -->
+
+                <div style="margin-bottom:14px;">
+                    <div id="th-h2" style="font-size:14px;font-weight:bold;color:#0d6efd;margin-bottom:6px;">
+                        2. Acid-Base Homeostasis
+                    </div>
+
+                    <p id="th-p2" style="font-size:13px;color:#333;margin:0 0 8px;line-height:1.7;">
+                        Henderson-Hasselbalch: pH = 6.1 + log([HCO₃⁻] / (0.225 × PCO₂)) where 0.225 = CO₂ solubility in kPa (0.03 mmol/L/mmHg × 7.5). Buffers act instantly; lungs adjust PCO₂ in
+                        minutes; kidneys regulate HCO₃⁻ over hours–days.
+                    </p>
+
+                    <div style="background:#f0f4ff;border-left:3px solid #0d6efd;border-radius:6px;padding:10px 12px;font-size:12px;line-height:1.8;">
+                        <strong>Disorders:</strong> Resp. acidosis ↑PCO₂ &gt;6.0 kPa · Resp. alkalosis ↓PCO₂ &lt;4.7 kPa · Met. acidosis ↓HCO₃⁻ &lt;22 · Met. alkalosis ↑HCO₃⁻ &gt;26 mmol/L
+                    </div>
+                </div>
+                <!-- Theory section 3: Compensation rules -->
+
+                <div style="margin-bottom:14px;">
+                    <div id="th-h3" style="font-size:14px;font-weight:bold;color:#0d6efd;margin-bottom:6px;">
+                        3. Compensation Rules (kPa)
+                    </div>
+
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <tr style="background:#0d6efd;color:white;">
+                            <th style="padding:7px 10px;text-align:left;">
+                                Disorder
+                            </th>
+                            <th style="padding:7px 10px;text-align:left;">
+                                Expected Compensation
+                            </th>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                Resp. Acidosis – Acute
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                HCO₃⁻ ↑ 0.75 mmol/L per 1 kPa ↑PCO₂
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                Resp. Acidosis – Chronic
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                HCO₃⁻ ↑ 2.63 mmol/L per 1 kPa ↑PCO₂
+                            </td>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                Resp. Alkalosis – Acute
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                HCO₃⁻ ↓ 1.5 mmol/L per 1 kPa ↓PCO₂
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                Resp. Alkalosis – Chronic
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                HCO₃⁻ ↓ 3.75 mmol/L per 1 kPa ↓PCO₂
+                            </td>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                Met. Acidosis
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                PCO₂ = 0.20×HCO₃⁻ + 1.07 ± 0.27 kPa (Winter's, kPa)
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                Met. Alkalosis
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                PCO₂ = 0.12×HCO₃⁻ + 1.2 ± 0.27 kPa
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <!-- Theory section 4: Oxygenation -->
+
+                <div style="margin-bottom:14px;">
+                    <div id="th-h4" style="font-size:14px;font-weight:bold;color:#0d6efd;margin-bottom:6px;">
+                        4. Oxygenation &amp; P/F Ratio
+                    </div>
+
+                    <p id="th-p4" style="font-size:13px;color:#333;margin:0 0 8px;line-height:1.7;">
+                        A-a gradient = [FiO₂ × (PB − PH₂O) − PaCO₂/RQ] − PaO₂; normal &lt;2 kPa. P/F ratio = PaO₂/FiO₂ (kPa): Normal &gt;53.3 kPa (&gt;400 mmHg).
+                    </p>
+
+                    <div style="background:#f0f4ff;border-left:3px solid #0d6efd;border-radius:6px;padding:10px 12px;font-size:12px;line-height:1.8;">
+                        <strong>Berlin ARDS Criteria (P/F kPa):</strong><br />
+                        Mild: 26.7–40 kPa (200–300 mmHg) · Moderate: 13.3–26.7 kPa (100–200 mmHg) · Severe: &lt;13.3 kPa (&lt;100 mmHg)
+                    </div>
+                </div>
+                <!-- Theory section 5: Clinical conditions -->
+
+                <div>
+                    <div id="th-h5" style="font-size:14px;font-weight:bold;color:#0d6efd;margin-bottom:6px;">
+                        5. Key Clinical Patterns
+                    </div>
+
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <tr style="background:#0d6efd;color:white;">
+                            <th style="padding:7px 10px;text-align:left;">
+                                Condition
+                            </th>
+                            <th style="padding:7px 10px;text-align:left;">
+                                Typical ABG Pattern
+                            </th>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                COPD
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                ↑PCO₂, ↑HCO₃⁻ (chronic), ↓PaO₂; acute: ↓pH
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                DKA
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                ↓pH, ↓HCO₃⁻, ↑AG &gt;12, ↑glucose, ↓PCO₂ (compensation)
+                            </td>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                Sepsis
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                ↑lactate &gt;2.2, ↓HCO₃⁻, ↑AG, ± ↓PaO₂
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                PE
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                ↓PaO₂, ↑A-a, ↓PCO₂ (resp. alkalosis), severe: ↓CO
+                            </td>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                ARDS
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;">
+                                P/F &lt;40 kPa, ↑A-a, ± ↑PCO₂
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- Type selection card -->
+
+        <div style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:8px;">
+            <div id="bg-select-label" style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;">
+                Select Analysis Type
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <button id="bg-abg-btn" style="flex:1;padding:16px 10px;border:none;border-radius:8px;cursor:pointer;font-size:15px;font-weight:bold;color:white;background:#0d6efd;touch-action:manipulation;">🩸 Arterial
+                (ABG)</button> <button id="bg-vbg-btn" style="flex:1;padding:16px 10px;border:none;border-radius:8px;cursor:pointer;font-size:15px;font-weight:bold;color:white;background:#198754;touch-action:manipulation;">💉
+                Venous (VBG)</button>
+            </div>
+        </div>
+    </div>
+    <!-- end bg-home -->
+    <!-- ===== SCREEN: ABG INPUT ===== -->
+
+    <div id="bg-abg-screen" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                <span style="background:#0d6efd;color:white;border-radius:20px;padding:4px 14px;font-size:13px;font-weight:bold;">Arterial ABG</span>
+            </div>
+            <!-- Patient info -->
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;" id="abg-label-patient">
+                Patient Information
+            </div>
+
+            <div style="display:flex;gap:10px;margin-bottom:14px;">
+                <div style="flex:2;">
+                    <label style="display:block;font-size:12px;font-weight:600;color:#444;margin-bottom:4px;" id="abg-label-id">Patient ID</label> <input id="abg-id" type="text" placeholder=
+                    "e.g. P001" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div style="flex:1;">
+                    <label style="display:block;font-size:12px;font-weight:600;color:#444;margin-bottom:4px;" id="abg-label-age">Age (yr)</label> <input id="abg-age" type="number" min="0" inputmode="decimal" style=
+                    "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+            </div>
+            <!-- Clinical context -->
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;" id="abg-label-ctx">
+                Clinical Context
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+                <label style="display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type=
+                "checkbox" id="abg-copd" style="width:16px;height:16px;" /> <span id="abg-ctx-copd">COPD</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "abg-ards" style="width:16px;height:16px;" /> <span id="abg-ctx-ards">ARDS</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "abg-dka" style="width:16px;height:16px;" /> <span id="abg-ctx-dka">DKA</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "abg-sepsis" style="width:16px;height:16px;" /> <span id="abg-ctx-sepsis">Sepsis</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "abg-pe" style="width:16px;height:16px;" /> <span id="abg-ctx-pe">Pulm. Embolism</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "abg-hypovent" style="width:16px;height:16px;" /> <span id="abg-ctx-hypovent">Hypoventilation</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "abg-hypervent" style="width:16px;height:16px;" /> <span id="abg-ctx-hypervent">Hyperventilation</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "abg-cardiac-arrest" style="width:16px;height:16px;" /> <span id="abg-ctx-arrest">Cardiac Arrest</span></label>
+            </div>
+            <!-- Parameters -->
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;" id="abg-label-params">
+                Blood Gas Parameters
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">pH (7.35–7.45)</label> <input id="abg-ph" type="number" step="0.01" min="6.5" max="8" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">PaCO₂ kPa (4.7–6.0)</label> <input id="abg-pco2" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">HCO₃⁻ mmol/L (22–26)</label> <input id="abg-hco3" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">PaO₂ kPa (10.0–13.3)</label> <input id="abg-po2" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">SaO₂ % (95–100)</label> <input id="abg-so2" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">FiO₂ (0.21–1.0)</label> <input id="abg-fio2" type="number" step="0.01" value="0.21" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">Lactate mmol/L (0.5–2.2)</label> <input id="abg-lactate" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">BE mmol/L (−2 to +2)</label> <input id="abg-be" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">Na⁺ mmol/L (135–145)</label> <input id="abg-na" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">K⁺ mmol/L (3.5–5.0)</label> <input id="abg-k" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">Cl⁻ mmol/L (98–106)</label> <input id="abg-cl" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">Glucose mmol/L (3.9–5.6)</label> <input id="abg-glu" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">Hb g/L (120–160)</label> <input id="abg-hb" type="number" step="1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">Ca²⁺ mmol/L (1.12–1.32)</label> <input id="abg-ca" type="number" step="0.01" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="abg-interp-btn" style=
+                "flex:2;min-width:120px;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;touch-action:manipulation;">▶ Interpret</button>
+                <button id="abg-save-btn" style="flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#198754;touch-action:manipulation;">💾 Save</button>
+                <button id="abg-clear-btn" style="flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#6c757d;touch-action:manipulation;">↺
+                Clear</button> <button id="abg-back-btn" style=
+                "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#6c757d;touch-action:manipulation;">← Back</button>
+            </div>
+            <!-- Result -->
+
+            <div id="abg-result" style="display:none;margin-top:14px;">
+            </div>
+            <!-- Saved results -->
+
+            <div id="abg-saved-section" style="display:none;margin-top:14px;">
+                <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;" id="abg-saved-label">
+                    Saved Results (Session)
+                </div>
+
+                <div id="abg-saved-list" style="font-size:13px;">
+                </div>
+                <button id="abg-clear-saved-btn" style="margin-top:8px;padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#dc3545;touch-action:manipulation;">🗑
+                Clear All Saved</button>
+            </div>
+        </div>
+    </div>
+    <!-- end bg-abg-screen -->
+    <!-- ===== SCREEN: VBG INPUT ===== -->
+
+    <div id="bg-vbg-screen" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                <span style="background:#198754;color:white;border-radius:20px;padding:4px 14px;font-size:13px;font-weight:bold;">Venous VBG</span>
+            </div>
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;" id="vbg-label-patient">
+                Patient Information
+            </div>
+
+            <div style="display:flex;gap:10px;margin-bottom:14px;">
+                <div style="flex:2;">
+                    <label style="display:block;font-size:12px;font-weight:600;color:#444;margin-bottom:4px;" id="vbg-label-id">Patient ID</label> <input id="vbg-id" type="text" placeholder=
+                    "e.g. P001" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div style="flex:1;">
+                    <label style="display:block;font-size:12px;font-weight:600;color:#444;margin-bottom:4px;" id="vbg-label-age">Age (yr)</label> <input id="vbg-age" type="number" min="0" inputmode="decimal" style=
+                    "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+            </div>
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;" id="vbg-label-ctx">
+                Clinical Context
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+                <label style="display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type=
+                "checkbox" id="vbg-copd" style="width:16px;height:16px;" /> <span id="vbg-ctx-copd">COPD</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "vbg-dka" style="width:16px;height:16px;" /> <span id="vbg-ctx-dka">DKA</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "vbg-sepsis" style="width:16px;height:16px;" /> <span id="vbg-ctx-sepsis">Sepsis</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "vbg-cardiogenic" style="width:16px;height:16px;" /> <span id="vbg-ctx-cardio">Cardiogenic Shock</span></label> <label style=
+                "display:flex;align-items:center;gap:6px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;"><input type="checkbox" id=
+                "vbg-cardiac-arrest" style="width:16px;height:16px;" /> <span id="vbg-ctx-arrest">Cardiac Arrest</span></label>
+            </div>
+
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;" id="vbg-label-params">
+                Blood Gas Parameters
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">pH (7.32–7.42)</label> <input id="vbg-ph" type="number" step="0.01" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">PvCO₂ kPa (5.3–6.7)</label> <input id="vbg-pco2" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">HCO₃⁻ mmol/L (23–27)</label> <input id="vbg-hco3" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">PvO₂ kPa (4.7–6.0)</label> <input id="vbg-po2" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">SvO₂ % (60–80)</label> <input id="vbg-svo2" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">Lactate mmol/L (0.5–2.2)</label> <input id="vbg-lactate" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">Na⁺ mmol/L (135–145)</label> <input id="vbg-na" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">K⁺ mmol/L (3.5–5.0)</label> <input id="vbg-k" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">Cl⁻ mmol/L (98–106)</label> <input id="vbg-cl" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">Glucose mmol/L (3.9–5.6)</label> <input id="vbg-glu" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:12px;color:#555;margin-bottom:3px;">BE mmol/L (−2 to +2)</label> <input id="vbg-be" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;" />
+                </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="vbg-interp-btn" style=
+                "flex:2;min-width:120px;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#198754;touch-action:manipulation;">▶ Interpret</button>
+                <button id="vbg-save-btn" style="flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#0d6efd;touch-action:manipulation;">💾 Save</button>
+                <button id="vbg-clear-btn" style="flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#6c757d;touch-action:manipulation;">↺
+                Clear</button> <button id="vbg-back-btn" style=
+                "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#6c757d;touch-action:manipulation;">← Back</button>
+            </div>
+
+            <div id="vbg-result" style="display:none;margin-top:14px;">
+            </div>
+
+            <div id="vbg-saved-section" style="display:none;margin-top:14px;">
+                <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;" id="vbg-saved-label">
+                    Saved Results (Session)
+                </div>
+
+                <div id="vbg-saved-list" style="font-size:13px;">
+                </div>
+                <button id="vbg-clear-saved-btn" style="margin-top:8px;padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#dc3545;touch-action:manipulation;">🗑
+                Clear All Saved</button>
+            </div>
+        </div>
+    </div>
+    <!-- end bg-vbg-screen -->
+</div>
+<!-- end #bg-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  // ---- State ----
+  var lang = 'en';
+  var savedABG = [];
+  var savedVBG = [];
+  var currentScreen = 'home';
+
+  /* ==========================================================
+     PERSISTENCE (sessionStorage, 12h TTL)
+     ========================================================== */
+  var STATE_KEY = 'bg_analyzer_state_v1';
+  var STATE_TTL = 12 * 60 * 60 * 1000;
+  var saveTimer = null;
+
+  var ABG_INPUT_IDS = ['abg-id','abg-age','abg-ph','abg-pco2','abg-hco3','abg-po2','abg-so2','abg-fio2','abg-lactate','abg-be','abg-na','abg-k','abg-cl','abg-glu','abg-hb','abg-ca'];
+  var ABG_CHECK_IDS = ['abg-copd','abg-ards','abg-dka','abg-sepsis','abg-pe','abg-hypovent','abg-hypervent','abg-cardiac-arrest'];
+  var VBG_INPUT_IDS = ['vbg-id','vbg-age','vbg-ph','vbg-pco2','vbg-hco3','vbg-po2','vbg-svo2','vbg-lactate','vbg-na','vbg-k','vbg-cl','vbg-glu','vbg-be'];
+  var VBG_CHECK_IDS = ['vbg-copd','vbg-dka','vbg-sepsis','vbg-cardiogenic','vbg-cardiac-arrest'];
+
+  function collectInputs(ids) {
+    var out = {};
+    for (var i = 0; i < ids.length; i++) {
+      var e = document.getElementById(ids[i]);
+      if (e) { out[ids[i]] = e.value; }
+    }
+    return out;
+  }
+  function collectChecks(ids) {
+    var out = {};
+    for (var i = 0; i < ids.length; i++) {
+      var e = document.getElementById(ids[i]);
+      if (e) { out[ids[i]] = !!e.checked; }
+    }
+    return out;
+  }
+
+  function saveState() {
+    try {
+      var state = {
+        ts: Date.now(),
+        lang: lang,
+        screen: currentScreen,
+        theoryOpen: document.getElementById('bg-theory-panel').style.display === 'block',
+        abgInputs: collectInputs(ABG_INPUT_IDS),
+        abgChecks: collectChecks(ABG_CHECK_IDS),
+        abgResultHtml: document.getElementById('abg-result').innerHTML,
+        abgResultVisible: document.getElementById('abg-result').style.display === 'block',
+        vbgInputs: collectInputs(VBG_INPUT_IDS),
+        vbgChecks: collectChecks(VBG_CHECK_IDS),
+        vbgResultHtml: document.getElementById('vbg-result').innerHTML,
+        vbgResultVisible: document.getElementById('vbg-result').style.display === 'block',
+        savedABG: savedABG,
+        savedVBG: savedVBG
+      };
+      sessionStorage.setItem(STATE_KEY, JSON.stringify(state));
+    } catch (e) { /* quota / privacy — ignore */ }
+  }
+  function debouncedSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 250);
+  }
+  function loadState() {
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) { return null; }
+      var st = JSON.parse(raw);
+      if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) {
+        sessionStorage.removeItem(STATE_KEY);
+        return null;
+      }
+      return st;
+    } catch (e) { return null; }
+  }
+
+  // ---- Language strings ----
+  var T = {
+    en: {
+      theory: '📖 Blood Gas Theory', selectType: 'Select Analysis Type',
+      patientInfo: 'Patient Information', patientId: 'Patient ID', age: 'Age (yr)',
+      clinCtx: 'Clinical Context', params: 'Blood Gas Parameters',
+      savedLabel: 'Saved Results (Session)', clearAllSaved: '🗑 Clear All Saved',
+      interpret: '▶ Interpret', save: '💾 Save', clear: '↺ Clear', back: '← Back',
+      copd:'COPD', ards:'ARDS', dka:'DKA', sepsis:'Sepsis', pe:'Pulm. Embolism',
+      hypovent:'Hypoventilation', hypervent:'Hyperventilation', arrest:'Cardiac Arrest',
+      cardio:'Cardiogenic Shock',
+      acidBase:'Acid-Base', oxygenation:'Oxygenation', metabolic:'Metabolic',
+      recommendations:'Recommendations', summary:'Summary',
+      errRequired: '⚠️ pH, PCO₂, and HCO₃⁻ are required.',
+      normal:'Normal', acidosis:'Acidosis', alkalosis:'Alkalosis',
+      respiratory:'Respiratory', metabolicW:'Metabolic',
+      acute:'Acute', chronic:'Chronic',
+      compensated:'Compensated', partial:'Partially Compensated', uncompensated:'Uncompensated',
+      mixed:'Mixed Disorder', noMixed:'',
+      savedAt: 'Saved', deleteBtn: 'Delete'
+    },
+    fr: {
+      theory: '📖 Théorie des gaz du sang', selectType: 'Sélectionner le type d\'analyse',
+      patientInfo: 'Informations patient', patientId: 'ID patient', age: 'Âge (ans)',
+      clinCtx: 'Contexte clinique', params: 'Paramètres des gaz du sang',
+      savedLabel: 'Résultats enregistrés (session)', clearAllSaved: '🗑 Tout effacer',
+      interpret: '▶ Interpréter', save: '💾 Enregistrer', clear: '↺ Effacer', back: '← Retour',
+      copd:'BPCO', ards:'SDRA', dka:'ACD', sepsis:'Sepsis', pe:'Embolie pulm.',
+      hypovent:'Hypoventilation', hypervent:'Hyperventilation', arrest:'Arrêt cardiaque',
+      cardio:'Choc cardiogénique',
+      acidBase:'Acido-basique', oxygenation:'Oxygénation', metabolic:'Métabolique',
+      recommendations:'Recommandations', summary:'Résumé',
+      errRequired: '⚠️ pH, PCO₂ et HCO₃⁻ sont requis.',
+      normal:'Normal', acidosis:'Acidose', alkalosis:'Alcalose',
+      respiratory:'Respiratoire', metabolicW:'Métabolique',
+      acute:'Aiguë', chronic:'Chronique',
+      compensated:'Compensée', partial:'Partiellement compensée', uncompensated:'Non compensée',
+      mixed:'Trouble mixte', noMixed:'',
+      savedAt: 'Enregistré', deleteBtn: 'Supprimer'
+    }
+  };
+
+  function t(k) { return T[lang][k] || k; }
+
+  // ---- Language switch ----
+  function setLang(l) {
+    lang = l;
+    var enBtn = document.getElementById('bg-lang-en');
+    var frBtn = document.getElementById('bg-lang-fr');
+    enBtn.style.background = l === 'en' ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)';
+    enBtn.style.color       = l === 'en' ? '#0d6efd' : 'white';
+    frBtn.style.background  = l === 'fr' ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)';
+    frBtn.style.color        = l === 'fr' ? '#0d6efd' : 'white';
+    updateLabels();
+  }
+
+  function updateLabels() {
+    // Theory
+    document.getElementById('bg-theory-label').textContent = t('theory');
+    // Home select
+    document.getElementById('bg-select-label').textContent = t('selectType');
+    // ABG labels
+    document.getElementById('abg-label-patient').textContent = t('patientInfo');
+    document.getElementById('abg-label-id').textContent = t('patientId');
+    document.getElementById('abg-label-age').textContent = t('age');
+    document.getElementById('abg-label-ctx').textContent = t('clinCtx');
+    document.getElementById('abg-label-params').textContent = t('params');
+    document.getElementById('abg-saved-label').textContent = t('savedLabel');
+    document.getElementById('abg-clear-saved-btn').textContent = t('clearAllSaved');
+    document.getElementById('abg-interp-btn').textContent = t('interpret');
+    document.getElementById('abg-save-btn').textContent = t('save');
+    document.getElementById('abg-clear-btn').textContent = t('clear');
+    document.getElementById('abg-back-btn').textContent = t('back');
+    document.getElementById('abg-ctx-copd').textContent = t('copd');
+    document.getElementById('abg-ctx-ards').textContent = t('ards');
+    document.getElementById('abg-ctx-dka').textContent = t('dka');
+    document.getElementById('abg-ctx-sepsis').textContent = t('sepsis');
+    document.getElementById('abg-ctx-pe').textContent = t('pe');
+    document.getElementById('abg-ctx-hypovent').textContent = t('hypovent');
+    document.getElementById('abg-ctx-hypervent').textContent = t('hypervent');
+    document.getElementById('abg-ctx-arrest').textContent = t('arrest');
+    // VBG labels
+    document.getElementById('vbg-label-patient').textContent = t('patientInfo');
+    document.getElementById('vbg-label-id').textContent = t('patientId');
+    document.getElementById('vbg-label-age').textContent = t('age');
+    document.getElementById('vbg-label-ctx').textContent = t('clinCtx');
+    document.getElementById('vbg-label-params').textContent = t('params');
+    document.getElementById('vbg-saved-label').textContent = t('savedLabel');
+    document.getElementById('vbg-clear-saved-btn').textContent = t('clearAllSaved');
+    document.getElementById('vbg-interp-btn').textContent = t('interpret');
+    document.getElementById('vbg-save-btn').textContent = t('save');
+    document.getElementById('vbg-clear-btn').textContent = t('clear');
+    document.getElementById('vbg-back-btn').textContent = t('back');
+    document.getElementById('vbg-ctx-copd').textContent = t('copd');
+    document.getElementById('vbg-ctx-dka').textContent = t('dka');
+    document.getElementById('vbg-ctx-sepsis').textContent = t('sepsis');
+    document.getElementById('vbg-ctx-cardio').textContent = t('cardio');
+    document.getElementById('vbg-ctx-arrest').textContent = t('arrest');
+  }
+
+  // ---- Screen navigation ----
+  function showScreen(name) {
+    currentScreen = name;
+    document.getElementById('bg-home').style.display        = name === 'home' ? 'block' : 'none';
+    document.getElementById('bg-abg-screen').style.display = name === 'abg'  ? 'block' : 'none';
+    document.getElementById('bg-vbg-screen').style.display = name === 'vbg'  ? 'block' : 'none';
+    debouncedSave();
+  }
+
+  // ---- Theory toggle ----
+  document.getElementById('bg-theory-btn').addEventListener('click', function() {
+    var p = document.getElementById('bg-theory-panel');
+    var a = document.getElementById('bg-theory-arr');
+    var open = p.style.display === 'block';
+    p.style.display = open ? 'none' : 'block';
+    a.textContent = open ? '▼' : '▲';
+    debouncedSave();
+  });
+
+  // ---- Nav buttons ----
+  document.getElementById('bg-abg-btn').addEventListener('click', function() { showScreen('abg'); });
+  document.getElementById('bg-vbg-btn').addEventListener('click', function() { showScreen('vbg'); });
+  document.getElementById('bg-lang-en').addEventListener('click', function() { setLang('en'); debouncedSave(); });
+  document.getElementById('bg-lang-fr').addEventListener('click', function() { setLang('fr'); debouncedSave(); });
+  document.getElementById('abg-back-btn').addEventListener('click', function() { showScreen('home'); });
+  document.getElementById('vbg-back-btn').addEventListener('click', function() { showScreen('home'); });
+
+  // ---- Clear inputs ----
+  function clearInputs(prefix) {
+    var ids = prefix === 'abg'
+      ? ['abg-ph','abg-pco2','abg-hco3','abg-po2','abg-so2','abg-lactate','abg-be','abg-na','abg-k','abg-cl','abg-glu','abg-hb','abg-ca','abg-id','abg-age']
+      : ['vbg-ph','vbg-pco2','vbg-hco3','vbg-po2','vbg-svo2','vbg-lactate','vbg-be','vbg-na','vbg-k','vbg-cl','vbg-glu','vbg-id','vbg-age'];
+    ids.forEach(function(id) { var el = document.getElementById(id); if(el) el.value = (id==='abg-fio2'?'0.21':''); });
+    // Reset FiO2 to 0.21 for ABG
+    if (prefix === 'abg') {
+      var f = document.getElementById('abg-fio2');
+      if (f) f.value = '0.21';
+    }
+    document.getElementById(prefix+'-result').style.display = 'none';
+    var checks = prefix === 'abg'
+      ? ['abg-copd','abg-ards','abg-dka','abg-sepsis','abg-pe','abg-hypovent','abg-hypervent','abg-cardiac-arrest']
+      : ['vbg-copd','vbg-dka','vbg-sepsis','vbg-cardiogenic','vbg-cardiac-arrest'];
+    checks.forEach(function(id) { var el = document.getElementById(id); if(el) el.checked = false; });
+    debouncedSave();
+  }
+  document.getElementById('abg-clear-btn').addEventListener('click', function() { clearInputs('abg'); });
+  document.getElementById('vbg-clear-btn').addEventListener('click', function() { clearInputs('vbg'); });
+
+  // ---- Helper: get value ----
+  function val(id) { var v = parseFloat(document.getElementById(id) && document.getElementById(id).value); return isNaN(v) ? NaN : v; }
+  function chk(id) { var el = document.getElementById(id); return el ? el.checked : false; }
+
+  // ---- Color coding ----
+  function tagVal(v, lo, hi, decimals) {
+    if (isNaN(v)) return '—';
+    var d = decimals !== undefined ? decimals : 1;
+    var color = (v < lo || v > hi) ? '#dc3545' : '#198754';
+    return '<span style="color:' + color + ';font-weight:bold;">' + v.toFixed(d) + '<\/span>';
+  }
+  function tagStr(v, lo, hi, decimals, label) {
+    if (isNaN(v)) return '';
+    var d = decimals !== undefined ? decimals : 1;
+    var color = (v < lo || v > hi) ? '#dc3545' : '#198754';
+    return '<span style="color:' + color + ';font-weight:bold;">' + (label || v.toFixed(d)) + '<\/span>';
+  }
+
+  // ================================================================
+  // CORE INTERPRETATION ENGINE — unchanged
+  // ================================================================
+  function interpret(type) {
+    var isABG = type === 'abg';
+    var pre = isABG ? 'abg' : 'vbg';
+    var resultDiv = document.getElementById(pre + '-result');
+
+    var ph     = val(pre + '-ph');
+    var pco2   = val(pre + '-pco2');
+    var hco3   = val(pre + '-hco3');
+    var po2    = val(pre + '-po2');
+    var so2    = val(pre + '-so2');
+    var lac    = val(pre + '-lactate');
+    var be     = val(pre + '-be');
+    var na     = val(pre + '-na');
+    var k      = val(pre + '-k');
+    var cl     = val(pre + '-cl');
+    var glu    = val(pre + '-glu');
+    var fio2   = isABG ? (val('abg-fio2') || 0.21) : NaN;
+    var hb     = isABG ? val('abg-hb') : NaN;
+    var ca     = isABG ? val('abg-ca') : NaN;
+    var svo2   = !isABG ? so2 : NaN;
+
+    var copd    = chk(pre + '-copd');
+    var ards    = isABG ? chk('abg-ards') : false;
+    var dka     = chk(pre + '-dka');
+    var sepsis  = chk(pre + '-sepsis');
+    var pe      = isABG ? chk('abg-pe') : false;
+    var hypovent   = isABG ? chk('abg-hypovent') : false;
+    var hypervent  = isABG ? chk('abg-hypervent') : false;
+    var arrest     = chk(pre + '-cardiac-arrest');
+    var cardiogenic = !isABG ? chk('vbg-cardiogenic') : false;
+
+    if (isNaN(ph) || isNaN(pco2) || isNaN(hco3)) {
+      resultDiv.innerHTML = '<div style="background:#f8d7da;border-left:4px solid #dc3545;border-radius:8px;padding:12px 14px;font-size:13px;color:#842029;">' + t('errRequired') + '<\/div>';
+      resultDiv.style.display = 'block';
+      debouncedSave();
+      return;
+    }
+
+    var phLo  = isABG ? 7.35 : 7.32,  phHi  = isABG ? 7.45 : 7.42;
+    var pco2Lo = isABG ? (copd ? 5.3 : 4.7) : (copd ? 5.9 : 5.3);
+    var pco2Hi = isABG ? (copd ? 6.7 : 6.0) : (copd ? 7.3 : 6.7);
+    var hco3Lo = isABG ? 22 : 23,  hco3Hi = isABG ? 26 : 27;
+    var po2Lo  = isABG ? 10.0 : 4.7,  po2Hi = isABG ? 13.3 : 6.0;
+    var so2Lo  = isABG ? 95 : 60,  so2Hi = isABG ? 100 : 80;
+
+    var acidotic  = ph < phLo;
+    var alkalotic = ph > phHi;
+    var phNormal  = !acidotic && !alkalotic;
+
+    var primary = '';
+    var acuity = '';
+    var compStatus = '';
+    var mixedList = [];
+
+    var pco2Base = isABG ? 5.3 : 6.0;
+    var hco3Base = isABG ? 24  : 25;
+    var deltaPco2 = pco2 - pco2Base;
+
+    if (acidotic) {
+      if (pco2 > pco2Hi && hco3 >= hco3Lo) {
+        primary = t('respiratory') + ' ' + t('acidosis');
+        var hco3ExpAcute   = hco3Base + (deltaPco2 * 0.75);
+        var hco3ExpChronic = hco3Base + (deltaPco2 * 2.63);
+        var diffAcute   = Math.abs(hco3 - hco3ExpAcute);
+        var diffChronic = Math.abs(hco3 - hco3ExpChronic);
+        acuity = diffChronic < diffAcute ? t('chronic') : t('acute');
+        var withinAcute   = Math.abs(hco3 - hco3ExpAcute) <= 2;
+        var withinChronic = Math.abs(hco3 - hco3ExpChronic) <= 2;
+        if (hco3 <= hco3Lo) {
+          compStatus = t('uncompensated');
+          mixedList.push(t('respiratory') + ' ' + t('acidosis') + ' + ' + t('metabolicW') + ' ' + t('acidosis'));
+        } else if (withinAcute || withinChronic) {
+          compStatus = t('compensated');
+        } else if (hco3 > hco3Lo) {
+          compStatus = t('partial');
+        }
+      } else if (hco3 < hco3Lo && pco2 <= pco2Hi) {
+        primary = t('metabolicW') + ' ' + t('acidosis');
+        var expectedPco2Met = 0.20 * hco3 + 1.07;
+        if (Math.abs(pco2 - expectedPco2Met) <= 0.27) {
+          compStatus = t('compensated');
+        } else if (pco2 < pco2Lo) {
+          compStatus = t('partial');
+        } else {
+          compStatus = t('uncompensated');
+          if (pco2 > pco2Hi) mixedList.push(t('metabolicW') + ' ' + t('acidosis') + ' + ' + t('respiratory') + ' ' + t('acidosis'));
+        }
+      } else if (pco2 > pco2Hi && hco3 < hco3Lo) {
+        primary = t('mixed');
+        mixedList.push(t('respiratory') + ' ' + t('acidosis') + ' + ' + t('metabolicW') + ' ' + t('acidosis'));
+      }
+    } else if (alkalotic) {
+      if (pco2 < pco2Lo && hco3 <= hco3Hi) {
+        primary = t('respiratory') + ' ' + t('alkalosis');
+        var fallPco2 = pco2Base - pco2;
+        var hco3ExpAcuteAlk   = hco3Base - (fallPco2 * 1.5);
+        var hco3ExpChronicAlk = hco3Base - (fallPco2 * 3.75);
+        var dA = Math.abs(hco3 - hco3ExpAcuteAlk);
+        var dC = Math.abs(hco3 - hco3ExpChronicAlk);
+        acuity = dC < dA ? t('chronic') : t('acute');
+        if (hco3 >= hco3Hi) {
+          compStatus = t('uncompensated');
+          mixedList.push(t('respiratory') + ' ' + t('alkalosis') + ' + ' + t('metabolicW') + ' ' + t('alkalosis'));
+        } else if (Math.abs(hco3 - hco3ExpAcuteAlk) <= 2 || Math.abs(hco3 - hco3ExpChronicAlk) <= 2) {
+          compStatus = t('compensated');
+        } else {
+          compStatus = t('partial');
+        }
+      } else if (hco3 > hco3Hi && pco2 >= pco2Lo) {
+        primary = t('metabolicW') + ' ' + t('alkalosis');
+        var expectedPco2Alk = 0.12 * hco3 + 1.2;
+        if (Math.abs(pco2 - expectedPco2Alk) <= 0.27) {
+          compStatus = t('compensated');
+        } else if (pco2 > pco2Hi) {
+          compStatus = t('partial');
+        } else {
+          compStatus = t('uncompensated');
+          if (pco2 < pco2Lo) mixedList.push(t('metabolicW') + ' ' + t('alkalosis') + ' + ' + t('respiratory') + ' ' + t('alkalosis'));
+        }
+      } else if (pco2 < pco2Lo && hco3 > hco3Hi) {
+        primary = t('mixed');
+        mixedList.push(t('respiratory') + ' ' + t('alkalosis') + ' + ' + t('metabolicW') + ' ' + t('alkalosis'));
+      }
+    } else {
+      if (pco2 > pco2Hi && hco3 > hco3Hi) {
+        primary = t('chronic') + ' ' + t('respiratory') + ' ' + t('acidosis') + ' (' + t('compensated') + ')';
+      } else if (pco2 < pco2Lo && hco3 < hco3Lo) {
+        primary = t('chronic') + ' ' + t('respiratory') + ' ' + t('alkalosis') + ' (' + t('compensated') + ')';
+      } else if (hco3 > hco3Hi && pco2 > pco2Hi) {
+        primary = t('metabolicW') + ' ' + t('alkalosis') + ' + ' + t('respiratory') + ' ' + t('acidosis') + ' (opposing mixed)';
+        mixedList.push(primary);
+      } else if (hco3 < hco3Lo && pco2 < pco2Lo) {
+        primary = t('metabolicW') + ' ' + t('acidosis') + ' + ' + t('respiratory') + ' ' + t('alkalosis') + ' (opposing mixed)';
+        mixedList.push(primary);
+      } else {
+        primary = t('normal');
+      }
+    }
+
+    var ag = (!isNaN(na) && !isNaN(cl)) ? (na - (cl + hco3)) : NaN;
+    var agHigh = !isNaN(ag) && ag > 12;
+
+    var pfRatio = (isABG && !isNaN(po2)) ? po2 / fio2 : NaN;
+    var ardsCategory = '';
+    if (!isNaN(pfRatio)) {
+      if (pfRatio < 13.3)      ardsCategory = lang === 'en' ? 'Severe ARDS (P/F <13.3 kPa)' : 'SDRA sévère (P/F <13,3 kPa)';
+      else if (pfRatio < 26.7) ardsCategory = lang === 'en' ? 'Moderate ARDS (P/F 13.3–26.7 kPa)' : 'SDRA modéré (P/F 13,3–26,7 kPa)';
+      else if (pfRatio < 40.0) ardsCategory = lang === 'en' ? 'Mild ARDS (P/F 26.7–40.0 kPa)' : 'SDRA léger (P/F 26,7–40,0 kPa)';
+    }
+
+    var html = '';
+    var rowStyle = 'margin:4px 0;font-size:13px;';
+
+    html += '<div style="background:#f0f4ff;border-left:4px solid #0d6efd;border-radius:0 8px 8px 0;padding:13px 15px;margin-bottom:10px;">';
+    html += '<div style="font-size:12px;font-weight:bold;color:#0d6efd;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">🔬 ' + t('acidBase') + '<\/div>';
+    html += '<div style="' + rowStyle + '">pH: ' + tagVal(ph, phLo, phHi, 2) + ' &nbsp; PCO₂: ' + tagVal(pco2, pco2Lo, pco2Hi, 1) + ' kPa &nbsp; HCO₃⁻: ' + tagVal(hco3, hco3Lo, hco3Hi, 1) + ' mmol/L<\/div>';
+    if (!isNaN(be)) html += '<div style="' + rowStyle + '">BE: ' + tagVal(be, -2, 2, 1) + ' mmol/L<\/div>';
+
+    var primBg = primary === t('normal') ? '#d1fae5' : (primary.toLowerCase().indexOf('acid') >= 0 ? '#fff3cd' : '#f8d7da');
+    var primBo = primary === t('normal') ? '#198754' : (primary.toLowerCase().indexOf('acid') >= 0 ? '#ffc107' : '#dc3545');
+    var primTc = primary === t('normal') ? '#0a3d20' : (primary.toLowerCase().indexOf('acid') >= 0 ? '#7a4800' : '#842029');
+    html += '<div style="background:' + primBg + ';border-left:3px solid ' + primBo + ';border-radius:4px;padding:8px 12px;margin-top:8px;font-size:13px;font-weight:bold;color:' + primTc + ';">';
+    html += primary;
+    if (acuity) html += ' — ' + acuity;
+    if (compStatus) html += ' (' + compStatus + ')';
+    html += '<\/div>';
+
+    if (mixedList.length > 0) {
+      html += '<div style="background:#f8d7da;border-left:3px solid #dc3545;border-radius:4px;padding:7px 12px;margin-top:6px;font-size:12px;color:#842029;">⚠️ ' + t('mixed') + ': ' + mixedList.join('; ') + '<\/div>';
+    }
+
+    if (!isNaN(ag)) {
+      html += '<div style="' + rowStyle + 'margin-top:6px;">AG: ' + tagVal(ag, 8, 12, 1) + ' mmol/L (Normal 8–12)';
+      if (agHigh) html += ' <span style="color:#dc3545;font-size:12px;">— High AG acidosis<\/span>';
+      html += '<\/div>';
+    }
+    html += '<\/div>';
+
+    html += '<div style="background:#f0fff4;border-left:4px solid #198754;border-radius:0 8px 8px 0;padding:13px 15px;margin-bottom:10px;">';
+    html += '<div style="font-size:12px;font-weight:bold;color:#198754;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">🫁 ' + t('oxygenation') + '<\/div>';
+    if (!isNaN(po2)) html += '<div style="' + rowStyle + '">' + (isABG ? 'PaO₂' : 'PvO₂') + ': ' + tagVal(po2, po2Lo, po2Hi, 1) + ' kPa<\/div>';
+    if (!isNaN(so2)) html += '<div style="' + rowStyle + '">' + (isABG ? 'SaO₂' : 'SvO₂') + ': ' + tagVal(so2, so2Lo, so2Hi, 1) + ' %<\/div>';
+    if (isABG && !isNaN(pfRatio)) {
+      var pfColor = pfRatio < 26.7 ? '#dc3545' : (pfRatio < 40 ? '#ffc107' : '#198754');
+      html += '<div style="' + rowStyle + '">P/F ratio: <span style="color:' + pfColor + ';font-weight:bold;">' + pfRatio.toFixed(1) + ' kPa<\/span>';
+      if (ardsCategory) html += ' ← <strong>' + ardsCategory + '<\/strong>';
+      html += '<\/div>';
+    }
+    if (isABG && !isNaN(po2) && po2 < 10) {
+      html += '<div style="background:#fff3cd;border-left:3px solid #ffc107;border-radius:4px;padding:7px 12px;margin-top:6px;font-size:12px;color:#7a4800;">';
+      html += lang === 'en' ? '⚠️ Hypoxemia (PaO₂ <10 kPa)' : '⚠️ Hypoxémie (PaO₂ <10 kPa)';
+      html += '<\/div>';
+    }
+    if (!isABG && !isNaN(so2) && so2 < 60) {
+      html += '<div style="background:#f8d7da;border-left:3px solid #dc3545;border-radius:4px;padding:7px 12px;margin-top:6px;font-size:12px;color:#842029;">';
+      html += lang === 'en' ? '🔴 Low SvO₂ (<60%) — tissue hypoxia / low cardiac output' : '🔴 SvO₂ bas (<60 %) — hypoxie tissulaire / faible débit cardiaque';
+      html += '<\/div>';
+    }
+    if (!isABG && !isNaN(po2) && po2 < 4.7) {
+      html += '<div style="background:#f8d7da;border-left:3px solid #dc3545;border-radius:4px;padding:7px 12px;margin-top:6px;font-size:12px;color:#842029;">';
+      html += lang === 'en' ? '🔴 Low PvO₂ (<4.7 kPa) — impaired tissue O₂ delivery' : '🔴 PvO₂ bas (<4,7 kPa) — apport O₂ tissulaire insuffisant';
+      html += '<\/div>';
+    }
+    html += '<\/div>';
+
+    html += '<div style="background:#fff8f0;border-left:4px solid #fd7e14;border-radius:0 8px 8px 0;padding:13px 15px;margin-bottom:10px;">';
+    html += '<div style="font-size:12px;font-weight:bold;color:#fd7e14;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">⚗️ ' + t('metabolic') + '<\/div>';
+    if (!isNaN(lac))  html += '<div style="' + rowStyle + '">Lactate: ' + tagVal(lac, 0.5, 2.2, 1) + ' mmol/L<\/div>';
+    if (!isNaN(glu))  html += '<div style="' + rowStyle + '">Glucose: ' + tagVal(glu, 3.9, 5.6, 1) + ' mmol/L<\/div>';
+    if (!isNaN(na))   html += '<div style="' + rowStyle + '">Na⁺: ' + tagVal(na, 135, 145, 1) + ' mmol/L<\/div>';
+    if (!isNaN(k))    html += '<div style="' + rowStyle + '">K⁺: ' + tagVal(k, 3.5, 5.0, 1) + ' mmol/L<\/div>';
+    if (!isNaN(cl))   html += '<div style="' + rowStyle + '">Cl⁻: ' + tagVal(cl, 98, 106, 1) + ' mmol/L<\/div>';
+    if (isABG && !isNaN(hb))  html += '<div style="' + rowStyle + '">Hb: ' + tagVal(hb, 120, 160, 0) + ' g/L<\/div>';
+    if (isABG && !isNaN(ca))  html += '<div style="' + rowStyle + '">Ca²⁺: ' + tagVal(ca, 1.12, 1.32, 2) + ' mmol/L<\/div>';
+    html += '<\/div>';
+
+    var recs = [];
+    if (acidotic && pco2 > pco2Hi) {
+      if (copd) recs.push(lang==='en' ? '<strong>COPD exacerbation:<\/strong> Titrate O₂ to PaO₂ 8–10 kPa; consider NIV if pH &lt;7.35; avoid over-oxygenation.' : '<strong>Exacerbation BPCO :<\/strong> Titrer O₂ à PaO₂ 8–10 kPa ; envisager VNI si pH &lt;7,35 ; éviter hyperoxie.');
+      else if (hypovent) recs.push(lang==='en' ? '<strong>Hypoventilation:<\/strong> Secure airway; consider ventilatory support.' : '<strong>Hypoventilation :<\/strong> Sécuriser voies aériennes ; envisager support ventilatoire.');
+      else recs.push(lang==='en' ? '<strong>Respiratory acidosis:<\/strong> Assess for obstruction, fatigue, or CNS depression.' : '<strong>Acidose respiratoire :<\/strong> Évaluer obstruction, fatigue ou dépression du SNC.');
+    }
+    if (acidotic && hco3 < hco3Lo) {
+      if (agHigh) {
+        if (dka && !isNaN(glu) && glu > 11.1) recs.push(lang==='en' ? '<strong>DKA:<\/strong> Insulin 0.1 U/kg/h IV, NS 500 mL–1 L bolus, monitor K⁺ (replace if &lt;5.5 before insulin).' : '<strong>ACD :<\/strong> Insuline 0,1 U/kg/h IV, NS 500 mL–1 L bolus, surveiller K⁺ (remplacer si &lt;5,5 avant insuline).');
+        else if (!isNaN(lac) && lac > 2.2) recs.push(lang==='en' ? '<strong>Lactic acidosis / sepsis:<\/strong> IV fluids 30 mL/kg (if sepsis), source control, re-assess lactate within 2 h.' : '<strong>Acidose lactique / sepsis :<\/strong> Fluides IV 30 mL/kg (si sepsis), contrôle source, réévaluer lactate dans 2 h.');
+        else recs.push(lang==='en' ? '<strong>High-AG metabolic acidosis:<\/strong> Consider MUDPILES (methanol, uraemia, DKA, propylene glycol, infection, lactate, ethylene glycol, salicylates).' : '<strong>Acidose métabolique à EA élevé :<\/strong> Envisager MUDPILES (méthanol, urémie, ACD, lactate, éthylène glycol, salicylés).');
+      } else {
+        recs.push(lang==='en' ? '<strong>Normal-AG metabolic acidosis:<\/strong> Consider HARDASS (hyperalimentation, Addison\'s, RTA, diarrhoea/fistula, acetazolamide, spironolactone, saline). Replace fluids, correct electrolytes.' : '<strong>Acidose métabolique à EA normal :<\/strong> Envisager ATR, diarrhée, pertes digestives. Remplacer fluides, corriger électrolytes.');
+      }
+    }
+    if (alkalotic && pco2 < pco2Lo) {
+      if (hypervent) recs.push(lang==='en' ? '<strong>Hyperventilation:<\/strong> Reassurance; address underlying cause (anxiety, pain, hypoxia).' : '<strong>Hyperventilation :<\/strong> Rassurer ; traiter cause sous-jacente (anxiété, douleur, hypoxie).');
+      else if (pe) recs.push(lang==='en' ? '<strong>Suspect PE:<\/strong> Urgent CT-PA; anticoagulate if confirmed; O₂ to SpO₂ 94–98%.' : '<strong>EP suspectée :<\/strong> TDM-AP urgent ; anticoaguler si confirmé ; O₂ à SpO₂ 94–98 %.');
+      else recs.push(lang==='en' ? '<strong>Respiratory alkalosis:<\/strong> Assess for hypoxia, PE, or pain.' : '<strong>Alcalose respiratoire :<\/strong> Évaluer hypoxie, EP ou douleur.');
+    }
+    if (alkalotic && hco3 > hco3Hi) {
+      recs.push(lang==='en' ? '<strong>Metabolic alkalosis:<\/strong> Likely vomiting, NG suction, or diuretics. Replete volume with NS; correct K⁺ and Cl⁻.' : '<strong>Alcalose métabolique :<\/strong> Probable vomissements, aspiration NG ou diurétiques. Remplacer volume avec NS ; corriger K⁺ et Cl⁻.');
+    }
+    if (isABG && !isNaN(po2) && po2 < 10) {
+      if (ards && !isNaN(pfRatio) && pfRatio < 40) recs.push(lang==='en' ? '<strong>ARDS:<\/strong> Lung-protective ventilation: VT 6 mL/kg IBW, Pplat &lt;30 cmH₂O, titrate PEEP to FiO₂ table, prone if P/F &lt;20 kPa.' : '<strong>SDRA :<\/strong> Ventilation protectrice : VT 6 mL/kg poids idéal, Pplat &lt;30 cmH₂O, PEEP selon table FiO₂, décubitus ventral si P/F &lt;20 kPa.');
+      else if (pe) recs.push(lang==='en' ? '<strong>Hypoxemia (PE):<\/strong> O₂ to SpO₂ 94–98%, urgent imaging, anticoagulation.' : '<strong>Hypoxémie (EP) :<\/strong> O₂ à SpO₂ 94–98 %, imagerie urgente, anticoagulation.');
+      else recs.push(lang==='en' ? '<strong>Hypoxemia:<\/strong> Increase FiO₂; assess for V/Q mismatch, shunt, or diffusion defect.' : '<strong>Hypoxémie :<\/strong> Augmenter FiO₂ ; évaluer déséquilibre V/Q, shunt ou défaut de diffusion.');
+    }
+    if (!isABG && !isNaN(so2) && so2 < 60) {
+      if (cardiogenic) recs.push(lang==='en' ? '<strong>Low SvO₂ (cardiogenic shock):<\/strong> Optimise cardiac output; consider inotropes; target SvO₂ ≥65%.' : '<strong>SvO₂ bas (choc cardiogénique) :<\/strong> Optimiser débit cardiaque ; envisager inotropes ; cibler SvO₂ ≥65 %.');
+      else recs.push(lang==='en' ? '<strong>Low SvO₂:<\/strong> Address tissue hypoxia; optimise O₂ delivery (Hb, CO, SaO₂).' : '<strong>SvO₂ bas :<\/strong> Traiter hypoxie tissulaire ; optimiser apport O₂ (Hb, DC, SaO₂).');
+    }
+    if (!isNaN(lac) && lac > 2.2) {
+      if (sepsis) recs.push(lang==='en' ? '<strong>Sepsis (hyperlactatemia):<\/strong> IV fluids 30 mL/kg within 3 h, cultures + antibiotics within 1 h, reassess lactate at 2 h. Target &lt;2 mmol/L.' : '<strong>Sepsis (hyperlactatémie) :<\/strong> Fluides IV 30 mL/kg dans les 3 h, cultures + antibiotiques dans 1 h, réévaluer lactate à 2 h. Cible &lt;2 mmol/L.');
+      else recs.push(lang==='en' ? '<strong>Hyperlactatemia:<\/strong> Assess tissue perfusion; consider hepatic clearance failure if clinically stable.' : '<strong>Hyperlactatémie :<\/strong> Évaluer perfusion tissulaire ; envisager défaut de clairance hépatique si stable cliniquement.');
+    }
+    if (arrest) {
+      recs.push(lang==='en' ? '<strong>Cardiac arrest:<\/strong> Interpret in ROSC context; severe acidosis (pH &lt;7.1) may reflect tissue ischaemia — treat underlying cause.' : '<strong>Arrêt cardiaque :<\/strong> Interpréter dans le contexte du RACS ; acidose sévère (pH &lt;7,1) peut refléter ischémie tissulaire — traiter cause sous-jacente.');
+    }
+
+    if (recs.length > 0) {
+      html += '<div style="background:#f8f9fa;border-radius:8px;padding:13px 15px;margin-bottom:10px;">';
+      html += '<div style="font-size:12px;font-weight:bold;color:#333;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">💡 ' + t('recommendations') + '<\/div>';
+      html += '<ul style="margin:0;padding-left:18px;">';
+      recs.forEach(function(r) { html += '<li style="margin-bottom:6px;font-size:13px;line-height:1.5;">' + r + '<\/li>'; });
+      html += '<\/ul><\/div>';
+    }
+
+    html += '<div style="background:#0d6efd;color:white;border-radius:8px;padding:10px 14px;font-size:13px;font-weight:bold;">';
+    html += '📋 ' + t('summary') + ': ' + primary;
+    if (acuity) html += ' — ' + acuity;
+    if (compStatus) html += ' (' + compStatus + ')';
+    html += '<\/div>';
+
+    resultDiv.innerHTML = html;
+    resultDiv.style.display = 'block';
+    try { resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    catch (e) { resultDiv.scrollIntoView(); }
+    debouncedSave();
+
+    return { ph: ph, pco2: pco2, hco3: hco3, primary: primary };
+  }
+
+  document.getElementById('abg-interp-btn').addEventListener('click', function() { interpret('abg'); });
+  document.getElementById('vbg-interp-btn').addEventListener('click', function() { interpret('vbg'); });
+
+  function saveResult(type) {
+    var pre = type === 'abg' ? 'abg' : 'vbg';
+    var r = interpret(type);
+    if (!r) return;
+    var store = type === 'abg' ? savedABG : savedVBG;
+    var pid = document.getElementById(pre + '-id').value || (lang === 'en' ? 'Unknown' : 'Inconnu');
+    store.push({
+      pid: pid,
+      ts: new Date().toLocaleTimeString(),
+      ph: r.ph, pco2: r.pco2, hco3: r.hco3,
+      primary: r.primary
+    });
+    renderSaved(type);
+    debouncedSave();
+  }
+
+  function renderSaved(type) {
+    var pre = type === 'abg' ? 'abg' : 'vbg';
+    var store = type === 'abg' ? savedABG : savedVBG;
+    var section = document.getElementById(pre + '-saved-section');
+    var list = document.getElementById(pre + '-saved-list');
+    if (store.length === 0) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+    var html = '<table style="width:100%;border-collapse:collapse;font-size:12px;">';
+    html += '<tr style="background:#0d6efd;color:white;"><th style="padding:6px 8px;text-align:left;">ID<\/th><th style="padding:6px 8px;">Time<\/th><th style="padding:6px 8px;">pH<\/th><th style="padding:6px 8px;">PCO₂<\/th><th style="padding:6px 8px;">HCO₃⁻<\/th><th style="padding:6px 8px;">Dx<\/th><th style="padding:6px 8px;"><\/th><\/tr>';
+    store.forEach(function(entry, i) {
+      var bg = i % 2 === 0 ? '#f8f9fa' : 'white';
+      html += '<tr style="background:' + bg + ';">';
+      html += '<td style="border:1px solid #dee2e6;padding:5px 8px;">' + entry.pid + '<\/td>';
+      html += '<td style="border:1px solid #dee2e6;padding:5px 8px;white-space:nowrap;">' + entry.ts + '<\/td>';
+      html += '<td style="border:1px solid #dee2e6;padding:5px 8px;">' + entry.ph.toFixed(2) + '<\/td>';
+      html += '<td style="border:1px solid #dee2e6;padding:5px 8px;">' + entry.pco2.toFixed(1) + '<\/td>';
+      html += '<td style="border:1px solid #dee2e6;padding:5px 8px;">' + entry.hco3.toFixed(1) + '<\/td>';
+      html += '<td style="border:1px solid #dee2e6;padding:5px 8px;font-size:11px;">' + entry.primary + '<\/td>';
+      html += '<td style="border:1px solid #dee2e6;padding:5px 8px;" id="del-' + type + '-' + i + '"><button data-type="' + type + '" data-idx="' + i + '" style="padding:2px 7px;border:1px solid #dc3545;background:white;color:#dc3545;border-radius:4px;cursor:pointer;font-size:11px;touch-action:manipulation;">✕<\/button><\/td>';
+      html += '<\/tr>';
+    });
+    html += '<\/table>';
+    list.innerHTML = html;
+    // Bind delete buttons (using querySelector on the button — note: original uses querySelector, keep it)
+    store.forEach(function(_, i) {
+      var cell = document.getElementById('del-' + type + '-' + i);
+      if (cell) {
+        var btn = cell.querySelector('button');
+        if (btn) {
+          btn.addEventListener('click', function() {
+            var idx = parseInt(this.getAttribute('data-idx'));
+            if (type === 'abg') savedABG.splice(idx, 1); else savedVBG.splice(idx, 1);
+            renderSaved(type);
+            debouncedSave();
+          });
+        }
+      }
+    });
+  }
+
+  document.getElementById('abg-save-btn').addEventListener('click', function() { saveResult('abg'); });
+  document.getElementById('vbg-save-btn').addEventListener('click', function() { saveResult('vbg'); });
+  document.getElementById('abg-clear-saved-btn').addEventListener('click', function() { savedABG = []; renderSaved('abg'); debouncedSave(); });
+  document.getElementById('vbg-clear-saved-btn').addEventListener('click', function() { savedVBG = []; renderSaved('vbg'); debouncedSave(); });
+
+  /* ── Enter validates the form (any visible input triggers its screen's Interpret) ── */
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') { return; }
+    var target = e.target;
+    if (!target || target.tagName !== 'INPUT') { return; }
+    if (target.type === 'checkbox') { return; }
+    var id = target.id || '';
+    if (id.indexOf('abg-') === 0) {
+      e.preventDefault();
+      document.getElementById('abg-interp-btn').click();
+    } else if (id.indexOf('vbg-') === 0) {
+      e.preventDefault();
+      document.getElementById('vbg-interp-btn').click();
+    }
+  });
+
+  /* ── Persistence listeners ── */
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', debouncedSave);
+  document.addEventListener('click', debouncedSave);
+  addEventListener('pagehide', saveState);
+
+  /* ── Restore state BEFORE applying shared profile ── */
+  (function restoreState() {
+    var st = loadState();
+    if (!st) { setLang('en'); return; }
+
+    // 1) Language
+    var savedLang = (st.lang === 'fr') ? 'fr' : 'en';
+    setLang(savedLang);
+
+    // 2) Theory panel
+    if (st.theoryOpen) {
+      document.getElementById('bg-theory-panel').style.display = 'block';
+      document.getElementById('bg-theory-arr').textContent = '▲';
+    }
+
+    // 3) ABG inputs + checks
+    if (st.abgInputs) {
+      for (var k in st.abgInputs) {
+        if (st.abgInputs.hasOwnProperty(k)) {
+          var e = document.getElementById(k);
+          if (e) { e.value = st.abgInputs[k]; }
+        }
+      }
+    }
+    if (st.abgChecks) {
+      for (var k2 in st.abgChecks) {
+        if (st.abgChecks.hasOwnProperty(k2)) {
+          var e2 = document.getElementById(k2);
+          if (e2) { e2.checked = !!st.abgChecks[k2]; }
+        }
+      }
+    }
+
+    // 4) VBG inputs + checks
+    if (st.vbgInputs) {
+      for (var k3 in st.vbgInputs) {
+        if (st.vbgInputs.hasOwnProperty(k3)) {
+          var e3 = document.getElementById(k3);
+          if (e3) { e3.value = st.vbgInputs[k3]; }
+        }
+      }
+    }
+    if (st.vbgChecks) {
+      for (var k4 in st.vbgChecks) {
+        if (st.vbgChecks.hasOwnProperty(k4)) {
+          var e4 = document.getElementById(k4);
+          if (e4) { e4.checked = !!st.vbgChecks[k4]; }
+        }
+      }
+    }
+
+    // 5) Results HTML + visibility (faithful restore)
+    if (st.abgResultVisible && st.abgResultHtml) {
+      var ar = document.getElementById('abg-result');
+      ar.innerHTML = st.abgResultHtml;
+      ar.style.display = 'block';
+    }
+    if (st.vbgResultVisible && st.vbgResultHtml) {
+      var vr = document.getElementById('vbg-result');
+      vr.innerHTML = st.vbgResultHtml;
+      vr.style.display = 'block';
+    }
+
+    // 6) Saved results
+    if (Array.isArray(st.savedABG)) { savedABG = st.savedABG; renderSaved('abg'); }
+    if (Array.isArray(st.savedVBG)) { savedVBG = st.savedVBG; renderSaved('vbg'); }
+
+    // 7) Screen
+    var screen = st.screen || 'home';
+    showScreen(screen);
+  })();
+
+  /* ── Shared patient profile (overrides restored values) ── */
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function hugInt(v, lo, hi) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) { return ''; }
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function applyProfile(p) {
+    if (!p) { return; }
+    var yVal = hugInt(p.ageYears, 0, 18);
+    var mVal = hugInt(p.ageMonths, 0, 11);
+    var ageVal = '';
+    if (yVal !== '' || mVal !== '') {
+      var y = (yVal === '') ? 0 : yVal;
+      var m = (mVal === '') ? 0 : mVal;
+      ageVal = Math.round((y + m / 12) * 100) / 100;
+    }
+    // Fill both ABG and VBG age fields (profile has priority)
+    var abgAge = document.getElementById('abg-age');
+    var vbgAge = document.getElementById('vbg-age');
+    if (abgAge) { abgAge.value = (ageVal === '') ? '' : ageVal; }
+    if (vbgAge) { vbgAge.value = (ageVal === '') ? '' : ageVal; }
+    debouncedSave();
+  }
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  applyProfile(hugGet());
+
+}); // end DOMContentLoaded
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
