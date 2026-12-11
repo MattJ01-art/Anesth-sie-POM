@@ -1,1 +1,436 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fentanyl intranasale — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<title>Fentanyl Intranasal — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LA PAGE KÉTAMINE INTRANASALE (templates AL + urg) :
+  Affichage :
+  1. <meta viewport width=device-width, initial-scale=1, viewport-fit=cover> — sans lui le mobile
+     utilise un viewport ~980 px → widget rétréci/centré.
+  2. html text-size-adjust + body{margin:0} + padding bas calc(84px + env(safe-area-inset-bottom))
+     → réserve la place de la pilule flottante (template AL).
+  3. Conteneur aligné sur le standard repo : max-width 640 px (« matches other repo widgets »).
+  4. Plein écran ≤640 px : border-radius:0 + box-shadow:none (template AL), inputs 16 px anti-zoom iOS,
+     boutons touch-action:manipulation ; compactage ≤380 px (header, boutons, onglets, sections).
+  5. meta theme-color à la couleur du widget.
+  6. Pilule flottante Accueil/Retour : assets/floating-nav.js (asset partagé repo des templates).
+  Fonctionnel :
+  7. Init robuste readyState (template urg) — injection tardive du script.
+  8. Persistance sessionStorage fw_state_v1 (template AL) : champs + section active (équivalent du
+     panneau ouvert), v:1 + horodatage, expiration 12 h, try/catch, debounce 250 ms,
+     délégation ['input','change','click'], flush pagehide + visibilitychange.
+  9. restoreState() AVANT applyProfile(hugGet()) — le profil partagé garde la priorité.
+  10. Enter dans les champs → blur() + click() sur Calculer ; showResult() scroll doux (try/catch).
+  11. API externe setPatientData (template urg) — globale SANS 'window.' (IIFE non-strict).
+  Le bloc widget reste Jimdo-safe (0 class=, 0 onclick=, 0 window., 0 classList) ; contenu médical,
+  logique de calcul (≥1 an, ≥10 kg, refus >50 mcg) et styles internes STRICTEMENT inchangés.
+-->
+<style>
+/* iOS: disable text auto-inflation (template) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FFFFFF; }
+
+#fw-widget { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#fw-widget button { touch-action: manipulation; }
+
+/* Plein écran sur téléphone + inputs ≥16px anti-zoom iOS (templates) */
+@media (max-width: 640px) {
+  #fw-widget { border-radius: 0 !important; box-shadow: none !important; }
+  #fw-widget input[type="number"],
+  #fw-widget input[type="text"],
+  #fw-widget input[type="search"],
+  #fw-widget select,
+  #fw-widget textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title/subtitle shrink */
+  #fw-widget > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+  }
+  #fw-widget > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10px !important;
+  }
+
+  /* Calc/Reset buttons: reduce padding so they stay on one row */
+  #fw-widget #fw-btn-calcFentanyl,
+  #fw-widget #fw-btn-resetFentanyl {
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+
+  /* Protocol tab buttons: tighter */
+  #fw-widget #fw-nav button {
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+  }
+
+  /* Protocol sections (siblings after #fw-nav): smaller text */
+  #fw-widget #fw-nav ~ div {
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Fentanyl Intranasal – inline styles, Jimdo-safe, copy-paste ready -->
+<!-- 0 class=, 0 onclick=, 0 window., 0 classList — tabs via id-based addEventListener -->
+
+<div id="fw-widget" style=
+"font-family:Arial,sans-serif;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#0d6efd;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;">
+            💊
+        </div>
+
+        <div>
+            <div style="font-size:16px;font-weight:bold;">
+                Fentanyl Intranasal – Protocole &amp; Calculateur
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;margin-top:2px;">
+                Hôpitaux Universitaires Genève – Unité d'Anesthésie Pédiatrique
+            </div>
+        </div>
+    </div>
+
+    <div id="fw-error" style=
+    "display:none;background:#f8d7da;border:1px solid #f5c2c7;border-radius:8px;padding:10px 14px;margin-bottom:12px;color:#842029;font-weight:bold;font-size:14px;text-align:center;">
+    </div>
+    <!-- ===== CALCULATEUR (toujours visible en haut) ===== -->
+
+    <div style="background:#f8f9fa;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.7;border-left:3px solid #0d6efd;margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:bold;color:#0d6efd;text-transform:uppercase;margin-bottom:10px;">
+            💊 Calculateur de dose
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:150px;">
+                <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Âge (ans)</label> <input style=
+                "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;" type="number" id="fw-fentanylAge" min="1" step=
+                "1" />
+            </div>
+
+            <div style="flex:1;min-width:150px;">
+                <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;">Poids (kg)</label> <input style=
+                "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;" type="number" id="fw-fentanylWeight" min="10"
+                step="1" />
+            </div>
+        </div>
+        <!-- Rappel posologique -->
+
+        <div style="background:#fff3cd;border-left:3px solid #ffc107;border-radius:4px;padding:6px 10px;margin-bottom:10px;font-size:12px;color:#7a4800;">
+            ⚕️ <strong>Rappel :</strong> 1 mcg/kg, max 50 mcg/dose, solution 50 mcg/mL
+        </div>
+
+        <div style="margin-bottom:10px;">
+            <button id="fw-btn-calcFentanyl" style=
+            "padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">Calculer la dose</button> <button id=
+            "fw-btn-resetFentanyl" style="padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#dc3545;">↺ Réinitialiser</button>
+        </div>
+
+        <div id="fw-fentanyl-result" style="margin-top:12px;">
+        </div>
+    </div>
+    <!-- ===== PROTOCOLE (onglets repliés) ===== -->
+
+    <div style="background:white;border-radius:10px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+        <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+            Protocole détaillé
+        </div>
+
+        <div id="fw-nav" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            <button data-fsec="indication" style="padding:6px 10px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">Indication</button>
+            <button data-fsec="contreIndications" style=
+            "padding:6px 10px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">Contre-indications</button> <button data-fsec=
+            "surveillances" style="padding:6px 10px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">Surveillances</button>
+            <button data-fsec="dosage" style="padding:6px 10px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">Dosage</button>
+            <button data-fsec="preparation" style=
+            "padding:6px 10px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">Préparation/Admin.</button> <button data-fsec=
+            "effetsSecondaires" style="padding:6px 10px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">Effets secondaires</button>
+            <button data-fsec="traitementOverdose" style="padding:6px 10px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">Trt
+            overdose</button>
+        </div>
+        <!-- Les sections du protocole (toutes masquées par défaut) -->
+
+        <div id="fw-indication" style="display:none;background:#f8f9fa;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.7;border-left:3px solid #0d6efd;margin-bottom:10px;">
+            <strong>Indication :</strong> douleur modérée à intense<br />
+            – Traumatisme<br />
+            – Brûlures<br />
+            – Plaies importantes<br />
+            Consultation médicale douleur
+        </div>
+
+        <div id="fw-contreIndications" style="display:none;background:#f8f9fa;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.7;border-left:3px solid #0d6efd;margin-bottom:10px;">
+            <strong>Contre-indications :</strong><br />
+            – Allergie au Fentanyl<br />
+            – Altération de la conscience<br />
+            – Occlusion nasale complète<br />
+            – Traumatisme nasal – épistaxis<br />
+            – Nourrissons &lt; 1 an
+        </div>
+
+        <div id="fw-surveillances" style="display:none;background:#f8f9fa;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.7;border-left:3px solid #0d6efd;margin-bottom:10px;">
+            <strong>Surveillances :</strong><br />
+            – Patient installé en position semi assise (45°) – tête tournée sur le côté<br />
+            – Le patient doit être réveillé ou facilement réveillable<br />
+            – Contrôles aux 5 min (satu – FR – FC – score de douleur – score de sédation) une fois avant et deux fois après la dose<br />
+            – Satu en continu pendant 30 min, peut rentrer à domicile une heure après la dernière dose
+        </div>
+
+        <div id="fw-dosage" style="display:none;background:#f8f9fa;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.7;border-left:3px solid #0d6efd;margin-bottom:10px;">
+            <strong>Dosage :</strong><br />
+            – Utiliser la solution 50 mcg/mL (ampoule de Sintenyl® 100 mcg/2 mL)<br />
+            – 1 mcg/kg dose (= 1 μg/kg = 0.001 mg/kg)<br />
+            – Peut être répété 1 fois après 5 minutes (doses suivantes sur avis médical)<br />
+            – Double contrôle du dosage<br />
+            – Dose maximum 50 mcg/dose
+        </div>
+
+        <div id="fw-preparation" style="display:none;background:#f8f9fa;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.7;border-left:3px solid #0d6efd;margin-bottom:10px;">
+            <strong>Préparation/Administration :</strong><br />
+            – Avec une seringue de 1 mL, prélever la dose prescrite et rajouter 0.1 mL afin de purger l'embout (uniquement la première fois)<br />
+            – Connecter l'embout nasal nébulisateur (MAD)<br />
+            – Diviser la dose entre les deux narines (dose maximale par narine 0.5 mL)<br />
+            – Insérer l'embout dans la narine en direction du septum et presser le piston rapidement
+        </div>
+
+        <div id="fw-effetsSecondaires" style="display:none;background:#f8f9fa;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.7;border-left:3px solid #0d6efd;margin-bottom:10px;">
+            <strong>Effets secondaires :</strong><br />
+            – Dépression respiratoire<br />
+            – Hypotension<br />
+            – Nausées et vomissements<br />
+            – Prurit
+        </div>
+
+        <div id="fw-traitementOverdose" style="display:none;background:#f8f9fa;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.7;border-left:3px solid #0d6efd;margin-bottom:10px;">
+            <strong>Traitement d'overdose :</strong><br />
+            – O2 et aide respiratoire<br />
+            – Naloxone 0.1 mg/kg IV (Narcan®)
+        </div>
+    </div>
+</div>
+<!-- end #fw-widget -->
+<script>
+/* <![CDATA[ */
+(function() {
+
+function init() {
+  var root = document.getElementById('fw-widget');
+  if (!root) return;
+
+  function showError(msg) {
+    var el = root.querySelector('#fw-error');
+    el.textContent = msg; el.style.display = 'block';
+    setTimeout(function() { el.style.display = 'none'; el.textContent = ''; }, 5000);
+  }
+
+  var sections = ['indication','contreIndications','surveillances','dosage','preparation','effetsSecondaires','traitementOverdose'];
+
+  // Toggle protocole sections on click (single active)
+  function showSection(sec) {
+    sections.forEach(function(s) {
+      var el = root.querySelector('#fw-' + s);
+      if (el) el.style.display = 'none';
+    });
+    var target = root.querySelector('#fw-' + sec);
+    if (target) target.style.display = 'block';
+
+    // Mettre tous les boutons en gris, puis colorer le bouton cliqué
+    var btns = root.querySelectorAll('#fw-nav button');
+    btns.forEach(function(b) { b.style.background = '#6c757d'; });
+    var activeBtn = root.querySelector('#fw-nav button[data-fsec="' + sec + '"]');
+    if (activeBtn) activeBtn.style.background = '#0d6efd';
+  }
+
+  // Au clic sur un bouton, on affiche/cache la section
+  root.querySelectorAll('#fw-nav button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var sec = this.getAttribute('data-fsec');
+      var current = root.querySelector('#fw-' + sec);
+      if (current && current.style.display === 'block') {
+        // Si déjà ouvert, on le ferme et on remet le bouton en gris
+        current.style.display = 'none';
+        this.style.background = '#6c757d';
+      } else {
+        showSection(sec);
+      }
+    });
+  });
+
+  // [Template AL] showResult : affichage + scroll doux (try/catch)
+  function showResult(r) {
+    r.style.display = 'block';
+    try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+
+  // Calcul de dose
+  function calculateDose() {
+    var age = parseInt(root.querySelector('#fw-fentanylAge').value || 0);
+    var weight = parseFloat(root.querySelector('#fw-fentanylWeight').value || 0);
+    if (!age || age < 1) { showError('Âge invalide. Doit être ≥ 1 an.'); return; }
+    if (!weight || weight < 10) { showError('Poids invalide. Doit être ≥ 10 kg.'); return; }
+    var totalMcg = 1 * weight;
+    if (totalMcg > 50) { showError('Dose maximale : 50 mcg. Réduire pour ce poids (' + weight + ' kg).'); return; }
+    var totalMl = (totalMcg / 50).toFixed(2);
+    var res = root.querySelector('#fw-fentanyl-result');
+    if (res) {
+      res.innerHTML = '<div style="padding:12px;background:#f0f4ff;border-radius:8px;border-left:3px solid #0d6efd;font-size:14px;line-height:1.7;">' +
+        '<strong>Résultat<\/strong><br>' +
+        '<strong>Âge :<\/strong> ' + age + ' ans<br>' +
+        '<strong>Poids :<\/strong> ' + weight + ' kg<br>' +
+        '<strong>Dose totale :<\/strong> ' + totalMcg.toFixed(1) + ' mcg (' + totalMl + ' mL à 50 mcg/mL)<br>' +
+        '<strong>Instructions :<\/strong> Diviser entre les deux narines (max 0.5 mL par narine).<\/div>';
+      showResult(res);
+    }
+  }
+
+  root.querySelector('#fw-btn-calcFentanyl').addEventListener('click', calculateDose);
+  root.querySelector('#fw-btn-resetFentanyl').addEventListener('click', function() {
+    root.querySelector('#fw-fentanylAge').value = '';
+    root.querySelector('#fw-fentanylWeight').value = '';
+    root.querySelector('#fw-fentanyl-result').innerHTML = '';
+  });
+
+  // ---- [Template AL] persistance (sessionStorage, survit aux changements de page dans le même onglet) ----
+  var STORE_KEY = 'fw_state_v1', saveT = null;
+  var FIELDS = ['fw-fentanylAge', 'fw-fentanylWeight'];
+  function activeSec() {
+    for (var i = 0; i < sections.length; i++) {
+      var el = root.querySelector('#fw-' + sections[i]);
+      if (el && el.style.display === 'block') return sections[i];
+    }
+    return '';
+  }
+  function saveState() {
+    try {
+      // Section active = équivalent du panneau ouvert / de la section active des templates
+      var s = { v: 1, t: Date.now(), sec: activeSec(), f: {} };
+      for (var j = 0; j < FIELDS.length; j++) {
+        var e = root.querySelector('#' + FIELDS[j]);
+        if (e) s.f[FIELDS[j]] = e.value;
+      }
+      sessionStorage.setItem(STORE_KEY, JSON.stringify(s));
+    } catch (e) {}
+  }
+  function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+  function restoreState() {
+    var raw = null, s;
+    try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+    var f = s.f || {};
+    function setv(id) { var e = root.querySelector('#' + id); if (f[id] !== undefined && e) e.value = f[id]; }
+    setv('fw-fentanylAge'); setv('fw-fentanylWeight');
+    if (s.sec && sections.indexOf(s.sec) !== -1) showSection(s.sec);
+  }
+  restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  // Weight AND age are used here. Empty values clear the fields.
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function hugInt(v, lo, hi) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return '';
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function applyProfile(p) {
+    if (!p) return;
+
+    // Weight
+    var pw = parseFloat(p.weight);
+    root.querySelector('#fw-fentanylWeight').value = (pw > 0) ? pw : '';
+
+    // Age (years only — the widget has a single "Âge (ans)" input).
+    // Fold ageMonths into ageYears below 12 months (e.g. 6 months → 0.5 year)
+    // because the field's min is 1. We keep the fractional value in a way
+    // that is meaningful to the user, and let the calculation's own
+    // validation (age < 1) surface the contraindication.
+    var yVal = hugInt(p.ageYears,  0, 18);
+    var mVal = hugInt(p.ageMonths, 0, 11);
+    var ageYears = '';
+    if (yVal !== '' || mVal !== '') {
+      var y = (yVal === '') ? 0 : yVal;
+      var m = (mVal === '') ? 0 : mVal;
+      ageYears = Math.round((y + m / 12) * 100) / 100;
+    }
+    root.querySelector('#fw-fentanylAge').value = (ageYears === '') ? '' : ageYears;
+
+    // Refresh the result only if it was already displayed
+    var res = root.querySelector('#fw-fentanyl-result');
+    if (res && res.innerHTML !== '') {
+      calculateDose();
+    }
+  }
+  // 1) Same page: live update from the profile widget
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  // 2) Another tab changed the profile
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  // 3) On load: pick up the profile already entered
+  applyProfile(hugGet());
+
+  // ── [Template urg] API externe setPatientData ─────
+  // Globale sans écrire 'window.' (contrainte Jimdo du widget ; IIFE en mode non-strict).
+  setPatientData = function(data) {
+    if (!data) return false;
+    var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+    if (weight !== undefined && weight > 0) { root.querySelector('#fw-fentanylWeight').value = weight; }
+    else { root.querySelector('#fw-fentanylWeight').value = ''; }
+    // Refresh the result only if it was already displayed (même logique que applyProfile)
+    var res = root.querySelector('#fw-fentanyl-result');
+    if (res && res.innerHTML !== '') {
+      calculateDose();
+    }
+    scheduleSave();
+    return true;
+  };
+
+  // ── [Template AL] confort : Enter valide, état sauvegardé à chaque changement ──
+  root.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') return;
+    var id = e.target && e.target.id;
+    if (id === 'fw-fentanylAge' || id === 'fw-fentanylWeight') {
+      e.target.blur();
+      root.querySelector('#fw-btn-calcFentanyl').click();
+    }
+  });
+  ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+  addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+}
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
