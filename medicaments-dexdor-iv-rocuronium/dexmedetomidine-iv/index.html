@@ -1,1 +1,764 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dexmédétomidine IV — à compléter</title></head><body><h1>Dexmédétomidine IV</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4c1d95">
+<title>DEXmédétomidine — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES KÉTAMINE / FENTANYL / DEX INTRANASAL (templates AL + urg) :
+  Affichage :
+  1. <meta viewport width=device-width, initial-scale=1, viewport-fit=cover> — sans lui le mobile
+     utilise un viewport ~980 px → widget rétréci/centré.
+  2. html text-size-adjust + body{margin:0} + padding bas calc(84px + env(safe-area-inset-bottom))
+     → réserve la place de la pilule flottante (template AL).
+  3. Conteneur aligné sur le standard repo : max-width 640 px (« matches other repo widgets »).
+  4. Plein écran ≤640 px : border-radius:0 + box-shadow:none (template AL), boutons
+     touch-action:manipulation. L'input poids 22 px est déjà ≥16 px (anti-zoom iOS) : conservé
+     grand comme dans le template urg, seul son padding compacte à ≤380 px.
+  5. Compactage ≤380 px : header, poids, boutons rapides, boutons concentration, tableau.
+  6. meta theme-color à la couleur du widget.
+  7. Pilule flottante Accueil/Retour : assets/floating-nav.js (asset partagé repo des templates).
+  Fonctionnel :
+  8. Init robuste readyState (template urg) — injection tardive du script.
+  9. Persistance sessionStorage dexiv_state_v1 (template AL) — clé DISTINCTE de dex_state_v1
+     (widget intranasal) : champs (poids + 2 sliders) + concentration choisie + langue + tableau
+     ouvert ; v:1 + horodatage, expiration 12 h, try/catch, debounce 250 ms,
+     délégation ['input','change','click'], flush pagehide + visibilitychange.
+  10. restoreState() AVANT applyProfile(hugGet()) — le profil partagé garde la priorité.
+  11. Enter dans le poids → blur() + calcAll() ; calcul live (comme urg) → pas de scroll auto
+     à la frappe ; showResult() (scroll doux try/catch) à l'ouverture du tableau.
+  12. API externe setPatientData (template urg) — globale SANS 'window.' (IIFE non-strict).
+  Contraintes du widget respectées : 0 class=, 0 onclick=, 0 window., 0 classList,
+  0 querySelectorAll, 0 localStorage. Formules, traductions, dilutions, styles internes :
+  STRICTEMENT inchangés.
+-->
+<style>
+/* iOS: disable text auto-inflation (template) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FFFFFF; }
+
+#dex-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#dex-app button { touch-action: manipulation; }
+
+/* Plein écran sur téléphone (template AL) */
+@media (max-width: 640px) {
+  #dex-app { border-radius: 0 !important; box-shadow: none !important; }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title/subtitle shrink */
+  #dex-app > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+  }
+  #dex-app > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10px !important;
+  }
+
+  /* Weight input: keep its large 22px tap target, reduce padding slightly (template urg) */
+  #dex-app #dex-weight {
+    padding: 10px 14px !important;
+  }
+
+  /* Quick-weight buttons: tighter */
+  #dex-app [id^="dex-q-"] {
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+
+  /* Concentration buttons: tighter */
+  #dex-app #dex-c-1,
+  #dex-app #dex-c-2,
+  #dex-app #dex-c-4 {
+    padding: 8px !important;
+    font-size: 12px !important;
+  }
+
+  /* Range table: compact columns */
+  #dex-app #dex-table th,
+  #dex-app #dex-table td {
+    padding: 6px 7px !important;
+    font-size: 11.5px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- DEXmédétomidine HUG APSI — InfusiCalc v3 design, Jimdo-safe -->
+<!-- 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- All styles inline, interactions via id-based addEventListener -->
+
+<div id="dex-app" style=
+"font-family:Arial,sans-serif;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#4c1d95;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">
+            💜
+        </div>
+
+        <div style="flex:1;">
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                DEXmédétomidine
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;">
+                HUG · APSI Anesthésiologie · Hors Bloc
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="dex-lang-fr" style="background:rgba(255,255,255,0.9);color:#4c1d95;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;">FR</button>
+            <button id="dex-lang-en" style="background:rgba(255,255,255,0.3);color:white;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;">EN</button>
+        </div>
+    </div>
+    <!-- INPUT CARD -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.08);padding:16px;">
+        <!-- Weight -->
+
+        <div id="dex-wlabel" style="font-size:13px;font-weight:bold;color:#333;margin-bottom:6px;">
+            ⚖️ Poids du patient (kg)
+        </div>
+        <input id="dex-weight" type="number" min="10" max="200" step="1" placeholder="ex : 70" style=
+        "width:100%;padding:11px 14px;border:2px solid #ddd6fe;border-radius:8px;font-size:22px;font-weight:bold;box-sizing:border-box;outline:none;margin-bottom:10px;" />
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+            <button id="dex-q-50" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;padding:5px 10px;font-size:11px;color:#4c1d95;cursor:pointer;font-weight:bold;">50 kg</button>
+            <button id="dex-q-60" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;padding:5px 10px;font-size:11px;color:#4c1d95;cursor:pointer;font-weight:bold;">60 kg</button>
+            <button id="dex-q-70" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;padding:5px 10px;font-size:11px;color:#4c1d95;cursor:pointer;font-weight:bold;">70 kg</button>
+            <button id="dex-q-80" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;padding:5px 10px;font-size:11px;color:#4c1d95;cursor:pointer;font-weight:bold;">80 kg</button>
+            <button id="dex-q-90" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;padding:5px 10px;font-size:11px;color:#4c1d95;cursor:pointer;font-weight:bold;">90 kg</button>
+            <button id="dex-q-100" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;padding:5px 10px;font-size:11px;color:#4c1d95;cursor:pointer;font-weight:bold;">100 kg</button>
+        </div>
+        <!-- Concentration selector -->
+
+        <div id="dex-clabel" style="font-size:13px;font-weight:bold;color:#333;margin-bottom:8px;">
+            🧪 Concentration de la seringue
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="dex-c-1" style=
+            "flex:1;min-width:120px;background:#f5f3ff;border:2px solid #ddd6fe;border-radius:8px;padding:10px;font-size:13px;font-weight:bold;color:#4c1d95;cursor:pointer;">1 mcg/mL<br />
+            <span style="font-size:10px;font-weight:normal;" id="dex-c1-sub">50 mcg / 50 mL</span></button> <button id="dex-c-2" style=
+            "flex:1;min-width:120px;background:#f5f3ff;border:2px solid #ddd6fe;border-radius:8px;padding:10px;font-size:13px;font-weight:bold;color:#4c1d95;cursor:pointer;">2 mcg/mL<br />
+            <span style="font-size:10px;font-weight:normal;" id="dex-c2-sub">100 mcg / 50 mL</span></button> <button id="dex-c-4" style=
+            "flex:1;min-width:120px;background:#ede9fe;border:2px solid #7c3aed;border-radius:8px;padding:10px;font-size:13px;font-weight:bold;color:#4c1d95;cursor:pointer;box-shadow:0 0 0 3px #7c3aed33;">
+            4 mcg/mL<br />
+            <span style="font-size:10px;font-weight:normal;" id="dex-c4-sub">200 mcg / 50 mL ★ HUG</span></button>
+        </div>
+        <!-- Dose sliders -->
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid #f0f0f0;">
+            <!-- Induction dose -->
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <div id="dex-ind-label" style="font-size:12px;font-weight:bold;color:#555;">
+                    Dose d'induction
+                </div>
+
+                <div style="font-size:13px;font-weight:bold;color:#4c1d95;">
+                    <span id="dex-ind-val">0.5</span> <span id="dex-ind-unit">mcg/kg</span>
+                </div>
+            </div>
+            <input id="dex-ind-slider" type="range" min="0.1" max="1.5" step="0.05" value="0.5" style=
+            "width:100%;-webkit-appearance:none;height:6px;border-radius:99px;background:linear-gradient(to right,#7c3aed 0%,#7c3aed 33%,#e5e7eb 33%);outline:none;cursor:pointer;margin-bottom:2px;" />
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-bottom:12px;">
+                <span>0.1</span><span id="dex-ind-range-lbl">0.5 mcg/kg (10 min)</span><span>1.5</span>
+            </div>
+            <!-- Maintenance dose -->
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <div id="dex-maint-label" style="font-size:12px;font-weight:bold;color:#555;">
+                    Dose d'entretien
+                </div>
+
+                <div style="font-size:13px;font-weight:bold;color:#0f766e;">
+                    <span id="dex-maint-val">0.5</span> <span id="dex-maint-unit">mcg/kg/h</span>
+                </div>
+            </div>
+            <input id="dex-maint-slider" type="range" min="0.1" max="1.5" step="0.05" value="0.5" style=
+            "width:100%;-webkit-appearance:none;height:6px;border-radius:99px;background:linear-gradient(to right,#0f766e 0%,#0f766e 27%,#e5e7eb 27%);outline:none;cursor:pointer;margin-bottom:2px;" />
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#aaa;">
+                <span>0.1</span><span id="dex-maint-range-lbl">0.2 – 1.2 mcg/kg/h</span><span>1.5</span>
+            </div>
+        </div>
+    </div>
+    <!-- RESULTS -->
+
+    <div id="dex-results" style="display:none;">
+        <!-- Concentration badge -->
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="background:#ede9fe;border:1px solid #ddd6fe;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:bold;color:#4c1d95;" id="dex-conc-badge">
+                4 mcg/mL
+            </div>
+
+            <div style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:5px 14px;font-size:12px;color:#475569;" id="dex-weight-badge">
+                — kg
+            </div>
+        </div>
+        <!-- INDUCTION -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:10px;box-shadow:0 1px 6px rgba(0,0,0,0.08);overflow:hidden;">
+            <div style="background:#4c1d95;color:white;padding:10px 14px;font-size:13px;font-weight:bold;" id="dex-ind-section">
+                ⏱ Induction — 10 minutes
+            </div>
+
+            <div style="padding:14px 16px;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                    <!-- Rate -->
+
+                    <div style="flex:1;min-width:130px;background:#ede9fe;border-radius:8px;padding:12px 14px;text-align:center;">
+                        <div style="font-size:10px;font-weight:bold;color:#6d28d9;margin-bottom:2px;" id="dex-rate-label">
+                            DÉBIT POUSSE-SERINGUE
+                        </div>
+
+                        <div style="font-size:28px;font-weight:bold;color:#4c1d95;" id="dex-ind-rate">
+                            —
+                        </div>
+
+                        <div style="font-size:12px;color:#7c3aed;">
+                            ml/h
+                        </div>
+                    </div>
+                    <!-- Volume -->
+
+                    <div style="flex:1;min-width:130px;background:#f5f3ff;border-radius:8px;padding:12px 14px;text-align:center;">
+                        <div style="font-size:10px;font-weight:bold;color:#6d28d9;margin-bottom:2px;" id="dex-vol-label">
+                            VOLUME EN 10 MIN
+                        </div>
+
+                        <div style="font-size:28px;font-weight:bold;color:#4c1d95;" id="dex-ind-vol">
+                            —
+                        </div>
+
+                        <div style="font-size:12px;color:#7c3aed;">
+                            mL
+                        </div>
+                    </div>
+                    <!-- Total mcg -->
+
+                    <div style="flex:1;min-width:130px;background:#f5f3ff;border-radius:8px;padding:12px 14px;text-align:center;">
+                        <div style="font-size:10px;font-weight:bold;color:#6d28d9;margin-bottom:2px;" id="dex-dose-label">
+                            DOSE TOTALE
+                        </div>
+
+                        <div style="font-size:28px;font-weight:bold;color:#4c1d95;" id="dex-ind-dose">
+                            —
+                        </div>
+
+                        <div style="font-size:12px;color:#7c3aed;">
+                            mcg
+                        </div>
+                    </div>
+                </div>
+
+                <div style="font-size:11px;color:#888;text-align:center;" id="dex-ind-formula">
+                </div>
+            </div>
+        </div>
+        <!-- MAINTENANCE -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:10px;box-shadow:0 1px 6px rgba(0,0,0,0.08);overflow:hidden;">
+            <div style="background:#0f766e;color:white;padding:10px 14px;font-size:13px;font-weight:bold;" id="dex-maint-section">
+                🔄 Entretien — débit continu
+            </div>
+
+            <div style="padding:14px 16px;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                    <!-- Rate -->
+
+                    <div style="flex:1;min-width:130px;background:#ccfbf1;border-radius:8px;padding:12px 14px;text-align:center;">
+                        <div style="font-size:10px;font-weight:bold;color:#0f766e;margin-bottom:2px;" id="dex-maint-rate-label">
+                            DÉBIT CONTINU
+                        </div>
+
+                        <div style="font-size:28px;font-weight:bold;color:#0f766e;" id="dex-maint-rate">
+                            —
+                        </div>
+
+                        <div style="font-size:12px;color:#0f766e;">
+                            ml/h
+                        </div>
+                    </div>
+                    <!-- Hourly dose -->
+
+                    <div style="flex:1;min-width:130px;background:#f0fdfa;border-radius:8px;padding:12px 14px;text-align:center;">
+                        <div style="font-size:10px;font-weight:bold;color:#0f766e;margin-bottom:2px;" id="dex-maint-mcg-label">
+                            DOSE HORAIRE
+                        </div>
+
+                        <div style="font-size:28px;font-weight:bold;color:#0f766e;" id="dex-maint-mcg">
+                            —
+                        </div>
+
+                        <div style="font-size:12px;color:#0f766e;">
+                            mcg/h
+                        </div>
+                    </div>
+                </div>
+
+                <div style="font-size:11px;color:#888;text-align:center;" id="dex-maint-formula">
+                </div>
+            </div>
+        </div>
+        <!-- RANGE TABLE (standard doses) -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:10px;box-shadow:0 1px 6px rgba(0,0,0,0.08);overflow:hidden;">
+            <button id="dex-table-btn" style=
+            "width:100%;background:#1e293b;color:white;border:none;padding:10px 14px;font-size:13px;font-weight:bold;cursor:pointer;display:flex;justify-content:space-between;align-items:center;"><span id="dex-table-lbl">
+            📊 Tableau des plages standard</span> <span id="dex-table-arr">▼</span></button>
+            <div id="dex-table-pan" style="display:none;padding:14px;overflow-x:auto;">
+                <table id="dex-table" style="width:100%;border-collapse:collapse;font-size:12px;">
+                    <thead>
+                        <tr style="background:#1e293b;color:white;">
+                            <th style="padding:8px 10px;text-align:left;border-radius:4px 0 0 0;" id="dex-th-ind">
+                                Induction (10 min)
+                            </th>
+                            <th style="padding:8px 10px;text-align:center;" id="dex-th-lo">
+                                0,5 mcg/kg
+                            </th>
+                            <th style="padding:8px 10px;text-align:center;" id="dex-th-hi">
+                                1 mcg/kg
+                            </th>
+                            <th style="padding:8px 10px;text-align:center;" id="dex-th-mlo">
+                                0,2 mcg/kg/h
+                            </th>
+                            <th style="padding:8px 10px;text-align:center;border-radius:0 4px 0 0;" id="dex-th-mhi">
+                                1,2 mcg/kg/h
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="dex-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Dilution prep note -->
+
+        <div id="dex-prep-box" style="background:#fef9c3;border-left:4px solid #f59e0b;border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:10px;font-size:12px;color:#78350f;">
+        </div>
+    </div>
+    <!-- No weight hint -->
+
+    <div id="dex-noweight" style="background:#f5f3ff;border-radius:10px;padding:16px;text-align:center;font-size:13px;color:#6d28d9;">
+        <span id="dex-noweight-text">⬆️ Entrer le poids et choisir la concentration pour calculer</span>
+    </div>
+    <!-- Disclaimer -->
+
+    <div style="background:#f1f5f9;border-left:4px solid #94a3b8;border-radius:0 6px 6px 0;padding:9px 12px;margin-top:12px;font-size:10px;color:#64748b;">
+        <span id="dex-disclaimer">HUG · APSI Service d'Anesthésiologie · Hors Bloc — Calculateur indicatif. Ne remplace pas le jugement clinique. Vérifier la concentration de la seringue avant
+        administration.</span>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+
+function init() {
+
+  var root = document.getElementById('dex-app');
+  if (!root) return;
+
+  var lang   = 'fr';
+  var selConc = 4;  // default 4 mcg/mL (HUG standard)
+  var WEIGHTS = [50,60,65,70,75,80,85,90,95,100,105];
+
+  var DILUTIONS = {
+    1: { mcg: 50,  vol: 50, label_fr: '50 mcg / 50 mL NaCl', label_en: '50 mcg / 50 mL NaCl' },
+    2: { mcg: 100, vol: 50, label_fr: '100 mcg / 50 mL NaCl', label_en: '100 mcg / 50 mL NaCl' },
+    4: { mcg: 200, vol: 50, label_fr: '200 mcg / 50 mL NaCl ★ HUG standard', label_en: '200 mcg / 50 mL NaCl ★ HUG standard' }
+  };
+
+  var T = {
+    fr: {
+      wlabel: '⚖️ Poids du patient (kg)',
+      clabel: '🧪 Concentration de la seringue',
+      indLabel: 'Dose d\'induction',
+      indUnit: 'mcg/kg',
+      maintLabel: 'Dose d\'entretien',
+      maintUnit: 'mcg/kg/h',
+      indSection: '⏱ Induction — 10 minutes',
+      maintSection: '🔄 Entretien — débit continu',
+      rateLabel: 'DÉBIT POUSSE-SERINGUE',
+      volLabel: 'VOLUME EN 10 MIN',
+      doseLabel: 'DOSE TOTALE',
+      maintRateLabel: 'DÉBIT CONTINU',
+      maintMcgLabel: 'DOSE HORAIRE',
+      tableLbl: '📊 Tableau des plages standard',
+      thInd: 'Induction (10 min)',
+      thLo: '0,5 mcg/kg',
+      thHi: '1 mcg/kg',
+      thMlo: '0,2 mcg/kg/h',
+      thMhi: '1,2 mcg/kg/h',
+      noweight: '⬆️ Entrer le poids et choisir la concentration pour calculer',
+      disclaimer: 'HUG · APSI Service d\'Anesthésiologie · Hors Bloc — Calculateur indicatif. Ne remplace pas le jugement clinique. Vérifier la concentration de la seringue avant administration.',
+      sep: ','
+    },
+    en: {
+      wlabel: '⚖️ Patient weight (kg)',
+      clabel: '🧪 Syringe concentration',
+      indLabel: 'Induction dose',
+      indUnit: 'mcg/kg',
+      maintLabel: 'Maintenance dose',
+      maintUnit: 'mcg/kg/h',
+      indSection: '⏱ Induction — 10 minutes',
+      maintSection: '🔄 Maintenance — continuous rate',
+      rateLabel: 'PUMP RATE',
+      volLabel: 'VOLUME IN 10 MIN',
+      doseLabel: 'TOTAL DOSE',
+      maintRateLabel: 'CONTINUOUS RATE',
+      maintMcgLabel: 'HOURLY DOSE',
+      tableLbl: '📊 Standard dose range table',
+      thInd: 'Induction (10 min)',
+      thLo: '0.5 mcg/kg',
+      thHi: '1 mcg/kg',
+      thMlo: '0.2 mcg/kg/h',
+      thMhi: '1.2 mcg/kg/h',
+      noweight: '⬆️ Enter weight and select concentration to calculate',
+      disclaimer: 'HUG · APSI Anaesthesiology Department · Out of OR — Indicative calculator. Does not replace clinical judgement. Always verify syringe concentration before administration.',
+      sep: '.'
+    }
+  };
+
+  function fmt(v, dec) {
+    if (dec === undefined) dec = 2;
+    var m = Math.pow(10, dec);
+    var r = Math.round(v * m) / m;
+    var s = r.toFixed(dec).replace(/\.?0+$/, '');
+    if (dec > 0 && s.indexOf('.') === -1) { /* fine */ }
+    if (lang === 'fr') s = s.replace('.', ',');
+    return s;
+  }
+
+  function getW() {
+    var v = parseFloat(document.getElementById('dex-weight').value);
+    return (isNaN(v) || v <= 0) ? null : v;
+  }
+  function getIndDose()  { return parseFloat(document.getElementById('dex-ind-slider').value);   }
+  function getMaintDose(){ return parseFloat(document.getElementById('dex-maint-slider').value); }
+
+  // ── Core formulas ──────────────────────────────────────
+  // Induction over 10 min:
+  //   total_mcg = dose_mcg_kg × weight
+  //   vol_mL    = total_mcg / conc
+  //   rate_ml_h = vol_mL × 6   (because 10 min = 1/6 h)
+  // Maintenance:
+  //   rate_ml_h = dose_mcg_kg_h × weight / conc
+
+  function calcInd(w, dose, conc) {
+    var totalMcg = dose * w;
+    var volMl    = totalMcg / conc;
+    var rateMlH  = volMl * 6;
+    return { totalMcg: totalMcg, volMl: volMl, rateMlH: rateMlH };
+  }
+
+  function calcMaint(w, dose, conc) {
+    var mcgH    = dose * w;
+    var rateMlH = mcgH / conc;
+    return { mcgH: mcgH, rateMlH: rateMlH };
+  }
+
+  // ── Update slider gradient ────────────────────────────
+  function updateSliderStyle(sliderId, color, min, max) {
+    var el  = document.getElementById(sliderId);
+    var pct = ((parseFloat(el.value) - min) / (max - min) * 100).toFixed(1);
+    el.style.background = 'linear-gradient(to right,' + color + ' 0%,' + color + ' ' + pct + '%,#e5e7eb ' + pct + '%)';
+  }
+
+  // [Template AL] showResult : affichage + scroll doux (try/catch)
+  function showResult(r) {
+    r.style.display = 'block';
+    try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+
+  // ── Render results ────────────────────────────────────
+  function calcAll() {
+    var w     = getW();
+    var ind   = getIndDose();
+    var maint = getMaintDose();
+    var L     = T[lang];
+
+    // Update slider display values
+    document.getElementById('dex-ind-val').textContent   = fmt(ind, 2);
+    document.getElementById('dex-maint-val').textContent = fmt(maint, 2);
+    updateSliderStyle('dex-ind-slider',   '#7c3aed', 0.1, 1.5);
+    updateSliderStyle('dex-maint-slider', '#0f766e', 0.1, 1.5);
+
+    var noW  = document.getElementById('dex-noweight');
+    var res  = document.getElementById('dex-results');
+
+    if (!w) {
+      noW.style.display = 'block';
+      res.style.display = 'none';
+      return;
+    }
+
+    noW.style.display = 'none';
+    res.style.display = 'block';
+
+    var conc = selConc;
+    var iR   = calcInd(w, ind, conc);
+    var mR   = calcMaint(w, maint, conc);
+
+    // Badges
+    document.getElementById('dex-conc-badge').textContent   = conc + ' mcg/mL';
+    document.getElementById('dex-weight-badge').textContent = fmt(w, 1) + ' kg';
+
+    // Induction
+    document.getElementById('dex-ind-rate').textContent  = fmt(iR.rateMlH, 2);
+    document.getElementById('dex-ind-vol').textContent   = fmt(iR.volMl,   2);
+    document.getElementById('dex-ind-dose').textContent  = fmt(iR.totalMcg,1);
+    document.getElementById('dex-ind-formula').textContent =
+      lang === 'fr'
+        ? fmt(ind,2) + ' mcg/kg × ' + fmt(w,1) + ' kg = ' + fmt(iR.totalMcg,1) + ' mcg → ' + fmt(iR.volMl,2) + ' mL en 10 min → ' + fmt(iR.rateMlH,2) + ' ml/h'
+        : fmt(ind,2) + ' mcg/kg × ' + fmt(w,1) + ' kg = ' + fmt(iR.totalMcg,1) + ' mcg → ' + fmt(iR.volMl,2) + ' mL over 10 min → ' + fmt(iR.rateMlH,2) + ' ml/h';
+
+    // Maintenance
+    document.getElementById('dex-maint-rate').textContent = fmt(mR.rateMlH, 2);
+    document.getElementById('dex-maint-mcg').textContent  = fmt(mR.mcgH,    1);
+    document.getElementById('dex-maint-formula').textContent =
+      lang === 'fr'
+        ? fmt(maint,2) + ' mcg/kg/h × ' + fmt(w,1) + ' kg ÷ ' + conc + ' mcg/mL = ' + fmt(mR.rateMlH,2) + ' ml/h'
+        : fmt(maint,2) + ' mcg/kg/h × ' + fmt(w,1) + ' kg ÷ ' + conc + ' mcg/mL = ' + fmt(mR.rateMlH,2) + ' ml/h';
+
+    // Prep note
+    var dil = DILUTIONS[conc];
+    var prepText = lang === 'fr'
+      ? '💉 Préparation : ' + dil.label_fr + ' · Concentration = ' + conc + ' mcg/mL'
+      : '💉 Preparation: ' + dil.label_en + ' · Concentration = ' + conc + ' mcg/mL';
+    document.getElementById('dex-prep-box').textContent = prepText;
+
+    // Fill table
+    buildTable(conc);
+  }
+
+  function buildTable(conc) {
+    var L    = T[lang];
+    var body = document.getElementById('dex-tbody');
+    var rows = '';
+    for (var i = 0; i < WEIGHTS.length; i++) {
+      var w     = WEIGHTS[i];
+      var iLo   = calcInd(w, 0.5, conc);
+      var iHi   = calcInd(w, 1.0, conc);
+      var mLo   = calcMaint(w, 0.2, conc);
+      var mHi   = calcMaint(w, 1.2, conc);
+      var bg    = i % 2 === 0 ? '#fafafa' : 'white';
+      rows += '<tr style="background:' + bg + ';">' +
+        '<td style="padding:7px 10px;font-weight:bold;color:#4c1d95;">' + w + ' kg<\/td>' +
+        '<td style="padding:7px 10px;text-align:center;color:#4c1d95;"><strong>' + fmt(iLo.rateMlH,2) + ' ml/h<\/strong><br><span style="font-size:10px;color:#888;">(' + fmt(iLo.volMl,2) + ' mL)<\/span><\/td>' +
+        '<td style="padding:7px 10px;text-align:center;color:#4c1d95;"><strong>' + fmt(iHi.rateMlH,2) + ' ml/h<\/strong><br><span style="font-size:10px;color:#888;">(' + fmt(iHi.volMl,2) + ' mL)<\/span><\/td>' +
+        '<td style="padding:7px 10px;text-align:center;color:#0f766e;">' + fmt(mLo.rateMlH,2) + ' ml/h<\/td>' +
+        '<td style="padding:7px 10px;text-align:center;color:#0f766e;">' + fmt(mHi.rateMlH,2) + ' ml/h<\/td>' +
+        '<\/tr>';
+    }
+    body.innerHTML = rows;
+  }
+
+  // ── Concentration selector ────────────────────────────
+  function selectConc(c) {
+    selConc = c;
+    var concs = [1, 2, 4];
+    for (var i = 0; i < concs.length; i++) {
+      var btn = document.getElementById('dex-c-' + concs[i]);
+      if (!btn) continue;
+      if (concs[i] === c) {
+        btn.style.background   = '#ede9fe';
+        btn.style.borderColor  = '#7c3aed';
+        btn.style.boxShadow    = '0 0 0 3px #7c3aed33';
+      } else {
+        btn.style.background   = '#f5f3ff';
+        btn.style.borderColor  = '#ddd6fe';
+        btn.style.boxShadow    = 'none';
+      }
+    }
+    calcAll();
+  }
+
+  // ── Language switch ───────────────────────────────────
+  function setLang(l) {
+    lang = l;
+    var L   = T[l];
+    var fr  = document.getElementById('dex-lang-fr');
+    var en  = document.getElementById('dex-lang-en');
+    fr.style.background = l === 'fr' ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)';
+    fr.style.color      = l === 'fr' ? '#4c1d95' : 'white';
+    en.style.background = l === 'en' ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)';
+    en.style.color      = l === 'en' ? '#4c1d95' : 'white';
+
+    document.getElementById('dex-wlabel').textContent       = L.wlabel;
+    document.getElementById('dex-clabel').textContent       = L.clabel;
+    document.getElementById('dex-ind-label').textContent    = L.indLabel;
+    document.getElementById('dex-ind-unit').textContent     = L.indUnit;
+    document.getElementById('dex-maint-label').textContent  = L.maintLabel;
+    document.getElementById('dex-maint-unit').textContent   = L.maintUnit;
+    document.getElementById('dex-ind-section').textContent  = L.indSection;
+    document.getElementById('dex-maint-section').textContent= L.maintSection;
+    document.getElementById('dex-rate-label').textContent   = L.rateLabel;
+    document.getElementById('dex-vol-label').textContent    = L.volLabel;
+    document.getElementById('dex-dose-label').textContent   = L.doseLabel;
+    document.getElementById('dex-maint-rate-label').textContent = L.maintRateLabel;
+    document.getElementById('dex-maint-mcg-label').textContent  = L.maintMcgLabel;
+    document.getElementById('dex-table-lbl').textContent    = L.tableLbl;
+    document.getElementById('dex-th-ind').textContent       = L.thInd;
+    document.getElementById('dex-th-lo').textContent        = L.thLo;
+    document.getElementById('dex-th-hi').textContent        = L.thHi;
+    document.getElementById('dex-th-mlo').textContent       = L.thMlo;
+    document.getElementById('dex-th-mhi').textContent       = L.thMhi;
+    document.getElementById('dex-noweight-text').textContent= L.noweight;
+    document.getElementById('dex-disclaimer').textContent   = L.disclaimer;
+    document.getElementById('dex-ind-range-lbl').textContent = l === 'fr' ? '0,5 mcg/kg (10 min)' : '0.5 mcg/kg (10 min)';
+    document.getElementById('dex-maint-range-lbl').textContent = l === 'fr' ? '0,2 – 1,2 mcg/kg/h' : '0.2 – 1.2 mcg/kg/h';
+
+    // Update dilution sub-labels
+    document.getElementById('dex-c1-sub').textContent = DILUTIONS[1]['label_' + l];
+    document.getElementById('dex-c2-sub').textContent = DILUTIONS[2]['label_' + l];
+    document.getElementById('dex-c4-sub').textContent = DILUTIONS[4]['label_' + l];
+
+    calcAll();
+  }
+
+  // ── Accordion (table) ──────────────────────────────────
+  document.getElementById('dex-table-btn').addEventListener('click', function() {
+    var pan = document.getElementById('dex-table-pan');
+    var arr = document.getElementById('dex-table-arr');
+    var open = pan.style.display === 'block';
+    pan.style.display = open ? 'none' : 'block';
+    arr.textContent   = open ? '▼' : '▲';
+    if (!open) { buildTable(selConc); showResult(pan); }
+  });
+
+  // ── Wiring ─────────────────────────────────────────────
+  document.getElementById('dex-weight'      ).addEventListener('input',  calcAll);
+  document.getElementById('dex-ind-slider'  ).addEventListener('input',  calcAll);
+  document.getElementById('dex-maint-slider').addEventListener('input',  calcAll);
+  document.getElementById('dex-c-1').addEventListener('click', function() { selectConc(1); });
+  document.getElementById('dex-c-2').addEventListener('click', function() { selectConc(2); });
+  document.getElementById('dex-c-4').addEventListener('click', function() { selectConc(4); });
+
+  function setW(v) { document.getElementById('dex-weight').value = v; calcAll(); }
+  document.getElementById('dex-q-50' ).addEventListener('click', function() { setW(50);  });
+  document.getElementById('dex-q-60' ).addEventListener('click', function() { setW(60);  });
+  document.getElementById('dex-q-70' ).addEventListener('click', function() { setW(70);  });
+  document.getElementById('dex-q-80' ).addEventListener('click', function() { setW(80);  });
+  document.getElementById('dex-q-90' ).addEventListener('click', function() { setW(90);  });
+  document.getElementById('dex-q-100').addEventListener('click', function() { setW(100); });
+
+  document.getElementById('dex-lang-fr').addEventListener('click', function() { setLang('fr'); });
+  document.getElementById('dex-lang-en').addEventListener('click', function() { setLang('en'); });
+
+  selectConc(4);
+  calcAll();
+
+  // ---- [Template AL] persistance (sessionStorage, survit aux changements de page dans le même onglet) ----
+  // Clé DISTINCTE de dex_state_v1 (widget dexmédétomidine intranasal).
+  var STORE_KEY = 'dexiv_state_v1', saveT = null;
+  var FIELDS = ['dex-weight', 'dex-ind-slider', 'dex-maint-slider'];
+  function saveState() {
+    try {
+      var pan = document.getElementById('dex-table-pan');
+      // conc + lang + tableau ouvert = équivalents de la section active / du panneau ouvert des templates
+      var s = { v: 1, t: Date.now(), conc: selConc, lang: lang, table: (pan && pan.style.display === 'block') ? 1 : 0, f: {} };
+      for (var j = 0; j < FIELDS.length; j++) {
+        var e = document.getElementById(FIELDS[j]);
+        if (e) s.f[FIELDS[j]] = e.value;
+      }
+      sessionStorage.setItem(STORE_KEY, JSON.stringify(s));
+    } catch (e) {}
+  }
+  function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+  function restoreState() {
+    var raw = null, s;
+    try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+    var f = s.f || {};
+    function setv(id) { var e = document.getElementById(id); if (f[id] !== undefined && e) e.value = f[id]; }
+    setv('dex-weight'); setv('dex-ind-slider'); setv('dex-maint-slider');
+    if (s.conc === 1 || s.conc === 2 || s.conc === 4) selectConc(s.conc);
+    if (s.lang === 'en') setLang('en');
+    // Restaure le tableau ouvert sans clic (pas de scroll au chargement)
+    if (s.table === 1) {
+      var pan = document.getElementById('dex-table-pan');
+      var arr = document.getElementById('dex-table-arr');
+      if (pan && pan.style.display !== 'block') {
+        pan.style.display = 'block';
+        if (arr) arr.textContent = '▲';
+        buildTable(selConc);
+      }
+    }
+    calcAll();
+  }
+  restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  // Only the weight is used here. Empty weight clears the field.
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    document.getElementById('dex-weight').value = (pw > 0) ? pw : '';
+    calcAll();
+  }
+  // 1) Same page: live update from the profile widget
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  // 2) Another tab changed the profile
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  // 3) On load: pick up the profile already entered
+  applyProfile(hugGet());
+
+  // ── [Template urg] API externe setPatientData ─────
+  // Globale sans écrire 'window.' (contrainte Jimdo du widget ; IIFE en mode non-strict).
+  setPatientData = function(data) {
+    if (!data) return false;
+    var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+    if (weight !== undefined && weight > 0) { document.getElementById('dex-weight').value = weight; }
+    else { document.getElementById('dex-weight').value = ''; }
+    calcAll();
+    scheduleSave();
+    return true;
+  };
+
+  // ── [Template AL] confort : Enter valide, état sauvegardé à chaque changement ──
+  root.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') return;
+    var id = e.target && e.target.id;
+    if (id === 'dex-weight') {
+      e.target.blur();
+      calcAll();
+    }
+  });
+  ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+  addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+
+}
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
