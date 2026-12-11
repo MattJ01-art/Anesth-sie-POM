@@ -1,1 +1,333 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Score de Glasgow pédiatrique — à compléter</title></head><body><h1>Score de Glasgow pédiatrique</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Score de Glasgow Pédiatrique — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0), touch-action manipulation, compactage ≤380 (header, boutons d'âge,
+  lignes d'options, score total, reset), theme-color, pilule assets/floating-nav.js.
+  Fonctionnel : init readyState (urg), persistance sessionStorage gcs_state_v1 (âge + yeux +
+  verbal + moteur), v:1 + horodatage / 12h / try/catch / debounce 250ms / délégation
+  ['input','change','click'] / pagehide + visibilitychange, restoreState au chargement
+  (restaure la sélection sans effacer verbal/motor, contrairement à setAge).
+  Non applicables (pas de poids / âge numérique, pas de champ de saisie, pas d'accordéon) :
+  profil patient partagé, setPatientData, Enter, anti-zoom inputs, scroll auto (calcul live).
+  Données EYE/DATA, seuils de sévérité, rendu et styles internes : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #EFE9F5; }
+#gcs-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#gcs-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #gcs-app { border-radius: 0 !important; }
+  #gcs-app input, #gcs-app select, #gcs-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #gcs-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #gcs-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #gcs-app [id^="age-"] { padding: 9px 8px !important; font-size: 12px !important; }
+  #gcs-app [id^="opt-"] { padding: 9px 12px !important; }
+  #gcs-app [id^="opt-"] > div:last-child { font-size: 12.5px !important; }
+  #gcs-app #gcs-total-score { font-size: 34px !important; }
+  #gcs-app #gcs-resetBtn { padding: 11px 14px !important; font-size: 12px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Score de Glasgow Pédiatrique — échelle adaptée selon l'âge -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll -->
+
+<div id="gcs-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.5;">
+    <!-- HEADER -->
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🧠</div>
+        <div style="flex:1;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">Score de Glasgow Pédiatrique</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">Échelle adaptée selon l'âge (&lt;2 ans / 2–5 ans / &gt;5 ans)</div>
+        </div>
+    </div>
+    <!-- Age selector -->
+    <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:12px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">Catégorie d'âge</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="age-under2" style="flex:1 1 auto;padding:11px 10px;border-radius:50px;border:none;background:#EADDFF;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;text-align:center;font-family:'Google Sans',Roboto,sans-serif;">&lt; 2 ans</button> <button id="age-2to5" style="flex:1 1 auto;padding:11px 10px;border-radius:50px;border:none;background:#EADDFF;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;text-align:center;font-family:'Google Sans',Roboto,sans-serif;">2 à 5 ans</button> <button id="age-over5" style="flex:1 1 auto;padding:11px 10px;border-radius:50px;border:none;background:#EADDFF;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;text-align:center;font-family:'Google Sans',Roboto,sans-serif;">&gt; 5 ans</button>
+        </div>
+    </div>
+    <!-- Live total -->
+    <div id="gcs-total-box" style="border-radius:16px;padding:18px 20px;margin:0 12px 12px;text-align:center;border:2px solid #CAC4D0;background:#fff;color:#49454F;">
+        <div id="gcs-total-score" style="font-size:40px;font-weight:800;line-height:1;">–</div>
+        <div id="gcs-total-label" style="font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;margin-top:4px;opacity:0.85;">Sélectionnez les 3 items</div>
+        <div id="gcs-total-detail" style="font-size:12.5px;margin-top:8px;opacity:0.9;line-height:1.6;"></div>
+    </div>
+    <!-- Eye opening -->
+    <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">Ouverture des yeux</div>
+        <div id="gcs-eye-options"></div>
+    </div>
+    <!-- Verbal response -->
+    <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">Réponse Verbale</div>
+        <div id="gcs-verbal-options"></div>
+    </div>
+    <!-- Motor response -->
+    <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">Réponse motrice</div>
+        <div id="gcs-motor-options"></div>
+    </div>
+    <!-- Reset -->
+    <button id="gcs-resetBtn" style="display:block;margin:0 12px 12px;padding:12px 18px;border:none;border-radius:50px;font-size:13px;font-weight:700;cursor:pointer;background:#EADDFF;color:#21005D;font-family:'Google Sans',Roboto,sans-serif;">↺ Réinitialiser</button>
+</div>
+<!-- end #gcs-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+
+function init() {
+
+  function el(id) { return document.getElementById(id); }
+
+  var EYE = [
+    { v: 4, label: 'Spontanée' },
+    { v: 3, label: 'Aux stimuli verbaux' },
+    { v: 2, label: 'Aux stimuli douloureux' },
+    { v: 1, label: "Pas d'ouverture" }
+  ];
+
+  var DATA = {
+    under2: {
+      verbal: [
+        { v: 5, label: 'Agit normalement' },
+        { v: 4, label: 'Pleure' },
+        { v: 3, label: 'Hurlements inappropriés' },
+        { v: 2, label: 'Gémissements' },
+        { v: 1, label: 'Aucune réponse' }
+      ],
+      motor: [
+        { v: 6, label: 'Mouvements spontanés' },
+        { v: 5, label: 'Se retire au toucher' },
+        { v: 4, label: 'Se retire à la douleur' },
+        { v: 3, label: 'Flexion à la douleur (décortication)' },
+        { v: 2, label: 'Extension à la douleur (décérébration)' },
+        { v: 1, label: 'Aucune réponse' }
+      ]
+    },
+    '2to5': {
+      verbal: [
+        { v: 5, label: 'Mots appropriés, sourit, fixe, suit du regard' },
+        { v: 4, label: 'Mots appropriés, pleure, consolable' },
+        { v: 3, label: 'Hurle, inconsolable' },
+        { v: 2, label: 'Gémit aux stimuli douloureux' },
+        { v: 1, label: 'Aucune réponse' }
+      ],
+      motor: [
+        { v: 6, label: 'Répond aux demandes' },
+        { v: 5, label: 'Localise la douleur' },
+        { v: 4, label: 'Se retire à la douleur' },
+        { v: 3, label: 'Flexion à la douleur (décortication)' },
+        { v: 2, label: 'Extension à la douleur (décérébration)' },
+        { v: 1, label: 'Aucune réponse' }
+      ]
+    },
+    over5: {
+      verbal: [
+        { v: 5, label: 'Est orienté et parle' },
+        { v: 4, label: 'Est désorienté et parle' },
+        { v: 3, label: 'Paroles inappropriées' },
+        { v: 2, label: 'Sons incompréhensibles' },
+        { v: 1, label: 'Aucune réponse' }
+      ],
+      motor: [
+        { v: 6, label: 'Répond aux demandes' },
+        { v: 5, label: 'Localise la douleur' },
+        { v: 4, label: 'Se retire à la douleur' },
+        { v: 3, label: 'Flexion à la douleur (décortication)' },
+        { v: 2, label: 'Extension à la douleur (décérébration)' },
+        { v: 1, label: 'Aucune réponse' }
+      ]
+    }
+  };
+
+  var state = { age: null, eye: null, verbal: null, motor: null };
+
+  function optionRowStyle(selected) {
+    if (selected) {
+      return 'display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;border:2px solid #6750A4;background:#EADDFF;margin-bottom:8px;cursor:pointer;';
+    }
+    return 'display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;border:2px solid #E7E0EB;background:#fff;margin-bottom:8px;cursor:pointer;';
+  }
+  function badgeStyle(selected) {
+    if (selected) {
+      return 'flex-shrink:0;width:30px;height:30px;border-radius:50px;background:#6750A4;color:white;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;';
+    }
+    return 'flex-shrink:0;width:30px;height:30px;border-radius:50px;background:#E7E0EB;color:#49454F;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;';
+  }
+
+  function renderOptions(containerId, items, category) {
+    var container = el(containerId);
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var selected = state[category] === item.v;
+      var id = 'opt-' + category + '-' + i;
+      html += '<div id="' + id + '" style="' + optionRowStyle(selected) + '">'
+        + '<div style="' + badgeStyle(selected) + '">' + item.v + '<\/div>'
+        + '<div style="font-size:13.5px;color:#1D1B20;font-weight:600;line-height:1.4;">' + item.label + '<\/div>'
+        + '<\/div>';
+    }
+    container.innerHTML = html;
+    for (var j = 0; j < items.length; j++) {
+      bindOption(category, j, items[j].v);
+    }
+  }
+
+  function bindOption(category, idx, value) {
+    var node = el('opt-' + category + '-' + idx);
+    node.addEventListener('click', function() {
+      state[category] = value;
+      renderAll();
+    });
+  }
+
+  function renderAll() {
+    renderOptions('gcs-eye-options', EYE, 'eye');
+    if (state.age) {
+      renderOptions('gcs-verbal-options', DATA[state.age].verbal, 'verbal');
+      renderOptions('gcs-motor-options', DATA[state.age].motor, 'motor');
+    }
+    renderTotal();
+  }
+
+  function renderTotal() {
+    var box = el('gcs-total-box');
+    var scoreEl = el('gcs-total-score');
+    var labelEl = el('gcs-total-label');
+    var detailEl = el('gcs-total-detail');
+
+    if (!state.age) {
+      box.style.background = '#fff'; box.style.borderColor = '#CAC4D0'; box.style.color = '#49454F';
+      scoreEl.textContent = '\u2013';
+      labelEl.textContent = "Sélectionnez d'abord une catégorie d'âge";
+      detailEl.textContent = '';
+      return;
+    }
+    if (state.eye === null || state.verbal === null || state.motor === null) {
+      box.style.background = '#fff'; box.style.borderColor = '#CAC4D0'; box.style.color = '#49454F';
+      scoreEl.textContent = '\u2013';
+      labelEl.textContent = 'Sélectionnez les 3 items (yeux, verbal, moteur)';
+      detailEl.textContent = 'Y : ' + (state.eye === null ? '\u2013' : state.eye) + ' \u00B7 V : ' + (state.verbal === null ? '\u2013' : state.verbal) + ' \u00B7 M : ' + (state.motor === null ? '\u2013' : state.motor);
+      return;
+    }
+
+    var total = state.eye + state.verbal + state.motor;
+    var bg, border, color, label;
+    if (total >= 13) { bg = '#DCFCE7'; border = '#16A34A'; color = '#14532D'; label = 'Léger'; }
+    else if (total >= 9) { bg = '#FEF3C7'; border = '#B45309'; color = '#78350F'; label = 'Modéré'; }
+    else { bg = '#FFDAD6'; border = '#BA1A1A'; color = '#410002'; label = 'Sévère'; }
+
+    box.style.background = bg; box.style.borderColor = border; box.style.color = color;
+    scoreEl.textContent = total + ' / 15';
+    labelEl.textContent = label;
+    detailEl.textContent = 'Ouverture des yeux : ' + state.eye + ' \u00B7 Verbal : ' + state.verbal + ' \u00B7 Moteur : ' + state.motor
+      + (total <= 8 ? ' \u2014 envisager la protection des voies aériennes.' : '');
+  }
+
+  function setAge(age, btnId) {
+    state.age = age;
+    state.verbal = null;
+    state.motor = null;
+    var ids = ['age-under2', 'age-2to5', 'age-over5'];
+    for (var i = 0; i < ids.length; i++) {
+      var b = el(ids[i]);
+      var active = ids[i] === btnId;
+      b.style.background = active ? '#6750A4' : '#EADDFF';
+      b.style.color = active ? '#FFFFFF' : '#21005D';
+    }
+    renderAll();
+  }
+
+  el('age-under2').addEventListener('click', function() { setAge('under2', 'age-under2'); });
+  el('age-2to5').addEventListener('click', function() { setAge('2to5', 'age-2to5'); });
+  el('age-over5').addEventListener('click', function() { setAge('over5', 'age-over5'); });
+
+  el('gcs-resetBtn').addEventListener('click', function() {
+    state = { age: null, eye: null, verbal: null, motor: null };
+    var ids = ['age-under2', 'age-2to5', 'age-over5'];
+    for (var i = 0; i < ids.length; i++) {
+      var b = el(ids[i]);
+      b.style.background = '#EADDFF'; b.style.color = '#21005D';
+    }
+    el('gcs-eye-options').innerHTML = '';
+    el('gcs-verbal-options').innerHTML = '';
+    el('gcs-motor-options').innerHTML = '';
+    renderTotal();
+  });
+
+  renderTotal();
+
+  // ---- [Template AL] persistance (sessionStorage) : âge + yeux + verbal + moteur ----
+  var STORE_KEY = 'gcs_state_v1', saveT = null;
+  function saveState() {
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({
+        v: 1, t: Date.now(),
+        age: state.age, eye: state.eye, verbal: state.verbal, motor: state.motor
+      }));
+    } catch (e) {}
+  }
+  function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+  function restoreState() {
+    var raw = null, s;
+    try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+    function num(v, lo, hi) { return (typeof v === 'number' && v >= lo && v <= hi) ? v : null; }
+    var age = (s.age && DATA[s.age]) ? s.age : null;
+    state.age = age;
+    state.eye = num(s.eye, 1, 4);
+    state.verbal = age ? num(s.verbal, 1, 5) : null;
+    state.motor = age ? num(s.motor, 1, 6) : null;
+    // Colore le bouton d'âge actif SANS réinitialiser verbal/motor (contrairement à setAge)
+    var map = { under2: 'age-under2', '2to5': 'age-2to5', over5: 'age-over5' };
+    var ids = ['age-under2', 'age-2to5', 'age-over5'];
+    for (var i = 0; i < ids.length; i++) {
+      var b = el(ids[i]);
+      var active = map[age] === ids[i];
+      b.style.background = active ? '#6750A4' : '#EADDFF';
+      b.style.color = active ? '#FFFFFF' : '#21005D';
+    }
+    renderAll();
+  }
+  restoreState();
+
+  // ── [Template AL] état sauvegardé à chaque changement (délégation) + flush ──
+  var root = el('gcs-app');
+  if (root) ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+  addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+
+}
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
