@@ -1,1 +1,1359 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NIRS — à compléter</title></head><body><h1>NIRS</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6d28d9">
+<title>NIRO-200NX Interpreter — Interpréteur NIRS</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #niro-app {
+      max-width: 100% !important;
+      border-radius: 0 !important;
+    }
+    #niro-app input[type="number"],
+    #niro-app input[type="text"],
+    #niro-app select,
+    #niro-app textarea {
+      font-size: 16px !important;
+    }
+    #niro-app button {
+      touch-action: manipulation;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- NIRO-200NX Interpreter — InfusiCalc v3 design -->
+<!-- Jimdo-safe: 0 <style>, 0 class=, 0 onclick=, 0 classList, 0 querySelectorAll -->
+<!-- Scientific: severity grading, Hb pattern recognition, asymmetry analysis,
+     relative baseline drop, temperature-adjusted thresholds, actionable recommendations -->
+
+<div id="niro-app" style=
+"font-family:Arial,sans-serif;max-width:700px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);box-sizing:border-box;color:#1f2937;">
+    <!-- HEADER -->
+
+    <div style="background:#6d28d9;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">
+            🔬
+        </div>
+
+        <div style="flex:1;">
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                NIRO-200NX Interpreter
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;">
+                Near-Infrared Spectroscopy · 2-Channel · EN / FR
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="niro-lang-en" style="background:rgba(255,255,255,0.9);color:#6d28d9;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;touch-action:manipulation;">EN</button>
+            <button id="niro-lang-fr" style="background:rgba(255,255,255,0.3);color:white;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;touch-action:manipulation;">FR</button>
+        </div>
+    </div>
+    <!-- MINOR WARNING (profile age < 18 while Adult age group selected) -->
+
+    <div id="niro-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#842029;line-height:1.5;"></div>
+    <!-- ===== HOME ===== -->
+
+    <div id="niro-home" style="display:block;">
+        <!-- Theory accordion -->
+
+        <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+            <button id="niro-theory-btn" style=
+            "width:100%;background:white;color:#6d28d9;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:bold;touch-action:manipulation;">
+            <span id="niro-theory-label">📖 NIRS Theory</span><span id="niro-theory-arr" style="font-size:11px;">▼</span></button>
+            <div id="niro-theory-panel" style="display:none;padding:16px;border-top:2px solid #ede9fe;color:#1f2937;">
+                <div style="margin-bottom:14px;">
+                    <div style="font-size:14px;font-weight:bold;color:#6d28d9;margin-bottom:6px;" id="th-h1">
+                        1. What is NIRS?
+                    </div>
+
+                    <p id="th-p1" style="font-size:13px;color:#333333;margin:0;line-height:1.7;">
+                        The NIRO-200NX uses near-infrared light (700–1000 nm) to non-invasively quantify tissue oxygenation in real time across two independent channels. It measures the differential
+                        absorption of oxygenated (O₂Hb) and deoxygenated (HHb) hemoglobin, providing the Tissue Oxygenation Index (TOI) and chromophore concentration changes.
+                    </p>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <div style="font-size:14px;font-weight:bold;color:#6d28d9;margin-bottom:6px;" id="th-h2">
+                        2. Core Parameters
+                    </div>
+
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <tr style="background:#6d28d9;color:white;">
+                            <th style="padding:7px 10px;text-align:left;color:white;">
+                                Parameter
+                            </th>
+                            <th style="padding:7px 10px;text-align:left;color:white;">
+                                Meaning
+                            </th>
+                            <th style="padding:7px 10px;text-align:left;color:white;">
+                                Normal
+                            </th>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;font-weight:bold;color:#1f2937;">
+                                TOI (%)
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                O₂Hb / total Hb — tissue O₂ supply/demand balance
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Ch1: 60–80% · Ch2: 55–75%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;font-weight:bold;color:#1f2937;">
+                                nTHI
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Normalized total Hb — relative blood volume index
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Stable over time (unitless)
+                            </td>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;font-weight:bold;color:#1f2937;">
+                                ΔO₂Hb (µmol/L)
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Change in oxygenated Hb — O₂ delivery shifts
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Near 0 (trend matters)
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;font-weight:bold;color:#1f2937;">
+                                ΔHHb (µmol/L)
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Change in deoxygenated Hb — O₂ extraction
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Near 0 (trend matters)
+                            </td>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;font-weight:bold;color:#1f2937;">
+                                ΔcHb (µmol/L)
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Total Hb change = ΔO₂Hb + ΔHHb — blood volume
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Near 0 (trend matters)
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <div style="font-size:14px;font-weight:bold;color:#6d28d9;margin-bottom:6px;" id="th-h3">
+                        3. Hemoglobin Patterns
+                    </div>
+
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <tr style="background:#6d28d9;color:white;">
+                            <th style="padding:7px 10px;text-align:left;color:white;">
+                                Pattern
+                            </th>
+                            <th style="padding:7px 10px;text-align:left;color:white;">
+                                ΔO₂Hb / ΔHHb / ΔcHb
+                            </th>
+                            <th style="padding:7px 10px;text-align:left;color:white;">
+                                Meaning
+                            </th>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                ↑Extraction
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                ↓ / ↑ / stable
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Flow preserved, demand ↑ or mild hypoperfusion
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                Low output
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                ↓ / ↑ / ↓
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                ↓Flow + ↑extraction — hypovolemia or low CO
+                            </td>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                Hyperperfusion
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                ↑ / ↓ / ↑
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Luxury perfusion, post-ROSC, vasodilation
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                Severe ischaemia
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                ↓ / ↓ / ↓
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Catastrophic loss of flow and volume
+                            </td>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                Volume loading
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                ↑ / stable / ↑
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                Fluid challenge response, vasodilation
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <div style="font-size:14px;font-weight:bold;color:#6d28d9;margin-bottom:6px;" id="th-h4">
+                        4. Context-Specific TOI Baselines
+                    </div>
+
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <tr style="background:#6d28d9;color:white;">
+                            <th style="padding:7px 10px;text-align:left;color:white;">
+                                Context
+                            </th>
+                            <th style="padding:7px 10px;text-align:left;color:white;">
+                                Ch1 Expected
+                            </th>
+                            <th style="padding:7px 10px;text-align:left;color:white;">
+                                Ch2 Expected
+                            </th>
+                            <th style="padding:7px 10px;text-align:left;color:white;">
+                                Critical Threshold
+                            </th>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                Healthy
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                60–80%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                55–75%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                &lt;50%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                CHD
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                45–55%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                35–50%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                &lt;40%
+                            </td>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                Pulm. Hypertension
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                50–60%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                45–55%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                &lt;45%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                Shock
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                50–60%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                45–55%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                &lt;40%
+                            </td>
+                        </tr>
+
+                        <tr style="background:#f8f9fa;">
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                Cardiac Arrest/CPR
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                30–50%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                30–50%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                &lt;25%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#1f2937;">
+                                CPB
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                55–65%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                50–60%
+                            </td>
+                            <td style="border:1px solid #dee2e6;padding:7px 10px;color:#333333;">
+                                &lt;50%
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div>
+                    <div style="font-size:14px;font-weight:bold;color:#6d28d9;margin-bottom:6px;" id="th-h5">
+                        5. Key Principles
+                    </div>
+
+                    <div style="background:#f0ebff;border-left:3px solid #6d28d9;border-radius:6px;padding:10px 12px;font-size:12px;line-height:1.8;color:#1f2937;">
+                        <strong style="color:#1f2937;">Relative drop alert:</strong> A ≥20% relative drop from a patient's personal baseline is clinically significant regardless of the absolute TOI
+                        value.<br />
+                        <strong style="color:#1f2937;">Inter-channel asymmetry:</strong> Bilateral drop → systemic cause. Unilateral drop → regional/positioning problem.<br />
+                        <strong style="color:#1f2937;">SpO₂–TOI gap &gt;15%:</strong> Suggests local hypoperfusion or ↑extraction (O₂ delivery failing regionally).<br />
+                        <strong style="color:#1f2937;">COx &gt;0.3:</strong> Impaired cerebral autoregulation — BP and TOI are passively coupled; haemodynamic instability ↑risk.<br />
+                        <strong style="color:#1f2937;">Temperature:</strong> Each 3°C below 37°C reduces metabolic demand ~5%; tolerable TOI floor shifts down ~2–3% per 3°C.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Start button -->
+
+        <div style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <div id="niro-home-label" style="font-size:13px;color:#555555;margin-bottom:14px;">
+                Select clinical context and enter NIRS values for full interpretation with actionable recommendations.
+            </div>
+            <button id="niro-start-btn" style="width:100%;padding:16px;border:none;border-radius:8px;cursor:pointer;font-size:15px;font-weight:bold;color:white;background:#6d28d9;touch-action:manipulation;">▶ Start
+            Interpretation</button>
+        </div>
+    </div>
+    <!-- end home -->
+    <!-- ===== ALGORITHM SCREEN ===== -->
+
+    <div id="niro-algo" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:8px;">
+            <!-- Context + Age row -->
+
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;align-items:flex-end;">
+                <div style="flex:2;min-width:180px;">
+                    <label style="display:block;font-size:12px;font-weight:bold;color:#444444;margin-bottom:4px;" id="niro-ctx-label">Clinical Context</label> <select id="niro-context" style=
+                    "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;background:white;color:#1f2937;">
+                        <option value="healthy" id="ctx-healthy">
+                            Healthy / Post-op monitoring
+                        </option>
+                        <option value="chd" id="ctx-chd">
+                            Congenital Heart Disease (CHD)
+                        </option>
+                        <option value="ph" id="ctx-ph">
+                            Pulmonary Hypertension (PH)
+                        </option>
+                        <option value="shock" id="ctx-shock">
+                            Shock
+                        </option>
+                        <option value="arrest" id="ctx-arrest">
+                            Cardiac Arrest / CPR
+                        </option>
+                        <option value="cpb" id="ctx-cpb">
+                            Cardiopulmonary Bypass (CPB)
+                        </option>
+                    </select>
+                </div>
+
+                <div style="flex:1;min-width:130px;">
+                    <label style="display:block;font-size:12px;font-weight:bold;color:#444444;margin-bottom:4px;" id="niro-age-label">Age Group</label> <select id="niro-age" style=
+                    "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;background:white;color:#1f2937;">
+                        <option value="adult" id="age-adult">
+                            Adult
+                        </option>
+                        <option value="neonate" id="age-neonate">
+                            Neonate
+                        </option>
+                    </select>
+                </div>
+            </div>
+            <!-- Baseline values -->
+
+            <div id="niro-baseline-header" style="font-size:12px;font-weight:bold;color:#666666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+                Baseline Values (optional but improves accuracy)
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                <div style="background:#f8f4ff;border-radius:8px;padding:12px;">
+                    <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;" id="niro-b-ch1">
+                        Channel 1 — Baseline
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">TOI (%)</label><input id="b-toi1" type="number" step="0.1" min="0" max="100" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">nTHI</label><input id="b-nthi1" type="number" step="0.01" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔO₂Hb (µmol/L)</label><input id="b-o2hb1" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔHHb (µmol/L)</label><input id="b-hhb1" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔcHb (µmol/L)</label><input id="b-chb1" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+                </div>
+
+                <div style="background:#f8f4ff;border-radius:8px;padding:12px;">
+                    <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;" id="niro-b-ch2">
+                        Channel 2 — Baseline
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">TOI (%)</label><input id="b-toi2" type="number" step="0.1" min="0" max="100" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">nTHI</label><input id="b-nthi2" type="number" step="0.01" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔO₂Hb (µmol/L)</label><input id="b-o2hb2" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔHHb (µmol/L)</label><input id="b-hhb2" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔcHb (µmol/L)</label><input id="b-chb2" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+                </div>
+            </div>
+            <button id="niro-reset-base-btn" style="padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;margin-bottom:16px;touch-action:manipulation;">↺
+            Reset Baseline</button> <!-- Current values -->
+
+            <div id="niro-current-header" style="font-size:12px;font-weight:bold;color:#666666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+                Current Values ★ Required
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                <div style="background:#f0ebff;border-radius:8px;padding:12px;border:2px solid #c4b5fd;">
+                    <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;" id="niro-ch1-label">
+                        Channel 1 — Current
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">TOI (%)*</label><input id="toi1" type="number" step="0.1" min="0" max="100" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #c4b5fd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">nTHI</label><input id="nthi1" type="number" step="0.01" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔO₂Hb (µmol/L)</label><input id="o2hb1" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔHHb (µmol/L)</label><input id="hhb1" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔcHb (µmol/L)</label><input id="chb1" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+                </div>
+
+                <div style="background:#f0ebff;border-radius:8px;padding:12px;border:2px solid #c4b5fd;">
+                    <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;" id="niro-ch2-label">
+                        Channel 2 — Current
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">TOI (%)*</label><input id="toi2" type="number" step="0.1" min="0" max="100" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #c4b5fd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">nTHI</label><input id="nthi2" type="number" step="0.01" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔO₂Hb (µmol/L)</label><input id="o2hb2" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="margin-bottom:6px;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔHHb (µmol/L)</label><input id="hhb2" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:2px;">ΔcHb (µmol/L)</label><input id="chb2" type="number" step="0.1" inputmode="decimal" style=
+                        "width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+                </div>
+            </div>
+            <!-- Systemic parameters -->
+
+            <div id="niro-sys-header" style="font-size:12px;font-weight:bold;color:#666666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+                Systemic Parameters (optional)
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+                <div>
+                    <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">SpO₂ (%)</label><input id="niro-spo2" type="number" step="0.1" min="0" max="100" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                </div>
+
+                <div>
+                    <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;" id="niro-map-label">MAP (mmHg)</label><input id="niro-map" type="number" step="1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                </div>
+
+                <div>
+                    <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">Hct (%)</label><input id="niro-hct" type="number" step="0.1" min="0" max="100" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                </div>
+
+                <div>
+                    <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">PaCO₂ (kPa)</label><input id="niro-paco2" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                </div>
+
+                <div>
+                    <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">Temp (°C)</label><input id="niro-temp" type="number" step="0.1" inputmode="decimal" style=
+                    "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                </div>
+
+                <div style="grid-column:1/-1;">
+                    <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;" id="niro-mapseries-label">MAP series (COx) — e.g. 60,65,70</label><input id="niro-map-series" type=
+                    "text" placeholder="e.g. 60,65,70" style="width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                </div>
+
+                <div style="grid-column:1/-1;">
+                    <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;" id="niro-toiseries-label">TOI series (COx) — same length</label><input id="niro-toi-series" type=
+                    "text" placeholder="e.g. 55,60,62" style="width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                </div>
+            </div>
+            <!-- Buttons -->
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                <button id="niro-interp-btn" style=
+                "flex:2;min-width:130px;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6d28d9;touch-action:manipulation;">▶ Interpret</button>
+                <button id="niro-reset-cur-btn" style="flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#6c757d;touch-action:manipulation;">↺
+                Clear</button> <button id="niro-back-btn" style=
+                "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#6c757d;touch-action:manipulation;">← Back</button>
+            </div>
+            <!-- Result -->
+
+            <div id="niro-result" style="display:none;color:#1f2937;">
+            </div>
+        </div>
+    </div>
+    <!-- end algo -->
+</div>
+<!-- end app -->
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  var lang = 'en';
+  var currentScreen = 'home';
+  var currentProfile = null;
+
+  /* ==========================================================
+     PERSISTENCE (sessionStorage, 12h TTL)
+     ========================================================== */
+  var STATE_KEY = 'niro_interp_state_v1';
+  var STATE_TTL = 12 * 60 * 60 * 1000;
+  var saveTimer = null;
+
+  var BASELINE_IDS = ['b-toi1','b-nthi1','b-o2hb1','b-hhb1','b-chb1','b-toi2','b-nthi2','b-o2hb2','b-hhb2','b-chb2'];
+  var CURRENT_IDS  = ['toi1','nthi1','o2hb1','hhb1','chb1','toi2','nthi2','o2hb2','hhb2','chb2'];
+  var SYS_IDS      = ['niro-spo2','niro-map','niro-hct','niro-paco2','niro-temp','niro-map-series','niro-toi-series'];
+
+  function collect(ids) {
+    var out = {};
+    for (var i = 0; i < ids.length; i++) {
+      var e = document.getElementById(ids[i]);
+      if (e) { out[ids[i]] = e.value; }
+    }
+    return out;
+  }
+  function saveState() {
+    try {
+      var st = {
+        ts: Date.now(),
+        lang: lang,
+        screen: currentScreen,
+        theoryOpen: document.getElementById('niro-theory-panel').style.display === 'block',
+        context: document.getElementById('niro-context').value,
+        ageGroup: document.getElementById('niro-age').value,
+        baseline: collect(BASELINE_IDS),
+        current: collect(CURRENT_IDS),
+        sys: collect(SYS_IDS),
+        resultHtml: document.getElementById('niro-result').innerHTML,
+        resultVisible: document.getElementById('niro-result').style.display === 'block'
+      };
+      sessionStorage.setItem(STATE_KEY, JSON.stringify(st));
+    } catch (e) { /* quota / privacy */ }
+  }
+  function debouncedSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 250);
+  }
+  function loadState() {
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) { return null; }
+      var st = JSON.parse(raw);
+      if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) {
+        sessionStorage.removeItem(STATE_KEY);
+        return null;
+      }
+      return st;
+    } catch (e) { return null; }
+  }
+
+  // ---- Language strings ----
+  var T = {
+    en: {
+      theory:'📖 NIRS Theory', homeLabel:'Select clinical context and enter NIRS values for full interpretation with actionable recommendations.',
+      startBtn:'▶ Start Interpretation', ctxLabel:'Clinical Context', ageLabel:'Age Group',
+      baselineHeader:'Baseline Values (optional but improves accuracy)',
+      ch1base:'Channel 1 — Baseline', ch2base:'Channel 2 — Baseline',
+      resetBase:'↺ Reset Baseline', currentHeader:'Current Values ★ Required',
+      ch1cur:'Channel 1 — Current', ch2cur:'Channel 2 — Current',
+      sysHeader:'Systemic Parameters (optional)', mapLabel:'MAP (mmHg)',
+      mapSeriesLabel:'MAP series (COx) — e.g. 60,65,70', toiSeriesLabel:'TOI series (COx) — same length',
+      interpBtn:'▶ Interpret', clearBtn:'↺ Clear', backBtn:'← Back',
+      ctxHealthy:'Healthy / Post-op monitoring', ctxCHD:'Congenital Heart Disease (CHD)',
+      ctxPH:'Pulmonary Hypertension (PH)', ctxShock:'Shock',
+      ctxArrest:'Cardiac Arrest / CPR', ctxCPB:'Cardiopulmonary Bypass (CPB)',
+      ageAdult:'Adult', ageNeonate:'Neonate',
+      errTOI:'⚠️ TOI values are required for both channels (0–100%).',
+      secTOI:'TOI Status', secBaseline:'Trend from Baseline', secAsymmetry:'Inter-Channel Asymmetry',
+      secHbPattern:'Haemoglobin Pattern', secSystemic:'Systemic Factors',
+      secCOx:'Cerebral Autoregulation (COx)', secRecs:'Recommendations', secSummary:'Summary',
+      minorWarn:'⚠️ Minor patient (< 18 y) with Adult age group selected. Verify that Neonatal/pediatric reference thresholds are not more appropriate.'
+    },
+    fr: {
+      theory:'📖 Théorie NIRS', homeLabel:'Sélectionnez le contexte clinique et entrez les valeurs NIRS pour une interprétation complète avec recommandations.',
+      startBtn:'▶ Démarrer l\'interprétation', ctxLabel:'Contexte clinique', ageLabel:'Groupe d\'âge',
+      baselineHeader:'Valeurs de base (optionnel, améliore la précision)',
+      ch1base:'Canal 1 — Base', ch2base:'Canal 2 — Base',
+      resetBase:'↺ Réinitialiser base', currentHeader:'Valeurs actuelles ★ Requis',
+      ch1cur:'Canal 1 — Actuel', ch2cur:'Canal 2 — Actuel',
+      sysHeader:'Paramètres systémiques (optionnel)', mapLabel:'PAM (mmHg)',
+      mapSeriesLabel:'Série PAM (COx) — ex. 60,65,70', toiSeriesLabel:'Série TOI (COx) — même longueur',
+      interpBtn:'▶ Interpréter', clearBtn:'↺ Effacer', backBtn:'← Retour',
+      ctxHealthy:'Sain / Surveillance post-op', ctxCHD:'Cardiopathie congénitale (CHD)',
+      ctxPH:'Hypertension pulmonaire (PH)', ctxShock:'Choc',
+      ctxArrest:'Arrêt cardiaque / RCP', ctxCPB:'Pontage cardiopulmonaire (CPB)',
+      ageAdult:'Adulte', ageNeonate:'Nouveau-né',
+      errTOI:'⚠️ Les valeurs TOI sont requises pour les deux canaux (0–100 %).',
+      secTOI:'État du TOI', secBaseline:'Tendance par rapport à la base', secAsymmetry:'Asymétrie inter-canaux',
+      secHbPattern:'Patron hémoglobine', secSystemic:'Facteurs systémiques',
+      secCOx:'Autorégulation cérébrale (COx)', secRecs:'Recommandations', secSummary:'Résumé',
+      minorWarn:'⚠️ Patient mineur (< 18 ans) avec groupe Adulte sélectionné. Vérifiez que les seuils de référence néonatals/pédiatriques ne sont pas plus appropriés.'
+    }
+  };
+  function t(k) { return T[lang][k] || k; }
+
+  // ---- Language ----
+  function setLang(l) {
+    lang = l;
+    var enBtn = document.getElementById('niro-lang-en');
+    var frBtn = document.getElementById('niro-lang-fr');
+    enBtn.style.background = l==='en' ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)';
+    enBtn.style.color = l==='en' ? '#6d28d9' : 'white';
+    frBtn.style.background = l==='fr' ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)';
+    frBtn.style.color = l==='fr' ? '#6d28d9' : 'white';
+    updateLabels();
+  }
+
+  function updateLabels() {
+    document.getElementById('niro-theory-label').textContent = t('theory');
+    document.getElementById('niro-home-label').textContent = t('homeLabel');
+    document.getElementById('niro-start-btn').textContent = t('startBtn');
+    document.getElementById('niro-ctx-label').textContent = t('ctxLabel');
+    document.getElementById('niro-age-label').textContent = t('ageLabel');
+    document.getElementById('niro-baseline-header').textContent = t('baselineHeader');
+    document.getElementById('niro-b-ch1').textContent = t('ch1base');
+    document.getElementById('niro-b-ch2').textContent = t('ch2base');
+    document.getElementById('niro-reset-base-btn').textContent = t('resetBase');
+    document.getElementById('niro-current-header').textContent = t('currentHeader');
+    document.getElementById('niro-ch1-label').textContent = t('ch1cur');
+    document.getElementById('niro-ch2-label').textContent = t('ch2cur');
+    document.getElementById('niro-sys-header').textContent = t('sysHeader');
+    document.getElementById('niro-map-label').textContent = t('mapLabel');
+    document.getElementById('niro-mapseries-label').textContent = t('mapSeriesLabel');
+    document.getElementById('niro-toiseries-label').textContent = t('toiSeriesLabel');
+    document.getElementById('niro-interp-btn').textContent = t('interpBtn');
+    document.getElementById('niro-reset-cur-btn').textContent = t('clearBtn');
+    document.getElementById('niro-back-btn').textContent = t('backBtn');
+    document.getElementById('ctx-healthy').textContent = t('ctxHealthy');
+    document.getElementById('ctx-chd').textContent = t('ctxCHD');
+    document.getElementById('ctx-ph').textContent = t('ctxPH');
+    document.getElementById('ctx-shock').textContent = t('ctxShock');
+    document.getElementById('ctx-arrest').textContent = t('ctxArrest');
+    document.getElementById('ctx-cpb').textContent = t('ctxCPB');
+    document.getElementById('age-adult').textContent = t('ageAdult');
+    document.getElementById('age-neonate').textContent = t('ageNeonate');
+    updateMinorWarning();
+  }
+
+  // ---- Navigation ----
+  function showScreen(name) {
+    currentScreen = name;
+    document.getElementById('niro-home').style.display = name==='home' ? 'block' : 'none';
+    document.getElementById('niro-algo').style.display = name==='algo' ? 'block' : 'none';
+    debouncedSave();
+  }
+
+  // ---- Minor warning ----
+  function updateMinorWarning() {
+    var w = document.getElementById('niro-minor-warning');
+    if (!w) { return; }
+    if (!currentProfile) { w.style.display = 'none'; return; }
+    var y = parseInt(currentProfile.ageYears, 10);
+    var m = parseInt(currentProfile.ageMonths, 10);
+    if (isNaN(y)) { y = 0; }
+    if (isNaN(m)) { m = 0; }
+    if (y === 0 && m === 0) { w.style.display = 'none'; return; }
+    var age = y + m / 12;
+    var ageGroup = document.getElementById('niro-age').value;
+    if (age < 18 && ageGroup === 'adult') {
+      w.textContent = t('minorWarn');
+      w.style.display = 'block';
+    } else {
+      w.style.display = 'none';
+    }
+  }
+
+  // ---- Theory toggle ----
+  document.getElementById('niro-theory-btn').addEventListener('click', function() {
+    var p = document.getElementById('niro-theory-panel');
+    var a = document.getElementById('niro-theory-arr');
+    var open = p.style.display === 'block';
+    p.style.display = open ? 'none' : 'block';
+    a.textContent = open ? '▼' : '▲';
+    debouncedSave();
+  });
+
+  document.getElementById('niro-lang-en').addEventListener('click', function() { setLang('en'); debouncedSave(); });
+  document.getElementById('niro-lang-fr').addEventListener('click', function() { setLang('fr'); debouncedSave(); });
+  document.getElementById('niro-start-btn').addEventListener('click', function() { showScreen('algo'); });
+  document.getElementById('niro-back-btn').addEventListener('click', function() { showScreen('home'); });
+  document.getElementById('niro-age').addEventListener('change', function() { updateMinorWarning(); debouncedSave(); });
+  document.getElementById('niro-context').addEventListener('change', function() { debouncedSave(); });
+
+  // ---- Reset ----
+  document.getElementById('niro-reset-base-btn').addEventListener('click', function() {
+    ['b-toi1','b-nthi1','b-o2hb1','b-hhb1','b-chb1','b-toi2','b-nthi2','b-o2hb2','b-hhb2','b-chb2'].forEach(function(id) {
+      var el = document.getElementById(id); if(el) el.value = '';
+    });
+    debouncedSave();
+  });
+  document.getElementById('niro-reset-cur-btn').addEventListener('click', function() {
+    ['toi1','nthi1','o2hb1','hhb1','chb1','toi2','nthi2','o2hb2','hhb2','chb2',
+     'niro-spo2','niro-map','niro-hct','niro-paco2','niro-temp','niro-map-series','niro-toi-series'].forEach(function(id) {
+      var el = document.getElementById(id); if(el) el.value = '';
+    });
+    document.getElementById('niro-result').style.display = 'none';
+    debouncedSave();
+  });
+
+  // ---- Helpers ----
+  function v(id) { var x = parseFloat(document.getElementById(id) && document.getElementById(id).value); return isNaN(x) ? NaN : x; }
+  function vs(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+  function block(color, border, title, content) {
+    return '<div style="background:'+color+';border-left:4px solid '+border+';border-radius:0 8px 8px 0;padding:13px 15px;margin-bottom:10px;color:#1f2937;">'
+      + '<div style="font-size:12px;font-weight:bold;color:'+border+';text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">'+title+'<\/div>'
+      + content + '<\/div>';
+  }
+  function localAlert(bg, bo, msg) {
+    return '<div style="background:'+bg+';border-left:3px solid '+bo+';border-radius:4px;padding:7px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;">'+msg+'<\/div>';
+  }
+  function pill(color, text) {
+    return '<span style="display:inline-block;background:'+color+';color:white;border-radius:12px;padding:2px 10px;font-size:11px;font-weight:bold;margin-right:4px;">'+text+'<\/span>';
+  }
+
+  // ---- COx calculation (Pearson r) ----
+  function calcCOx(mapStr, toiStr) {
+    var maps = mapStr.split(',').map(Number).filter(function(x){return !isNaN(x);});
+    var tois = toiStr.split(',').map(Number).filter(function(x){return !isNaN(x);});
+    if (maps.length !== tois.length || maps.length < 2) return {error: true};
+    var n = maps.length;
+    var mMap = maps.reduce(function(a,b){return a+b;},0)/n;
+    var mToi = tois.reduce(function(a,b){return a+b;},0)/n;
+    var cov=0, vM=0, vT=0;
+    for (var i=0;i<n;i++) { cov+=(maps[i]-mMap)*(tois[i]-mToi); vM+=(maps[i]-mMap)*(maps[i]-mMap); vT+=(tois[i]-mToi)*(tois[i]-mToi); }
+    if (vM===0||vT===0) return {error:true};
+    return {value: cov/Math.sqrt(vM*vT)};
+  }
+
+  // ---- Severity label ----
+  function severity(toi, minNormal, critThresh) {
+    if (toi >= minNormal) return {level:0, label: lang==='en'?'Normal':'Normal', color:'#198754'};
+    var pct = (minNormal - toi) / minNormal * 100;
+    if (toi <= critThresh) return {level:3, label: lang==='en'?'Critical':'Critique', color:'#dc3545'};
+    if (pct >= 15) return {level:2, label: lang==='en'?'Moderate ↓':'Modéré ↓', color:'#fd7e14'};
+    return {level:1, label: lang==='en'?'Mild ↓':'Léger ↓', color:'#ffc107'};
+  }
+
+  // ---- Hb pattern recognition ----
+  function hbPattern(o2hb, hhb, chb) {
+    if (isNaN(o2hb) || isNaN(hhb) || isNaN(chb)) return null;
+    var th = 0.5;
+    var o2down = o2hb < -th, o2up = o2hb > th;
+    var hhup = hhb > th, hhdown = hhb < -th;
+    var chdown = chb < -th, chup = chb > th;
+    if (o2down && hhup && !chdown && !chup) return {
+      name: lang==='en'?'↑ O₂ Extraction':'↑ Extraction O₂',
+      desc: lang==='en'?'Flow preserved; tissue demand exceeds delivery or mild hypoperfusion. Monitor closely — if TOI falling, flow may deteriorate.':'Flux préservé ; demande tissulaire dépasse la livraison ou légère hypoperfusion. Surveiller — si TOI baisse, le flux peut se détériorer.',
+      color:'#fd7e14'
+    };
+    if (o2down && hhup && chdown) return {
+      name: lang==='en'?'Low Output / Hypovolaemia':'Faible débit / Hypovolémie',
+      desc: lang==='en'?'↓ Flow + ↑ Extraction. Suggests reduced cardiac output or hypovolaemia. Correlate with MAP and cardiac assessment.':'↓ Flux + ↑ Extraction. Suggère un débit cardiaque réduit ou une hypovolémie. Corréler avec PAM et évaluation cardiaque.',
+      color:'#dc3545'
+    };
+    if (o2up && hhdown && chup) return {
+      name: lang==='en'?'Hyperperfusion / Luxury Perfusion':'Hyperperfusion / Perfusion luxueuse',
+      desc: lang==='en'?'↑ Flow >> demand. Seen post-ROSC, post-repair, severe vasodilation, or hypercarbia. Risk of reperfusion injury if abrupt.':'↑ Flux >> demande. Observé post-ROSC, post-réparation, vasodilatation sévère ou hypercapnie. Risque de lésion de reperfusion si abrupt.',
+      color:'#0d6efd'
+    };
+    if (o2down && hhdown && chdown) return {
+      name: lang==='en'?'Severe Ischaemia / Signal Loss':'Ischémie sévère / Perte signal',
+      desc: lang==='en'?'Catastrophic ↓ flow AND ↓ volume. May indicate circulatory arrest, severe haemorrhage, or probe displacement.':'↓ flux ET ↓ volume catastrophique. Peut indiquer un arrêt circulatoire, une hémorragie sévère ou un déplacement de la sonde.',
+      color:'#7f1d1d'
+    };
+    if (o2up && chup && Math.abs(hhb) <= th) return {
+      name: lang==='en'?'Volume Loading / Vasodilation':'Charge volémique / Vasodilatation',
+      desc: lang==='en'?'↑ Blood volume with stable extraction. Seen with fluid challenge, vasodilators, or rewarming.':'↑ Volume sanguin avec extraction stable. Observé lors d\'un remplissage, vasodilatateurs ou réchauffement.',
+      color:'#198754'
+    };
+    return null;
+  }
+
+  // ================================================================
+  // MAIN INTERPRETATION — UNCHANGED CLINICAL LOGIC
+  // ================================================================
+  function interpret() {
+    var resultDiv = document.getElementById('niro-result');
+    var context = document.getElementById('niro-context').value;
+    var age     = document.getElementById('niro-age').value;
+
+    var toi1 = v('toi1'), toi2 = v('toi2');
+    var nthi1 = v('nthi1'), nthi2 = v('nthi2');
+    var o2hb1 = v('o2hb1'), o2hb2 = v('o2hb2');
+    var hhb1  = v('hhb1'),  hhb2  = v('hhb2');
+    var chb1  = v('chb1'),  chb2  = v('chb2');
+
+    var bToi1 = v('b-toi1'), bToi2 = v('b-toi2');
+
+    var spo2  = v('niro-spo2');
+    var map   = v('niro-map');
+    var hct   = v('niro-hct');
+    var paco2 = v('niro-paco2');
+    var temp  = v('niro-temp');
+    var mapSeries = vs('niro-map-series');
+    var toiSeries = vs('niro-toi-series');
+
+    if (isNaN(toi1) || toi1 < 0 || toi1 > 100 || isNaN(toi2) || toi2 < 0 || toi2 > 100) {
+      resultDiv.innerHTML = '<div style="background:#f8d7da;border-left:4px solid #dc3545;border-radius:8px;padding:12px 14px;font-size:13px;color:#842029;">'+t('errTOI')+'<\/div>';
+      resultDiv.style.display = 'block';
+      debouncedSave();
+      return;
+    }
+
+    var toi1min, toi1max, toi2min, toi2max, toi1crit, toi2crit, mapMin;
+    if (context==='healthy') {
+      toi1min=60;toi1max=80;toi2min=55;toi2max=75;toi1crit=50;toi2crit=45;
+    } else if (context==='chd') {
+      toi1min=45;toi1max=55;toi2min=35;toi2max=50;toi1crit=40;toi2crit=30;
+    } else if (context==='ph') {
+      toi1min=50;toi1max=60;toi2min=45;toi2max=55;toi1crit=45;toi2crit=40;
+    } else if (context==='shock') {
+      toi1min=50;toi1max=60;toi2min=45;toi2max=55;toi1crit=40;toi2crit=35;
+    } else if (context==='arrest') {
+      toi1min=30;toi1max=50;toi2min=30;toi2max=50;toi1crit=25;toi2crit=25;
+    } else {
+      toi1min=55;toi1max=65;toi2min=50;toi2max=60;toi1crit=50;toi2crit=45;
+    }
+    mapMin = age==='neonate' ? 40 : 60;
+
+    if (!isNaN(temp) && temp < 37) {
+      var tempAdj = Math.floor((37-temp)/3) * 2;
+      toi1min = Math.max(toi1min - tempAdj, toi1crit);
+      toi2min = Math.max(toi2min - tempAdj, toi2crit);
+    }
+
+    var html = '';
+    var recs = [];
+    var summaryParts = [];
+
+    // ===== SECTION 1: TOI STATUS =====
+    var sev1 = severity(toi1, toi1min, toi1crit);
+    var sev2 = severity(toi2, toi2min, toi2crit);
+    var toiHtml = '';
+
+    toiHtml += '<div style="margin-bottom:8px;">';
+    toiHtml += '<div style="font-size:13px;margin-bottom:3px;"><strong>Ch1 TOI: '+toi1.toFixed(1)+'%<\/strong> ';
+    toiHtml += pill(sev1.color, sev1.label);
+    if (toi1 > toi1max) toiHtml += pill('#0d6efd', lang==='en'?'Elevated':'Élevé');
+    toiHtml += '<span style="font-size:11px;color:#666666;"> (expected '+toi1min+'–'+toi1max+'%)<\/span><\/div>';
+    if (sev1.level === 3) toiHtml += localAlert('#f8d7da','#dc3545', lang==='en'?'🚨 Critical TOI Ch1 — immediate intervention required':'🚨 TOI critique canal 1 — intervention immédiate requise');
+    else if (sev1.level === 2) toiHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'⚠️ Moderate TOI decrease Ch1 — investigate cause and optimise delivery':'⚠️ Baisse modérée TOI canal 1 — investiguer cause et optimiser livraison O₂');
+    else if (sev1.level === 1) toiHtml += localAlert('#fffbeb','#ffc107', lang==='en'?'⬇️ Mild TOI decrease Ch1 — monitor trend':'⬇️ Légère baisse TOI canal 1 — surveiller tendance');
+    else if (toi1 > toi1max) toiHtml += localAlert('#dbeafe','#0d6efd', lang==='en'?'↑ TOI Ch1 elevated — consider hyperperfusion or hypercapnia':'↑ TOI canal 1 élevé — envisager hyperperfusion ou hypercapnie');
+    else toiHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ Ch1 TOI within expected range':'✓ TOI canal 1 dans la plage attendue');
+    toiHtml += '<\/div>';
+
+    toiHtml += '<div>';
+    toiHtml += '<div style="font-size:13px;margin-bottom:3px;"><strong>Ch2 TOI: '+toi2.toFixed(1)+'%<\/strong> ';
+    toiHtml += pill(sev2.color, sev2.label);
+    if (toi2 > toi2max) toiHtml += pill('#0d6efd', lang==='en'?'Elevated':'Élevé');
+    toiHtml += '<span style="font-size:11px;color:#666666;"> (expected '+toi2min+'–'+toi2max+'%)<\/span><\/div>';
+    if (sev2.level === 3) toiHtml += localAlert('#f8d7da','#dc3545', lang==='en'?'🚨 Critical TOI Ch2 — immediate intervention required':'🚨 TOI critique canal 2 — intervention immédiate requise');
+    else if (sev2.level === 2) toiHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'⚠️ Moderate TOI decrease Ch2':'⚠️ Baisse modérée TOI canal 2');
+    else if (sev2.level === 1) toiHtml += localAlert('#fffbeb','#ffc107', lang==='en'?'⬇️ Mild TOI decrease Ch2':'⬇️ Légère baisse TOI canal 2');
+    else if (toi2 > toi2max) toiHtml += localAlert('#dbeafe','#0d6efd', lang==='en'?'↑ TOI Ch2 elevated':'↑ TOI canal 2 élevé');
+    else toiHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ Ch2 TOI within expected range':'✓ TOI canal 2 dans la plage attendue');
+    toiHtml += '<\/div>';
+
+    html += block('#f9f0ff','#6d28d9', '🔬 '+t('secTOI'), toiHtml);
+
+    if (sev1.level >= 2 || sev2.level >= 2) summaryParts.push(lang==='en'?'Low TOI':'TOI bas');
+    if (sev1.level === 3 || sev2.level === 3) recs.push(lang==='en'
+      ? '<strong>Critical TOI:<\/strong> Immediate assessment — check probe position, increase FiO₂, optimise MAP and cardiac output. Consider head-up 15–30° if cerebral probe.'
+      : '<strong>TOI critique :<\/strong> Évaluation immédiate — vérifier position sonde, augmenter FiO₂, optimiser PAM et débit cardiaque. Envisager position tête 15–30° si sonde cérébrale.');
+
+    // ===== SECTION 2: BASELINE TREND =====
+    var baseHtml = '';
+    var hasBase = false;
+    if (!isNaN(bToi1) && bToi1 > 0) {
+      hasBase = true;
+      var rel1 = (bToi1 - toi1) / bToi1 * 100;
+      var abs1 = toi1 - bToi1;
+      baseHtml += '<div style="font-size:13px;margin-bottom:6px;color:#1f2937;">Ch1: '+bToi1.toFixed(1)+'% → '+toi1.toFixed(1)+'% ';
+      baseHtml += '(<strong style="color:'+(rel1>=20?'#dc3545':rel1>=10?'#fd7e14':'#198754')+';">'+(abs1>0?'+':'')+abs1.toFixed(1)+'% / '+(rel1>0?'-':'')+Math.abs(rel1).toFixed(0)+'% relative<\/strong>)';
+      if (rel1 >= 20) {
+        baseHtml += localAlert('#f8d7da','#dc3545', lang==='en'?'🚨 ≥20% relative drop from baseline Ch1 — clinically significant regardless of absolute value':'🚨 Baisse relative ≥20% depuis la base canal 1 — significatif cliniquement même si valeur absolue acceptable');
+        summaryParts.push(lang==='en'?'≥20% drop Ch1':'Baisse ≥20% canal1');
+        recs.push(lang==='en'?'<strong>≥20% relative TOI drop (Ch1):<\/strong> Escalate assessment — review oxygenation, perfusion pressure, cardiac output, and probe placement.':'<strong>Baisse relative TOI ≥20% (canal 1) :<\/strong> Escalader l\'évaluation — revoir oxygénation, pression de perfusion, débit cardiaque et position sonde.');
+      } else if (rel1 >= 10) {
+        baseHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'⚠️ 10–20% relative drop Ch1 — monitor closely':'⚠️ Baisse relative 10–20% canal 1 — surveiller attentivement');
+      } else if (abs1 > 5) {
+        baseHtml += localAlert('#d1fae5','#198754', lang==='en'?'↑ TOI improved vs baseline Ch1':'↑ TOI amélioré vs base canal 1');
+      } else {
+        baseHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ Stable vs baseline Ch1':'✓ Stable vs base canal 1');
+      }
+      baseHtml += '<\/div>';
+    }
+    if (!isNaN(bToi2) && bToi2 > 0) {
+      hasBase = true;
+      var rel2 = (bToi2 - toi2) / bToi2 * 100;
+      var abs2 = toi2 - bToi2;
+      baseHtml += '<div style="font-size:13px;margin-bottom:6px;color:#1f2937;">Ch2: '+bToi2.toFixed(1)+'% → '+toi2.toFixed(1)+'% ';
+      baseHtml += '(<strong style="color:'+(rel2>=20?'#dc3545':rel2>=10?'#fd7e14':'#198754')+';">'+(abs2>0?'+':'')+abs2.toFixed(1)+'% / '+(rel2>0?'-':'')+Math.abs(rel2).toFixed(0)+'% relative<\/strong>)';
+      if (rel2 >= 20) {
+        baseHtml += localAlert('#f8d7da','#dc3545', lang==='en'?'🚨 ≥20% relative drop from baseline Ch2':'🚨 Baisse relative ≥20% depuis la base canal 2');
+        summaryParts.push(lang==='en'?'≥20% drop Ch2':'Baisse ≥20% canal2');
+      } else if (rel2 >= 10) {
+        baseHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'⚠️ 10–20% relative drop Ch2':'⚠️ Baisse relative 10–20% canal 2');
+      } else if (abs2 > 5) {
+        baseHtml += localAlert('#d1fae5','#198754', lang==='en'?'↑ TOI improved vs baseline Ch2':'↑ TOI amélioré vs base canal 2');
+      } else {
+        baseHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ Stable vs baseline Ch2':'✓ Stable vs base canal 2');
+      }
+      baseHtml += '<\/div>';
+    }
+    if (!hasBase) baseHtml = '<div style="font-size:13px;color:#888888;font-style:italic;">'+(lang==='en'?'No baseline entered — enter baseline values to detect relative trends.':'Pas de valeur de base — entrer des valeurs de base pour détecter les tendances relatives.')+'<\/div>';
+    html += block('#f9f5ff','#8b5cf6', '📈 '+t('secBaseline'), baseHtml);
+
+    // ===== SECTION 3: INTER-CHANNEL ASYMMETRY =====
+    var asymHtml = '';
+    var diffToi = Math.abs(toi1 - toi2);
+    var both1low = (sev1.level >= 1), both2low = (sev2.level >= 1);
+    var onlyOneLow = (both1low !== both2low);
+    asymHtml += '<div style="font-size:13px;margin-bottom:6px;color:#1f2937;">Ch1–Ch2 difference: <strong>'+diffToi.toFixed(1)+'%<\/strong><\/div>';
+    if (both1low && both2low) {
+      asymHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'⚠️ Both channels low — suggests systemic cause (↓CO, ↓MAP, ↓SpO₂, anaemia). Systemic evaluation priority.':'⚠️ Les deux canaux bas — cause systémique probable (↓DC, ↓PAM, ↓SpO₂, anémie). Priorité à l\'évaluation systémique.');
+      summaryParts.push(lang==='en'?'Bilateral low TOI':'TOI bilatéral bas');
+    } else if (onlyOneLow) {
+      asymHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'⚠️ Unilateral low TOI — consider regional cause: probe displacement, positioning, local hypoperfusion, or asymmetric pathology (e.g. unilateral cerebral ischaemia).':'⚠️ TOI bas unilatéral — envisager cause régionale : déplacement sonde, positionnement, hypoperfusion locale ou pathologie asymétrique (ex. ischémie cérébrale unilatérale).');
+      summaryParts.push(lang==='en'?'Unilateral low TOI':'TOI unilatéral bas');
+      recs.push(lang==='en'?'<strong>Unilateral TOI drop:<\/strong> Verify probe placement (skin contact, avoid over scalp vessel). Assess for regional causes (positioning, vessel compression, unilateral ischaemia).':'<strong>Baisse TOI unilatérale :<\/strong> Vérifier placement sonde (contact cutané, éviter vaisseaux). Évaluer causes régionales (positionnement, compression vasculaire, ischémie unilatérale).');
+    } else if (diffToi > 10) {
+      asymHtml += localAlert('#dbeafe','#0d6efd', lang==='en'?'ℹ️ Significant inter-channel asymmetry (>10%) — verify probe positions. Consider anatomical differences.':'ℹ️ Asymétrie inter-canaux significative (>10 %) — vérifier positions des sondes. Différences anatomiques possibles.');
+    } else {
+      asymHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ Symmetric bilateral reading — consistent with systemic state.':'✓ Lecture bilatérale symétrique — cohérente avec l\'état systémique.');
+    }
+    html += block('#eff6ff','#0d6efd', '↔️ '+t('secAsymmetry'), asymHtml);
+
+    // ===== SECTION 4: Hb PATTERN =====
+    var hbHtml = '';
+    var pat1 = hbPattern(o2hb1, hhb1, chb1);
+    var pat2 = hbPattern(o2hb2, hhb2, chb2);
+    var hasHb = pat1 || pat2 || (!isNaN(o2hb1)||!isNaN(hhb1)||!isNaN(chb1)||!isNaN(o2hb2)||!isNaN(hhb2)||!isNaN(chb2));
+    if (!hasHb) {
+      hbHtml = '<div style="font-size:13px;color:#888888;font-style:italic;">'+(lang==='en'?'Enter ΔO₂Hb, ΔHHb, ΔcHb values for pattern analysis.':'Entrer ΔO₂Hb, ΔHHb, ΔcHb pour analyse des patrons.')+'<\/div>';
+    } else {
+      function renderHbParams(o2hb, hhb, chb, ch) {
+        var out = '<div style="font-size:13px;font-weight:bold;margin-bottom:4px;color:#1f2937;">'+ch+'<\/div>';
+        if (!isNaN(o2hb)) out += '<div style="font-size:12px;margin-bottom:2px;color:#1f2937;">ΔO₂Hb: <span style="color:'+(o2hb<0?'#dc3545':'#198754')+';font-weight:bold;">'+(o2hb>0?'+':'')+o2hb.toFixed(1)+' µmol/L<\/span><\/div>';
+        if (!isNaN(hhb))  out += '<div style="font-size:12px;margin-bottom:2px;color:#1f2937;">ΔHHb: <span style="color:'+(hhb>0?'#dc3545':'#198754')+';font-weight:bold;">'+(hhb>0?'+':'')+hhb.toFixed(1)+' µmol/L<\/span><\/div>';
+        if (!isNaN(chb))  out += '<div style="font-size:12px;margin-bottom:6px;color:#1f2937;">ΔcHb: <span style="color:'+(chb<0?'#dc3545':'#198754')+';font-weight:bold;">'+(chb>0?'+':'')+chb.toFixed(1)+' µmol/L<\/span><\/div>';
+        return out;
+      }
+      if (!isNaN(o2hb1)||!isNaN(hhb1)||!isNaN(chb1)) hbHtml += renderHbParams(o2hb1,hhb1,chb1, lang==='en'?'Channel 1':'Canal 1');
+      if (pat1) hbHtml += localAlert('#fff9ed', pat1.color, '🔷 '+pat1.name+': '+pat1.desc);
+      if (!isNaN(o2hb2)||!isNaN(hhb2)||!isNaN(chb2)) hbHtml += renderHbParams(o2hb2,hhb2,chb2, lang==='en'?'Channel 2':'Canal 2');
+      if (pat2) hbHtml += localAlert('#fff9ed', pat2.color, '🔷 '+pat2.name+': '+pat2.desc);
+
+      if ((pat1 && pat1.name.indexOf('Low Output')>=0) || (pat2 && pat2.name.indexOf('Low Output')>=0) ||
+          (pat1 && pat1.name.toLowerCase().indexOf('faible')>=0) || (pat2 && pat2.name.toLowerCase().indexOf('faible')>=0)) {
+        recs.push(lang==='en'
+          ? '<strong>Low output pattern:<\/strong> Assess cardiac output (echo if available), volume status. Consider fluid challenge (250 mL bolus) and inotropes if MAP inadequate.'
+          : '<strong>Patron faible débit :<\/strong> Évaluer débit cardiaque (écho si disponible), statut volémique. Envisager remplissage (250 mL bolus) et inotropes si PAM inadéquate.');
+      }
+      if ((pat1 && pat1.name.indexOf('Ischaemia')>=0) || (pat2 && pat2.name.indexOf('Ischaemia')>=0) ||
+          (pat1 && pat1.name.indexOf('Isch')>=0) || (pat2 && pat2.name.indexOf('Isch')>=0)) {
+        recs.push(lang==='en'
+          ? '<strong>Severe ischaemia pattern:<\/strong> Urgent — check probe contact, rule out circulatory arrest. Maximise O₂ delivery: FiO₂ 1.0, MAP target ≥65 mmHg (adult), transfuse if Hct <25%.'
+          : '<strong>Patron ischémie sévère :<\/strong> Urgent — vérifier contact sonde, exclure arrêt circulatoire. Maximiser livraison O₂ : FiO₂ 1,0, PAM cible ≥65 mmHg (adulte), transfuser si Hct <25 %.');
+      }
+    }
+    html += block('#fffbeb','#d97706', '🧬 '+t('secHbPattern'), hbHtml);
+
+    // ===== SECTION 5: SYSTEMIC FACTORS =====
+    var sysHtml = '';
+    var hasSys = false;
+
+    if (!isNaN(spo2)) {
+      hasSys = true;
+      var gap1 = spo2 - toi1, gap2 = spo2 - toi2;
+      sysHtml += '<div style="font-size:13px;margin-bottom:6px;color:#1f2937;">SpO₂: <strong>'+spo2.toFixed(1)+'%<\/strong> | SpO₂–TOI gap: Ch1 '+gap1.toFixed(1)+'%, Ch2 '+gap2.toFixed(1)+'%<\/div>';
+      if (spo2 < 94) {
+        sysHtml += localAlert('#f8d7da','#dc3545', lang==='en'?'⚠️ Low SpO₂ (<94%) — systemic hypoxaemia will directly reduce TOI regardless of regional perfusion. Treat SpO₂ first.':'⚠️ SpO₂ bas (<94 %) — hypoxémie systémique réduit directement le TOI. Traiter SpO₂ en premier.');
+        recs.push(lang==='en'?'<strong>Low SpO₂:<\/strong> Increase FiO₂, check airway and ventilation, treat underlying cause.':'<strong>SpO₂ bas :<\/strong> Augmenter FiO₂, vérifier voies aériennes et ventilation, traiter cause sous-jacente.');
+      } else sysHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ SpO₂ adequate':'✓ SpO₂ adéquate');
+      if (gap1 > 15) {
+        sysHtml += localAlert('#f8d7da','#dc3545', lang==='en'?'🔴 SpO₂–TOI gap >15% Ch1 — excess regional O₂ extraction despite adequate systemic saturation. Suggests local hypoperfusion.':'🔴 Écart SpO₂–TOI >15 % canal 1 — extraction O₂ régionale excessive malgré saturation systémique adéquate. Hypoperfusion locale possible.');
+        recs.push(lang==='en'?'<strong>SpO₂–TOI gap >15% (Ch1):<\/strong> Treat as local hypoperfusion — optimise MAP, cardiac output, haematocrit.':'<strong>Écart SpO₂–TOI >15 % (canal 1) :<\/strong> Traiter comme hypoperfusion locale — optimiser PAM, débit cardiaque, hématocrite.');
+      }
+      if (gap2 > 15) {
+        sysHtml += localAlert('#f8d7da','#dc3545', lang==='en'?'🔴 SpO₂–TOI gap >15% Ch2 — local hypoperfusion Ch2 region.':'🔴 Écart SpO₂–TOI >15 % canal 2 — hypoperfusion locale région canal 2.');
+      }
+      if (gap1 < 5 && sev1.level >= 2) {
+        sysHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'ℹ️ Small SpO₂–TOI gap with low TOI Ch1 — suggests globally low O₂ delivery (systemic), not just increased extraction.':'ℹ️ Petit écart SpO₂–TOI avec TOI bas canal 1 — suggère livraison O₂ globalement basse (systémique), pas seulement extraction accrue.');
+      }
+    }
+
+    if (!isNaN(map)) {
+      hasSys = true;
+      sysHtml += '<div style="font-size:13px;margin-bottom:6px;color:#1f2937;">MAP: <strong>'+map.toFixed(0)+' mmHg<\/strong> (min '+mapMin+' mmHg for '+age+')<\/div>';
+      if (map < mapMin) {
+        sysHtml += localAlert('#f8d7da','#dc3545', lang==='en'?'⚠️ MAP < minimum threshold — inadequate perfusion pressure. Directly correlates with low TOI.':'⚠️ PAM < seuil minimal — pression de perfusion inadéquate. Corrélation directe avec TOI bas.');
+        recs.push(lang==='en'
+          ? '<strong>Low MAP:<\/strong> Vasopressors (norepinephrine first-line for vasodilatory shock, target MAP ≥65 mmHg adults / ≥45 mmHg neonates). Fluid challenge if hypovolaemia suspected.'
+          : '<strong>PAM basse :<\/strong> Vasopresseurs (norépinéphrine en premier recours pour choc vasodilatateur, cible PAM ≥65 mmHg adultes / ≥45 mmHg nouveau-nés). Remplissage si hypovolémie suspectée.');
+      } else sysHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ MAP adequate':'✓ PAM adéquate');
+    }
+
+    if (!isNaN(hct)) {
+      hasSys = true;
+      sysHtml += '<div style="font-size:13px;margin-bottom:6px;color:#1f2937;">Hct: <strong>'+hct.toFixed(1)+'%<\/strong><\/div>';
+      if (hct < 21) {
+        sysHtml += localAlert('#f8d7da','#dc3545', lang==='en'?'🚨 Severe anaemia (Hct <21%) — critically impaired O₂-carrying capacity. Transfusion trigger.':'🚨 Anémie sévère (Hct <21 %) — capacité de transport O₂ critique. Seuil transfusionnel.');
+        recs.push(lang==='en'?'<strong>Severe anaemia (Hct <21%):<\/strong> Consider pRBC transfusion to target Hct ≥25% (≥40% in neonates with cyanotic CHD). Low TOI likely partly O₂-carrier limited.':'<strong>Anémie sévère (Hct <21 %) :<\/strong> Envisager transfusion CGR pour cible Hct ≥25 % (≥40 % chez nouveau-né avec CHD cyanogène). TOI bas probablement limité par transporteur O₂.');
+      } else if (hct < 25) {
+        sysHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'⚠️ Low Hct (<25%) — reduced O₂-carrying capacity, may contribute to low TOI despite adequate flow.':'⚠️ Hct bas (<25 %) — capacité O₂ réduite, peut contribuer à TOI bas même avec flux adéquat.');
+        recs.push(lang==='en'?'<strong>Low Hct (<25%):<\/strong> Transfusion threshold reached — discuss with team. Optimise other O₂ delivery components in the interim.':'<strong>Hct bas (<25 %) :<\/strong> Seuil transfusionnel atteint — discuter avec l\'équipe. Optimiser autres composants de livraison O₂ entre-temps.');
+      } else sysHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ Hct adequate':'✓ Hct adéquat');
+    }
+
+    if (!isNaN(paco2)) {
+      hasSys = true;
+      sysHtml += '<div style="font-size:13px;margin-bottom:6px;color:#1f2937;">PaCO₂: <strong>'+paco2.toFixed(1)+' kPa<\/strong><\/div>';
+      if (paco2 < 4.0) {
+        sysHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'⚠️ Hypocapnia (<4.0 kPa) — cerebral vasoconstriction may reduce TOI independently of perfusion pressure. Adjust ventilation.':'⚠️ Hypocapnie (<4,0 kPa) — vasoconstriction cérébrale peut réduire TOI indépendamment de la pression de perfusion. Ajuster ventilation.');
+        recs.push(lang==='en'?'<strong>Hypocapnia:<\/strong> Reduce respiratory rate or tidal volume to target PaCO₂ 4.7–6.0 kPa. Cerebral vasoconstriction is a reversible cause of low TOI.':'<strong>Hypocapnie :<\/strong> Réduire fréquence respiratoire ou volume courant pour cible PaCO₂ 4,7–6,0 kPa. La vasoconstriction cérébrale est une cause réversible de TOI bas.');
+      } else if (paco2 > 6.7) {
+        sysHtml += localAlert('#dbeafe','#0d6efd', lang==='en'?'ℹ️ Hypercapnia (>6.7 kPa) — cerebral vasodilation may elevate TOI. If TOI is high, partly explained by CO₂ effect.':'ℹ️ Hypercapnie (>6,7 kPa) — vasodilatation cérébrale peut élever TOI. Si TOI élevé, partiellement expliqué par effet CO₂.');
+      } else sysHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ PaCO₂ within normal range':'✓ PaCO₂ dans la plage normale');
+    }
+
+    if (!isNaN(temp)) {
+      hasSys = true;
+      sysHtml += '<div style="font-size:13px;margin-bottom:6px;color:#1f2937;">Temp: <strong>'+temp.toFixed(1)+'°C<\/strong><\/div>';
+      if (temp < 35) {
+        sysHtml += localAlert('#dbeafe','#0d6efd', lang==='en'?'ℹ️ Hypothermia (<35°C) — metabolic demand reduced; TOI thresholds adjusted ↓'+Math.floor((37-temp)/3)*2+'% for temperature. Lower absolute TOI may still be adequate.':'ℹ️ Hypothermie (<35°C) — demande métabolique réduite ; seuils TOI ajustés de ↓'+Math.floor((37-temp)/3)*2+'% pour la température. TOI absolu bas peut rester adéquat.');
+      } else if (temp > 38.5) {
+        sysHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'⚠️ Hyperthermia (>38.5°C) — metabolic demand elevated; higher TOI may be needed to match demand. Treat fever aggressively in brain-at-risk states.':'⚠️ Hyperthermie (>38,5°C) — demande métabolique élevée ; TOI plus élevé peut être nécessaire. Traiter la fièvre agressivement si cerveau à risque.');
+        recs.push(lang==='en'?'<strong>Fever with low TOI:<\/strong> Paracetamol 15 mg/kg IV, cooling measures. Target normothermia; each 1°C reduction decreases cerebral metabolic demand ~6–7%.':'<strong>Fièvre avec TOI bas :<\/strong> Paracétamol 15 mg/kg IV, mesures de refroidissement. Viser normothermie ; chaque 1°C réduit la demande métabolique cérébrale de ~6–7 %.');
+      } else sysHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ Temperature normal':'✓ Température normale');
+    }
+
+    if (!hasSys) sysHtml = '<div style="font-size:13px;color:#888888;font-style:italic;">'+(lang==='en'?'No systemic parameters entered.':'Aucun paramètre systémique saisi.')+'<\/div>';
+    html += block('#f0f4ff','#2563eb', '🌐 '+t('secSystemic'), sysHtml);
+
+    // ===== SECTION 6: COx =====
+    if (mapSeries && toiSeries) {
+      var coxR = calcCOx(mapSeries, toiSeries);
+      var coxHtml = '';
+      if (coxR.error) {
+        coxHtml = localAlert('#f8d7da','#dc3545', lang==='en'?'⚠️ COx error: MAP and TOI series must have equal length and ≥2 points.':'⚠️ Erreur COx : séries PAM et TOI doivent avoir même longueur et ≥2 points.');
+      } else {
+        var cox = coxR.value;
+        coxHtml += '<div style="font-size:14px;font-weight:bold;margin-bottom:8px;color:#1f2937;">COx = <span style="color:'+(cox>0.3?'#dc3545':'#198754')+';">'+cox.toFixed(2)+'<\/span><\/div>';
+        if (cox > 0.5) {
+          coxHtml += localAlert('#f8d7da','#dc3545', lang==='en'?'🚨 COx >0.5 — severely impaired autoregulation. MAP and TOI are tightly coupled: TOI will fall with any BP drop. Maintain MAP strictly above cerebral perfusion pressure.':'🚨 COx >0,5 — autorégulation sévèrement altérée. PAM et TOI fortement couplés : le TOI chute à chaque baisse de PA. Maintenir PAM strictement au-dessus de la pression de perfusion cérébrale.');
+          summaryParts.push(lang==='en'?'Impaired autoregulation':'Autorégulation altérée');
+          recs.push(lang==='en'?'<strong>Impaired autoregulation (COx >0.3):<\/strong> Avoid MAP fluctuations. Target MAP at the upper end of the autoregulatory range. Consider individualized MAP target based on NIRS-guided optimization.':'<strong>Autorégulation altérée (COx >0,3) :<\/strong> Éviter fluctuations de PAM. Cibler PAM en haut de la plage d\'autorégulation. Envisager cible PAM individualisée basée sur optimisation guidée par NIRS.');
+        } else if (cox > 0.3) {
+          coxHtml += localAlert('#fff3cd','#fd7e14', lang==='en'?'⚠️ COx >0.3 — impaired cerebral autoregulation. Passive pressure-flow coupling; haemodynamic stability is critical.':'⚠️ COx >0,3 — autorégulation cérébrale altérée. Couplage pression-flux passif ; stabilité hémodynamique critique.');
+          summaryParts.push(lang==='en'?'Impaired autoregulation':'Autorégulation altérée');
+          recs.push(lang==='en'?'<strong>Impaired autoregulation (COx >0.3):<\/strong> Avoid MAP fluctuations. Target MAP at the upper end of the autoregulatory range.':'<strong>Autorégulation altérée (COx >0,3) :<\/strong> Éviter fluctuations de PAM. Cibler PAM en haut de la plage d\'autorégulation.');
+        } else {
+          coxHtml += localAlert('#d1fae5','#198754', lang==='en'?'✓ COx ≤0.3 — cerebral autoregulation intact. TOI relatively independent of MAP changes.':'✓ COx ≤0,3 — autorégulation cérébrale intacte. TOI relativement indépendant des variations de PAM.');
+        }
+      }
+      html += block('#f0fdf4','#16a34a', '🧠 '+t('secCOx'), coxHtml);
+    }
+
+    // ===== SECTION 7: CONTEXT-SPECIFIC RECOMMENDATIONS =====
+    if (context==='chd' && (sev1.level>=2||sev2.level>=2)) {
+      recs.push(lang==='en'?'<strong>CHD — low TOI:<\/strong> In cyanotic CHD, target SpO₂ per condition (not always >95%). Surgical/catheter timing reassessment if TOI acutely <40%. Confirm Hb/Hct — polycythaemia may falsely dampen NIRS signal. Consider pulmonary vasodilators (sildenafil/iNO) if PH component.':'<strong>CHD — TOI bas :<\/strong> En CHD cyanogène, cibler SpO₂ selon condition (pas toujours >95 %). Réévaluer timing chirurgical/cathéter si TOI aiguëment <40 %. Confirmer Hb/Hct — polyglobulie peut fausser signal NIRS. Envisager vasodilatateurs pulmonaires (sildénafil/iNO) si composante HP.');
+    }
+    if (context==='ph' && (sev1.level>=2||sev2.level>=2)) {
+      recs.push(lang==='en'?'<strong>PH decompensation:<\/strong> Avoid triggers (hypoxia, acidosis, pain, agitation). Nitric oxide (iNO) 20 ppm if available. Ensure adequate RV preload but avoid overload. Consider urgent echo to assess RV function and tricuspid gradient.':'<strong>Décompensation HP :<\/strong> Éviter déclencheurs (hypoxie, acidose, douleur, agitation). Oxyde nitrique (iNO) 20 ppm si disponible. Assurer précharge VD adéquate sans surcharge. Envisager écho urgente pour évaluer fonction VD.');
+    }
+    if (context==='shock' && (sev1.level>=2||sev2.level>=2)) {
+      recs.push(lang==='en'?'<strong>Shock — low TOI:<\/strong> Identify shock type (haemorrhagic: transfuse + source control; distributive/septic: 30 mL/kg IV + norepinephrine; cardiogenic: inotropes + echo-guided management). Reassess NIRS every 15–30 min during resuscitation.':'<strong>Choc — TOI bas :<\/strong> Identifier type de choc (hémorragique : transfuser + contrôle source ; distributif/septique : 30 mL/kg IV + norépinéphrine ; cardiogénique : inotropes + écho). Réévaluer NIRS toutes les 15–30 min pendant réanimation.');
+    }
+    if (context==='arrest') {
+      if (sev1.level===0 && sev2.level===0 && toi1>50) {
+        recs.push(lang==='en'?'<strong>ROSC suggested (TOI >50%):<\/strong> Post-resuscitation care: target MAP ≥65 mmHg, SpO₂ 94–98%, normocapnia (PaCO₂ 4.7–6.0 kPa), normothermia (or targeted temperature management). Urgent cardiology assessment.':'<strong>ROSC suggéré (TOI >50 %) :<\/strong> Soins post-réanimation : cible PAM ≥65 mmHg, SpO₂ 94–98 %, normocapnie (PaCO₂ 4,7–6,0 kPa), normothermie (ou gestion ciblée de température). Évaluation cardiologique urgente.');
+      } else if (sev1.level>=1||sev2.level>=1) {
+        recs.push(lang==='en'?'<strong>Cardiac arrest — low TOI during CPR:<\/strong> TOI <25% predicts poor prognosis if not recovering with CPR. Optimise CPR quality (rate 100–120/min, depth 5–6 cm, full recoil). Consider ECMO if refractory arrest. TOI >40% during CPR suggests effective perfusion.':'<strong>Arrêt cardiaque — TOI bas pendant RCP :<\/strong> TOI <25 % prédit mauvais pronostic si ne récupère pas avec RCP. Optimiser qualité RCP (100–120/min, profondeur 5–6 cm, décompression complète). Envisager ECMO si réfractaire. TOI >40 % pendant RCP suggère perfusion efficace.');
+      }
+    }
+    if (context==='cpb' && (sev1.level>=2||sev2.level>=2)) {
+      recs.push(lang==='en'?'<strong>CPB hypoperfusion (TOI <50%):<\/strong> Increase pump flow rate (target ≥2.4 L/min/m² adult / ≥150 mL/kg neonate). Increase FiO₂ on oxygenator. Transfuse if Hct <25%. Check for aortic cannula malposition or jugular venous obstruction. Consider increasing MAP target on CPB.':'<strong>Hypoperfusion CPB (TOI <50 %) :<\/strong> Augmenter débit pompe (cible ≥2,4 L/min/m² adulte / ≥150 mL/kg nouveau-né). Augmenter FiO₂ sur oxygénateur. Transfuser si Hct <25 %. Vérifier malposition canule aortique ou obstruction veineuse jugulaire. Envisager augmenter cible PAM sur CPB.');
+    }
+
+    // ===== SECTION 8: RECOMMENDATIONS =====
+    if (recs.length > 0) {
+      var recHtml = '<ul style="margin:0;padding-left:18px;">';
+      recs.forEach(function(r) { recHtml += '<li style="margin-bottom:7px;font-size:13px;line-height:1.5;color:#1f2937;">'+r+'<\/li>'; });
+      recHtml += '<\/ul>';
+      html += block('#f8f9fa','#374151', '💡 '+t('secRecs'), recHtml);
+    }
+
+    // ===== SECTION 9: SUMMARY PILL =====
+    var overallOK = (sev1.level===0 && sev2.level===0);
+    var overallCrit = (sev1.level===3 || sev2.level===3);
+    var summaryColor = overallCrit ? '#dc3545' : (overallOK ? '#198754' : '#fd7e14');
+    var summaryBg = overallCrit ? '#f8d7da' : (overallOK ? '#d1fae5' : '#fff3cd');
+    var summaryIcon = overallCrit ? '🚨' : (overallOK ? '✅' : '⚠️');
+    var summaryLabel = overallCrit ? (lang==='en'?'Critical':'Critique') : (overallOK ? (lang==='en'?'Within range':'Dans la plage') : (lang==='en'?'Action needed':'Action requise'));
+    var summaryText = summaryParts.length > 0 ? summaryParts.join(' · ') : (lang==='en'?'No major abnormality detected':'Aucune anomalie majeure détectée');
+    html += '<div style="background:'+summaryBg+';border-radius:8px;padding:12px 15px;font-size:13px;font-weight:bold;color:'+summaryColor+';">'
+      + summaryIcon + ' ' + t('secSummary') + ': ' + summaryLabel + ' — ' + summaryText + '<\/div>';
+
+    resultDiv.innerHTML = html;
+    resultDiv.style.display = 'block';
+    try { resultDiv.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
+    catch (e) { resultDiv.scrollIntoView(); }
+    debouncedSave();
+  }
+
+  document.getElementById('niro-interp-btn').addEventListener('click', interpret);
+
+  /* ── Enter triggers interpret from any algo input ── */
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') { return; }
+    var target = e.target;
+    if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'SELECT')) { return; }
+    if (target.type === 'checkbox') { return; }
+    var id = target.id || '';
+    // Trigger interpret for any input inside the algo screen
+    if (document.getElementById('niro-algo').style.display === 'block' && id !== 'niro-context' && id !== 'niro-age') {
+      e.preventDefault();
+      interpret();
+    }
+  });
+
+  /* ── Persistence listeners ── */
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', debouncedSave);
+  document.addEventListener('click', debouncedSave);
+  addEventListener('pagehide', saveState);
+
+  /* ── Restore state BEFORE applying shared profile ── */
+  (function restoreState() {
+    var st = loadState();
+    if (!st) {
+      setLang('en');
+      return;
+    }
+
+    // 1) Language
+    var savedLang = (st.lang === 'fr') ? 'fr' : 'en';
+    setLang(savedLang);
+
+    // 2) Theory panel
+    if (st.theoryOpen) {
+      document.getElementById('niro-theory-panel').style.display = 'block';
+      document.getElementById('niro-theory-arr').textContent = '▲';
+    }
+
+    // 3) Context + age group
+    if (st.context) {
+      var ctxSel = document.getElementById('niro-context');
+      for (var c = 0; c < ctxSel.options.length; c++) {
+        if (ctxSel.options[c].value === st.context) { ctxSel.value = st.context; break; }
+      }
+    }
+    if (st.ageGroup) {
+      var ageSel = document.getElementById('niro-age');
+      for (var a = 0; a < ageSel.options.length; a++) {
+        if (ageSel.options[a].value === st.ageGroup) { ageSel.value = st.ageGroup; break; }
+      }
+    }
+
+    // 4) Baseline / current / sys values
+    function applyDict(dict) {
+      if (!dict) { return; }
+      for (var k in dict) {
+        if (dict.hasOwnProperty(k)) {
+          var e = document.getElementById(k);
+          if (e) { e.value = dict[k]; }
+        }
+      }
+    }
+    applyDict(st.baseline);
+    applyDict(st.current);
+    applyDict(st.sys);
+
+    // 5) Restore result HTML (faithful restore — no re-interpretation)
+    if (st.resultVisible && st.resultHtml) {
+      var r = document.getElementById('niro-result');
+      r.innerHTML = st.resultHtml;
+      r.style.display = 'block';
+    }
+
+    // 6) Screen
+    showScreen(st.screen || 'home');
+
+    // 7) Update minor warning
+    updateMinorWarning();
+  })();
+
+  /* ── Shared patient profile (priority over restored values) ── */
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) { currentProfile = null; updateMinorWarning(); return; }
+    currentProfile = p;
+    updateMinorWarning();
+  }
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  applyProfile(hugGet());
+
+}); // DOMContentLoaded
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
