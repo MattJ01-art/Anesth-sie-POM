@@ -1,1 +1,603 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Médicaments cœur — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<title>PédiCalc — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES KÉTAMINE / FENTANYL / DEX / ROC (templates AL + urg) :
+  Affichage :
+  1. <meta viewport width=device-width, initial-scale=1, viewport-fit=cover> — sans lui le mobile
+     utilise un viewport ~980 px → widget rétréci/centré.
+  2. html text-size-adjust + body{margin:0} + padding bas calc(84px + env(safe-area-inset-bottom))
+     → réserve la place de la pilule flottante (template AL).
+  3. Conteneur aligné sur le standard repo : max-width 640 px (« matches other repo widgets »).
+  4. Plein écran ≤640 px : border-radius:0 + box-shadow:none (template AL), inputs/select 16 px
+     anti-zoom iOS, boutons touch-action:manipulation ; compactage ≤380 px (header, poids, résultats).
+  5. meta theme-color à la couleur du widget.
+  6. Pilule flottante Accueil/Retour : assets/floating-nav.js (asset partagé repo des templates).
+  Fonctionnel :
+  7. Init robuste readyState (template urg) — injection tardive du script.
+  8. Persistance sessionStorage pc_state_v1 (template AL) : poids + âge Midazolam ; v:1 + horodatage,
+     expiration 12 h, try/catch, debounce 250 ms, délégation ['input','change','click'],
+     flush pagehide + visibilitychange.
+  9. restoreState() AVANT applyProfile(hugGet()) — le profil partagé garde la priorité.
+  10. Enter dans le poids → blur() + recalcul ; calcul live (comme urg) → pas de scroll auto.
+  11. API externe setPatientData (template urg) — globale SANS 'window.' (IIFE non-strict).
+  Mise en conformité Jimdo-safe (contraintes repo 0 onclick= / 0 window.) :
+  12. oninput/onchange inline → addEventListener par id (input sur pc-weight, change sur pc-ageMidaz).
+  13. window.pcRecalcAll → globale implicite pcRecalcAll (même nom public, sans 'window.').
+  Contraintes respectées : 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll,
+  0 localStorage. Les 11 formules de drogues, avertissements et notes : STRICTEMENT inchangés.
+-->
+<style>
+/* iOS: disable text auto-inflation (template) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FFFFFF; }
+
+#pedicalc { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#pedicalc button { touch-action: manipulation; }
+
+/* Plein écran sur téléphone + inputs/select ≥16px anti-zoom iOS (templates) */
+@media (max-width: 640px) {
+  #pedicalc { border-radius: 0 !important; box-shadow: none !important; }
+  #pedicalc input[type="number"],
+  #pedicalc input[type="text"],
+  #pedicalc input[type="search"],
+  #pedicalc select,
+  #pedicalc textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title/subtitles shrink */
+  #pedicalc > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 16px !important;
+    line-height: 1.3 !important;
+  }
+  #pedicalc > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10.5px !important;
+  }
+  #pedicalc > div:first-child > div:nth-child(2) > div:nth-child(3) {
+    font-size: 10px !important;
+  }
+
+  /* Weight input: reduce padding slightly */
+  #pedicalc #pc-weight {
+    padding: 8px !important;
+  }
+
+  /* Drug result boxes: smaller font */
+  #pedicalc [id$="Res"] {
+    font-size: 13px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Calculateur pédiatrique – restyled in InfusiCalc design -->
+<!-- 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- All logic and content unchanged — interactions via id-based addEventListener -->
+
+<div id="pedicalc" style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto; background: #f5f7fa; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+    <!-- HEADER -->
+
+    <div style="background: #0d6efd; color: white; padding: 15px; border-radius: 10px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+        <div style="font-size: 26px;">
+            👶
+        </div>
+
+        <div>
+            <div style="font-weight: bold; font-size: 18px;">
+                PédiCalc
+            </div>
+
+            <div style="font-size: 12px; opacity: 0.9;">
+                Calculateur drogues pédiatriques – seringues 20 ml
+            </div>
+
+            <div style="font-size: 11px; opacity: 0.75; margin-top: 2px;">
+                Adré/Nor ≤ 6 mg · Isuprel ≤ 2 mg
+            </div>
+        </div>
+    </div>
+    <!-- PATIENT -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="font-size: 12px; font-weight: bold; color: #666; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+            Patient
+        </div>
+
+        <div style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+            <div>
+                <div style="font-size: 12px; font-weight: 600; color: #444; margin-bottom: 5px;">
+                    Poids (kg)
+                </div>
+                <input type="number" id="pc-weight" min="0.1" step="0.1" value="15" style=
+                "width: 90px; padding: 9px; border: 2px solid #ddd; border-radius: 6px; text-align: center; font-size: 15px; font-weight: bold; color: #0d6efd;" />
+            </div>
+
+            <div>
+                <div style="font-size: 12px; font-weight: 600; color: #444; margin-bottom: 5px;">
+                    Âge (Midazolam)
+                </div>
+                <select id="pc-ageMidaz" style="padding: 9px; border: 2px solid #ddd; border-radius: 6px; font-size: 14px; background: white; color: #333;">
+                    <option value="ge3">
+                        ≥ 3 mois
+                    </option>
+                    <option value="lt3">
+                        &lt; 3 mois
+                    </option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <!-- DRUG CARDS -->
+    <!-- DEXDOR -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #dde5ff; color: #3451b2; border-radius: 20px;">Hypnotique</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Dexdor</span> <span style="font-size: 12px; color: #888; margin-left: auto;">20 ml NaCl</span>
+        </div>
+
+        <div id="pc-dexdorRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #0d6efd;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #f0f4ff; border-radius: 4px;">
+            &lt;40 kg : 10×poids (mcg) ad 20 ml → 1 ml/h = 0,5 mcg/kg/h &#160;|&#160; ≥40 kg : 400 mcg/20 ml
+        </div>
+    </div>
+    <!-- MIDAZOLAM -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #dde5ff; color: #3451b2; border-radius: 20px;">Hypnotique</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Midazolam</span> <span style="font-size: 12px; color: #888; margin-left: auto;">20 ml G5%</span>
+        </div>
+
+        <div id="pc-midazolamRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #0d6efd;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #f0f4ff; border-radius: 4px;">
+            ≥3m : 2×PC (mg) ad 20 ml → 1 ml/h = 0,1 mg/kg/h &#160;|&#160; &lt;3m : 4×PC (mg) ad 20 ml → 0,5 ml/h = 0,1 mg/kg/h
+        </div>
+    </div>
+    <!-- VASOPRESSINE -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #fde8d8; color: #9c3d00; border-radius: 20px;">Vasoactif</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Vasopressine</span> <span style="font-size: 12px; color: #888; margin-left: auto;">20 ml NaCl</span>
+        </div>
+
+        <div id="pc-vasoRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #e05c00;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #fff5ee; border-radius: 4px;">
+            0,6 UI × poids ad 20 ml → 1 ml/h ≈ 0,5 mUI/kg/min
+        </div>
+    </div>
+    <!-- DOPAMINE -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #fde8d8; color: #9c3d00; border-radius: 20px;">Vasoactif</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Dopamine</span> <span style="font-size: 12px; color: #888; margin-left: auto;">20 ml</span>
+        </div>
+
+        <div id="pc-dopaRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #e05c00;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #fff5ee; border-radius: 4px;">
+            &lt;30 kg : 6×poids (mg) → 1 ml/h = 5 mcg/kg/min &#160;|&#160; ≥30 kg : 200 mg/20 ml
+        </div>
+    </div>
+    <!-- MILRINONE -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #fde8d8; color: #9c3d00; border-radius: 20px;">Vasoactif</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Milrinone</span> <span style="font-size: 12px; color: #888; margin-left: auto;">20 ml</span>
+        </div>
+
+        <div id="pc-milriRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #e05c00;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #fff5ee; border-radius: 4px;">
+            &lt;30 kg : 0,6×poids (mg) → 1 ml/h = 0,5 mcg/kg/min &#160;|&#160; ≥30 kg : 20 mg/20 ml
+        </div>
+    </div>
+    <!-- DOBUTAMINE -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #fde8d8; color: #9c3d00; border-radius: 20px;">Vasoactif</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Dobutamine</span> <span style="font-size: 12px; color: #888; margin-left: auto;">20 ml</span>
+        </div>
+
+        <div id="pc-dobuRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #e05c00;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #fff5ee; border-radius: 4px;">
+            &lt;15 kg : 6×poids (mg) → 1 ml/h = 5 mcg/kg/min &#160;|&#160; ≥15 kg : 100 mg/20 ml
+        </div>
+    </div>
+    <!-- ADRENALINE -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #fde8d8; color: #9c3d00; border-radius: 20px;">Vasoactif</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Adrénaline</span> <span style="font-size: 12px; font-weight: bold; color: #c0392b; margin-left: 4px;">max 6 mg</span> <span style=
+            "font-size: 12px; color: #888; margin-left: auto;">20 ml</span>
+        </div>
+
+        <div id="pc-adreRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #e05c00;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #fff5ee; border-radius: 4px;">
+            0,12 × poids (mg) ad 20 ml → 1 ml/h = 0,1 mcg/kg/min (plafonné à 6 mg/20 ml)
+        </div>
+    </div>
+    <!-- NORADRENALINE -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #fde8d8; color: #9c3d00; border-radius: 20px;">Vasoactif</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Noradrénaline</span> <span style="font-size: 12px; font-weight: bold; color: #c0392b; margin-left: 4px;">max 6 mg</span> <span style=
+            "font-size: 12px; color: #888; margin-left: auto;">20 ml</span>
+        </div>
+
+        <div id="pc-noraRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #e05c00;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #fff5ee; border-radius: 4px;">
+            0,12 × poids (mg) ad 20 ml → 1 ml/h = 0,1 mcg/kg/min (plafonné à 6 mg) &#160;|&#160; &gt;50 kg : protocole adulte
+        </div>
+    </div>
+    <!-- ISUPREL -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #fde8d8; color: #9c3d00; border-radius: 20px;">Vasoactif</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Isoprénaline (Isuprel)</span> <span style="font-size: 12px; font-weight: bold; color: #c0392b; margin-left: 4px;">max 2 mg</span>
+            <span style="font-size: 12px; color: #888; margin-left: auto;">20 ml</span>
+        </div>
+        <!-- Opaque tubing warning - always shown -->
+
+        <div style=
+        "background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; font-size: 13px; color: #7a4800; display: flex; align-items: center; gap: 6px;">
+            ⚠️ <strong>Utiliser une seringue de 50 ml et tubulure opaques</strong>
+        </div>
+
+        <div id="pc-isuprelRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #e05c00;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #fff5ee; border-radius: 4px;">
+            0,12 × poids (mg) ad 20 ml → 1 ml/h = 0,1 mcg/kg/min (plafonné à 2 mg) &#160;|&#160; ≥15 kg : 2 mg ad 20 ml<br />
+            Bolus : 1 amp. (0,2 mg) / 20 ml G5% → 10 mcg/ml (0,5–1 mcg/kg)
+        </div>
+    </div>
+    <!-- NITROPRUSSIATE -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #fde8d8; color: #9c3d00; border-radius: 20px;">Vasoactif</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Nitroprussiate</span> <span style="font-size: 12px; color: #888; margin-left: auto;">20 ml G5%</span>
+        </div>
+
+        <div id="pc-nitroprusRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #e05c00;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #fff5ee; border-radius: 4px;">
+            1,2 × poids (mg) ad 20 ml → 1 ml/h ≈ 1 mcg/kg/min
+        </div>
+    </div>
+    <!-- NITROGLYCERINE -->
+
+    <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 13px; font-weight: bold; padding: 3px 10px; background: #fde8d8; color: #9c3d00; border-radius: 20px;">Vasoactif</span> <span style=
+            "font-size: 16px; font-weight: bold; color: #1a1a2e;">Nitroglycérine</span> <span style="font-size: 12px; color: #888; margin-left: auto;">20 ml</span>
+        </div>
+
+        <div id="pc-nitroGlyRes" style="font-size: 14px; color: #333; line-height: 1.7; padding: 10px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #e05c00;">
+            —
+        </div>
+
+        <div style="font-size: 11px; color: #888; margin-top: 8px; padding: 6px 8px; background: #fff5ee; border-radius: 4px;">
+            1,2 × poids (mg) ad 20 ml → 1 ml/h ≈ 1 mcg/kg/min
+        </div>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+
+function init() {
+  var root = document.getElementById('pedicalc');
+  if (!root) return;
+
+  function round2(x) { return Math.round(x * 100) / 100; }
+  function round1(x) { return Math.round(x * 10) / 10; }
+
+  // Shared style strings
+  var WARN = 'background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:7px 10px;margin-bottom:8px;font-size:13px;color:#7a4800;';
+  var NOTE = 'background:#e8f4f8;border:1px solid #3498db;border-radius:6px;padding:7px 10px;margin-bottom:8px;font-size:13px;color:#1a5276;';
+
+  function warn(text) { return '<div style="' + WARN + '">⚠️ ' + text + '<\/div>'; }
+  function note(text) { return '<div style="' + NOTE + '">' + text + '<\/div>'; }
+  function bold(text) { return '<strong style="color:#0d6efd;">' + text + '<\/strong>'; }
+
+  // [Jimdo-safe] globale implicite pcRecalcAll (même nom public que window.pcRecalcAll, sans 'window.')
+  pcRecalcAll = function() {
+    var w = parseFloat(document.getElementById('pc-weight').value);
+    var ageMidaz = document.getElementById('pc-ageMidaz').value;
+
+    if (isNaN(w) || w <= 0) {
+      ['pc-dexdorRes','pc-midazolamRes','pc-vasoRes','pc-dopaRes','pc-milriRes',
+       'pc-dobuRes','pc-adreRes','pc-noraRes','pc-isuprelRes','pc-nitroprusRes','pc-nitroGlyRes']
+        .forEach(function(id) {
+          document.getElementById(id).innerHTML = '<span style="color:#e74c3c;font-weight:bold;">Poids invalide<\/span>';
+        });
+      return;
+    }
+
+    // ------------------ DEXDOR ------------------
+    var dexdorText;
+    if (w < 40) {
+      var mcg = 10 * w;
+      dexdorText = round2(mcg) + ' mcg dans 20 ml &nbsp;→&nbsp; 1 ml/h = ' + bold('0,5 mcg/kg/h');
+    } else {
+      var mcgKgH = 20 / w;
+      dexdorText = '400 mcg / 20 ml &nbsp;→&nbsp; 1 ml/h = ' + bold(round2(mcgKgH) + ' mcg/kg/h');
+    }
+    document.getElementById('pc-dexdorRes').innerHTML = dexdorText;
+
+    // ------------------ MIDAZOLAM ------------------
+    var factorMidaz = ageMidaz === "ge3" ? 2 : 4;
+    var refMlMidaz  = ageMidaz === "ge3" ? 1 : 0.5;
+    var totalMidazMg = factorMidaz * w;
+    var concMidaz = totalMidazMg / 20;
+    var mlFor01 = (0.1 * w) / concMidaz;
+    document.getElementById('pc-midazolamRes').innerHTML =
+      'Mettre ' + bold(round2(totalMidazMg) + ' mg') + ' (' + factorMidaz + ' mg/kg) ad 20 ml G5%.<br>' +
+      'Concentration : ' + bold(round2(concMidaz) + ' mg/ml') + '.<br>' +
+      'Débit référence : ' + bold(refMlMidaz + ' ml/h') + ' = 0,1 mg/kg/h.<br>' +
+      'Théorique précis : ' + bold(round2(mlFor01) + ' ml/h') + ' = 0,1 mg/kg/h.';
+
+    // ------------------ VASOPRESSINE ------------------
+    var doseVasoUI = 0.6 * w;
+    var concVasoUIml = doseVasoUI / 20;
+    var mUperKgMin = (concVasoUIml * 1000) / (60 * w);
+    document.getElementById('pc-vasoRes').innerHTML =
+      'Mettre ' + bold(round2(doseVasoUI) + ' UI') + ' (0,6 UI/kg) ad 20 ml NaCl 0,9%.<br>' +
+      'Concentration : ' + bold(round2(concVasoUIml) + ' UI/ml') + ' = ' + round2(concVasoUIml * 1000) + ' mUI/ml.<br>' +
+      bold('1 ml/h = ' + round2(mUperKgMin) + ' mUI/kg/min') + ' (cible 0,5–1).';
+
+    // ------------------ DOPAMINE ------------------
+    var dopaText;
+    if (w < 30) {
+      var mg = 6 * w;
+      dopaText = 'Poids &lt;30 kg : ' + bold(round2(mg) + ' mg') + ' (6 mg/kg) ad 20 ml.<br>' +
+        'Conc. ' + round2(mg / 20) + ' mg/ml.<br>' + bold('1 ml/h = 5 mcg/kg/min') + '.';
+    } else {
+      var mcgKgMin = 200000 / (20 * 60 * w);
+      dopaText = 'Poids ≥30 kg : 200 mg/20 ml (10 mg/ml).<br>' + bold('1 ml/h = ' + round2(mcgKgMin) + ' mcg/kg/min') + '.';
+    }
+    document.getElementById('pc-dopaRes').innerHTML = dopaText;
+
+    // ------------------ MILRINONE ------------------
+    var milText;
+    if (w < 30) {
+      var mgM = 0.6 * w;
+      milText = bold(round2(mgM) + ' mg') + ' (0,6 mg/kg) ad 20 ml.<br>' +
+        'Conc. ' + round2(mgM / 20) + ' mg/ml.<br>' + bold('1 ml/h ≈ 0,5 mcg/kg/min') + '.';
+    } else {
+      var mcgKgMinM = 1000 / (60 * w);
+      milText = '20 mg/20 ml (1 mg/ml).<br>' + bold('1 ml/h ≈ ' + round2(mcgKgMinM) + ' mcg/kg/min') + '.';
+    }
+    document.getElementById('pc-milriRes').innerHTML = milText;
+
+    // ------------------ DOBUTAMINE ------------------
+    var dobuText;
+    if (w < 15) {
+      var mgD = 6 * w;
+      dobuText = bold(round2(mgD) + ' mg') + ' (6 mg/kg) ad 20 ml.<br>' + bold('1 ml/h = 5 mcg/kg/min') + '.';
+    } else {
+      var mcgKgMinD = 5000 / (60 * w);
+      dobuText = '100 mg/20 ml (5 mg/ml).<br>' + bold('1 ml/h = ' + round2(mcgKgMinD) + ' mcg/kg/min') + '.';
+    }
+    document.getElementById('pc-dobuRes').innerHTML = dobuText;
+
+    // ------------------ ADRENALINE (cap 6 mg) ------------------
+    var adreMgRaw = 0.12 * w;
+    var adreMg    = Math.min(adreMgRaw, 6.0);
+    var adreConc  = adreMg / 20;
+    var adreWarn  = (adreMgRaw > 6.0) ? warn('Dose théorique &gt;6 mg, limitée à 6 mg/20 ml (max dilution)') : '';
+    var adreRate  = (adreConc * 1000) / (60 * w);
+    document.getElementById('pc-adreRes').innerHTML =
+      adreWarn +
+      'Mettre ' + bold(round2(adreMg) + ' mg') + ' dans 20 ml (dose non plafonnée = ' + round2(adreMgRaw) + ' mg).<br>' +
+      'Concentration : ' + bold(round2(adreConc) + ' mg/ml') + ' (' + round2(adreConc * 1000) + ' mcg/ml).<br>' +
+      bold('1 ml/h = ' + round2(adreRate) + ' mcg/kg/min') + ' (au lieu de 0,1 si pas de limite).';
+
+    // ------------------ NORADRENALINE (cap 6 mg) ------------------
+    var noraMgRaw = 0.12 * w;
+    var noraMg    = Math.min(noraMgRaw, 6.0);
+    var noraConc  = noraMg / 20;
+    var noraWarn  = (noraMgRaw > 6.0) ? warn('Dose théorique &gt;6 mg, limitée à 6 mg/20 ml (max dilution)') : '';
+    var noraRate  = (noraConc * 1000) / (60 * w);
+    if (w <= 50) {
+      document.getElementById('pc-noraRes').innerHTML =
+        noraWarn +
+        'Mettre ' + bold(round2(noraMg) + ' mg') + ' dans 20 ml (dose non plafonnée = ' + round2(noraMgRaw) + ' mg).<br>' +
+        'Concentration : ' + bold(round2(noraConc) + ' mg/ml') + ' (' + round2(noraConc * 1000) + ' mcg/ml).<br>' +
+        bold('1 ml/h = ' + round2(noraRate) + ' mcg/kg/min') + ' (au lieu de 0,1 si pas de limite).';
+    } else {
+      document.getElementById('pc-noraRes').innerHTML =
+        warn('Poids &gt;50 kg : protocole adulte recommandé (0,3 mg/ml)') +
+        'Mettre ' + bold(round2(noraMg) + ' mg') + ' dans 20 ml (dose non plafonnée = ' + round2(noraMgRaw) + ' mg).<br>' +
+        'Concentration : ' + bold(round2(noraConc) + ' mg/ml') + ' (' + round2(noraConc * 1000) + ' mcg/ml).<br>' +
+        bold('1 ml/h = ' + round2(noraRate) + ' mcg/kg/min') + ' (calcul théorique avec cap).';
+    }
+
+    // ------------------ ISOPRENALINE (ISUPREL, cap 2 mg) ------------------
+    var isuprelMgRaw = 0.12 * w;
+    var isuprelMg    = Math.min(isuprelMgRaw, 2.0);
+    var isuprelConc  = isuprelMg / 20;
+    var isuprelWarn  = (isuprelMgRaw > 2.0) ? warn('Dose théorique &gt;2 mg, limitée à 2 mg/20 ml (max dilution)') : '';
+    var isuprelRate  = (isuprelConc * 1000) / (60 * w);
+    var isuprelPoids15 = '';
+    if (w >= 15) {
+      isuprelPoids15 = '<br><br>' + note('⚕️ <strong>Protocole spécifique ≥15 kg :<\/strong> 2 mg ad 20 ml → concentration 0,1 mg/ml (déjà appliqué par le cap)');
+    }
+    var bolusConc        = 0.2 / 20;
+    var bolusDoseMinMcg  = 0.5 * w;
+    var bolusDoseMaxMcg  = 1.0 * w;
+    var bolusVolumeMinMl = bolusDoseMinMcg / 10;
+    var bolusVolumeMaxMl = bolusDoseMaxMcg / 10;
+    document.getElementById('pc-isuprelRes').innerHTML =
+      isuprelWarn +
+      'Mettre ' + bold(round2(isuprelMg) + ' mg') + ' dans 20 ml (dose non plafonnée = ' + round2(isuprelMgRaw) + ' mg).<br>' +
+      'Concentration : ' + bold(round2(isuprelConc) + ' mg/ml') + ' (' + round2(isuprelConc * 1000) + ' mcg/ml).<br>' +
+      bold('1 ml/h = ' + round2(isuprelRate) + ' mcg/kg/min') + ' (au lieu de 0,1 si pas de limite).<br>' +
+      'Débit pour 0,1 mcg/kg/min = ' + round2((0.1 * w * 60) / (isuprelConc * 1000)) + ' ml/h.' +
+      isuprelPoids15 +
+      '<br><br><strong style="color:#0d6efd;">💉 Bolus :<\/strong><br>' +
+      '1 ampoule (0,2 mg) diluée dans 20 ml G5% → ' + bold('10 mcg/ml') + '<br>' +
+      'Posologie 0,5–1 mcg/kg → ' + bold(round2(bolusVolumeMinMl) + ' – ' + round2(bolusVolumeMaxMl) + ' ml') +
+      ' (' + round2(bolusDoseMinMcg) + ' – ' + round2(bolusDoseMaxMcg) + ' mcg)';
+
+    // ------------------ NITROPRUSSIATE ------------------
+    var niprMg   = 1.2 * w;
+    var niprConc = niprMg / 20;
+    var niprDose = (niprConc * 1000) / (60 * w);
+    document.getElementById('pc-nitroprusRes').innerHTML =
+      bold(round2(niprMg) + ' mg') + ' (1,2 mg/kg) ad 20 ml G5%.<br>' +
+      'Conc. ' + round2(niprConc) + ' mg/ml.<br>' +
+      bold('1 ml/h = ' + round2(niprDose) + ' mcg/kg/min') + '.';
+
+    // ------------------ NITROGLYCERINE ------------------
+    var nglyMg   = 1.2 * w;
+    var nglyConc = nglyMg / 20;
+    var nglyDose = (nglyConc * 1000) / (60 * w);
+    document.getElementById('pc-nitroGlyRes').innerHTML =
+      bold(round2(nglyMg) + ' mg') + ' (1,2 mg/kg) ad 20 ml.<br>' +
+      'Conc. ' + round2(nglyConc) + ' mg/ml.<br>' +
+      bold('1 ml/h = ' + round2(nglyDose) + ' mcg/kg/min') + '.';
+  };
+
+  // [Jimdo-safe] inline oninput/onchange → addEventListener par id
+  document.getElementById('pc-weight').addEventListener('input', pcRecalcAll);
+  document.getElementById('pc-ageMidaz').addEventListener('change', pcRecalcAll);
+
+  // Initial calculation
+  pcRecalcAll();
+
+  // ---- [Template AL] persistance (sessionStorage, survit aux changements de page dans le même onglet) ----
+  var STORE_KEY = 'pc_state_v1', saveT = null;
+  var FIELDS = ['pc-weight', 'pc-ageMidaz'];
+  function saveState() {
+    try {
+      var s = { v: 1, t: Date.now(), f: {} };
+      for (var j = 0; j < FIELDS.length; j++) {
+        var e = document.getElementById(FIELDS[j]);
+        if (e) s.f[FIELDS[j]] = e.value;
+      }
+      sessionStorage.setItem(STORE_KEY, JSON.stringify(s));
+    } catch (e) {}
+  }
+  function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+  function restoreState() {
+    var raw = null, s;
+    try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+    var f = s.f || {};
+    function setv(id) { var e = document.getElementById(id); if (f[id] !== undefined && e) e.value = f[id]; }
+    setv('pc-weight'); setv('pc-ageMidaz');
+    pcRecalcAll();
+  }
+  restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  // Only the weight is used here. Empty weight clears the field.
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    document.getElementById('pc-weight').value = (pw > 0) ? pw : '';
+    pcRecalcAll();
+  }
+  // 1) Same page: live update from the profile widget
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  // 2) Another tab changed the profile
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  // 3) On load: pick up the profile already entered
+  applyProfile(hugGet());
+
+  // ── [Template urg] API externe setPatientData ─────
+  // Globale sans écrire 'window.' (contrainte Jimdo du widget ; IIFE en mode non-strict).
+  setPatientData = function(data) {
+    if (!data) return false;
+    var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+    if (weight !== undefined && weight > 0) { document.getElementById('pc-weight').value = weight; }
+    else { document.getElementById('pc-weight').value = ''; }
+    pcRecalcAll();
+    scheduleSave();
+    return true;
+  };
+
+  // ── [Template AL] confort : Enter valide, état sauvegardé à chaque changement ──
+  root.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') return;
+    var id = e.target && e.target.id;
+    if (id === 'pc-weight') {
+      e.target.blur();
+      pcRecalcAll();
+    }
+  });
+  ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+  addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+}
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
