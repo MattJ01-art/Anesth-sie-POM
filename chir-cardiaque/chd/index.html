@@ -1,1 +1,288 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHD — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e53e3e">
+<title>Cardiopathies Congénitales — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage :
+  1. <meta viewport width=device-width, initial-scale=1, viewport-fit=cover> — sans lui le mobile
+     utilise un viewport ~980 px → widget rétréci/centré.
+  2. html text-size-adjust + body{margin:0} + padding bas calc(84px + env(safe-area-inset-bottom))
+     → réserve la place de la pilule flottante (template AL).
+  3. Conteneur aligné sur le standard repo : max-width 640 px.
+  4. Plein écran ≤640 px : border-radius:0 + box-shadow:none (template AL), boutons
+     touch-action:manipulation ; compactage ≤380 px (header, accordéon, paragraphes, shunt).
+  5. meta theme-color à la couleur du widget.
+  6. Pilule flottante Accueil/Retour : assets/floating-nav.js (asset partagé repo des templates).
+  7. Style de l'encadré .cardio-shunt (la classe existait mais sans aucune CSS → callout rouge).
+  Fonctionnel :
+  8. Init robuste readyState (template urg) — injection tardive du script.
+  9. Persistance sessionStorage cardio_state_v1 (template AL) : panneau ouvert ; v:1 + horodatage,
+     expiration 12 h, try/catch, debounce 250 ms, flush pagehide + visibilitychange.
+  10. showResult() (scroll doux try/catch) à l'ouverture d'une fiche ; restore sans scroll au load.
+  Réparation structurelle : les 11 cartes étaient imbriquées les unes dans les autres (div non
+  fermés, script enfoui dans l'imbrication) → 11 cartes sœurs, contenu et accordéon IDENTIQUES.
+  Non applicables (accordéon de référence, sans champ) : profil patient / poids, Enter,
+  setPatientData, anti-zoom inputs. Contenu médical des 11 pathologies : STRICTEMENT inchangé.
+-->
+<style>
+/* iOS: disable text auto-inflation (template) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FFFFFF; }
+
+#cardio-inline { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#cardio-inline button { touch-action: manipulation; }
+
+/* Encadré "Shunt associé" (classe présente mais non stylée dans l'original) */
+#cardio-inline .cardio-shunt {
+  background: #fde8e8; border-left: 4px solid #e53e3e; border-radius: 0 8px 8px 0;
+  padding: 9px 12px; margin-top: 12px; font-size: 12.5px; color: #7a1f1f; line-height: 1.6;
+}
+
+/* Plein écran sur téléphone (template AL) */
+@media (max-width: 640px) {
+  #cardio-inline { border-radius: 0 !important; box-shadow: none !important; }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  #cardio-inline > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 14px !important; line-height: 1.3 !important;
+  }
+  #cardio-inline > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10px !important;
+  }
+  #cardio-inline button[data-idx] {
+    padding: 12px 14px !important; font-size: 13px !important;
+  }
+  #cardio-inline div[data-panel] p {
+    font-size: 12px !important;
+  }
+  #cardio-inline .cardio-shunt {
+    font-size: 11.5px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Cardiopathies Congénitales – inline styles, Jimdo-safe, copy-paste ready -->
+
+<div id="cardio-inline" style=
+"font-family:Arial,sans-serif;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+    <div style="background:#e53e3e;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">❤</div>
+        <div>
+            <div style="font-size:16px;font-weight:bold;line-height:1.3;color:white;">Cardiopathies Congénitales</div>
+            <div style="font-size:11px;opacity:0.85;margin-top:2px;color:white;">Description • Traitement chirurgical • Shunts associés — 11 pathologies</div>
+        </div>
+    </div>
+
+    <!-- 1. CIA -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="1" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">1</span><span style="flex:1;line-height:1.3;">Communication Interauriculaire (CIA)</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="1" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> La communication interauriculaire (CIA) est une anomalie congénitale caractérisée par une ouverture anormale dans la cloison séparant les oreillettes droite et gauche du cœur. Cette ouverture permet au sang oxygéné de l'oreillette gauche de passer dans l'oreillette droite, où il se mélange au sang désoxygéné (shunt gauche-droite). La taille et l'emplacement du défaut (ostium primum, ostium secundum ou sinus venosus) influencent la gravité des symptômes. À long terme, une surcharge volumétrique pulmonaire peut entraîner une hypertension pulmonaire (HP) due à une augmentation chronique de la résistance vasculaire pulmonaire. Dans les cas graves et non traités, cette pression peut inverser le shunt (droite-gauche), provoquant le syndrome d'Eisenmenger, une cyanose et une insuffisance cardiaque.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Fermeture par cathéter :</em> Méthode mini-invasive utilisant un dispositif (par ex., Amplatzer) inséré via un cathéter dans une veine fémorale pour obturer le défaut. Préférée pour les CIA de type ostium secundum de petite à moyenne taille, avec un faible taux de complications.<br />– <em>Chirurgie à cœur ouvert :</em> Indiquée pour les défauts plus larges ou complexes (ex. ostium primum). Un patch (synthétique ou péricardique) est suturé pour fermer l'ouverture, souvent sous circulation extracorporelle. Une intervention précoce prévient la progression vers l'HP ou des arythmies comme la fibrillation auriculaire.<br />– <em>Surveillance :</em> Les petits défauts asymptomatiques peuvent être suivis sans intervention immédiate, mais un suivi échocardiographique est essentiel.</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Shunt gauche-droite, augmentant le flux sanguin pulmonaire et pouvant surcharger le ventricule droit à long terme.</div>
+        </div>
+    </div>
+
+    <!-- 2. CIV -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="2" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">2</span><span style="flex:1;line-height:1.3;">Communication Interventriculaire (CIV)</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="2" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> La communication interventriculaire (CIV) est une malformation où un défaut dans la cloison séparant les ventricules permet au sang oxygéné du ventricule gauche de passer dans le ventricule droit (shunt gauche-droite). Les CIV peuvent être musculaires, membraneuses ou sous-aortiques, avec des tailles variables. Les petits défauts sont souvent asymptomatiques et peuvent se fermer spontanément chez les nourrissons, mais les grands défauts entraînent une surcharge pulmonaire et une hypertension pulmonaire (HP) en raison d'un flux excessif vers les poumons. Si non corrigée, une HP prolongée peut causer des lésions vasculaires irréversibles et évoluer vers un shunt droite-gauche (syndrome d'Eisenmenger), avec cyanose et fatigue chronique.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Réparation par patch :</em> Intervention à cœur ouvert pour poser un patch sur le défaut, rétablissant une circulation normale et prévenant l'HP. Nécessite une circulation extracorporelle et est indiquée pour les grandes CIV symptomatiques.<br />– <em>Fermeture par cathéter :</em> Utilisée pour certaines CIV musculaires accessibles, avec un dispositif occlusif inséré par cathétérisme. Moins invasive, elle convient aux patients à faible risque chirurgical.<br />– <em>Surveillance :</em> Les petites CIV asymptomatiques peuvent être suivies, mais une fermeture est envisagée si des signes d'insuffisance cardiaque ou de retard de croissance apparaissent.</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Shunt gauche-droite, risquant une surcirculation pulmonaire et une dilatation ventriculaire droite.</div>
+        </div>
+    </div>
+
+    <!-- 3. PCA -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="3" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">3</span><span style="flex:1;line-height:1.3;">Persistance du Canal Artériel (PCA)</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="3" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> La persistance du canal artériel (PCA) survient lorsque le canal artériel, un vaisseau fœtal reliant l'aorte à l'artère pulmonaire, ne se ferme pas après la naissance. Cela crée un shunt gauche-droite, détournant le sang de l'aorte vers les poumons. Chez les prématurés, la PCA est fréquente et peut aggraver la détresse respiratoire. Chez les nourrissons à terme, un canal large provoque une surcharge pulmonaire, augmentant le risque d'hypertension pulmonaire (HP) et d'insuffisance cardiaque. Non traité, un flux chronique peut endommager les vaisseaux pulmonaires, bien que le syndrome d'Eisenmenger soit moins fréquent qu'avec une CIV ou une CIA.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Fermeture par cathéter :</em> Technique privilégiée utilisant un coil ou un dispositif occlusif (ex. Amplatzer) pour bloquer le canal, arrêtant le flux excessif vers les poumons. Idéale pour les enfants plus âgés ou les PCA de taille modérée.<br />– <em>Ligature chirurgicale :</em> Intervention thoracique pour ligaturer le canal avec un fil ou un clip, souvent utilisée chez les nourrissons ou en cas d'échec du cathétérisme.<br />– <em>Traitement médical :</em> Chez les prématurés, l'indométhacine ou l'ibuprofène peut stimuler la fermeture spontanée avant d'envisager une chirurgie.</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Shunt gauche-droite, surchargeant la circulation pulmonaire et pouvant stresser le ventricule gauche.</div>
+        </div>
+    </div>
+
+    <!-- 4. TDF -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="4" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">4</span><span style="flex:1;line-height:1.3;">Tétralogie de Fallot (TDF)</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="4" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> La tétralogie de Fallot (TDF) est une malformation complexe associant quatre anomalies : une communication interventriculaire (CIV), une sténose pulmonaire, une hypertrophie ventriculaire droite et une aorte chevauchante. Le shunt est principalement droite-gauche en raison de l'obstruction pulmonaire, entraînant une cyanose (coloration bleue) due à un mélange de sang désoxygéné dans la circulation systémique. L'hypertension pulmonaire (HP) est rare avant réparation grâce à la sténose limitant le flux pulmonaire, mais une HP postopératoire peut survenir si des shunts palliatifs (ex. Blalock-Taussig) augmentent excessivement ce flux ou si des complications vasculaires émergent.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Réparation complète :</em> Chirurgie à cœur ouvert pour élargir la voie pulmonaire (par résection ou patch) et fermer la CIV, rétablissant une circulation normale. Réalisée généralement avant l'âge de 1 an pour prévenir les crises hypoxiques.<br />– <em>Shunt palliatif :</em> Shunt de Blalock-Taussig (anastomose systémique-pulmonaire) pour augmenter temporairement le flux pulmonaire chez les nourrissons trop fragiles pour une réparation complète. Surveillé pour éviter une surcharge pulmonaire.<br />– <em>Suivi :</em> Risque de sténose résiduelle ou de regurgitation pulmonaire nécessitant des réinterventions (ex. remplacement valvulaire).</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Shunt droite-gauche dû à l'obstruction pulmonaire, avec un degré variable selon la sévérité de la sténose.</div>
+        </div>
+    </div>
+
+    <!-- 5. TGV -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="5" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">5</span><span style="flex:1;line-height:1.3;">Transposition des Gros Vaisseaux (TGV)</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="5" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> La transposition des gros vaisseaux (TGV) est une anomalie où l'aorte naît du ventricule droit et l'artère pulmonaire du ventricule gauche, créant deux circulations parallèles incompatibles avec la vie sans mélange sanguin. Un shunt (via une CIA, CIV ou PCA) est essentiel à la survie néonatale. L'hypertension pulmonaire (HP) peut survenir si des défauts associés augmentent le flux pulmonaire, ou après réparation si des anomalies des artères pulmonaires persistent. Les nourrissons présentent une cyanose sévère dès la naissance sans intervention rapide.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Opération de switch artériel (OSA) :</em> Intervention à cœur ouvert dans les premières semaines de vie pour repositionner l'aorte et l'artère pulmonaire, avec réimplantation des artères coronaires. Réduit le risque d'HP à long terme si réalisée précocement.<br />– <em>Mesures temporaires :</em> Administration de prostaglandine E1 pour maintenir le canal artériel ouvert et/ou septostomie par ballon (Rashkind) pour améliorer le mélange sanguin via une CIA.<br />– <em>Suivi :</em> Surveillance des artères coronaires et de la fonction ventriculaire, avec un risque rare de sténose pulmonaire résiduelle.</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Dépend des défauts associés (ex. CIV ou PCA), souvent droite-gauche ou mixte en phase initiale.</div>
+        </div>
+    </div>
+
+    <!-- 6. Atrésie Tricuspide -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="6" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">6</span><span style="flex:1;line-height:1.3;">Atrésie Tricuspide</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="6" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> L'atrésie tricuspide est une anomalie où la valve tricuspide est absente ou imperforiée, empêchant le flux sanguin de l'oreillette droite vers le ventricule droit. Le sang est détourné via une CIA ou une CIV (shunt droite-gauche), et le ventricule droit est souvent hypoplasique. Le flux pulmonaire dépend d'un canal artériel ou de shunts chirurgicaux. L'hypertension pulmonaire (HP) est rare initialement en raison d'un faible flux pulmonaire, mais peut se développer à long terme après des palliatifs comme la circulation de Fontan, si la résistance vasculaire pulmonaire augmente ou si les poumons sont surchargés.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Palliation en étapes :</em> 1) Shunt de Blalock-Taussig chez le nourrisson pour assurer un flux pulmonaire. 2) Procédure de Glenn (anastomose veine cave supérieure-artère pulmonaire) vers 4-6 mois. 3) Fontan (connexion veine cave inférieure-artère pulmonaire) vers 2-4 ans, créant une circulation passive vers les poumons.<br />– <em>Suivi :</em> Risque de thrombose, d'arythmies ou d'insuffisance hépatique lié à la circulation de Fontan, nécessitant un suivi à vie.</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Shunt droite-gauche via CIA/CIV ; shunt systémique-pulmonaire ajouté chirurgicalement pour la perfusion pulmonaire.</div>
+        </div>
+    </div>
+
+    <!-- 7. Atrésie Pulmonaire -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="7" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">7</span><span style="flex:1;line-height:1.3;">Atrésie Pulmonaire</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="7" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> L'atrésie pulmonaire est caractérisée par l'absence ou l'imperméabilité de la valve pulmonaire, bloquant le flux sanguin du ventricule droit vers les poumons. Elle est souvent associée à une CIV ou un canal artériel patent (shunt droite-gauche). Le flux pulmonaire dépend entièrement de shunts secondaires, entraînant une cyanose sévère à la naissance. L'hypertension pulmonaire (HP) est rare avant réparation en raison d'un flux pulmonaire réduit, mais peut survenir après des shunts chirurgicaux excessifs ou si les artères pulmonaires sont hypoplasiques et mal développées.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Mise en place d'un shunt :</em> Shunt de Blalock-Taussig pour maintenir la perfusion pulmonaire chez le nouveau-né, souvent associé à des prostaglandines en urgence.<br />– <em>Réparation complète :</em> Reconstruction de la voie pulmonaire (par patch ou conduit) et fermeture de la CIV, adaptée aux patients avec un ventricule droit fonctionnel. Si biventriculaire impossible, palliation vers Fontan.<br />– <em>Suivi :</em> Surveillance des artères pulmonaires et risque de resténose ou de remplacement de conduit.</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Shunt droite-gauche via CIV ou PCA ; shunt systémique-pulmonaire créé chirurgicalement.</div>
+        </div>
+    </div>
+
+    <!-- 8. SCGH -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="8" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">8</span><span style="flex:1;line-height:1.3;">Syndrome du Cœur Gauche Hypoplasique (SCGH)</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="8" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> Le syndrome du cœur gauche hypoplasique (SCGH) est une malformation grave où les structures gauches (ventricule gauche, aorte, valve mitrale/aortique) sont sous-développées, rendant le cœur gauche non fonctionnel. La circulation dépend du ventricule droit, avec un shunt droite-gauche via une CIA ou un canal artériel pour perfuser le corps et les poumons. Les nourrissons présentent une insuffisance cardiaque et une cyanose dès la fermeture du canal artériel. L'hypertension pulmonaire (HP) peut compliquer les réparations palliatives, notamment après la procédure de Fontan, en raison d'une résistance vasculaire pulmonaire accrue dans une physiologie univentriculaire.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Palliation en trois étapes :</em> 1) Norwood (1-2 semaines) : reconstruction de l'aorte et shunt systémique-pulmonaire. 2) Glenn (4-6 mois) : redirection de la veine cave supérieure vers les poumons. 3) Fontan (2-4 ans) : connexion totale des veines caves aux artères pulmonaires.<br />– <em>Alternative :</em> Transplantation cardiaque en cas d'échec palliatif ou de complications sévères.<br />– <em>Suivi :</em> Risque d'insuffisance ventriculaire droite, d'HP ou de complications systémiques (ex. protein-losing enteropathy).</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Shunt droite-gauche via CIA/PCA ; shunt systémique-pulmonaire créé chirurgicalement dans la phase Norwood.</div>
+        </div>
+    </div>
+
+    <!-- 9. Coarctation -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="9" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">9</span><span style="flex:1;line-height:1.3;">Coarctation de l'Aorte</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="9" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> La coarctation de l'aorte est un rétrécissement localisé de l'aorte, généralement près du canal artériel, entravant le flux sanguin vers le bas du corps. Ce n'est pas un défaut de shunt primaire, mais une PCA ou une CIV associée peut compliquer le tableau. Les nourrissons peuvent présenter une insuffisance cardiaque si le rétrécissement est sévère, tandis que les enfants plus âgés développent une hypertension artérielle proximale (bras) avec une faible perfusion distale (jambes). L'hypertension pulmonaire (HP) est rare sauf en présence de shunts associés, mais une hypertension systémique chronique peut surcharger le ventricule gauche et imiter certains effets de l'HP.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Réparation chirurgicale :</em> Résection du segment rétréci et anastomose bout-à-bout, ou patch aortique, souvent réalisée chez les nourrissons symptomatiques.<br />– <em>Angioplastie par ballon/stenting :</em> Technique percutanée pour élargir l'aorte, privilégiée chez les enfants plus âgés ou en cas de recoarctation.<br />– <em>Suivi :</em> Surveillance de l'hypertension résiduelle, des anévrismes aortiques ou des resténoses.</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Pas de shunt inhérent sauf en présence d'une PCA ou CIV, créant un shunt gauche-droite potentiel.</div>
+        </div>
+    </div>
+
+    <!-- 10. RVPAT -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="10" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">10</span><span style="flex:1;line-height:1.3;">Retour Veineux Pulmonaire Anormal Total (RVPAT)</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="10" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> Le retour veineux pulmonaire anormal total (RVPAT) survient lorsque toutes les veines pulmonaires se drainent de manière anormale dans l'oreillette droite ou des structures systémiques (ex. veine cave, sinus coronaire) au lieu de l'oreillette gauche. Un shunt droite-gauche via une CIA ou un foramen ovale patent (FOP) est nécessaire pour la survie, mais entraîne une cyanose. Le RVPAT obstrué (veines comprimées) provoque une hypertension pulmonaire (HP) sévère dès la naissance en raison d'un retour veineux pulmonaire bloqué, augmentant dramatiquement la pression dans les artères pulmonaires. Le RVPAT non obstrué est moins urgent mais surcharge l'oreillette droite.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Correction chirurgicale :</em> Intervention à cœur ouvert pour réacheminer les veines pulmonaires vers l'oreillette gauche via une anastomose, avec fermeture de la CIA. Urgente en cas d'obstruction.<br />– <em>Suivi :</em> Risque de sténose des veines pulmonaires réparées ou de récidive d'HP nécessitant des interventions supplémentaires.</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Shunt droite-gauche via CIA/FOP, essentiel pour mélanger le sang oxygéné et désoxygéné avant réparation.</div>
+        </div>
+    </div>
+
+    <!-- 11. Tronc Artériel Commun -->
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button data-idx="11" style="width:100%;background:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;color:#c0392b;"><span style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;">11</span><span style="flex:1;line-height:1.3;">Tronc Artériel Commun</span><span style="font-size:11px;">▼</span></button>
+        <div data-panel="11" style="display:none;padding:0 16px 16px;border-top:2px solid #fde8e8;">
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Description :</strong> Le tronc artériel commun est une anomalie rare où un seul vaisseau artériel (tronc) émerge des ventricules, alimentant à la fois les circulations systémique et pulmonaire, associé à une CIV. Le sang oxygéné et désoxygéné se mélange (shunt mixte), entraînant une cyanose modérée et une surcharge pulmonaire massive. L'hypertension pulmonaire (HP) est un risque majeur dès les premières semaines de vie en raison d'un flux pulmonaire non régulé par le tronc, pouvant causer des lésions vasculaires irréversibles (maladie vasculaire pulmonaire) si non corrigé précocement. La classification (type I-IV) dépend de l'origine des artères pulmonaires.</p>
+            <p style="font-size:13px;color:#444;margin:12px 0 0;line-height:1.75;"><strong>Traitement chirurgical :</strong><br />– <em>Réparation complète :</em> Chirurgie à cœur ouvert dans les premiers mois pour séparer les artères pulmonaires du tronc (via un conduit), reconstruire l'aorte et fermer la CIV. Réduit le risque d'HP et améliore l'oxygénation.<br />– <em>Suivi :</em> Remplacement fréquent du conduit pulmonaire en raison de la croissance de l'enfant, avec un risque de sténose ou de dysfonction valvulaire.</p>
+            <div class="cardio-shunt"><strong>Shunt associé :</strong> Shunt mixte gauche-droite (surcharge pulmonaire) et droite-gauche (cyanose), selon la pression relative des circulations.</div>
+        </div>
+    </div>
+</div>
+<!-- end #cardio-inline -->
+<script>
+/* <![CDATA[ */
+(function() {
+
+function init() {
+  var root = document.getElementById('cardio-inline');
+  if (!root) return;
+
+  // [Template AL] showResult : affichage + scroll doux (try/catch)
+  function showResult(r) {
+    r.style.display = 'block';
+    try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+
+  // ---- [Template AL] persistance (sessionStorage) : panneau ouvert ----
+  var STORE_KEY = 'cardio_state_v1', saveT = null;
+  function openIdx() {
+    var ps = root.querySelectorAll('div[data-panel]');
+    for (var i = 0; i < ps.length; i++) {
+      if (ps[i].style.display === 'block') return ps[i].getAttribute('data-panel');
+    }
+    return '0';
+  }
+  function saveState() {
+    try { sessionStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, t: Date.now(), pan: openIdx() })); } catch (e) {}
+  }
+  function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+  // Ouvre un panneau sans clic (pas de scroll au chargement) — même rendu que le clic
+  function setOpen(idx) {
+    root.querySelectorAll('div[data-panel]').forEach(function(p) {
+      p.style.display = (p.getAttribute('data-panel') === String(idx)) ? 'block' : 'none';
+    });
+    root.querySelectorAll('button[data-idx]').forEach(function(b) {
+      var on = b.getAttribute('data-idx') === String(idx);
+      b.style.background = on ? '#e53e3e' : 'white';
+      b.style.color = on ? 'white' : '#c0392b';
+      var num = b.querySelector('span:first-child');
+      if (num) { num.style.background = on ? 'rgba(255,255,255,0.25)' : '#fde8e8'; num.style.color = on ? 'white' : '#c0392b'; }
+    });
+  }
+  function restoreState() {
+    var raw = null, s;
+    try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+    if (s.pan && s.pan !== '0') setOpen(s.pan);
+  }
+
+  // ---- Accordion (comportement inchangé + showResult + sauvegarde) ----
+  root.querySelectorAll('button[data-idx]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var panel = this.nextElementSibling;
+      var isOpen = panel.style.display === 'block';
+      // close all
+      root.querySelectorAll('div[data-panel]').forEach(function(p) { p.style.display = 'none'; });
+      root.querySelectorAll('button[data-idx]').forEach(function(b) {
+        b.style.background = 'white'; b.style.color = '#c0392b';
+        var n = b.querySelector('span:first-child');
+        n.style.background = '#fde8e8'; n.style.color = '#c0392b';
+      });
+      if (!isOpen) {
+        panel.style.display = 'block';
+        this.style.background = '#e53e3e';
+        this.style.color = 'white';
+        var num = this.querySelector('span:first-child');
+        num.style.background = 'rgba(255,255,255,0.25)';
+        num.style.color = 'white';
+        showResult(panel);
+      }
+      scheduleSave();
+    });
+  });
+
+  restoreState();
+  addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+}
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
