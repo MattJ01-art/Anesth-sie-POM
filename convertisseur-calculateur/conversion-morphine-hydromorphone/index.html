@@ -1,1 +1,479 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,1,initial-scale=1"><title>Convertisseur morphine / hydromorphone — à compléter</title><body><h1>Conversion morphine / hydromorphone</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<title>Morphine &amp; Hydromorphone — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, cap repo 640px,
+  plein écran ≤640 (radius 0 / shadow none) + inputs/select 16px anti-zoom iOS, touch-action
+  manipulation, compactage ≤380 (header, onglets, boutons calcul/reset), theme-color,
+  pilule assets/floating-nav.js.
+  Fonctionnel : init readyState (urg), persistance sessionStorage morph_state_v1 (panneau actif +
+  tous champs/selects), v:1 + horodatage / 12h / try/catch / debounce 250ms / délégation
+  ['input','change','click'] / pagehide + visibilitychange, restoreState AVANT applyProfile
+  (priorité profil) avec re-synchronisation des lignes poids enfant, Enter → calcul du panneau,
+  showResult scroll doux à l'affichage du résultat, API setPatientData (globale implicite, IIFE
+  non-strict) écrivant le poids dans les 3 champs comme applyProfile.
+  Structure : le div racine n'avait pas d'id → ajout id="morph-app" (nécessaire délégation/CSS).
+  showResult conserve sa ligne className d'origine (ce widget n'impose pas 0 class=) + scroll.
+  Contenu : 4 panneaux, ratios, validations, resets, textes : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FFFFFF; }
+#morph-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#morph-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #morph-app { border-radius: 0 !important; box-shadow: none !important; }
+  #morph-app input, #morph-app select, #morph-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #morph-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 14px !important; line-height: 1.3 !important; }
+  #morph-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #morph-app #morph-nav button { padding: 7px 10px !important; font-size: 12px !important; }
+  #morph-app [id^="btn-"] { padding: 10px !important; font-size: 13px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Morphine / Hydromorphone – inline styles, Jimdo-safe, copy-paste ready -->
+
+<div id="morph-app" style=
+"font-family:Arial,sans-serif;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+    <div style="background:#0d6efd;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">💉</div>
+        <div>
+            <div style="font-size:16px;font-weight:bold;color:white;">Calculateur de doses de morphine et hydromorphone</div>
+            <div style="font-size:11px;opacity:0.85;color:white;">Enfants &lt;50 kg • Adultes • Conversion IV/PO • Rotation opioïdes</div>
+        </div>
+    </div>
+
+    <div id="morph-nav" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+        <button data-pane="morph-child" style="background:#0d6efd;color:white;border:2px solid #0d6efd;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer;">Enfants &lt;50 kg</button> <button data-pane="morph-adult" style="background:white;color:#0d6efd;border:2px solid #c7d8ff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer;">Adultes</button> <button data-pane="morph-iv" style="background:white;color:#0d6efd;border:2px solid #c7d8ff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer;">Conversion IV → Orale</button> <button data-pane="morph-hydro" style="background:white;color:#0d6efd;border:2px solid #c7d8ff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer;">Conversion Hydromorphone-Morphine</button>
+    </div>
+
+    <div id="morph-child" style="display:block;">
+        <div style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <div style="font-size:15px;font-weight:bold;color:#0d6efd;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid #e0e8ff;">Enfants (&lt; 50 kg)</div>
+            <p style="font-size:13px;color:#555;margin:0 0 14px;">Dose initiale de morphine per os (PO) : 0,2 à 0,3 mg/kg toutes les 4 à 6 heures.</p>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Poids de l'enfant (kg)</label><input id="weight" type="number" step="0.1" placeholder="ex : 20" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" />
+            <div style="display:flex;gap:10px;margin-top:6px;">
+                <button id="btn-child-calc" style="flex:2;padding:11px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;">▶ Calculer</button><button id="btn-child-reset" style="flex:1;padding:11px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">↻ Reset</button>
+            </div>
+            <div id="childResult" style="display:none;margin-top:12px;background:#f0f4ff;border-left:4px solid #0d6efd;border-radius:0 8px 8px 0;padding:13px 15px;font-size:13px;line-height:1.8;color:#1a1a2e;"></div>
+        </div>
+    </div>
+
+    <div id="morph-adult" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <div style="font-size:15px;font-weight:bold;color:#0d6efd;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid #e0e8ff;">Adultes</div>
+            <p style="font-size:13px;color:#555;margin:0 0 14px;">Dose initiale de morphine per os (PO) : 30 mg/jour (en 2-3 prises). Ajustement par paliers de 25-50 % si nécessaire.</p>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Dose quotidienne actuelle (mg)</label><input id="currentAdultDose" type="number" step="0.1" placeholder="30 (par défaut)" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" /><label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Ajustement (%)</label><input id="adjustment" type="number" step="1" placeholder="25 ou 50" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" />
+            <div style="display:flex;gap:10px;margin-top:6px;">
+                <button id="btn-adult-calc" style="flex:2;padding:11px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;">▶ Calculer</button><button id="btn-adult-reset" style="flex:1;padding:11px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">↻ Reset</button>
+            </div>
+            <div id="adultResult" style="display:none;margin-top:12px;background:#f0f4ff;border-left:4px solid #0d6efd;border-radius:0 8px 8px 0;padding:13px 15px;font-size:13px;line-height:1.8;color:#1a1a2e;"></div>
+        </div>
+    </div>
+
+    <div id="morph-iv" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <div style="font-size:15px;font-weight:bold;color:#0d6efd;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid #e0e8ff;">Conversion IV vers Orale (Morphine)</div>
+            <p style="font-size:13px;color:#555;margin:0 0 14px;">Ratio 1:3 (1 mg IV ≈ 3 mg PO). Répartition toutes les 4 à 6 heures en formulation à libération immédiate. Pour les enfants &lt;50 kg, dose calculée en mg/kg (0,2-0,3 mg/kg). Réduction de 50 % pour les nouveau-nés &lt;10 jours. Dose de secours : 10 % de la dose quotidienne.</p>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Dose quotidienne IV (mg)</label><input id="ivDose" type="number" step="0.1" placeholder="ex : 10" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" /><label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Type de patient</label><select id="patientType" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;">
+                <option value="adult">Adulte ou adolescent ≥50 kg</option>
+                <option value="child">Enfant &lt;50 kg</option>
+                <option value="newborn">Nouveau-né &lt;10 jours</option>
+            </select>
+            <div id="ivChildWeightRow" style="display:none;">
+                <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Poids de l'enfant (kg)</label><input id="childWeight" type="number" step="0.1" placeholder="ex : 15" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" />
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Augmentation pour douleur persistante (%)</label><input id="painIncrease" type="number" step="1" placeholder="20 ou 30" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" />
+            <div style="display:flex;gap:10px;margin-top:6px;">
+                <button id="btn-iv-calc" style="flex:2;padding:11px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;">▶ Calculer</button><button id="btn-iv-reset" style="flex:1;padding:11px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">↻ Reset</button>
+            </div>
+            <div id="ivResult" style="display:none;margin-top:12px;background:#f0f4ff;border-left:4px solid #0d6efd;border-radius:0 8px 8px 0;padding:13px 15px;font-size:13px;line-height:1.8;color:#1a1a2e;"></div>
+        </div>
+    </div>
+
+    <div id="morph-hydro" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <div style="font-size:15px;font-weight:bold;color:#0d6efd;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid #e0e8ff;">Conversion Hydromorphone-Morphine</div>
+            <p style="font-size:13px;color:#555;margin:0 0 14px;">Ratio PO : 1 mg hydromorphone ≈ 5 mg morphine. Ratio IV : 1 mg hydromorphone ≈ 5 mg morphine. IV à PO : 1:2 pour hydromorphone, 1:3 pour morphine. Réduire de 25-50 % lors de la rotation d'opioïdes.</p>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Direction de conversion</label><select id="conversionDirection" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;">
+                <option value="hydroToMorph">Hydromorphone → Morphine</option>
+                <option value="morphToHydro">Morphine → Hydromorphone</option>
+            </select><label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Type de patient</label><select id="patientTypeHydro" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;">
+                <option value="adult">Adulte ou adolescent ≥50 kg</option>
+                <option value="child">Enfant &lt;50 kg</option>
+            </select>
+            <div id="hydroChildWeightRow" style="display:none;">
+                <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Poids de l'enfant (kg)</label><input id="childWeightHydro" type="number" step="0.1" placeholder="ex : 20" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" />
+            </div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Dose quotidienne initiale (mg)</label><input id="inputDoseHydro" type="number" step="0.1" placeholder="ex : 4" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" /><label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Voie initiale</label><select id="inputRoute" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;">
+                <option value="iv">IV</option>
+                <option value="po">PO</option>
+            </select><label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Voie souhaitée</label><select id="outputRoute" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;">
+                <option value="iv">IV</option>
+                <option value="po">PO</option>
+            </select><label style="display:block;font-size:13px;font-weight:600;color:#444;margin:8px 0 4px;">Réduction pour rotation d'opioïdes</label><select id="doseReduction" style="width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;">
+                <option value="0">Aucune</option>
+                <option value="25">25 %</option>
+                <option value="50">50 %</option>
+            </select>
+            <div style="display:flex;gap:10px;margin-top:6px;">
+                <button id="btn-hydro-calc" style="flex:2;padding:11px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;">▶ Calculer</button><button id="btn-hydro-reset" style="flex:1;padding:11px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6c757d;">↻ Reset</button>
+            </div>
+            <div id="hydroMorphResult" style="display:none;margin-top:12px;background:#f0f4ff;border-left:4px solid #0d6efd;border-radius:0 8px 8px 0;padding:13px 15px;font-size:13px;line-height:1.8;color:#1a1a2e;"></div>
+        </div>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function(){
+
+function init() {
+
+  var navBtns = document.querySelectorAll('#morph-nav button');
+  var paneEls = ['morph-child', 'morph-adult', 'morph-iv', 'morph-hydro'];
+  navBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var targetId = this.getAttribute('data-pane');
+      paneEls.forEach(function(id) { document.getElementById(id).style.display = 'none'; });
+      navBtns.forEach(function(b) {
+        b.style.background = 'white'; b.style.color = '#0d6efd'; b.style.borderColor = '#c7d8ff';
+      });
+      document.getElementById(targetId).style.display = 'block';
+      this.style.background = '#0d6efd'; this.style.color = 'white'; this.style.borderColor = '#0d6efd';
+    });
+  });
+
+  // --- SHOW / HIDE RESULT HELPER (+ scroll doux template AL) ---
+  function showResult(el, html, isError) {
+    el.innerHTML = html;
+    el.className = 'morph-result' + (isError ? ' morph-error' : '');
+    el.style.display = 'block';
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+
+  // --- CHILD WEIGHT TOGGLES ---
+  document.getElementById('patientType').addEventListener('change', function() {
+    var row = document.getElementById('ivChildWeightRow');
+    var inp = document.getElementById('childWeight');
+    if (this.value === 'child') {
+      row.style.display = 'block';
+      inp.setAttribute('required', 'required');
+    } else {
+      row.style.display = 'none';
+      inp.removeAttribute('required');
+    }
+  });
+
+  document.getElementById('patientTypeHydro').addEventListener('change', function() {
+    var row = document.getElementById('hydroChildWeightRow');
+    var inp = document.getElementById('childWeightHydro');
+    if (this.value === 'child') {
+      row.style.display = 'block';
+      inp.setAttribute('required', 'required');
+    } else {
+      row.style.display = 'none';
+      inp.removeAttribute('required');
+    }
+  });
+
+  // --- CALCULER ENFANTS ---
+  document.getElementById('btn-child-calc').addEventListener('click', function() {
+    var weight = parseFloat(document.getElementById('weight').value);
+    var el = document.getElementById('childResult');
+    if (isNaN(weight) || weight <= 0) {
+      showResult(el, 'Veuillez entrer un poids valide.', true); return;
+    }
+    var minDose = (0.2 * weight).toFixed(2);
+    var maxDose = (0.3 * weight).toFixed(2);
+    showResult(el, 'Dose initiale de morphine PO : ' + minDose + ' &#224; ' + maxDose + ' mg toutes les 4 &#224; 6 heures.', false);
+  });
+
+  document.getElementById('btn-child-reset').addEventListener('click', function() {
+    document.getElementById('weight').value = '';
+    var el = document.getElementById('childResult');
+    el.innerHTML = ''; el.style.display = 'none';
+  });
+
+  // --- CALCULER ADULTES ---
+  document.getElementById('btn-adult-calc').addEventListener('click', function() {
+    var currentDose = parseFloat(document.getElementById('currentAdultDose').value) || 30;
+    var adjustment  = parseFloat(document.getElementById('adjustment').value) || 0;
+    var el = document.getElementById('adultResult');
+    if (adjustment < 0 || adjustment > 50) {
+      showResult(el, 'Ajustement invalide (0-50 %).', true); return;
+    }
+    var adjustedDose = (currentDose * (1 + adjustment / 100)).toFixed(2);
+    var perDose = (adjustedDose / 3).toFixed(2);
+    showResult(el, 'Dose quotidienne ajust&#233;e de morphine PO : ' + adjustedDose + ' mg (environ ' + perDose + ' mg par prise, 2-3 fois/jour).', false);
+  });
+
+  document.getElementById('btn-adult-reset').addEventListener('click', function() {
+    document.getElementById('currentAdultDose').value = '';
+    document.getElementById('adjustment').value = '';
+    var el = document.getElementById('adultResult');
+    el.innerHTML = ''; el.style.display = 'none';
+  });
+
+  // --- CONVERSION IV → ORALE ---
+  document.getElementById('btn-iv-calc').addEventListener('click', function() {
+    var ivDose      = parseFloat(document.getElementById('ivDose').value);
+    var patientType = document.getElementById('patientType').value;
+    var childWeight = parseFloat(document.getElementById('childWeight').value);
+    var painIncrease = parseFloat(document.getElementById('painIncrease').value) || 0;
+    var el = document.getElementById('ivResult');
+
+    if (isNaN(ivDose) || ivDose <= 0) {
+      showResult(el, 'Veuillez entrer une dose IV valide.', true); return;
+    }
+    if (painIncrease < 0 || painIncrease > 30) {
+      showResult(el, 'Augmentation invalide (0-30 %).', true); return;
+    }
+    if (patientType === 'child' && (isNaN(childWeight) || childWeight <= 0)) {
+      showResult(el, "Veuillez entrer un poids valide pour l'enfant.", true); return;
+    }
+
+    var oralDose = (ivDose * 3).toFixed(2);
+    var adjustedOralDose = (oralDose * (1 + painIncrease / 100)).toFixed(2);
+    var rescueDose = (adjustedOralDose * 0.1).toFixed(2);
+    var resultText = '';
+
+    if (patientType === 'newborn') {
+      adjustedOralDose = (adjustedOralDose * 0.5).toFixed(2);
+      rescueDose = (adjustedOralDose * 0.1).toFixed(2);
+      resultText = 'Dose orale quotidienne (nouveau-n&#233; &lt;10 jours, r&#233;duction de 50 %) : ' + adjustedOralDose + ' mg.<br>' +
+                   'Dose de secours : ' + rescueDose + ' mg (10 % de la dose quotidienne).<br>' +
+                   'R&#233;partir en doses toutes les 4 &#224; 6 heures (lib&#233;ration imm&#233;diate).';
+    } else if (patientType === 'child') {
+      var minDosePerKg = (0.2 * childWeight).toFixed(2);
+      var maxDosePerKg = (0.3 * childWeight).toFixed(2);
+      var dosePerAdmin = (adjustedOralDose / 6).toFixed(2);
+      resultText = 'Dose orale quotidienne : ' + adjustedOralDose + ' mg (base : ' + oralDose + ' mg + ' + painIncrease + '%).<br>' +
+                   'Dose par administration (toutes les 4-6 heures) : environ ' + dosePerAdmin + ' mg.<br>' +
+                   'V&#233;rification mg/kg : ' + minDosePerKg + ' &#224; ' + maxDosePerKg + ' mg/kg toutes les 4 &#224; 6 heures.<br>' +
+                   'Dose de secours : ' + rescueDose + ' mg (10 % de la dose quotidienne).<br>' +
+                   'Utiliser une formulation &#224; lib&#233;ration imm&#233;diate.';
+    } else {
+      var dosePerAdmin = (adjustedOralDose / 6).toFixed(2);
+      resultText = 'Dose orale quotidienne : ' + adjustedOralDose + ' mg (base : ' + oralDose + ' mg + ' + painIncrease + '%).<br>' +
+                   'Dose par administration (toutes les 4-6 heures) : environ ' + dosePerAdmin + ' mg.<br>' +
+                   'Dose de secours : ' + rescueDose + ' mg (10 % de la dose quotidienne).<br>' +
+                   'Utiliser une formulation &#224; lib&#233;ration imm&#233;diate.';
+    }
+    showResult(el, resultText, false);
+  });
+
+  document.getElementById('btn-iv-reset').addEventListener('click', function() {
+    document.getElementById('ivDose').value = '';
+    document.getElementById('patientType').value = 'adult';
+    document.getElementById('childWeight').value = '';
+    document.getElementById('ivChildWeightRow').style.display = 'none';
+    document.getElementById('painIncrease').value = '';
+    var el = document.getElementById('ivResult');
+    el.innerHTML = ''; el.style.display = 'none';
+  });
+
+  // --- CONVERSION HYDROMORPHONE-MORPHINE ---
+  document.getElementById('btn-hydro-calc').addEventListener('click', function() {
+    var inputDose          = parseFloat(document.getElementById('inputDoseHydro').value);
+    var conversionDirection = document.getElementById('conversionDirection').value;
+    var patientType        = document.getElementById('patientTypeHydro').value;
+    var childWeight        = parseFloat(document.getElementById('childWeightHydro').value);
+    var inputRoute         = document.getElementById('inputRoute').value;
+    var outputRoute        = document.getElementById('outputRoute').value;
+    var doseReduction      = parseFloat(document.getElementById('doseReduction').value) || 0;
+    var el = document.getElementById('hydroMorphResult');
+
+    if (isNaN(inputDose) || inputDose <= 0) {
+      showResult(el, 'Veuillez entrer une dose valide.', true); return;
+    }
+    if (patientType === 'child' && (isNaN(childWeight) || childWeight <= 0)) {
+      showResult(el, "Veuillez entrer un poids valide pour l'enfant.", true); return;
+    }
+
+    var resultDose = 0;
+    var drugName = '';
+
+    if (conversionDirection === 'hydroToMorph') {
+      drugName = 'Morphine';
+      var morphineIVEquivalent;
+      if (inputRoute === 'iv') {
+        morphineIVEquivalent = inputDose * 5;
+      } else {
+        morphineIVEquivalent = (inputDose / 2) * 5;
+      }
+      resultDose = outputRoute === 'iv' ? morphineIVEquivalent : morphineIVEquivalent * 3;
+    } else {
+      drugName = 'Hydromorphone';
+      var hydroIVEquivalent;
+      if (inputRoute === 'iv') {
+        hydroIVEquivalent = inputDose / 5;
+      } else {
+        hydroIVEquivalent = (inputDose / 3) / 5;
+      }
+      resultDose = outputRoute === 'iv' ? hydroIVEquivalent : hydroIVEquivalent * 2;
+    }
+
+    resultDose = (resultDose * (1 - doseReduction / 100)).toFixed(2);
+    var dosePerAdmin = (resultDose / 6).toFixed(2);
+    var rescueDose   = (resultDose * 0.1).toFixed(2);
+    var reductionNote = doseReduction > 0 ? ' (r&#233;duction de ' + doseReduction + '% pour rotation d\'opio&#239;des)' : '';
+    var resultText = '';
+
+    if (patientType === 'child' && drugName === 'Morphine' && outputRoute === 'po') {
+      var minDosePerKg = (0.2 * childWeight).toFixed(2);
+      var maxDosePerKg = (0.3 * childWeight).toFixed(2);
+      var dosePerAdminPerKg = (parseFloat(dosePerAdmin) / childWeight).toFixed(2);
+      resultText = 'Dose quotidienne de ' + drugName + ' (' + outputRoute.toUpperCase() + ') : ' + resultDose + ' mg' + reductionNote + '.<br>' +
+                   'Dose par administration (toutes les 4-6 heures) : environ ' + dosePerAdmin + ' mg (' + dosePerAdminPerKg + ' mg/kg).<br>' +
+                   'V&#233;rification morphine PO pour enfant : ' + minDosePerKg + ' &#224; ' + maxDosePerKg + ' mg/kg toutes les 4 &#224; 6 heures.<br>' +
+                   'Dose de secours : ' + rescueDose + ' mg (10 % de la dose quotidienne).<br>' +
+                   'Utiliser une formulation &#224; lib&#233;ration imm&#233;diate pour la voie orale.<br>' +
+                   'Surveiller &#233;troitement les effets ind&#233;sirables.';
+    } else {
+      resultText = 'Dose quotidienne de ' + drugName + ' (' + outputRoute.toUpperCase() + ') : ' + resultDose + ' mg' + reductionNote + '.<br>' +
+                   'Dose par administration (toutes les 4-6 heures) : environ ' + dosePerAdmin + ' mg.<br>' +
+                   'Dose de secours : ' + rescueDose + ' mg (10 % de la dose quotidienne).<br>' +
+                   'Utiliser une formulation &#224; lib&#233;ration imm&#233;diate pour la voie orale.<br>' +
+                   'Surveiller &#233;troitement les effets ind&#233;sirables.';
+    }
+    showResult(el, resultText, false);
+  });
+
+  document.getElementById('btn-hydro-reset').addEventListener('click', function() {
+    document.getElementById('conversionDirection').value = 'hydroToMorph';
+    document.getElementById('patientTypeHydro').value = 'adult';
+    document.getElementById('childWeightHydro').value = '';
+    document.getElementById('hydroChildWeightRow').style.display = 'none';
+    document.getElementById('inputDoseHydro').value = '';
+    document.getElementById('inputRoute').value = 'iv';
+    document.getElementById('outputRoute').value = 'iv';
+    document.getElementById('doseReduction').value = '0';
+    var el = document.getElementById('hydroMorphResult');
+    el.innerHTML = ''; el.style.display = 'none';
+  });
+
+  // ---- [Template AL] persistance (sessionStorage) : panneau actif + tous champs/selects ----
+  var STORE_KEY = 'morph_state_v1', saveT = null;
+  var FIELDS = ['weight','currentAdultDose','adjustment','ivDose','patientType','childWeight','painIncrease',
+                'conversionDirection','patientTypeHydro','childWeightHydro','inputDoseHydro','inputRoute','outputRoute','doseReduction'];
+  function activePane() {
+    for (var i = 0; i < paneEls.length; i++) {
+      if (document.getElementById(paneEls[i]).style.display === 'block') return paneEls[i];
+    }
+    return 'morph-child';
+  }
+  function saveState() {
+    try {
+      var s = { v:1, t:Date.now(), pane:activePane(), f:{} };
+      for (var j=0;j<FIELDS.length;j++){ var e=document.getElementById(FIELDS[j]); if(e) s.f[FIELDS[j]]=e.value; }
+      sessionStorage.setItem(STORE_KEY, JSON.stringify(s));
+    } catch(e){}
+  }
+  function scheduleSave(){ clearTimeout(saveT); saveT=setTimeout(saveState,250); }
+  // Re-synchronise les lignes poids enfant avec les selects restaurés (pas d'event change au restore)
+  function syncWeightRows() {
+    var pt = document.getElementById('patientType').value;
+    var row = document.getElementById('ivChildWeightRow'), inp = document.getElementById('childWeight');
+    if (pt === 'child') { row.style.display='block'; inp.setAttribute('required','required'); }
+    else { row.style.display='none'; inp.removeAttribute('required'); }
+    var pt2 = document.getElementById('patientTypeHydro').value;
+    var row2 = document.getElementById('hydroChildWeightRow'), inp2 = document.getElementById('childWeightHydro');
+    if (pt2 === 'child') { row2.style.display='block'; inp2.setAttribute('required','required'); }
+    else { row2.style.display='none'; inp2.removeAttribute('required'); }
+  }
+  function restoreState() {
+    var raw=null,s;
+    try{ raw=sessionStorage.getItem(STORE_KEY); }catch(e){ return; }
+    if(!raw) return;
+    try{ s=JSON.parse(raw); }catch(e){ return; }
+    if(!s||s.v!==1||Date.now()-s.t>12*3600*1000) return;
+    var f=s.f||{};
+    function setv(id){ var e=document.getElementById(id); if(f[id]!==undefined&&e) e.value=f[id]; }
+    FIELDS.forEach(setv);
+    syncWeightRows();
+    if (s.pane && paneEls.indexOf(s.pane)!==-1) {
+      navBtns.forEach(function(b){ if(b.getAttribute('data-pane')===s.pane) b.click(); });
+    }
+  }
+  restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    var val = (pw > 0) ? pw : '';
+    document.getElementById('weight').value = val;
+    document.getElementById('childWeight').value = val;
+    document.getElementById('childWeightHydro').value = val;
+  }
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  applyProfile(hugGet());
+
+  // ── [Template urg] API externe setPatientData — globale implicite (IIFE non-strict, 0 window.) ──
+  setPatientData = function(data) {
+    if (!data) return false;
+    var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+    var val = (weight !== undefined && weight > 0) ? weight : '';
+    document.getElementById('weight').value = val;
+    document.getElementById('childWeight').value = val;
+    document.getElementById('childWeightHydro').value = val;
+    scheduleSave();
+    return true;
+  };
+
+  // ── [Template AL] confort : Enter → calcul du panneau courant, état sauvegardé à chaque changement ──
+  var ENTER_BTN = {
+    weight:'btn-child-calc',
+    currentAdultDose:'btn-adult-calc', adjustment:'btn-adult-calc',
+    ivDose:'btn-iv-calc', childWeight:'btn-iv-calc', painIncrease:'btn-iv-calc',
+    childWeightHydro:'btn-hydro-calc', inputDoseHydro:'btn-hydro-calc'
+  };
+  var root = document.getElementById('morph-app');
+  if (root) {
+    root.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter' || !e.target || e.target.tagName !== 'INPUT') return;
+      var btnId = ENTER_BTN[e.target.id];
+      if (btnId) { e.preventDefault(); e.target.blur(); document.getElementById(btnId).click(); }
+    });
+    ['input','change','click'].forEach(function(ev){ root.addEventListener(ev, scheduleSave); });
+  }
+  addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) saveState(); });
+
+}
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
