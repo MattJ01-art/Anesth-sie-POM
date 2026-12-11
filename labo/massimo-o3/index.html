@@ -1,1 +1,1394 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Massimo O3 — à compléter</title></head><body><h1>Massimo O3</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6d28d9">
+<title>Masimo O3 Interpreter — Oxymétrie régionale NIRS</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    .container { max-width: 100% !important; border-radius: 0 !important; }
+    .container input[type="number"],
+    .container input[type="text"],
+    .container select,
+    .container textarea { font-size: 16px !important; }
+    .o3-button, .container button { touch-action: manipulation; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" style=
+"font-family:Arial,sans-serif;max-width:700px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);box-sizing:border-box;color:#1f2937;">
+    <!-- HEADER -->
+
+    <div style="background:#6d28d9;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div style="font-size:26px;flex-shrink:0;">
+            🔬
+        </div>
+
+        <div style="flex:1;min-width:160px;">
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                Masimo O3 Interpreter
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;">
+                Regional Oximetry · NIRS · EN / FR
+            </div>
+        </div>
+
+        <div id="language-selector" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <label for="language" style="font-size:11px;color:white;font-weight:bold;">🌐 Langue :</label> <select id="language" onchange="switchLanguage()" style=
+            "padding:5px 8px;border:none;border-radius:6px;font-size:12px;font-weight:bold;color:#6d28d9;background:rgba(255,255,255,0.9);cursor:pointer;">
+                <option value="en">
+                    English
+                </option>
+                <option value="fr">
+                    Français
+                </option>
+            </select>
+        </div>
+    </div>
+    <!-- MINOR WARNING (added by 7-directive optimization) -->
+
+    <div id="o3-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#842029;line-height:1.5;"></div>
+    <!-- ============ ENGLISH CONTENT ============ -->
+
+    <div id="content-en" class="language-content" data-lang="en">
+        <!-- HOME EN -->
+
+        <div id="home-en" class="page active">
+            <div style="background:white;border-radius:10px;padding:24px 20px;box-shadow:0 2px 6px rgba(0,0,0,0.06);text-align:center;">
+                <h1 style="font-size:22px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                    Masimo O3 Interpreter
+                </h1>
+
+                <p style="font-size:13px;color:#555555;margin:0 0 20px 0;">
+                    Regional Oximetry clinical interpretation tool
+                </p>
+
+                <div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">
+                    <button class="o3-button" onclick="showPage('theory')" style=
+                    "width:100%;padding:14px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6d28d9;">📖 NIRS Theory</button> <button class=
+                    "o3-button" onclick="showPage('algorithm')" style=
+                    "width:100%;padding:14px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;color:#6d28d9;background:#f0ebff;border:2px solid #c4b5fd;">▶ Start
+                    Interpretation</button>
+                </div>
+            </div>
+        </div>
+        <!-- THEORY EN -->
+
+        <div id="theory-en" class="page" style="display: none;">
+            <div style="background:white;border-radius:10px;padding:20px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+                <h1 style="font-size:20px;font-weight:bold;color:#6d28d9;margin:0 0 16px 0;">
+                    📖 NIRS Theory
+                </h1>
+
+                <div style="margin-bottom:18px;">
+                    <h2 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                        Masimo O3 Overview
+                    </h2>
+
+                    <p style="font-size:13px;color:#333333;line-height:1.7;margin:0;">
+                        The Masimo O3 Regional Oximetry system uses Near-Infrared Spectroscopy (NIRS) to non-invasively measure regional oxygen saturation (rSO2) in cerebral and somatic tissues.
+                        Integrated with the Masimo Root platform, it's widely used in critical care, cardiac surgery, and neonatal monitoring to assess tissue oxygenation.
+                    </p>
+                </div>
+
+                <div style="margin-bottom:18px;">
+                    <h2 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                        Core Measured Value
+                    </h2>
+
+                    <p style="font-size:13px;color:#333333;line-height:1.7;margin:0 0 8px 0;">
+                        The primary parameter reflects tissue oxygenation:
+                    </p>
+
+                    <ul style="margin:0;padding-left:20px;font-size:13px;color:#333333;line-height:1.7;">
+                        <li>
+                            <strong style="color:#1f2937;">rSO2 (Regional Oxygen Saturation):</strong> Percentage of oxygenated hemoglobin in tissue (0-100%). Normal ranges: 60-80% (cerebral,
+                            adults), 55-75% (somatic or neonates). A drop &gt;20% from baseline signals potential desaturation.
+                        </li>
+                    </ul>
+                </div>
+
+                <div style="margin-bottom:18px;">
+                    <h2 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                        Additional Parameters for Interpretation
+                    </h2>
+
+                    <p style="font-size:13px;color:#333333;line-height:1.7;margin:0 0 8px 0;">
+                        Systemic and contextual factors refine rSO2 interpretation:
+                    </p>
+
+                    <ul style="margin:0;padding-left:20px;font-size:13px;color:#333333;line-height:1.7;">
+                        <li>
+                            <strong style="color:#1f2937;">Systemic Oxygen Saturation (SpO2):</strong> Arterial oxygen saturation (%). A large gap (e.g., rSO2 &lt; SpO2 by &gt;15%) suggests regional
+                            hypoperfusion.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">Mean Arterial Pressure (MAP):</strong> Drives perfusion (mmHg). Low MAP (&lt;60 mmHg adults, &lt;40 mmHg neonates) may reduce rSO2; high MAP
+                            (&gt;100 mmHg) may indicate hyperperfusion.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">Hematocrit (Hct):</strong> Oxygen-carrying capacity (%). Low Hct (&lt;25%) limits oxygen delivery, lowering rSO2.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">PaCO2:</strong> Arterial CO2 (kPa). Low PaCO2 (&lt;4 kPa) constricts cerebral vessels; high PaCO2 (&gt;6.7 kPa) dilates them, affecting
+                            rSO2.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">Temperature:</strong> Core temperature (°C). Hypothermia (e.g., 32°C) lowers metabolic demand, reducing acceptable rSO2 thresholds.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">Cerebral Autoregulation Index (COx):</strong> Correlation between MAP and rSO2. COx &gt;0.3 indicates impaired autoregulation.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">CPB Flow Rate:</strong> Pump flow during cardiopulmonary bypass (L/min/m² or mL/kg). Low flow (&lt;2.2 L/min/m² adults, &lt;100 mL/kg
+                            neonates) reduces rSO2.
+                        </li>
+                    </ul>
+                </div>
+
+                <div style="margin-bottom:18px;">
+                    <h2 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                        NIRS in Clinical Conditions
+                    </h2>
+
+                    <div style="background:#f9f5ff;border-left:3px solid #8b5cf6;border-radius:6px;padding:10px 14px;margin-bottom:10px;">
+                        <h3 style="font-size:13px;font-weight:bold;color:#6d28d9;margin:0 0 6px 0;">
+                            1. Cardiac Surgery
+                        </h3>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Physiology:</strong> Altered perfusion during bypass or clamping affects brain oxygenation.
+                        </p>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">O3 Profile:</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>
+                                <strong style="color:#1f2937;">rSO2:</strong> Baseline 60-80%. Drops &lt;50% indicate hypoperfusion.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Patterns:</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>Hypoperfusion: rSO2 &lt;50%, drop &gt;20% from baseline.
+                            </li>
+
+                            <li>Post-bypass: rSO2 &gt;80% (hyperoxia).
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0;">
+                            <strong style="color:#1f2937;">Implication:</strong> Guides pump flow, oxygenation adjustments.
+                        </p>
+                    </div>
+
+                    <div style="background:#f9f5ff;border-left:3px solid #8b5cf6;border-radius:6px;padding:10px 14px;margin-bottom:10px;">
+                        <h3 style="font-size:13px;font-weight:bold;color:#6d28d9;margin:0 0 6px 0;">
+                            2. Neonatal Care
+                        </h3>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Physiology:</strong> Immature autoregulation and fragile hemodynamics affect cerebral oxygenation.
+                        </p>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">O3 Profile:</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>
+                                <strong style="color:#1f2937;">rSO2:</strong> Baseline 55-75%. Drops &lt;40% signal hypoxia.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Patterns:</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>Hypoxia: rSO2 &lt;40%, drop &gt;20%.
+                            </li>
+
+                            <li>Hyperoxia: rSO2 &gt;85%.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0;">
+                            <strong style="color:#1f2937;">Implication:</strong> Monitors brain health, guides ventilation/oxygenation.
+                        </p>
+                    </div>
+
+                    <div style="background:#f9f5ff;border-left:3px solid #8b5cf6;border-radius:6px;padding:10px 14px;margin-bottom:10px;">
+                        <h3 style="font-size:13px;font-weight:bold;color:#6d28d9;margin:0 0 6px 0;">
+                            3. Shock
+                        </h3>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Physiology:</strong> Reduced perfusion (hypovolemic/cardiogenic) or vasodilation (septic) impairs oxygenation.
+                        </p>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">O3 Profile:</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>
+                                <strong style="color:#1f2937;">rSO2:</strong> &lt;50% in severe shock; higher in early sepsis.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Patterns:</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>Hypovolemic/Cardiogenic: rSO2 &lt;50%, rapid drop.
+                            </li>
+
+                            <li>Septic: rSO2 &lt;50% (late), slower decline.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0;">
+                            <strong style="color:#1f2937;">Implication:</strong> Early detection of tissue hypoxia.
+                        </p>
+                    </div>
+
+                    <div style="background:#f9f5ff;border-left:3px solid #8b5cf6;border-radius:6px;padding:10px 14px;">
+                        <h3 style="font-size:13px;font-weight:bold;color:#6d28d9;margin:0 0 6px 0;">
+                            4. Cardiac Arrest
+                        </h3>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Physiology:</strong> No perfusion during arrest; CPR and ROSC alter rSO2.
+                        </p>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">O3 Profile:</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>
+                                <strong style="color:#1f2937;">rSO2:</strong> &lt;30% during arrest; &gt;60% post-ROSC.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Patterns:</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>Arrest: rSO2 &lt;30%.
+                            </li>
+
+                            <li>Post-ROSC: rSO2 &gt;80% (hyperoxia).
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0;">
+                            <strong style="color:#1f2937;">Implication:</strong> rSO2 &gt;40% during CPR predicts ROSC.
+                        </p>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:18px;">
+                    <h2 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                        General Clinical Use
+                    </h2>
+
+                    <div style="background:#f0ebff;border-left:3px solid #6d28d9;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.8;color:#1f2937;">
+                        O3 provides real-time rSO2 to monitor tissue oxygenation, aiding in early detection of desaturation and guiding interventions in critical settings.
+                    </div>
+                </div>
+                <button class="o3-button" onclick="showPage('home')" style=
+                "width:100%;padding:12px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#6c757d;">← Back</button>
+            </div>
+        </div>
+        <!-- ALGORITHM EN -->
+
+        <div id="algorithm-en" class="page" style="display: none;">
+            <div style="background:white;border-radius:10px;padding:20px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+                <h1 style="font-size:20px;font-weight:bold;color:#6d28d9;margin:0 0 16px 0;">
+                    ▶ Interpretation Algorithm
+                </h1>
+                <!-- Context + Age -->
+
+                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;align-items:flex-end;">
+                    <div style="flex:2;min-width:180px;">
+                        <label style="display:block;font-size:12px;font-weight:bold;color:#444444;margin-bottom:4px;">Clinical Context: <select id="context" onchange="updateInterpretation()" style=
+                        "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;background:white;color:#1f2937;margin-top:4px;">
+                            <option value="default">
+                                Default (Healthy)
+                            </option>
+                            <option value="cardiac">
+                                Cardiac Surgery
+                            </option>
+                            <option value="neonatal">
+                                Neonatal Care
+                            </option>
+                            <option value="shock">
+                                Shock
+                            </option>
+                            <option value="arrest">
+                                Cardiac Arrest
+                            </option>
+                        </select></label>
+                    </div>
+
+                    <div style="flex:1;min-width:130px;">
+                        <label style="display:block;font-size:12px;font-weight:bold;color:#444444;margin-bottom:4px;">Age Group: <select id="age" onchange="updateInterpretation()" style=
+                        "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;background:white;color:#1f2937;margin-top:4px;">
+                            <option value="adult">
+                                Adult/Child
+                            </option>
+                            <option value="neonate">
+                                Neonate
+                            </option>
+                        </select></label>
+                    </div>
+                </div>
+                <!-- Baselines -->
+
+                <div style="font-size:12px;font-weight:bold;color:#666666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+                    Baseline Values
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+                    <div style="background:#f8f4ff;border-radius:8px;padding:12px;">
+                        <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;">
+                            Cerebral (Channel 1)
+                        </div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:4px;">rSO2 (%)</label> <input type="number" id="base-rso2-1" min="0" max="100" step="0.1" value="70"
+                        onchange="saveBaseline()" style="width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="background:#f8f4ff;border-radius:8px;padding:12px;">
+                        <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;">
+                            Somatic (Channel 2)
+                        </div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:4px;">rSO2 (%)</label> <input type="number" id="base-rso2-2" min="0" max="100" step="0.1" value="70"
+                        onchange="saveBaseline()" style="width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+                </div>
+                <!-- Current values -->
+
+                <div style="font-size:12px;font-weight:bold;color:#666666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+                    Current Values ★ Required
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                    <div style="background:#f0ebff;border-radius:8px;padding:12px;border:2px solid #c4b5fd;">
+                        <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;">
+                            Cerebral (Channel 1)
+                        </div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:4px;">rSO2 (%)*</label> <input type="number" id="rso2-1" min="0" max="100" step="0.1" style=
+                        "width:100%;padding:6px 8px;border:2px solid #c4b5fd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="background:#f0ebff;border-radius:8px;padding:12px;border:2px solid #c4b5fd;">
+                        <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;">
+                            Somatic (Channel 2)
+                        </div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:4px;">rSO2 (%)*</label> <input type="number" id="rso2-2" min="0" max="100" step="0.1" style=
+                        "width:100%;padding:6px 8px;border:2px solid #c4b5fd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+                </div>
+                <!-- Systemic -->
+
+                <div style="font-size:12px;font-weight:bold;color:#666666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+                    Systemic Parameters (optional)
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">SpO2 (%)</label><input type="number" id="spo2" min="0" max="100" step="1" style=
+                        "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">MAP (mmHg)</label><input type="number" id="map" step="1" style=
+                        "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">Hct (%)</label><input type="number" id="hct" min="0" max="100" step="1" style=
+                        "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">PaCO2 (kPa)</label><input type="number" id="paco2" step="0.1" style=
+                        "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">Temp (°C)</label><input type="number" id="temp" step="0.1" style=
+                        "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="grid-column:1/-1;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">MAP Series (mmHg) — e.g. 70,72,68</label><input type="text" id="map-series" placeholder=
+                        "e.g., 70,72,68" style="width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="grid-column:1/-1;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">rSO2 Series (%, Ch1) — same length</label><input type="text" id="rso2-series" placeholder=
+                        "e.g., 65,66,64" style="width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+                </div>
+                <!-- Buttons -->
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+                    <button class="o3-button" onclick="interpret()" style=
+                    "flex:2;min-width:120px;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6d28d9;">▶ Interpret</button>
+                    <button class="o3-button" onclick="resetInputs()" style=
+                    "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">↺ Reset Current</button> <button class=
+                    "o3-button" onclick="resetBaselines()" style=
+                    "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">↺ Reset Baselines</button> <button class=
+                    "o3-button" onclick="showPage('home')" style=
+                    "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">← Back</button>
+                </div>
+
+                <div id="result" style="color:#1f2937;">
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ============ FRENCH CONTENT ============ -->
+
+    <div id="content-fr" class="language-content" data-lang="fr" style="display: none;">
+        <!-- HOME FR -->
+
+        <div id="home-fr" class="page active">
+            <div style="background:white;border-radius:10px;padding:24px 20px;box-shadow:0 2px 6px rgba(0,0,0,0.06);text-align:center;">
+                <h1 style="font-size:22px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                    Interpréteur Masimo O3
+                </h1>
+
+                <p style="font-size:13px;color:#555555;margin:0 0 20px 0;">
+                    Outil d'interprétation clinique de l'oxymétrie régionale
+                </p>
+
+                <div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">
+                    <button class="o3-button" onclick="showPage('theory')" style=
+                    "width:100%;padding:14px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6d28d9;">📖 Théorie NIRS</button> <button class=
+                    "o3-button" onclick="showPage('algorithm')" style=
+                    "width:100%;padding:14px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;color:#6d28d9;background:#f0ebff;border:2px solid #c4b5fd;">▶ Démarrer
+                    l'interprétation</button>
+                </div>
+            </div>
+        </div>
+        <!-- THEORY FR -->
+
+        <div id="theory-fr" class="page" style="display: none;">
+            <div style="background:white;border-radius:10px;padding:20px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+                <h1 style="font-size:20px;font-weight:bold;color:#6d28d9;margin:0 0 16px 0;">
+                    📖 Théorie NIRS
+                </h1>
+
+                <div style="margin-bottom:18px;">
+                    <h2 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                        Aperçu de Masimo O3
+                    </h2>
+
+                    <p style="font-size:13px;color:#333333;line-height:1.7;margin:0;">
+                        Le système d'oxymétrie régionale Masimo O3 utilise la spectroscopie proche infrarouge (NIRS) pour mesurer de manière non invasive la saturation en oxygène régionale (rSO2)
+                        dans les tissus cérébraux et somatiques. Intégré à la plateforme Masimo Root, il est largement utilisé en soins intensifs, chirurgie cardiaque et surveillance néonatale pour
+                        évaluer l'oxygénation des tissus.
+                    </p>
+                </div>
+
+                <div style="margin-bottom:18px;">
+                    <h2 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                        Valeur mesurée principale
+                    </h2>
+
+                    <p style="font-size:13px;color:#333333;line-height:1.7;margin:0 0 8px 0;">
+                        Le paramètre principal reflète l'oxygénation des tissus :
+                    </p>
+
+                    <ul style="margin:0;padding-left:20px;font-size:13px;color:#333333;line-height:1.7;">
+                        <li>
+                            <strong style="color:#1f2937;">rSO2 (Saturation régionale en oxygène) :</strong> Pourcentage d'hémoglobine oxygénée dans les tissus (0-100 %). Plages normales : 60-80 %
+                            (cérébral, adultes), 55-75 % (somatique ou nouveau-nés). Une baisse &gt;20 % par rapport à la baseline signale une potentielle désaturation.
+                        </li>
+                    </ul>
+                </div>
+
+                <div style="margin-bottom:18px;">
+                    <h2 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                        Paramètres supplémentaires pour l'interprétation
+                    </h2>
+
+                    <p style="font-size:13px;color:#333333;line-height:1.7;margin:0 0 8px 0;">
+                        Les facteurs systémiques et contextuels affinent l'interprétation de rSO2 :
+                    </p>
+
+                    <ul style="margin:0;padding-left:20px;font-size:13px;color:#333333;line-height:1.7;">
+                        <li>
+                            <strong style="color:#1f2937;">Saturation en oxygène systémique (SpO2) :</strong> Saturation en oxygène artériel (%). Un grand écart (par ex., rSO2 &lt; SpO2 de &gt;15 %)
+                            suggère une hypoperfusion régionale.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">Pression artérielle moyenne (MAP) :</strong> Détermine la perfusion (mmHg). Une MAP basse (&lt;60 mmHg adultes, &lt;40 mmHg nouveau-nés)
+                            peut réduire rSO2 ; une MAP élevée (&gt;100 mmHg) peut indiquer une hyperperfusion.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">Hématocrite (Hct) :</strong> Capacité de transport d'oxygène (%). Un Hct bas (&lt;25 %) limite la délivrance d'oxygène, réduisant rSO2.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">PaCO2 :</strong> CO2 artériel (kPa). Un PaCO2 bas (&lt;4 kPa) contracte les vaisseaux cérébraux ; un PaCO2 élevé (&gt;6,7 kPa) les dilate,
+                            affectant rSO2.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">Température :</strong> Température corporelle (°C). L'hypothermie (par ex., 32°C) réduit la demande métabolique, abaissant les seuils
+                            acceptables de rSO2.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">Indice d'autorégulation cérébrale (COx) :</strong> Corrélation entre MAP et rSO2. COx &gt;0,3 indique une autorégulation altérée.
+                        </li>
+
+                        <li>
+                            <strong style="color:#1f2937;">Débit de CEC :</strong> Débit de la pompe pendant la circulation extracorporelle (L/min/m² ou mL/kg). Un débit bas (&lt;2,2 L/min/m²
+                            adultes, &lt;100 mL/kg nouveau-nés) réduit rSO2.
+                        </li>
+                    </ul>
+                </div>
+
+                <div style="margin-bottom:18px;">
+                    <h2 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                        NIRS dans les conditions cliniques
+                    </h2>
+
+                    <div style="background:#f9f5ff;border-left:3px solid #8b5cf6;border-radius:6px;padding:10px 14px;margin-bottom:10px;">
+                        <h3 style="font-size:13px;font-weight:bold;color:#6d28d9;margin:0 0 6px 0;">
+                            1. Chirurgie cardiaque
+                        </h3>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Physiologie :</strong> Une perfusion altérée pendant le bypass ou le clampage affecte l'oxygénation cérébrale.
+                        </p>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Profil O3 :</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>
+                                <strong style="color:#1f2937;">rSO2 :</strong> Baseline 60-80 %. Chute &lt;50 % indique une hypoperfusion.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Schémas :</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>Hypoperfusion : rSO2 &lt;50 %, chute &gt;20 % par rapport à la baseline.
+                            </li>
+
+                            <li>Post-bypass : rSO2 &gt;80 % (hyperoxie).
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0;">
+                            <strong style="color:#1f2937;">Implication :</strong> Guide le débit de la pompe, ajustements de l'oxygénation.
+                        </p>
+                    </div>
+
+                    <div style="background:#f9f5ff;border-left:3px solid #8b5cf6;border-radius:6px;padding:10px 14px;margin-bottom:10px;">
+                        <h3 style="font-size:13px;font-weight:bold;color:#6d28d9;margin:0 0 6px 0;">
+                            2. Soins néonataux
+                        </h3>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Physiologie :</strong> Une autorégulation immature et une hémodynamique fragile affectent l'oxygénation cérébrale.
+                        </p>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Profil O3 :</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>
+                                <strong style="color:#1f2937;">rSO2 :</strong> Baseline 55-75 %. Chute &lt;40 % signale une hypoxie.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Schémas :</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>Hypoxie : rSO2 &lt;40 %, chute &gt;20 %.
+                            </li>
+
+                            <li>Hyperoxie : rSO2 &gt;85 %.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0;">
+                            <strong style="color:#1f2937;">Implication :</strong> Surveille la santé cérébrale, guide la ventilation/oxygénation.
+                        </p>
+                    </div>
+
+                    <div style="background:#f9f5ff;border-left:3px solid #8b5cf6;border-radius:6px;padding:10px 14px;margin-bottom:10px;">
+                        <h3 style="font-size:13px;font-weight:bold;color:#6d28d9;margin:0 0 6px 0;">
+                            3. Choc
+                        </h3>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Physiologie :</strong> Une perfusion réduite (hypovolémique/cardiogénique) ou une vasodilatation (septique) altère l'oxygénation.
+                        </p>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Profil O3 :</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>
+                                <strong style="color:#1f2937;">rSO2 :</strong> &lt;50 % en choc sévère ; plus élevé en sepsis précoce.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Schémas :</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>Hypovolémique/Cardiogénique : rSO2 &lt;50 %, chute rapide.
+                            </li>
+
+                            <li>Septique : rSO2 &lt;50 % (tardif), déclin plus lent.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0;">
+                            <strong style="color:#1f2937;">Implication :</strong> Détection précoce de l'hypoxie tissulaire.
+                        </p>
+                    </div>
+
+                    <div style="background:#f9f5ff;border-left:3px solid #8b5cf6;border-radius:6px;padding:10px 14px;">
+                        <h3 style="font-size:13px;font-weight:bold;color:#6d28d9;margin:0 0 6px 0;">
+                            4. Arrêt cardiaque
+                        </h3>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Physiologie :</strong> Aucune perfusion pendant l'arrêt ; RCP et ROSC modifient rSO2.
+                        </p>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Profil O3 :</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>
+                                <strong style="color:#1f2937;">rSO2 :</strong> &lt;30 % pendant l'arrêt ; &gt;60 % post-ROSC.
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0 0 4px 0;">
+                            <strong style="color:#1f2937;">Schémas :</strong>
+                        </p>
+
+                        <ul style="margin:0 0 4px 0;padding-left:20px;font-size:13px;color:#333333;line-height:1.6;">
+                            <li>Arrêt : rSO2 &lt;30 %.
+                            </li>
+
+                            <li>Post-ROSC : rSO2 &gt;80 % (hyperoxie).
+                            </li>
+                        </ul>
+
+                        <p style="font-size:13px;color:#333333;line-height:1.6;margin:0;">
+                            <strong style="color:#1f2937;">Implication :</strong> rSO2 &gt;40 % pendant la RCP prédit le ROSC.
+                        </p>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:18px;">
+                    <h2 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 8px 0;">
+                        Utilisation clinique générale
+                    </h2>
+
+                    <div style="background:#f0ebff;border-left:3px solid #6d28d9;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.8;color:#1f2937;">
+                        O3 fournit un rSO2 en temps réel pour surveiller l'oxygénation des tissus, aidant à la détection précoce de la désaturation et guidant les interventions dans des contextes
+                        critiques.
+                    </div>
+                </div>
+                <button class="o3-button" onclick="showPage('home')" style=
+                "width:100%;padding:12px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#6c757d;">← Retour</button>
+            </div>
+        </div>
+        <!-- ALGORITHM FR -->
+
+        <div id="algorithm-fr" class="page" style="display: none;">
+            <div style="background:white;border-radius:10px;padding:20px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+                <h1 style="font-size:20px;font-weight:bold;color:#6d28d9;margin:0 0 16px 0;">
+                    ▶ Algorithme d'interprétation
+                </h1>
+
+                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;align-items:flex-end;">
+                    <div style="flex:2;min-width:180px;">
+                        <label style="display:block;font-size:12px;font-weight:bold;color:#444444;margin-bottom:4px;">Contexte clinique : <select id="context" onchange="updateInterpretation()" style=
+                        "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;background:white;color:#1f2937;margin-top:4px;">
+                            <option value="default">
+                                Par défaut (Sain)
+                            </option>
+                            <option value="cardiac">
+                                Chirurgie cardiaque
+                            </option>
+                            <option value="neonatal">
+                                Soins néonataux
+                            </option>
+                            <option value="shock">
+                                Choc
+                            </option>
+                            <option value="arrest">
+                                Arrêt cardiaque
+                            </option>
+                        </select></label>
+                    </div>
+
+                    <div style="flex:1;min-width:130px;">
+                        <label style="display:block;font-size:12px;font-weight:bold;color:#444444;margin-bottom:4px;">Groupe d'âge : <select id="age" onchange="updateInterpretation()" style=
+                        "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;background:white;color:#1f2937;margin-top:4px;">
+                            <option value="adult">
+                                Adulte/Enfant
+                            </option>
+                            <option value="neonate">
+                                Nouveau-né
+                            </option>
+                        </select></label>
+                    </div>
+                </div>
+
+                <div style="font-size:12px;font-weight:bold;color:#666666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+                    Valeurs de référence
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+                    <div style="background:#f8f4ff;border-radius:8px;padding:12px;">
+                        <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;">
+                            Cérébral (Canal 1)
+                        </div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:4px;">rSO2 (%)</label> <input type="number" id="base-rso2-1" min="0" max="100" step="0.1" value="70"
+                        onchange="saveBaseline()" style="width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="background:#f8f4ff;border-radius:8px;padding:12px;">
+                        <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;">
+                            Somatique (Canal 2)
+                        </div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:4px;">rSO2 (%)</label> <input type="number" id="base-rso2-2" min="0" max="100" step="0.1" value="70"
+                        onchange="saveBaseline()" style="width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+                </div>
+
+                <div style="font-size:12px;font-weight:bold;color:#666666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+                    Valeurs actuelles ★ Requis
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                    <div style="background:#f0ebff;border-radius:8px;padding:12px;border:2px solid #c4b5fd;">
+                        <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;">
+                            Cérébral (Canal 1)
+                        </div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:4px;">rSO2 (%)*</label> <input type="number" id="rso2-1" min="0" max="100" step="0.1" style=
+                        "width:100%;padding:6px 8px;border:2px solid #c4b5fd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="background:#f0ebff;border-radius:8px;padding:12px;border:2px solid #c4b5fd;">
+                        <div style="font-size:12px;font-weight:bold;color:#6d28d9;margin-bottom:8px;">
+                            Somatique (Canal 2)
+                        </div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:4px;">rSO2 (%)*</label> <input type="number" id="rso2-2" min="0" max="100" step="0.1" style=
+                        "width:100%;padding:6px 8px;border:2px solid #c4b5fd;border-radius:5px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+                </div>
+
+                <div style="font-size:12px;font-weight:bold;color:#666666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+                    Paramètres systémiques (optionnel)
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">SpO2 (%)</label><input type="number" id="spo2" min="0" max="100" step="1" style=
+                        "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">MAP (mmHg)</label><input type="number" id="map" step="1" style=
+                        "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">Hct (%)</label><input type="number" id="hct" min="0" max="100" step="1" style=
+                        "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">PaCO2 (kPa)</label><input type="number" id="paco2" step="0.1" style=
+                        "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">Temp (°C)</label><input type="number" id="temp" step="0.1" style=
+                        "width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="grid-column:1/-1;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">Série MAP (mmHg) — ex. 70,72,68</label><input type="text" id="map-series" placeholder=
+                        "par ex., 70,72,68" style="width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+
+                    <div style="grid-column:1/-1;">
+                        <label style="font-size:12px;color:#555555;display:block;margin-bottom:3px;">Série rSO2 (%, Ch1) — même longueur</label><input type="text" id="rso2-series" placeholder=
+                        "par ex., 65,66,64" style="width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;color:#1f2937;" />
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+                    <button class="o3-button" onclick="interpret()" style=
+                    "flex:2;min-width:120px;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#6d28d9;">▶ Interpréter</button>
+                    <button class="o3-button" onclick="resetInputs()" style=
+                    "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">↺ Réinit. valeurs</button> <button class=
+                    "o3-button" onclick="resetBaselines()" style=
+                    "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">↺ Réinit. bases</button> <button class=
+                    "o3-button" onclick="showPage('home')" style=
+                    "flex:1;padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:white;background:#6c757d;">← Retour</button>
+                </div>
+
+                <div id="result" style="color:#1f2937;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  /* =========================================================
+     PERSISTENCE (sessionStorage, 12h TTL)
+     ========================================================= */
+  var STATE_KEY = 'o3_interpreter_state_v1';
+  var STATE_TTL = 12 * 60 * 60 * 1000;
+  var saveTimer = null;
+  var currentPage = 'home';
+  var currentProfile = null;
+
+  // All duplicate IDs (EN + FR forms share these)
+  var FORM_IDS = ['context','age','base-rso2-1','base-rso2-2','rso2-1','rso2-2','spo2','map','hct','paco2','temp','map-series','rso2-series'];
+
+  function collectAllInputs() {
+    var data = {};
+    for (var i = 0; i < FORM_IDS.length; i++) {
+      var id = FORM_IDS[i];
+      var els = document.querySelectorAll('#' + id);
+      var arr = [];
+      for (var j = 0; j < els.length; j++) arr.push(els[j].value);
+      data[id] = arr;
+    }
+    return data;
+  }
+  function applyAllInputs(data) {
+    if (!data) return;
+    for (var i = 0; i < FORM_IDS.length; i++) {
+      var id = FORM_IDS[i];
+      var els = document.querySelectorAll('#' + id);
+      var vals = data[id] || [];
+      for (var j = 0; j < els.length && j < vals.length; j++) {
+        els[j].value = vals[j];
+      }
+    }
+  }
+  function saveState() {
+    try {
+      var resultEl = document.getElementById('result');
+      var st = {
+        ts: Date.now(),
+        lang: document.getElementById('language').value,
+        page: currentPage,
+        inputs: collectAllInputs(),
+        resultHtml: resultEl ? resultEl.innerHTML : '',
+        resultVisible: resultEl ? resultEl.innerHTML.length > 0 : false
+      };
+      sessionStorage.setItem(STATE_KEY, JSON.stringify(st));
+    } catch (e) { /* quota / privacy */ }
+  }
+  function debouncedSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 250);
+  }
+  function loadState() {
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      var st = JSON.parse(raw);
+      if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) {
+        sessionStorage.removeItem(STATE_KEY);
+        return null;
+      }
+      return st;
+    } catch (e) { return null; }
+  }
+
+  /* =========================================================
+     MINOR WARNING (profile < 18y + adult age group)
+     ========================================================= */
+  function updateMinorWarning() {
+    var el = document.getElementById('o3-minor-warning');
+    if (!el) return;
+    if (!currentProfile) { el.style.display = 'none'; return; }
+    var y = parseInt(currentProfile.ageYears, 10) || 0;
+    var m = parseInt(currentProfile.ageMonths, 10) || 0;
+    if (y === 0 && m === 0) { el.style.display = 'none'; return; }
+    var age = y + m / 12;
+    if (age >= 18) { el.style.display = 'none'; return; }
+    // getElementById returns the EN element — consistent with what interpret() reads
+    var ageEl = document.getElementById('age');
+    var ageVal = ageEl ? ageEl.value : 'adult';
+    if (ageVal === 'adult') {
+      var lang = document.getElementById('language').value;
+      el.textContent = lang === 'en'
+        ? '⚠️ Minor patient (< 18 y) with Adult/Child age group selected. Verify that neonatal thresholds are not more appropriate.'
+        : '⚠️ Patient mineur (< 18 ans) avec groupe Adulte/Enfant sélectionné. Vérifiez que les seuils néonatals ne sont pas plus appropriés.';
+      el.style.display = 'block';
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
+  /* =========================================================
+     ORIGINAL FUNCTIONS (preserved)
+     ========================================================= */
+  window.switchLanguage = function() {
+    var selectedLang = document.getElementById('language').value;
+    document.querySelectorAll('.language-content').forEach(function(content) {
+      content.style.display = content.getAttribute('data-lang') === selectedLang ? 'block' : 'none';
+    });
+    document.documentElement.lang = selectedLang;
+    showPage('home');
+    updateMinorWarning();
+    debouncedSave();
+  };
+
+  window.showPage = function(pageId) {
+    var lang = document.getElementById('language').value;
+    var suffix = lang === 'en' ? '-en' : '-fr';
+    document.querySelectorAll('.page').forEach(function(page) {
+      page.style.display = 'none';
+      page.classList.remove('active');
+    });
+    var targetPage = document.getElementById(pageId + suffix);
+    if (targetPage) {
+      targetPage.style.display = 'block';
+      targetPage.classList.add('active');
+    }
+    currentPage = pageId;
+    debouncedSave();
+  };
+
+  window.saveBaseline = function() {
+    var baselineIds = ['base-rso2-1', 'base-rso2-2'];
+    baselineIds.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) { try { localStorage.setItem(id, el.value); } catch(e) {} }
+    });
+    debouncedSave();
+  };
+
+  window.resetInputs = function() {
+    ['rso2-1', 'rso2-2', 'spo2', 'map', 'hct', 'paco2', 'temp', 'map-series', 'rso2-series'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    var r = document.getElementById('result');
+    if (r) { r.innerHTML = ''; r.className = ''; }
+    debouncedSave();
+  };
+
+  window.resetBaselines = function() {
+    var defaults = { 'base-rso2-1': '70', 'base-rso2-2': '70' };
+    for (var id in defaults) {
+      if (defaults.hasOwnProperty(id)) {
+        var el = document.getElementById(id);
+        if (el) { el.value = defaults[id]; try { localStorage.setItem(id, defaults[id]); } catch(e) {} }
+      }
+    }
+    debouncedSave();
+  };
+
+  window.calculateCOx = function(mapSeries, rso2Series) {
+    var lang = document.getElementById('language').value;
+    var mapArray = mapSeries.split(',').map(function(val) { return parseFloat(val.trim()); }).filter(function(val) { return !isNaN(val); });
+    var rso2Array = rso2Series.split(',').map(function(val) { return parseFloat(val.trim()); }).filter(function(val) { return !isNaN(val); });
+    if (mapArray.length !== rso2Array.length || mapArray.length < 2) {
+      return {
+        value: NaN,
+        error: lang === 'en'
+          ? "Error: MAP and rSO2 series must have the same length and at least 2 valid numbers."
+          : "Erreur : Les séries MAP et rSO2 doivent avoir la même longueur et au moins 2 nombres valides."
+      };
+    }
+    var meanMap = mapArray.reduce(function(s, v) { return s + v; }, 0) / mapArray.length;
+    var meanRso2 = rso2Array.reduce(function(s, v) { return s + v; }, 0) / rso2Array.length;
+    var sumXY = 0, sumX2 = 0, sumY2 = 0;
+    for (var i = 0; i < mapArray.length; i++) {
+      var xDiff = mapArray[i] - meanMap;
+      var yDiff = rso2Array[i] - meanRso2;
+      sumXY += xDiff * yDiff;
+      sumX2 += xDiff * xDiff;
+      sumY2 += yDiff * yDiff;
+    }
+    if (sumX2 === 0 || sumY2 === 0) {
+      return {
+        value: NaN,
+        error: lang === 'en'
+          ? "Error: No variation in MAP or rSO2 data."
+          : "Erreur : Aucune variation dans les données MAP ou rSO2."
+      };
+    }
+    var cox = sumXY / Math.sqrt(sumX2 * sumY2);
+    return { value: cox, error: null };
+  };
+
+  window.interpret = function() {
+    var lang = document.getElementById('language').value;
+    var context = document.getElementById('context').value;
+    var age = document.getElementById('age').value;
+    var baseRso2_1 = parseFloat(document.getElementById('base-rso2-1').value) || 0;
+    var baseRso2_2 = parseFloat(document.getElementById('base-rso2-2').value) || 0;
+    var rso2_1 = parseFloat(document.getElementById('rso2-1').value);
+    var rso2_2 = parseFloat(document.getElementById('rso2-2').value);
+    var spo2 = parseFloat(document.getElementById('spo2').value);
+    var map = parseFloat(document.getElementById('map').value);
+    var hct = parseFloat(document.getElementById('hct').value);
+    var paco2 = parseFloat(document.getElementById('paco2').value);
+    var temp = parseFloat(document.getElementById('temp').value);
+    var mapSeries = document.getElementById('map-series').value;
+    var rso2Series = document.getElementById('rso2-series').value;
+
+    var resultEl = document.getElementById('result');
+    var result = '<h3 style="font-size:15px;font-weight:bold;color:#6d28d9;margin:0 0 12px 0;">' + (lang === 'en' ? 'Interpretation' : 'Interprétation') + '<\/h3>';
+    var valid = true;
+
+    if (isNaN(rso2_1) || rso2_1 < 0 || rso2_1 > 100 || isNaN(rso2_2) || rso2_2 < 0 || rso2_2 > 100) {
+      result += '<div style="background:#f8d7da;border-left:4px solid #dc3545;border-radius:6px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#842029;">' + (lang === 'en' ? 'Error: rSO2 must be between 0 and 100% for both channels.' : 'Erreur : rSO2 doit être entre 0 et 100 % pour les deux canaux.') + '<\/div>';
+      valid = false;
+    }
+    if (!isNaN(spo2) && (spo2 < 0 || spo2 > 100)) {
+      result += '<div style="background:#f8d7da;border-left:4px solid #dc3545;border-radius:6px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#842029;">' + (lang === 'en' ? 'Error: SpO2 must be between 0 and 100%.' : 'Erreur : SpO2 doit être entre 0 et 100 %.') + '<\/div>';
+      valid = false;
+    }
+    if (!isNaN(hct) && (hct < 0 || hct > 100)) {
+      result += '<div style="background:#f8d7da;border-left:4px solid #dc3545;border-radius:6px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#842029;">' + (lang === 'en' ? 'Error: Hct must be between 0 and 100%.' : 'Erreur : Hct doit être entre 0 et 100 %.') + '<\/div>';
+      valid = false;
+    }
+    if (!isNaN(temp) && (temp < 30 || temp > 42)) {
+      result += '<div style="background:#f8d7da;border-left:4px solid #dc3545;border-radius:6px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#842029;">' + (lang === 'en' ? 'Error: Temperature must be between 30 and 42°C.' : 'Erreur : La température doit être entre 30 et 42°C.') + '<\/div>';
+      valid = false;
+    }
+    if (!isNaN(paco2) && (paco2 < 0 || paco2 > 20)) {
+      result += '<div style="background:#f8d7da;border-left:4px solid #dc3545;border-radius:6px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#842029;">' + (lang === 'en' ? 'Error: PaCO2 must be between 0 and 20 kPa.' : 'Erreur : PaCO2 doit être entre 0 et 20 kPa.') + '<\/div>';
+      valid = false;
+    }
+
+    if (!valid) {
+      resultEl.innerHTML = result;
+      debouncedSave();
+      return;
+    }
+
+    // COx section
+    if (mapSeries && rso2Series) {
+      var coxResult = window.calculateCOx(mapSeries, rso2Series);
+      if (coxResult.error) {
+        result += '<div style="background:#f8d7da;border-left:4px solid #dc3545;border-radius:6px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#842029;">' + coxResult.error + '<\/div>';
+      } else {
+        var cox = coxResult.value;
+        var coxColor = cox > 0.3 ? '#dc3545' : '#198754';
+        var coxBg = cox > 0.3 ? '#f8d7da' : '#d1fae5';
+        result += '<div style="background:' + coxBg + ';border-left:4px solid ' + coxColor + ';border-radius:0 8px 8px 0;padding:13px 15px;margin-bottom:10px;">';
+        result += '<h4 style="font-size:12px;font-weight:bold;color:' + coxColor + ';text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px 0;">' + (lang === 'en' ? 'COx (Cerebral Oximetry Index)' : 'COx (Indice d\'oxymétrie cérébrale)') + '<\/h4>';
+        result += '<p style="font-size:13px;color:#1f2937;margin:0 0 6px 0;"><strong>COx: ' + cox.toFixed(2) + '<\/strong><\/p>';
+        if (cox > 0.3) {
+          result += '<p style="font-size:13px;color:#1f2937;margin:0;"><strong>' + (lang === 'en' ? 'Impaired Autoregulation' : 'Autorégulation altérée') + ':<\/strong> COx > 0.3 ' + (lang === 'en' ? 'suggests cerebral oxygenation is pressure-dependent.' : 'suggère que l\'oxygénation cérébrale dépend de la pression.') + '<\/p>';
+        } else {
+          result += '<p style="font-size:13px;color:#1f2937;margin:0;"><strong>' + (lang === 'en' ? 'Intact Autoregulation' : 'Autorégulation intacte') + ':<\/strong> COx ≤ 0.3 ' + (lang === 'en' ? 'suggests stable cerebral oxygenation despite MAP changes.' : 'suggère une oxygénation cérébrale stable malgré les changements de MAP.') + '<\/p>';
+        }
+        result += '<\/div>';
+      }
+    }
+
+    var overallClass = 'normal';
+
+    function interpretChannel(rso2, baseRso2, channel) {
+      var channelResult = '<div style="background:white;border-radius:8px;border:1px solid #e5e7eb;padding:14px;margin-bottom:10px;">';
+      channelResult += '<h4 style="font-size:14px;font-weight:bold;color:#6d28d9;margin:0 0 10px 0;">' + (channel === 1 ? (lang === 'en' ? 'Cerebral (Channel 1)' : 'Cérébral (Canal 1)') : (lang === 'en' ? 'Somatic (Channel 2)' : 'Somatique (Canal 2)')) + '<\/h4>';
+      var deltaRso2 = rso2 - baseRso2;
+
+      var rso2LowThreshold, rso2HighThreshold, deltaRso2ThresholdLow, deltaRso2ThresholdHigh;
+      switch (context) {
+        case 'cardiac':
+          rso2LowThreshold = channel === 1 ? (age === 'neonate' ? 50 : 55) : (age === 'neonate' ? 45 : 50);
+          rso2HighThreshold = channel === 1 ? (age === 'neonate' ? 75 : 80) : (age === 'neonate' ? 70 : 75);
+          deltaRso2ThresholdLow = -20; deltaRso2ThresholdHigh = 20; break;
+        case 'neonatal':
+          rso2LowThreshold = channel === 1 ? 40 : 35;
+          rso2HighThreshold = channel === 1 ? 85 : 80;
+          deltaRso2ThresholdLow = -20; deltaRso2ThresholdHigh = 20; break;
+        case 'shock':
+          rso2LowThreshold = channel === 1 ? (age === 'neonate' ? 45 : 50) : (age === 'neonate' ? 40 : 45);
+          rso2HighThreshold = channel === 1 ? (age === 'neonate' ? 70 : 75) : (age === 'neonate' ? 65 : 70);
+          deltaRso2ThresholdLow = -20; deltaRso2ThresholdHigh = 25; break;
+        case 'arrest':
+          rso2LowThreshold = channel === 1 ? (age === 'neonate' ? 25 : 30) : (age === 'neonate' ? 20 : 25);
+          rso2HighThreshold = channel === 1 ? (age === 'neonate' ? 75 : 80) : (age === 'neonate' ? 70 : 75);
+          deltaRso2ThresholdLow = -30; deltaRso2ThresholdHigh = 30; break;
+        default:
+          rso2LowThreshold = channel === 1 ? 60 : 55;
+          rso2HighThreshold = channel === 1 ? 80 : 75;
+          deltaRso2ThresholdLow = -20; deltaRso2ThresholdHigh = 20;
+      }
+
+      var tempAdjustedRso2Low = rso2LowThreshold;
+      var tempAdjustedRso2High = rso2HighThreshold;
+      if (!isNaN(temp)) {
+        var tempDelta = 37 - temp;
+        var adjustment = tempDelta * 2.5;
+        tempAdjustedRso2Low -= adjustment;
+        tempAdjustedRso2High -= adjustment;
+        if (temp < 34 && channel === 1) {
+          channelResult += '<div style="background:#dbeafe;border-left:3px solid #0d6efd;border-radius:4px;padding:7px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>' + (lang === 'en' ? 'Temp Low' : 'Temp basse') + ' (' + temp + '°C):<\/strong> ' + (lang === 'en' ? 'Hypothermia may lower metabolic demand; adjusted rSO2 range:' : 'L\'hypothermie peut réduire la demande métabolique ; plage rSO2 ajustée :') + ' ' + tempAdjustedRso2Low.toFixed(1) + '-' + tempAdjustedRso2High.toFixed(1) + '%.<\/div>';
+        } else if (temp > 38) {
+          channelResult += '<div style="background:#fff3cd;border-left:3px solid #fd7e14;border-radius:4px;padding:7px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>' + (lang === 'en' ? 'Temp High' : 'Temp élevée') + ' (' + temp + '°C):<\/strong> ' + (lang === 'en' ? 'Hyperthermia may increase oxygen demand.' : 'L\'hyperthermie peut augmenter la demande en oxygène.') + '<\/div>';
+        }
+      }
+
+      if ((context === 'cardiac' && baseRso2 < 55) || (context === 'neonatal' && baseRso2 < 40) ||
+          (context === 'shock' && baseRso2 < 50) || (context === 'arrest' && baseRso2 < 40)) {
+        channelResult += '<div style="background:#fff3cd;border-left:3px solid #fd7e14;border-radius:4px;padding:7px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>' + (lang === 'en' ? 'Warning' : 'Avertissement') + ':<\/strong> Baseline rSO2 (' + baseRso2 + '%) ' + (lang === 'en' ? 'is low, consistent with' : 'est basse, cohérente avec') + ' ' + context.toUpperCase() + '. ' + (lang === 'en' ? 'Verify accuracy.' : 'Vérifiez l\'exactitude.') + '<\/div>';
+      }
+
+      if (rso2 < tempAdjustedRso2Low || deltaRso2 < deltaRso2ThresholdLow) {
+        channelResult += '<div style="background:#f8d7da;border-left:4px solid #dc3545;border-radius:4px;padding:9px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>rSO2 ' + (lang === 'en' ? 'Low' : 'bas') + ' (' + rso2 + '%):<\/strong> ' + (lang === 'en' ? 'Possible tissue hypoxia.' : 'Hypoxie tissulaire possible.') + ' Δ ' + (lang === 'en' ? 'from baseline' : 'par rapport à la baseline') + ': ' + deltaRso2.toFixed(1) + '%.<\/div>';
+        overallClass = 'low';
+      } else if (rso2 > tempAdjustedRso2High || deltaRso2 > deltaRso2ThresholdHigh) {
+        channelResult += '<div style="background:#dbeafe;border-left:4px solid #0d6efd;border-radius:4px;padding:9px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>rSO2 ' + (lang === 'en' ? 'High' : 'élevé') + ' (' + rso2 + '%):<\/strong> ' + (lang === 'en' ? 'Possible hyperoxia or hyperperfusion.' : 'Hyperoxie ou hyperperfusion possible.') + ' Δ ' + (lang === 'en' ? 'from baseline' : 'par rapport à la baseline') + ': ' + deltaRso2.toFixed(1) + '%.<\/div>';
+        if (overallClass !== 'low') overallClass = 'high';
+      } else {
+        channelResult += '<div style="background:#d1fae5;border-left:4px solid #198754;border-radius:4px;padding:9px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>rSO2 ' + (lang === 'en' ? 'Normal' : 'normal') + ' (' + rso2 + '%):<\/strong> ' + (lang === 'en' ? 'Tissue oxygenation stable.' : 'Oxygénation tissulaire stable.') + ' Δ ' + (lang === 'en' ? 'from baseline' : 'par rapport à la baseline') + ': ' + deltaRso2.toFixed(1) + '%.<\/div>';
+      }
+
+      if (!isNaN(spo2) && rso2 < spo2 - 15) {
+        channelResult += '<div style="background:#fff3cd;border-left:3px solid #fd7e14;border-radius:4px;padding:7px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>' + (lang === 'en' ? 'SpO2 Context' : 'Contexte SpO2') + ':<\/strong> rSO2 (' + rso2 + '%) ' + (lang === 'en' ? 'significantly below SpO2' : 'significativement inférieur à SpO2') + ' (' + spo2 + '%), ' + (lang === 'en' ? 'suggesting regional hypoperfusion or hypoxia.' : 'suggérant une hypoperfusion ou hypoxie régionale.') + '<\/div>';
+      }
+      if (!isNaN(map)) {
+        var mapLowThreshold = age === 'neonate' ? 40 : 60;
+        if (map < mapLowThreshold && rso2 < tempAdjustedRso2Low) {
+          channelResult += '<div style="background:#fff3cd;border-left:3px solid #fd7e14;border-radius:4px;padding:7px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>MAP ' + (lang === 'en' ? 'Low' : 'bas') + ' (' + map + ' mmHg):<\/strong> ' + (lang === 'en' ? 'Below' : 'En dessous de') + ' ' + mapLowThreshold + ' mmHg, ' + (lang === 'en' ? 'may contribute to hypoxia.' : 'peut contribuer à l\'hypoxie.') + '<\/div>';
+        } else if (map > 100 && rso2 > tempAdjustedRso2High) {
+          channelResult += '<div style="background:#dbeafe;border-left:3px solid #0d6efd;border-radius:4px;padding:7px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>MAP ' + (lang === 'en' ? 'High' : 'élevé') + ' (' + map + ' mmHg):<\/strong> ' + (lang === 'en' ? 'May explain hyperperfusion.' : 'Peut expliquer une hyperperfusion.') + '<\/div>';
+        }
+      }
+      if (!isNaN(hct) && hct < 25 && rso2 < tempAdjustedRso2Low) {
+        channelResult += '<div style="background:#fff3cd;border-left:3px solid #fd7e14;border-radius:4px;padding:7px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>Hct ' + (lang === 'en' ? 'Low' : 'bas') + ' (' + hct + '%):<\/strong> ' + (lang === 'en' ? 'Reduced oxygen-carrying capacity may limit delivery.' : 'Une capacité de transport d\'oxygène réduite peut limiter la délivrance.') + '<\/div>';
+      }
+      if (!isNaN(paco2) && channel === 1) {
+        if (paco2 < 4 && rso2 < tempAdjustedRso2Low) {
+          channelResult += '<div style="background:#fff3cd;border-left:3px solid #fd7e14;border-radius:4px;padding:7px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>PaCO2 ' + (lang === 'en' ? 'Low' : 'bas') + ' (' + paco2 + ' kPa):<\/strong> ' + (lang === 'en' ? 'Hypocapnia may reduce cerebral blood flow.' : 'L\'hypocapnie peut réduire le flux sanguin cérébral.') + '<\/div>';
+        } else if (paco2 > 6.7 && rso2 > tempAdjustedRso2High) {
+          channelResult += '<div style="background:#dbeafe;border-left:3px solid #0d6efd;border-radius:4px;padding:7px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>PaCO2 ' + (lang === 'en' ? 'High' : 'élevé') + ' (' + paco2 + ' kPa):<\/strong> ' + (lang === 'en' ? 'Hypercapnia may increase cerebral blood flow.' : 'L\'hypercapnie peut augmenter le flux sanguin cérébral.') + '<\/div>';
+        }
+      }
+
+      function patternBox(title, body) {
+        return '<div style="background:#f9f5ff;border-left:4px solid #8b5cf6;border-radius:4px;padding:9px 12px;margin-bottom:5px;font-size:13px;color:#1f2937;"><strong>' + title + ':<\/strong> ' + body + '<\/div>';
+      }
+
+      switch (context) {
+        case 'cardiac':
+          if (rso2 < tempAdjustedRso2Low || deltaRso2 < deltaRso2ThresholdLow) {
+            var rec = lang === 'en' ? 'Increase perfusion, check oxygenation.' : 'Augmenter la perfusion, vérifier l\'oxygénation.';
+            if (!isNaN(hct) && hct < 25) rec += ' ' + (lang === 'en' ? 'Low Hct may require transfusion.' : 'Un Hct bas peut nécessiter une transfusion.');
+            channelResult += patternBox(lang === 'en' ? 'Pattern 1 (Cardiac)' : 'Schéma 1 (Cardiaque)', lang === 'en' ? 'Hypoperfusion (e.g., low pump flow). ' : 'Hypoperfusion (par ex., faible débit de pompe). ') + patternBox(lang === 'en' ? 'Recommendation' : 'Recommandation', rec);
+          } else if (rso2 > tempAdjustedRso2High || deltaRso2 > deltaRso2ThresholdHigh) {
+            channelResult += patternBox(lang === 'en' ? 'Pattern 2 (Cardiac)' : 'Schéma 2 (Cardiaque)', lang === 'en' ? 'Post-bypass hyperoxia.' : 'Hyperoxie post-bypass.') + patternBox(lang === 'en' ? 'Recommendation' : 'Recommandation', lang === 'en' ? 'Titrate oxygen, monitor reperfusion.' : 'Ajuster l\'oxygène, surveiller la reperfusion.');
+          }
+          break;
+        case 'neonatal':
+          if (rso2 < tempAdjustedRso2Low || deltaRso2 < deltaRso2ThresholdLow) {
+            var rec2 = lang === 'en' ? 'Optimize ventilation, perfusion.' : 'Optimiser la ventilation, la perfusion.';
+            if (!isNaN(map) && map < 40) rec2 += ' ' + (lang === 'en' ? 'Low MAP may worsen hypoxia.' : 'Un MAP bas peut aggraver l\'hypoxie.');
+            channelResult += patternBox(lang === 'en' ? 'Pattern 1 (Neonatal)' : 'Schéma 1 (Néonatal)', lang === 'en' ? 'Cerebral/somatic hypoxia.' : 'Hypoxie cérébrale/somatique.') + patternBox(lang === 'en' ? 'Recommendation' : 'Recommandation', rec2);
+          } else if (rso2 > tempAdjustedRso2High || deltaRso2 > deltaRso2ThresholdHigh) {
+            channelResult += patternBox(lang === 'en' ? 'Pattern 2 (Neonatal)' : 'Schéma 2 (Néonatal)', lang === 'en' ? 'Hyperoxia.' : 'Hyperoxie.') + patternBox(lang === 'en' ? 'Recommendation' : 'Recommandation', lang === 'en' ? 'Reduce oxygen, monitor trends.' : 'Réduire l\'oxygène, surveiller les tendances.');
+          }
+          break;
+        case 'shock':
+          if (rso2 < tempAdjustedRso2Low || deltaRso2 < deltaRso2ThresholdLow) {
+            var rec3 = lang === 'en' ? 'Fluids, inotropes.' : 'Fluides, inotropes.';
+            if (!isNaN(map) && map < (age === 'neonate' ? 40 : 60)) rec3 += ' ' + (lang === 'en' ? 'Low MAP confirms hypoperfusion.' : 'Un MAP bas confirme l\'hypoperfusion.');
+            channelResult += patternBox(lang === 'en' ? 'Pattern 1 (Shock)' : 'Schéma 1 (Choc)', lang === 'en' ? 'Hypovolemic/cardiogenic shock.' : 'Choc hypovolémique/cardiogénique.') + patternBox(lang === 'en' ? 'Recommendation' : 'Recommandation', rec3);
+          } else if (rso2 < tempAdjustedRso2Low && !isNaN(map) && map > (age === 'neonate' ? 40 : 60)) {
+            channelResult += patternBox(lang === 'en' ? 'Pattern 2 (Shock)' : 'Schéma 2 (Choc)', lang === 'en' ? 'Distributive shock (e.g., septic).' : 'Choc distributif (par ex., septique).') + patternBox(lang === 'en' ? 'Recommendation' : 'Recommandation', lang === 'en' ? 'Vasopressors, antibiotics.' : 'Vasopresseurs, antibiotiques.');
+          }
+          break;
+        case 'arrest':
+          if (rso2 < tempAdjustedRso2Low || deltaRso2 < deltaRso2ThresholdLow) {
+            channelResult += patternBox(lang === 'en' ? 'Pattern 1 (Arrest)' : 'Schéma 1 (Arrêt)', lang === 'en' ? 'Ongoing cardiac arrest.' : 'Arrêt cardiaque en cours.') + patternBox(lang === 'en' ? 'Recommendation' : 'Recommandation', lang === 'en' ? 'Continue CPR, optimize quality.' : 'Continuer la RCP, optimiser la qualité.');
+          } else if (rso2 > tempAdjustedRso2High || deltaRso2 > deltaRso2ThresholdHigh) {
+            channelResult += patternBox(lang === 'en' ? 'Pattern 2 (Arrest)' : 'Schéma 2 (Arrêt)', lang === 'en' ? 'Post-ROSC reperfusion.' : 'Reperfusion post-ROSC.') + patternBox(lang === 'en' ? 'Recommendation' : 'Recommandation', lang === 'en' ? 'Monitor hyperoxia, neuroprotection.' : 'Surveiller l\'hyperoxie, neuroprotection.');
+          }
+          break;
+        default:
+          if (rso2 < tempAdjustedRso2Low || deltaRso2 < deltaRso2ThresholdLow) {
+            channelResult += patternBox(lang === 'en' ? 'Pattern 1' : 'Schéma 1', lang === 'en' ? 'Hypoperfusion/hypoxia.' : 'Hypoperfusion/hypoxie.') + patternBox(lang === 'en' ? 'Recommendation' : 'Recommandation', lang === 'en' ? 'Increase perfusion, oxygenation.' : 'Augmenter la perfusion, l\'oxygénation.');
+          } else if (rso2 > tempAdjustedRso2High || deltaRso2 > deltaRso2ThresholdHigh) {
+            channelResult += patternBox(lang === 'en' ? 'Pattern 2' : 'Schéma 2', lang === 'en' ? 'Hyperperfusion/hyperoxia.' : 'Hyperperfusion/hyperoxie.') + patternBox(lang === 'en' ? 'Recommendation' : 'Recommandation', lang === 'en' ? 'Adjust oxygen, monitor trends.' : 'Ajuster l\'oxygène, surveiller les tendances.');
+          }
+      }
+
+      channelResult += '<\/div>';
+      return channelResult;
+    }
+
+    result += interpretChannel(rso2_1, baseRso2_1, 1);
+    result += interpretChannel(rso2_2, baseRso2_2, 2);
+
+    var summaryColor, summaryBg, summaryIcon, summaryLabel;
+    if (overallClass === 'low') {
+      summaryColor = '#dc3545'; summaryBg = '#f8d7da'; summaryIcon = '🚨';
+      summaryLabel = lang === 'en' ? 'Critical — low rSO2 detected' : 'Critique — rSO2 bas détecté';
+    } else if (overallClass === 'high') {
+      summaryColor = '#0d6efd'; summaryBg = '#dbeafe'; summaryIcon = 'ℹ️';
+      summaryLabel = lang === 'en' ? 'High rSO2 — hyperperfusion/hyperoxia' : 'rSO2 élevé — hyperperfusion/hyperoxie';
+    } else {
+      summaryColor = '#198754'; summaryBg = '#d1fae5'; summaryIcon = '✅';
+      summaryLabel = lang === 'en' ? 'Within range — no major abnormality' : 'Dans la plage — aucune anomalie majeure';
+    }
+    result += '<div style="background:' + summaryBg + ';border-radius:8px;padding:12px 15px;font-size:13px;font-weight:bold;color:' + summaryColor + ';margin-top:10px;">' + summaryIcon + ' ' + (lang === 'en' ? 'Summary' : 'Résumé') + ': ' + summaryLabel + '<\/div>';
+
+    resultEl.innerHTML = result;
+    try { resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    catch (e) { resultEl.scrollIntoView(); }
+    debouncedSave();
+  };
+
+  window.updateInterpretation = function() {
+    if (document.getElementById('rso2-1').value) window.interpret();
+  };
+
+  /* =========================================================
+     INITIALISATION + PERSISTENCE RESTORE
+     ========================================================= */
+  document.addEventListener('DOMContentLoaded', function() {
+    // 1) Restore baselines from localStorage (original behavior)
+    ['base-rso2-1', 'base-rso2-2'].forEach(function(id) {
+      try {
+        var saved = localStorage.getItem(id);
+        var el = document.getElementById(id);
+        if (el && saved !== null) el.value = saved;
+      } catch (e) {}
+    });
+
+    // 2) Restore sessionStorage state (may override)
+    var st = loadState();
+    if (st) {
+      if (st.lang === 'en' || st.lang === 'fr') {
+        document.getElementById('language').value = st.lang;
+      }
+      window.switchLanguage();  // shows home
+      if (st.inputs) applyAllInputs(st.inputs);
+      if (st.resultVisible && st.resultHtml) {
+        var r = document.getElementById('result');
+        if (r) r.innerHTML = st.resultHtml;
+      }
+      if (st.page) window.showPage(st.page);
+    } else {
+      window.switchLanguage();
+      window.showPage('home');
+    }
+
+    // 3) Minor warning
+    updateMinorWarning();
+
+    // 4) Shared patient profile
+    var HUG_KEY = 'hug_patient_v1';
+    function hugGet() {
+      try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+      catch (e) { return null; }
+    }
+    function applyProfile(p) {
+      currentProfile = p;
+      updateMinorWarning();
+    }
+    addEventListener('hug-patient', function(e) {
+      if (e && e.detail) applyProfile(e.detail);
+    });
+    addEventListener('storage', function(e) {
+      if (e.key === HUG_KEY) applyProfile(hugGet());
+    });
+    applyProfile(hugGet());
+
+    // 5) Update minor warning when language / age group change
+    document.addEventListener('change', function(e) {
+      if (e.target && (e.target.id === 'age' || e.target.id === 'language')) {
+        updateMinorWarning();
+      }
+    });
+
+    // 6) Enter validates the form (only on the algorithm page)
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter') return;
+      var t = e.target;
+      if (!t || t.tagName !== 'INPUT') return;
+      if (t.type === 'checkbox') return;
+      if (currentPage === 'algorithm') {
+        e.preventDefault();
+        window.interpret();
+      }
+    });
+
+    // 7) Persistence listeners (debounced)
+    document.addEventListener('input', debouncedSave);
+    document.addEventListener('change', debouncedSave);
+    document.addEventListener('click', debouncedSave);
+    addEventListener('pagehide', saveState);
+  });
+})();
+/* ]]> */
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
