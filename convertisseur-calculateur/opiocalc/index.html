@@ -1,1 +1,1156 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpioCalc — à compléter</title></head><body><h1>OpioCalc</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c1d4b">
+<title>OpioCalc — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, cap repo 640px,
+  plein écran ≤640 (radius 0 / shadow none) + inputs/select 16px anti-zoom iOS, touch-action
+  manipulation, compactage ≤380 (header, onglets principaux, boutons conversion/contexte),
+  theme-color, pilule assets/floating-nav.js.
+  Fonctionnel : init readyState (urg), persistance sessionStorage oc_state_v1 (onglet principal +
+  mode d'affichage conversion + contexte posologie + drapeau sujet âgé + tous champs/selects),
+  v:1 + horodatage / 12h / try/catch / debounce 250ms / délégation ['input','change','click'] /
+  pagehide + visibilitychange, restoreState AVANT applyProfile (priorité profil), Enter → recalcul,
+  API setPatientData via globalThis (IIFE "use strict", 0 window.) avec repli 70 kg comme applyProfile.
+  Calcul live sans accordéon → pas de scroll auto (comme urg).
+  Contenu : OPIOIDS (ratios, PK, doses neuraxiales), PERIOP/POSTOP/NEURAX/SPECIAL, effets,
+  formules toMME/fromMME, couleurs, notes : STRICTEMENT inchangés.
+-->
+<!-- OpioCalc — Opioid Dose Converter & Pharmacology Reference -->
+<!-- Data source: Dufresne N, HUG Anesthésie, 2011 — triple-checked -->
+<!-- Potency ratios (vs morphine IV): Morphine=1, Hydromorphone=7.5, Tramadol=0.1,      -->
+<!-- Alfentanil=12, Remifentanil=25, Fentanyl=100, Sufentanil=700                        -->
+<!-- Neuraxial doses per PDF slide 57; PO conversions standard pharmacology              -->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FFFFFF; }
+#oc-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#oc-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #oc-app { border-radius: 0 !important; box-shadow: none !important; }
+  #oc-app input, #oc-app select, #oc-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #oc-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 15px !important; line-height: 1.3 !important; }
+  #oc-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #oc-app [id^="oc-main-"] { padding: 8px 2px !important; font-size: 11px !important; }
+  #oc-app [id^="oc-conv-"], #oc-app [id^="oc-ctx-"] { padding: 6px 2px !important; font-size: 10px !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="oc-app" style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);box-sizing:border-box;">
+    <!-- HEADER -->
+    <div style="background:linear-gradient(135deg,#7c1d4b,#9d3566);color:white;padding:14px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">
+        <div style="font-size:26px;flex-shrink:0;">💊</div>
+        <div>
+            <div style="font-size:17px;font-weight:bold;">OpioCalc — HUG</div>
+            <div style="font-size:11px;opacity:0.9;">Opioid Dose Converter &amp; Pharmacology Reference</div>
+        </div>
+    </div>
+    <!-- MAIN TABS -->
+    <div style="display:flex;gap:4px;margin-bottom:12px;">
+        <button id="oc-main-converter" style="flex:1;padding:9px 4px;border:none;border-radius:7px;font-size:12px;font-weight:bold;cursor:pointer;background:#7c1d4b;color:white;">⇔ Converter</button>
+        <button id="oc-main-pk" style="flex:1;padding:9px 4px;border:none;border-radius:7px;font-size:12px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#374151;">📈 PK Data</button>
+        <button id="oc-main-practical" style="flex:1;padding:9px 4px;border:none;border-radius:7px;font-size:12px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#374151;">📋 Posologie</button> <button id="oc-main-effects" style="flex:1;padding:9px 4px;border:none;border-radius:7px;font-size:12px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#374151;">⚠ Effets</button>
+    </div>
+    <!-- PANEL 1 — DOSE CONVERTER -->
+    <div id="oc-panel-converter">
+        <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Patient</div>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <span style="font-weight:600;color:#374151;">Poids</span> <input type="number" id="oc-weight" value="70" min="1" max="300" step="0.1" style="width:80px;padding:8px 10px;border:2px solid #e2e8f0;border-radius:7px;font-size:16px;font-weight:bold;text-align:center;outline:none;box-sizing:border-box;" /> <span style="font-weight:600;color:#374151;">kg</span>
+                <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
+                    <span style="font-size:11px;color:#6b7280;">Sujet âgé</span> <input type="checkbox" id="oc-elderly" style="width:16px;height:16px;cursor:pointer;" />
+                </div>
+            </div>
+            <div id="oc-elderly-warn" style="display:none;margin-top:8px;background:#fff7ed;border-left:3px solid #fd7e14;border-radius:0 6px 6px 0;padding:7px 10px;font-size:11px;color:#92400e;">
+                ⚠ Sujet âgé : ↓ Vd, ↓ clearance hépatique → doses réduites. Rémifentanil : −50% entre 20 et 80 ans.
+            </div>
+        </div>
+        <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Médicament de référence</div>
+            <select id="oc-src-drug" style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:7px;font-size:14px;background:white;outline:none;margin-bottom:10px;box-sizing:border-box;"></select>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+                <input type="number" id="oc-src-dose" step="0.001" min="0" placeholder="Dose" style="width:110px;padding:9px 10px;border:2px solid #7c1d4b;border-radius:7px;font-size:15px;font-weight:bold;text-align:right;outline:none;box-sizing:border-box;" /> <select id="oc-src-unit" style="padding:9px 8px;border:2px solid #e2e8f0;border-radius:7px;font-size:13px;background:white;outline:none;">
+                    <option value="mcg">µg</option>
+                    <option value="mcgkg">µg/kg</option>
+                    <option value="mg" selected="selected">mg</option>
+                    <option value="mgkg">mg/kg</option>
+                </select> <select id="oc-src-route" style="padding:9px 8px;border:2px solid #e2e8f0;border-radius:7px;font-size:13px;background:white;outline:none;">
+                    <option value="iv">IV</option>
+                    <option value="po">PO</option>
+                    <option value="sc">SC/IM</option>
+                    <option value="it">Intrathécal</option>
+                    <option value="peri">Péridural</option>
+                </select>
+            </div>
+            <div id="oc-src-badge" style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:bold;display:inline-block;background:#fce7f3;color:#7c1d4b;"></div>
+        </div>
+        <div id="oc-meq-box" style="background:linear-gradient(135deg,#7c1d4b11,#7c1d4b22);border:2px solid #7c1d4b;border-radius:10px;padding:12px 15px;margin-bottom:10px;text-align:center;">
+            <div style="font-size:11px;font-weight:bold;color:#7c1d4b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Équivalent Morphine IV</div>
+            <div id="oc-meq-val" style="font-size:28px;font-weight:bold;color:#7c1d4b;">—</div>
+            <div style="font-size:12px;color:#9d3566;margin-top:2px;">mg IV morphine équivalents</div>
+        </div>
+        <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Doses équivalentes</div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+                <button id="oc-conv-iv" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;background:#7c1d4b;color:white;">IV</button>
+                <button id="oc-conv-po" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#374151;">PO</button>
+                <button id="oc-conv-mcgkg" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#374151;">µg/kg</button>
+            </div>
+            <div id="oc-equiv-table" style="overflow:hidden;border-radius:8px;border:1px solid #e2e8f0;"></div>
+        </div>
+        <div id="oc-clinical-note" style="display:none;background:#f0f4ff;border-left:3px solid #0d6efd;border-radius:0 8px 8px 0;padding:10px 13px;margin-bottom:10px;font-size:12px;color:#1e293b;line-height:1.5;"></div>
+    </div>
+    <!-- PANEL 2 — PK DATA -->
+    <div id="oc-panel-pk" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Molécule</div>
+            <select id="oc-pk-drug" style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:7px;font-size:14px;background:white;outline:none;box-sizing:border-box;"></select>
+        </div>
+        <div id="oc-pk-card" style="background:white;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,0.07);"></div>
+    </div>
+    <!-- PANEL 3 — POSOLOGIE PRATIQUE -->
+    <div id="oc-panel-practical" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Contexte</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="oc-ctx-periop" style="flex:1;min-width:80px;padding:8px 4px;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;background:#7c1d4b;color:white;">Per-opératoire</button>
+                <button id="oc-ctx-postop" style="flex:1;min-width:80px;padding:8px 4px;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#374151;">Post-opératoire</button>
+                <button id="oc-ctx-neurax" style="flex:1;min-width:80px;padding:8px 4px;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#374151;">Neuraxial</button> <button id="oc-ctx-special" style="flex:1;min-width:80px;padding:8px 4px;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#374151;">Cas particuliers</button>
+            </div>
+        </div>
+        <div id="oc-practical-content"></div>
+        <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Calcul pour le patient (poids: <span id="oc-pract-wt">70</span> kg)</div>
+            <div id="oc-practical-calc"></div>
+        </div>
+    </div>
+    <!-- PANEL 4 — EFFETS & TRAITEMENTS -->
+    <div id="oc-panel-effects" style="display:none;">
+        <div id="oc-effects-content"></div>
+    </div>
+    <!-- Footer -->
+    <div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+        Source : Dufresne N, HUG Anesthésiologie 2011 · À des fins éducatives uniquement
+    </div>
+</div>
+<!-- end oc-app -->
+<script>
+/* <![CDATA[ */
+(function(){
+"use strict";
+
+// ================================================================
+// OPIOID DATABASE
+// Potency relative to IV morphine (MME = morphine milligram equivalent)
+// Sources: Dufresne HUG 2011 + standard equianalgesic tables
+//
+// ROUTE BIOAVAILABILITY (fraction reaching systemic circulation):
+//   morphine  PO: 0.25-0.35 → use 0.30
+//   hydromorphone PO: 0.35-0.50 → use 0.40
+//   tramadol PO: ~0.75
+//   buprenorphine SL: ~0.50
+//   oxycodone PO: ~0.60 (not in lecture but standard)
+//   fentanyl SC/IM: ~1.0
+//   sufentanil intranasal/sublingual bioavailability varies; IV used here
+//
+// NEURAXIAL DOSES: from slide 57 of the lecture
+// ================================================================
+
+var OPIOIDS = [
+  {
+    name: "Morphine",
+    brand: "Sevredol®",
+    cat: "Agoniste pur",
+    ivPotency: 1,
+    poPotency: 0.33,
+    scPotency: 0.67,
+    itPotency: 100,
+    periPotency: 10,
+    pKa: 7.9,
+    basePercent: 23,
+    protBindPercent: 35,
+    diffusibleFraction: 16.1,
+    vd: 224,
+    clearance: 1050,
+    t12elim: 114,
+    octanolCoeff: 1.4,
+    t12equil: "15–30 min",
+    metabolism: "Conjugaison glucuronique hépatique (et extra-hépatique, notamment rénal). Métabolites: M3G (80%, inactif) et M6G (10%, actif sur μ1/μ2). ↓ Accumulation en cas d'IR (M6G).",
+    bioavailPO: 0.20,
+    bioavailSC: 0.67,
+    histamine: true,
+    bolusDose: "1–5 µg/kg IV (perop) ; titration 0.05 mg/kg IV aux 10 min en SSPI ; total ≈ 0.15 mg/kg",
+    infDose: "Non recommandée en perop (t½ long)",
+    itDose: "100–800 µg intrathécal (selon situation)",
+    periDose: "2–4 mg péridural",
+    poDose: "0.3 mg/kg PO × 6/j",
+    scDose: "0.1 mg/kg SC × 6/j",
+    contextHalfLife: ">100 min (↑ avec durée perf)",
+    note: "Opiacé le moins liposoluble. Histaminolibération dose- et vitesse-dépendante. Accumulation M6G en IR.",
+    color: "#1a56db"
+  },
+  {
+    name: "Fentanyl",
+    brand: "Sintenyl®",
+    cat: "Agoniste pur (phénylpipéridine)",
+    ivPotency: 100,
+    poPotency: null,
+    scPotency: 100,
+    itPotency: 10000,
+    periPotency: 1000,
+    pKa: 8.4,
+    basePercent: 8.5,
+    protBindPercent: 79,
+    diffusibleFraction: 1.4,
+    vd: 335,
+    clearance: 1530,
+    t12elim: 200,
+    octanolCoeff: 813,
+    t12equil: "6.8 min",
+    metabolism: "Hépatique (CYP450) par N-déméthylation → norfentanyl (inactif, excrété dans l'urine). <10% excrété sous forme inchangée. Grand Vd → risque recirculation au réveil (réchauffement, levée vasoconstriction).",
+    bioavailPO: null,
+    bioavailSC: 1.0,
+    histamine: false,
+    bolusDose: "1–5 µg/kg IV",
+    infDose: "Débit continu perop selon protocole",
+    itDose: "10–25 µg intrathécal",
+    periDose: "50–100 µg péridural",
+    poDose: "Patch transdermique (hors conversion aiguë)",
+    scDose: "~1–2 µg/kg SC (usage limité)",
+    contextHalfLife: "262 min après 4h de perf",
+    note: "Courte durée d'action en bolus unique (redistribution). Devient très longue durée d'action à forte dose (dépendant de l'élimination). Risque de recirculation au réveil.",
+    color: "#0891b2"
+  },
+  {
+    name: "Sufentanil",
+    brand: "Sufenta®",
+    cat: "Agoniste pur (phénylpipéridine)",
+    ivPotency: 700,
+    poPotency: null,
+    scPotency: 700,
+    itPotency: 70000,
+    periPotency: 7000,
+    pKa: 8.0,
+    basePercent: 20,
+    protBindPercent: 92.5,
+    diffusibleFraction: 1.4,
+    vd: 123,
+    clearance: 900,
+    t12elim: 164,
+    octanolCoeff: 1778,
+    t12equil: "6.2 min",
+    metabolism: "Hépatique → desméthyl sufentanil (actif) et MPPP. Excrétés dans urines et bile. <1% sous forme inchangée. PK peu modifiée chez sujet âgé, IR ou IH.",
+    bioavailPO: null,
+    bioavailSC: 1.0,
+    histamine: false,
+    bolusDose: "0.2–0.4 µg/kg IV",
+    infDose: "Débit continu: 0.003–0.005 µg/kg/min\nAIVOC modèle Gepts: 0.1–0.6 ng/mL",
+    itDose: "2–10 µg intrathécal",
+    periDose: "10–30 µg péridural",
+    poDose: "N/A",
+    scDose: "N/A (usage clinique rare)",
+    contextHalfLife: "33.9 min après 4h de perf",
+    note: "Opiacé le plus puissant disponible. Pharmacocinétique stable chez sujets à risque. Très haute liposolubilité.",
+    color: "#7c3aed"
+  },
+  {
+    name: "Alfentanil",
+    brand: "Rapifen®",
+    cat: "Agoniste pur (phénylpipéridine)",
+    ivPotency: 12,
+    poPotency: null,
+    scPotency: 12,
+    itPotency: null,
+    periPotency: null,
+    pKa: 6.5,
+    basePercent: 89,
+    protBindPercent: 90,
+    diffusibleFraction: 8,
+    vd: 27,
+    clearance: 238,
+    t12elim: 84,
+    octanolCoeff: 128,
+    t12equil: "1.4 min",
+    metabolism: "CYP450 hépatique par N-désalkylation → noralfentanil et N-phénylpropionamide (inactifs). Durée d'action <80 µg/kg déterminée par redistribution (pas élimination).",
+    bioavailPO: null,
+    bioavailSC: 1.0,
+    histamine: false,
+    bolusDose: "10–30 µg/kg IV (pic ~1 min)",
+    infDose: "Débit continu selon durée chirurgie",
+    itDose: "N/A",
+    periDose: "N/A",
+    poDose: "N/A",
+    scDose: "N/A",
+    contextHalfLife: "58.5 min après 4h de perf",
+    note: "Pic d'action le plus court (~1 min). Petit Vd → demi-vie contextuelle modérée. Moins de NVPO en ambulatoire. CI relative: convulsions.",
+    color: "#059669"
+  },
+  {
+    name: "Rémifentanil",
+    brand: "Ultiva®",
+    cat: "Agoniste pur (amidopipéridine)",
+    ivPotency: 25,
+    poPotency: null,
+    scPotency: null,
+    itPotency: null,
+    periPotency: null,
+    pKa: 7.07,
+    basePercent: 58,
+    protBindPercent: 70,
+    diffusibleFraction: 46,
+    vd: 30,
+    clearance: 4000,
+    t12elim: 7,
+    octanolCoeff: 1.1,
+    t12equil: "1.1 min",
+    metabolism: "Extra-hépatique: hydrolyse par estérases non spécifiques (sang, tissus) → acide rémifentanil (1000× moins puissant). Pas de modification avec IR ou IH. Demi-vie contextuelle = 3 min quelle que soit la durée de perfusion.",
+    bioavailPO: null,
+    bioavailSC: null,
+    histamine: false,
+    bolusDose: "0.5–1 µg/kg IV lent (30 sec) — risque bradycardie + rigidité",
+    infDose: "Débit continu: 0.1–0.5 µg/kg/min\nAIVOC modèle Minto: 1.5–6 ng/mL\nPosolodie sur poids idéal (masse maigre)!",
+    itDose: "CONTRE-INDIQUÉ (glycine)",
+    periDose: "CONTRE-INDIQUÉ (glycine)",
+    poDose: "N/A",
+    scDose: "N/A",
+    contextHalfLife: "3.7 min (constante quelle que soit la durée)",
+    note: "Métabolisme extra-hépatique unique. Absence d'analgésie résiduelle au réveil → prévoir relai analgésique. Tolérance et hyperalgésie rapides. Posologie sur poids idéal. CI neuraxial (glycine).",
+    color: "#dc2626"
+  },
+  {
+    name: "Hydromorphone",
+    brand: "Palladon®",
+    cat: "Agoniste pur (dérivé morphine)",
+    ivPotency: 7.5,
+    poPotency: 3.75,
+    scPotency: 5,
+    itPotency: 750,
+    periPotency: 75,
+    pKa: 8.2,
+    basePercent: 20,
+    protBindPercent: 19,
+    diffusibleFraction: null,
+    vd: 295,
+    clearance: 1500,
+    t12elim: 120,
+    octanolCoeff: 1.4,
+    t12equil: "15–30 min",
+    metabolism: "Glucurono-conjugaison hépatique → hydromorphone-3-glucuronide (inactif). Absence de métabolites actifs (contrairement à M6G de la morphine). Excrétés dans urines.",
+    bioavailPO: 0.40,
+    bioavailSC: 0.78,
+    histamine: false,
+    bolusDose: "0.015–0.020 mg/kg IV (≈ 1–1.5 mg pour 70 kg)\n1 mg IV ≈ 7.5 mg morphine IV",
+    infDose: "PCA: bolus 0.2 mg, lock-out 8 min (adulte)",
+    itDose: "0.05–0.2 mg intrathécal",
+    periDose: "0.5–1 mg péridural",
+    poDose: "Conversion: Hydromorphone 1 mg IV/SC ≈ Morphine 7.5 mg IV/SC\nConversion IV→PO: ×2",
+    scDose: "0.015–0.020 mg/kg SC",
+    contextHalfLife: ">60 min",
+    note: "Peu ou pas d'histaminolibération. Absence de métabolites actifs → avantage en IR (vs morphine). Un peu plus sédatif, moins euphorisant que morphine. Utile si effets intolérables sur morphine.",
+    color: "#7c3aed"
+  },
+  {
+    name: "Tramadol",
+    brand: "Tramal®",
+    cat: "Agoniste mixte (faible affinité μ + IRSNA)",
+    ivPotency: 0.1,
+    poPotency: 0.05,
+    scPotency: 0.1,
+    itPotency: null,
+    periPotency: null,
+    pKa: 9.4,
+    basePercent: 6,
+    protBindPercent: 20,
+    diffusibleFraction: null,
+    vd: 300,
+    clearance: 600,
+    t12elim: 300,
+    octanolCoeff: null,
+    t12equil: null,
+    metabolism: "CYP450 hépatique → O-desméthyltramadol (M1, faible effet antalgique). Mécanisme dual: μ-agoniste faible + inhibition recapture NA/5-HT. CI: IMAO, SSRI (↑ risque syndrome sérotoninergique). Abaisse le seuil épileptogène.",
+    bioavailPO: 0.75,
+    bioavailSC: 1.0,
+    histamine: false,
+    bolusDose: "1–2 mg/kg IV lent (sur 15 min) — max 100 mg/dose",
+    infDose: "1–2 mg/kg IV en 15–30 min",
+    itDose: "N/A",
+    periDose: "N/A",
+    poDose: "1–2 mg/kg PO × 4/j (max 400 mg/j)",
+    scDose: "1–2 mg/kg SC",
+    contextHalfLife: "Long (élimination rénale)",
+    note: "Double mécanisme: μ-agoniste faible + inhibition recapture NA/sérotonine. CI: IMAO, SSRI (risque sérotoninergique). Abaisse seuil épileptogène. PO à l'étage post-op.",
+    color: "#d97706"
+  },
+  {
+    name: "Buprénorphine",
+    brand: "Temgesic®",
+    cat: "Agoniste-antagoniste (agoniste μ partiel, antagoniste κ)",
+    ivPotency: 30,
+    poPotency: null,
+    scPotency: 30,
+    slPotency: 25,
+    itPotency: null,
+    periPotency: null,
+    pKa: 8.3,
+    basePercent: 20,
+    protBindPercent: 96,
+    diffusibleFraction: null,
+    vd: 430,
+    clearance: 1200,
+    t12elim: 300,
+    octanolCoeff: 1300,
+    t12equil: "~5 min",
+    metabolism: "Hépatique: glucurono-conjugaison → métabolite inactif (urines). Reste excrété sous forme inchangée dans la bile. Demi-vie de dissociation: 30–45h → résistance relative à la naloxone.",
+    bioavailPO: 0.05,
+    bioavailSL: 0.50,
+    bioavailSC: 1.0,
+    histamine: false,
+    bolusDose: "4–6 µg/kg IV/SC aux 6–8h",
+    infDose: "N/A (durée d'action longue)",
+    itDose: "N/A",
+    periDose: "N/A",
+    poDose: "N/A (biodisponibilité orale négligeable)",
+    slDose: "0.4 mg SL ≈ 0.3 mg IV\nPosologie: 4–6 µg/kg aux 6–8h, début d'action ~15 min",
+    scDose: "4–6 µg/kg SC",
+    contextHalfLife: "Longue (dissociation lente)",
+    note: "Agoniste μ partiel: effet plafond pour l'analgésie ET la dépression respiratoire. Haute affinité μ (50× morphine) → résistance relative à la naloxone. Indication principale: IR sévère (slide 60). Durée d'action 6–8h.",
+    color: "#0891b2"
+  },
+  {
+    name: "Nalbuphine",
+    brand: "Nubaïne®",
+    cat: "Agoniste-antagoniste (agoniste κ, antagoniste μ)",
+    ivPotency: 1,
+    poPotency: null,
+    scPotency: 1,
+    itPotency: null,
+    periPotency: null,
+    pKa: 8.7,
+    basePercent: 20,
+    protBindPercent: 50,
+    diffusibleFraction: null,
+    vd: 500,
+    clearance: 1500,
+    t12elim: 270,
+    octanolCoeff: null,
+    t12equil: "2–3 min",
+    metabolism: "Hépatique uniquement: glucuroconjugaison. Effet IV: début 2–3 min, durée ~4h.",
+    bioavailPO: null,
+    bioavailSC: 1.0,
+    histamine: false,
+    bolusDose: "0.1–0.3 mg/kg IV (effet plafond à 0.3 mg/kg)",
+    infDose: "N/A",
+    itDose: "N/A",
+    periDose: "N/A",
+    poDose: "N/A",
+    scDose: "0.1–0.3 mg/kg SC",
+    contextHalfLife: "N/A",
+    note: "Effet plafond analgésie (0.3 mg/kg) → inadapté aux douleurs sévères. Antagoniste μ → risque de sevrage chez patients dépendants aux agonistes purs. Dépression respiratoire reversée par naloxone (contrairement à la buprénorphine). Traitement du prurit induit par les opiacés (5 mg IV).",
+    color: "#16a34a"
+  }
+];
+
+// ================================================================
+// EQUIANALGESIC CONVERSION (IV morphine equivalents)
+// ================================================================
+var ROUTE_LABELS = { iv:'IV', po:'PO', sc:'SC/IM', it:'Intrathécal', peri:'Péridural', sl:'Sublingual' };
+
+function el(id){ return document.getElementById(id); }
+
+function toMME(drug, doseValue, unit, route, weightKg) {
+  var mgDrug;
+  if (unit === 'mcg')      mgDrug = doseValue / 1000;
+  else if (unit === 'mcgkg') mgDrug = (doseValue * weightKg) / 1000;
+  else if (unit === 'mgkg') mgDrug = doseValue * weightKg;
+  else                     mgDrug = doseValue;
+  var potency;
+  if (route === 'iv')   potency = drug.ivPotency;
+  else if (route === 'po')  potency = drug.poPotency;
+  else if (route === 'sc')  potency = drug.scPotency;
+  else if (route === 'it')  potency = drug.itPotency;
+  else if (route === 'peri') potency = drug.periPotency;
+  else if (route === 'sl') potency = drug.slPotency;
+  else potency = drug.ivPotency;
+  if (!potency) return null;
+  return mgDrug * potency;
+}
+
+function fromMME(mme, drug, route, weightKg) {
+  var potency;
+  if (route === 'iv')   potency = drug.ivPotency;
+  else if (route === 'po')  potency = drug.poPotency;
+  else if (route === 'sc')  potency = drug.scPotency;
+  else if (route === 'it')  potency = drug.itPotency;
+  else if (route === 'peri') potency = drug.periPotency;
+  else if (route === 'sl') potency = drug.slPotency;
+  else potency = drug.ivPotency;
+  if (!potency) return null;
+  return mme / potency;
+}
+
+function fmtDose(val, unit, weightKg) {
+  if (val === null || val === undefined || isNaN(val)) return null;
+  var display;
+  if (unit === 'mg' && val < 0.01) {
+    display = { val: val * 1000, u: 'µg' };
+  } else if (unit === 'mg' && val >= 1000) {
+    display = { val: val / 1000, u: 'g' };
+  } else {
+    display = { val: val, u: unit };
+  }
+  var precision;
+  var a = Math.abs(display.val);
+  if (a >= 100) precision = 1;
+  else if (a >= 10) precision = 2;
+  else if (a >= 1) precision = 3;
+  else if (a >= 0.1) precision = 3;
+  else precision = 4;
+  return parseFloat(display.val.toFixed(precision)).toString() + ' ' + display.u;
+}
+
+function fmtNum(n, dec) {
+  if (isNaN(n) || !isFinite(n)) return '—';
+  return parseFloat(n.toFixed(dec)).toString();
+}
+
+function populateSelect(selId, drugs) {
+  var sel = el(selId);
+  if (!sel) return;
+  sel.innerHTML = '';
+  drugs.forEach(function(d) {
+    var o = document.createElement('option');
+    o.value = d.name;
+    o.textContent = d.name + ' (' + d.brand + ')';
+    sel.appendChild(o);
+  });
+}
+
+var activeMain = 'converter';
+var activeConvDisplay = 'iv';
+var activePractCtx = 'periop';
+
+function setMainTab(tab) {
+  activeMain = tab;
+  var tabs = ['converter','pk','practical','effects'];
+  tabs.forEach(function(t) {
+    var btn = el('oc-main-' + t);
+    var panel = el('oc-panel-' + t);
+    if (btn) btn.style.background = (t === tab) ? '#7c1d4b' : '#e2e8f0';
+    if (btn) btn.style.color = (t === tab) ? 'white' : '#374151';
+    if (panel) panel.style.display = (t === tab) ? 'block' : 'none';
+  });
+  if (tab === 'pk') renderPKCard();
+  if (tab === 'practical') renderPractical();
+  if (tab === 'effects') renderEffects();
+}
+
+function getWeight() {
+  var w = parseFloat(el('oc-weight').value);
+  if (isNaN(w) || w <= 0) w = 70;
+  return w;
+}
+
+function getSrcDrug() {
+  var name = el('oc-src-drug').value;
+  for (var i = 0; i < OPIOIDS.length; i++) {
+    if (OPIOIDS[i].name === name) return OPIOIDS[i];
+  }
+  return OPIOIDS[0];
+}
+
+function updateConverter() {
+  var drug = getSrcDrug();
+  var doseVal = parseFloat(el('oc-src-dose').value);
+  var unit = el('oc-src-unit').value;
+  var route = el('oc-src-route').value;
+  var wt = getWeight();
+
+  var badge = el('oc-src-badge');
+  if (badge) badge.textContent = drug.cat;
+
+  var eldCheck = el('oc-elderly');
+  var eldWarn = el('oc-elderly-warn');
+  if (eldWarn) eldWarn.style.display = (eldCheck && eldCheck.checked) ? 'block' : 'none';
+
+  var routeAvail = true;
+  if (route === 'po' && !drug.poPotency) routeAvail = false;
+  if (route === 'sc' && !drug.scPotency) routeAvail = false;
+  if (route === 'it' && !drug.itPotency) routeAvail = false;
+  if (route === 'peri' && !drug.periPotency) routeAvail = false;
+
+  if (isNaN(doseVal) || doseVal <= 0 || !routeAvail) {
+    el('oc-meq-val').textContent = '—';
+    el('oc-equiv-table').innerHTML = routeAvail ? '' :
+      '<div style="padding:12px;font-size:12px;color:#dc2626;">⚠ ' + drug.name + ' n\'est pas disponible/recommandé par voie ' + ROUTE_LABELS[route] + '.<\/div>';
+    el('oc-clinical-note').style.display = 'none';
+    return;
+  }
+
+  var mme = toMME(drug, doseVal, unit, route, wt);
+  if (mme === null) {
+    el('oc-meq-val').textContent = '—';
+    return;
+  }
+
+  var mmeDisplay = fmtNum(mme, mme < 0.1 ? 4 : mme < 10 ? 3 : 2);
+  el('oc-meq-val').textContent = mmeDisplay + ' mg';
+
+  renderEquivTable(mme, wt, drug);
+  renderClinicalNote(drug, route, mme, wt);
+}
+
+function renderEquivTable(mme, wt, srcDrug) {
+  var dispRoute = activeConvDisplay;
+  var container = el('oc-equiv-table');
+  if (!container) return;
+
+  var rows = '';
+  OPIOIDS.forEach(function(d, idx) {
+    var equivMg = fromMME(mme, d, dispRoute, wt);
+    if (equivMg === null) return;
+
+    var displayStr = '—';
+    var displayMcg = equivMg * 1000;
+    var displayMcgKg = equivMg * 1000 / wt;
+    var displayMgKg = equivMg / wt;
+
+    if (dispRoute === 'mcgkg') {
+      displayStr = fmtNum(displayMcgKg, displayMcgKg < 0.01 ? 4 : displayMcgKg < 1 ? 3 : 2) + ' µg/kg';
+    } else {
+      if (equivMg < 0.01) {
+        displayStr = fmtNum(displayMcg, 3) + ' µg';
+      } else if (equivMg < 1) {
+        displayStr = fmtNum(displayMcg, 1) + ' µg';
+      } else {
+        displayStr = fmtNum(equivMg, 2) + ' mg';
+      }
+    }
+
+    var isSource = (d.name === srcDrug.name);
+    var bg = isSource ? '#fce7f3' : (idx % 2 === 0 ? '#f8fafc' : 'white');
+    var bold = isSource ? 'font-weight:bold;' : '';
+
+    var ceiling = '';
+    if (d.name === 'Buprénorphine' || d.name === 'Nalbuphine') {
+      ceiling = ' <span style="font-size:9px;color:#dc2626;">(effet plafond)<\/span>';
+    }
+    if (d.name === 'Rémifentanil' && (dispRoute === 'it' || dispRoute === 'peri')) {
+      displayStr = 'CI (glycine)';
+    }
+
+    rows += '<div style="display:flex;align-items:center;padding:8px 10px;background:' + bg + ';' + (idx === OPIOIDS.length-1 ? '' : 'border-bottom:1px solid #f1f5f9;') + '">'
+      + '<div style="width:8px;height:8px;border-radius:50%;background:' + d.color + ';margin-right:8px;flex-shrink:0;"><\/div>'
+      + '<div style="flex:1;' + bold + 'font-size:12px;color:#1e293b;">' + d.name + '<div style="font-size:10px;color:#94a3b8;">' + d.brand + '<\/div><\/div>'
+      + '<div style="' + bold + 'font-size:13px;color:' + d.color + ';text-align:right;">' + displayStr + ceiling + '<\/div>'
+      + '<\/div>';
+  });
+
+  container.innerHTML = rows || '<div style="padding:12px;font-size:12px;color:#6b7280;">Aucune donnée disponible pour cette voie.<\/div>';
+}
+
+function renderClinicalNote(drug, route, mme, wt) {
+  var noteEl = el('oc-clinical-note');
+  var notes = [];
+
+  if (drug.name === 'Rémifentanil') {
+    notes.push('⚠ <strong>Rémifentanil<\/strong>: absence d\'analgésie résiduelle au réveil. Prévoir relai (ex: morphine 0.1–0.15 mg/kg en fin d\'intervention).');
+    notes.push('Tolérance et hyperalgésie rapides. Posologie sur poids idéal (masse maigre).');
+  }
+  if (drug.name === 'Buprénorphine') {
+    notes.push('⚠ <strong>Buprénorphine<\/strong>: effet plafond pour l\'analgésie. Résistance relative à la naloxone (haute affinité μ). Indication privilégiée: insuffisance rénale sévère.');
+  }
+  if (drug.name === 'Nalbuphine') {
+    notes.push('⚠ <strong>Nalbuphine<\/strong>: antagoniste μ → <strong>risque de syndrome de sevrage<\/strong> chez les patients sous agonistes purs. Effet plafond à 0.3 mg/kg IV.');
+  }
+  if (drug.name === 'Tramadol') {
+    notes.push('⚠ <strong>Tramadol<\/strong>: CI avec IMAO et SSRI (syndrome sérotoninergique). Abaisse le seuil épileptogène.');
+  }
+  if (route === 'it') {
+    notes.push('💉 <strong>Voie intrathécale<\/strong>: la biodisponibilité spinale de la morphine est la plus haute (lipophilie basse → diffusion dans le LCR prolongée). Surveillance dépression respiratoire tardive (jusqu\'à 12–18h pour morphine).');
+  }
+  if (mme > 20) {
+    notes.push('⚠ Dose élevée: risque de dépression respiratoire, rigidité thoracique (hautes doses fentanyl/sufentanil). Monitorer étroitement.');
+  }
+
+  if (notes.length > 0) {
+    noteEl.innerHTML = notes.join('<br>');
+    noteEl.style.display = 'block';
+  } else {
+    noteEl.style.display = 'none';
+  }
+}
+
+function setConvDisplay(mode) {
+  activeConvDisplay = mode;
+  var modes = ['iv','po','mcgkg'];
+  modes.forEach(function(m) {
+    var btn = el('oc-conv-' + m);
+    if (btn) {
+      btn.style.background = (m === mode) ? '#7c1d4b' : '#e2e8f0';
+      btn.style.color = (m === mode) ? 'white' : '#374151';
+    }
+  });
+  updateConverter();
+}
+
+function renderPKCard() {
+  var name = el('oc-pk-drug').value;
+  var drug;
+  for (var i = 0; i < OPIOIDS.length; i++) {
+    if (OPIOIDS[i].name === name) { drug = OPIOIDS[i]; break; }
+  }
+  if (!drug) return;
+  var card = el('oc-pk-card');
+  if (!card) return;
+
+  function row(label, val) {
+    if (!val && val !== 0) return '';
+    return '<tr>'
+      + '<td style="padding:7px 10px;font-size:12px;color:#6b7280;font-weight:600;white-space:nowrap;border-bottom:1px solid #f1f5f9;">' + label + '<\/td>'
+      + '<td style="padding:7px 10px;font-size:13px;color:#1e293b;border-bottom:1px solid #f1f5f9;">' + val + '<\/td>'
+      + '<\/tr>';
+  }
+
+  card.innerHTML =
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">'
+    + '<div style="width:10px;height:10px;border-radius:50%;background:' + drug.color + ';"><\/div>'
+    + '<span style="font-size:15px;font-weight:bold;color:#1a1a2e;">' + drug.name + '<\/span>'
+    + '<span style="font-size:11px;color:#6b7280;">' + drug.brand + '<\/span>'
+    + '<span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:bold;background:#fce7f3;color:#7c1d4b;margin-left:auto;">' + drug.cat + '<\/span>'
+    + '<\/div>'
+    + '<div style="background:#fce7f3;border-left:3px solid #7c1d4b;border-radius:0 6px 6px 0;padding:9px 11px;margin-bottom:12px;">'
+    + '<div style="font-size:10px;font-weight:bold;color:#7c1d4b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Puissance relative (vs morphine IV = 1)<\/div>'
+    + '<div style="font-size:20px;font-weight:bold;color:#7c1d4b;">× ' + drug.ivPotency + '<\/div>'
+    + '<\/div>'
+    + '<div style="overflow:hidden;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:12px;">'
+    + '<table style="width:100%;border-collapse:collapse;">'
+    + '<tr><td colspan="2" style="padding:7px 10px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;background:#f8fafc;">Propriétés physicochimiques (pH 7.4)<\/td><\/tr>'
+    + row('pKa', drug.pKa)
+    + row('Forme non ionisée', drug.basePercent !== undefined ? drug.basePercent + ' %' : null)
+    + row('Fixation protéique', drug.protBindPercent ? drug.protBindPercent + ' %' : null)
+    + row('Fraction diffusible', drug.diffusibleFraction !== null && drug.diffusibleFraction !== undefined ? drug.diffusibleFraction + ' %' : null)
+    + row('Liposolubilité (oct/eau)', drug.octanolCoeff !== null && drug.octanolCoeff !== undefined ? drug.octanolCoeff : null)
+    + '<tr><td colspan="2" style="padding:7px 10px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;background:#f8fafc;">Paramètres cinétiques<\/td><\/tr>'
+    + row('Vd', drug.vd ? drug.vd + ' L' : null)
+    + row('Clairance', drug.clearance ? drug.clearance + ' mL/min' : null)
+    + row('T½ élimination', drug.t12elim ? drug.t12elim + ' min' : null)
+    + row('T½ équil. cerveau', drug.t12equil ? drug.t12equil : null)
+    + row('Demi-vie contextuelle (4h perf)', drug.contextHalfLife ? drug.contextHalfLife : null)
+    + '<\/table>'
+    + '<\/div>'
+    + '<div style="background:#f0f4ff;border-left:3px solid #0d6efd;border-radius:0 6px 6px 0;padding:9px 11px;margin-bottom:10px;">'
+    + '<div style="font-size:10px;font-weight:bold;color:#3730a3;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Métabolisme<\/div>'
+    + '<div style="font-size:12px;color:#1e293b;line-height:1.6;">' + drug.metabolism + '<\/div>'
+    + '<\/div>'
+    + (drug.histamine
+      ? '<div style="background:#fff7ed;border-left:3px solid #fd7e14;border-radius:0 6px 6px 0;padding:8px 11px;margin-bottom:10px;font-size:12px;color:#92400e;">⚠ <strong>Histaminolibération<\/strong> dose- et vitesse-dépendante → vasodilatation, bronchospasme possible.<\/div>'
+      : '')
+    + '<div style="background:#f8fafc;border-radius:6px;padding:9px 11px;font-size:12px;color:#374151;line-height:1.5;">'
+    + '<strong>Note clinique:<\/strong> ' + drug.note
+    + '<\/div>';
+}
+
+var PERIOP_DATA = [
+  { name:'Morphine',      bolus:'1–5 µg/kg', infusion:'—', aivoc:'—', prep:'Non dilué, 1 mg/mL' },
+  { name:'Fentanyl',      bolus:'1–5 µg/kg', infusion:'—', aivoc:'—', prep:'Non dilué, 50 µg/mL (amp 2mL=100µg, 10mL=500µg)' },
+  { name:'Sufentanil',    bolus:'0.2–0.4 µg/kg', infusion:'0.003–0.005 µg/kg/min', aivoc:'Gepts: 0.1–0.6 ng/mL', prep:'Non dilué, 5 µg/mL (amp 10mL=50µg)' },
+  { name:'Alfentanil',    bolus:'10–30 µg/kg (pic ~1 min)', infusion:'0.5–2 µg/kg/min', aivoc:'—', prep:'Non dilué, 500 µg/mL (amp 2mL=1mg)' },
+  { name:'Rémifentanil',  bolus:'0.5–1 µg/kg lent (30 sec)', infusion:'0.1–0.5 µg/kg/min', aivoc:'Minto: 1.5–6 ng/mL', prep:'Poudre → NaCl 0.9% → 20 µg/mL. Poids idéal!' }
+];
+
+var POSTOP_DATA = [
+  { name:'Morphine IV (SSPI)', dose:'Titration 0.05 mg/kg IV aux 10 min → total ≈ 0.15 mg/kg' },
+  { name:'PCA Morphine',       dose:'Solution 1 mg/mL · Bolus 1 mg · Lock-out 5 min · Max 30 mg/4h' },
+  { name:'PCA Fentanyl',       dose:'Solution 10 µg/mL · Bolus 25 µg · Lock-out 5 min · Max 300 µg/4h' },
+  { name:'Morphine PO (étage)', dose:'0.3 mg/kg PO × 6/j' },
+  { name:'Morphine SC (étage)', dose:'0.1 mg/kg SC × 6/j' },
+  { name:'Hydromorphone (si effets intolérables avec morphine)', dose:'1 mg IV/SC ≈ 7.5 mg morphine IV · Conversion IV→PO: ×2' },
+  { name:'Tramadol PO (étage)', dose:'1–2 mg/kg PO × 4/j (max 400 mg/j)' },
+  { name:'Buprénorphine (IR sévère)', dose:'4–6 µg/kg SL/SC aux 6–8h · 0.4 mg SL ≈ 0.3 mg IV · Début d\'action: ~15 min' }
+];
+
+var NEURAX_DATA = [
+  { name:'Morphine IT',     dose:'100–800 µg (selon situation)', note:'La moins liposoluble → diffusion LCR prolongée. Surveillance dépression resp tardive (12–18h).' },
+  { name:'Fentanyl IT',     dose:'10–25 µg', note:'Très liposoluble → absorption rapide, action segmentaire, peu de diffusion céphalique.' },
+  { name:'Sufentanil IT',   dose:'2–10 µg', note:'Le plus liposoluble → action quasi exclusivement spinale.' },
+  { name:'Morphine péridural', dose:'2–4 mg', note:'Seulement 3% atteint le LCR (Ionescu 1989). Pics plasmatiques similaires à une dose IM équivalente.' },
+  { name:'Fentanyl péridural', dose:'50–100 µg', note:'Action principalement systémique après absorption péridurale.' },
+  { name:'Sufentanil péridural', dose:'10–30 µg', note:'En combinaison avec AL: effet synergique, ↓ dose AL, pas de bloc sympathique/moteur.' },
+  { name:'Rémifentanil', dose:'CONTRE-INDIQUÉ', note:'Contient de la glycine (excitotoxique) → CI absolue par voie neuraxiale.' }
+];
+
+var SPECIAL_DATA = [
+  { label:'Sujet âgé', content:'↓ Masse maigre et eau totale (10–15%) + ↑ tissu adipeux → ↑ Vd drogues lipophiles (fentanyl). ↓ Débit sanguin hépatique → ↓ clearance tous opiacés. Rémifentanil: sensibilité accrue → −50% dose efficace entre 20 et 80 ans.' },
+  { label:'Insuffisance rénale', content:'Morphine: accumulation M6G (métabolite actif) → risque dépression resp. → préférer hydromorphone (pas de métabolites actifs) ou buprénorphine. Rémifentanil: non affecté (estérases). Tramadol: accumulation → CI en IR sévère.' },
+  { label:'Insuffisance hépatique', content:'Tous les opiacés à haute extraction hépatique (morphine, fentanyl, sufentanil): clearance sensible au débit sanguin hépatique (pas à la capacité métabolisante). Sufentanil: PK peu modifiée en IH. Rémifentanil: non affecté.' },
+  { label:'Tolérance & Rotation', content:'Tolérance: dès 2 semaines de traitement (downregulation et désensibilisation des récepteurs). Traitement: combiner opiacés avec autres analgésiques (multimodale) + rotation des opiacés (tolérance croisée incomplète).' },
+  { label:'Hyperalgésie induite', content:'Opioid-Induced Hyperalgesia (OIH): activation de mécanismes pro-nociceptifs → augmentation paradoxale de la douleur. Particulièrement marquée avec rémifentanil (tolérance rapide). Traitement: ↓ dose opiacés, rotation, kétamine.' }
+];
+
+function renderPractical() {
+  var wt = getWeight();
+  if (el('oc-pract-wt')) el('oc-pract-wt').textContent = wt;
+
+  var content = el('oc-practical-content');
+  var calcEl = el('oc-practical-calc');
+  if (!content) return;
+
+  if (activePractCtx === 'periop') {
+    var html = '<div style="overflow:hidden;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:10px;">';
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;background:#7c1d4b;padding:8px 10px;">'
+      + '<div style="font-size:10px;font-weight:bold;color:white;">Molécule<\/div>'
+      + '<div style="font-size:10px;font-weight:bold;color:white;">Bolus<\/div>'
+      + '<div style="font-size:10px;font-weight:bold;color:white;">Débit continu<\/div>'
+      + '<div style="font-size:10px;font-weight:bold;color:white;">AIVOC / Cible<\/div>'
+      + '<\/div>';
+    PERIOP_DATA.forEach(function(d, i) {
+      var bg = i % 2 === 0 ? '#f8fafc' : 'white';
+      html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;background:' + bg + ';padding:8px 10px;border-top:1px solid #f1f5f9;">'
+        + '<div style="font-size:11px;font-weight:bold;color:#1e293b;">' + d.name + '<\/div>'
+        + '<div style="font-size:11px;color:#374151;">' + d.bolus + '<\/div>'
+        + '<div style="font-size:11px;color:#374151;">' + (d.infusion || '—') + '<\/div>'
+        + '<div style="font-size:11px;color:#7c1d4b;">' + (d.aivoc || '—') + '<\/div>'
+        + '<\/div>';
+    });
+    html += '<\/div>';
+    html += '<div style="background:#f0f4ff;border-left:3px solid #0d6efd;border-radius:0 6px 6px 0;padding:9px 11px;margin-bottom:10px;font-size:12px;color:#1e293b;line-height:1.5;">'
+      + '<strong>Puissance relative per-opératoire (slide 56):<\/strong><br>'
+      + 'Morphine = 1 · Alfentanil = 12 · Rémifentanil = 25 · Fentanyl = 100 · Sufentanil = 700'
+      + '<\/div>';
+    content.innerHTML = html;
+
+    var calcHtml = '';
+    PERIOP_DATA.forEach(function(d) {
+      var drug;
+      for (var i = 0; i < OPIOIDS.length; i++) {
+        if (OPIOIDS[i].name === d.name) { drug = OPIOIDS[i]; break; }
+      }
+      if (!drug) return;
+      calcHtml += '<div style="border-bottom:1px solid #f1f5f9;padding:7px 0;">'
+        + '<div style="font-size:12px;font-weight:bold;color:#1e293b;">' + d.name + '<\/div>';
+      if (drug.name === 'Morphine') {
+        calcHtml += '<div style="font-size:11px;color:#374151;">Titration SSPI: ' + fmtNum(0.05*wt, 1) + ' mg IV q10min → max ' + fmtNum(0.15*wt, 1) + ' mg total<\/div>';
+      } else if (drug.name === 'Fentanyl') {
+        calcHtml += '<div style="font-size:11px;color:#374151;">Bolus: ' + fmtNum(1*wt, 0) + '–' + fmtNum(5*wt, 0) + ' µg IV<\/div>';
+      } else if (drug.name === 'Sufentanil') {
+        calcHtml += '<div style="font-size:11px;color:#374151;">Bolus: ' + fmtNum(0.2*wt, 1) + '–' + fmtNum(0.4*wt, 1) + ' µg IV<\/div>';
+        calcHtml += '<div style="font-size:11px;color:#374151;">Débit: ' + fmtNum(0.003*wt*60, 2) + '–' + fmtNum(0.005*wt*60, 2) + ' µg/h<\/div>';
+      } else if (drug.name === 'Alfentanil') {
+        calcHtml += '<div style="font-size:11px;color:#374151;">Bolus: ' + fmtNum(10*wt, 0) + '–' + fmtNum(30*wt, 0) + ' µg IV<\/div>';
+      } else if (drug.name === 'Rémifentanil') {
+        calcHtml += '<div style="font-size:11px;color:#374151;">Bolus: ' + fmtNum(0.5*wt, 1) + '–' + fmtNum(1*wt, 1) + ' µg IV lent (30 sec)<\/div>';
+        calcHtml += '<div style="font-size:11px;color:#374151;">Débit: ' + fmtNum(0.1*wt, 1) + '–' + fmtNum(0.5*wt, 1) + ' µg/min<\/div>';
+        calcHtml += '<div style="font-size:10px;color:#dc2626;">⚠ Utiliser le poids idéal!<\/div>';
+      }
+      calcHtml += '<\/div>';
+    });
+    if (calcEl) calcEl.innerHTML = calcHtml;
+
+  } else if (activePractCtx === 'postop') {
+    var html2 = '<div style="overflow:hidden;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:10px;">';
+    POSTOP_DATA.forEach(function(d, i) {
+      var bg = i % 2 === 0 ? '#f8fafc' : 'white';
+      html2 += '<div style="padding:9px 12px;background:' + bg + ';border-bottom:1px solid #f1f5f9;">'
+        + '<div style="font-size:12px;font-weight:bold;color:#1e293b;margin-bottom:3px;">' + d.name + '<\/div>'
+        + '<div style="font-size:11px;color:#374151;line-height:1.4;">' + d.dose + '<\/div>'
+        + '<\/div>';
+    });
+    html2 += '<\/div>';
+    content.innerHTML = html2;
+
+    var calc2 = '';
+    calc2 += '<div style="font-size:11px;color:#374151;line-height:1.8;">'
+      + '<strong>Morphine IV SSPI:<\/strong> ' + fmtNum(0.05*wt,1) + ' mg q10min → max ' + fmtNum(0.15*wt,1) + ' mg total<br>'
+      + '<strong>PCA Morphine (adulte):<\/strong> 1 mg bolus, lock-out 5 min, max 30 mg/4h<br>'
+      + '<strong>Morphine PO:<\/strong> ' + fmtNum(0.3*wt,0) + ' mg × 6/j<br>'
+      + '<strong>Morphine SC:<\/strong> ' + fmtNum(0.1*wt,0) + ' mg × 6/j<br>'
+      + '<strong>Tramadol PO:<\/strong> ' + fmtNum(1*wt,0) + '–' + fmtNum(2*wt,0) + ' mg × 4/j (max 400 mg/j)'
+      + '<\/div>';
+    if (calcEl) calcEl.innerHTML = calc2;
+
+  } else if (activePractCtx === 'neurax') {
+    var html3 = '<div style="overflow:hidden;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:10px;">';
+    NEURAX_DATA.forEach(function(d, i) {
+      var bg = i % 2 === 0 ? '#f8fafc' : 'white';
+      var isCI = d.dose === 'CONTRE-INDIQUÉ';
+      html3 += '<div style="padding:9px 12px;background:' + (isCI ? '#fef2f2' : bg) + ';border-bottom:1px solid #f1f5f9;">'
+        + '<div style="font-size:12px;font-weight:bold;color:' + (isCI ? '#dc2626' : '#1e293b') + ';margin-bottom:2px;">' + d.name + ': <span style="color:' + (isCI ? '#dc2626' : '#7c1d4b') + ';">' + d.dose + '<\/span><\/div>'
+        + '<div style="font-size:10px;color:#6b7280;line-height:1.4;">' + d.note + '<\/div>'
+        + '<\/div>';
+    });
+    html3 += '<\/div>';
+    html3 += '<div style="background:#f0f4ff;border-left:3px solid #0d6efd;border-radius:0 6px 6px 0;padding:9px 11px;font-size:12px;color:#1e293b;line-height:1.5;">'
+      + '<strong>Rappel:<\/strong> les opiacés neuraxiaux agissent principalement sur les récepteurs de la corne dorsale (laminae I et II). Effet synergique avec les anesthésiques locaux → ↓ dose AL → ↓ effets secondaires (bloc sympathique/moteur).'
+      + '<\/div>';
+    content.innerHTML = html3;
+    if (calcEl) calcEl.innerHTML = '<div style="font-size:12px;color:#6b7280;">Les doses neuraxiales sont fixes (non ajustées au poids).<\/div>';
+
+  } else {
+    var html4 = '';
+    SPECIAL_DATA.forEach(function(d, i) {
+      html4 += '<div style="background:white;border-radius:8px;padding:12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">'
+        + '<div style="font-size:12px;font-weight:bold;color:#7c1d4b;margin-bottom:5px;">' + d.label + '<\/div>'
+        + '<div style="font-size:12px;color:#374151;line-height:1.55;">' + d.content + '<\/div>'
+        + '<\/div>';
+    });
+    content.innerHTML = html4;
+    if (calcEl) calcEl.innerHTML = '<div style="font-size:12px;color:#6b7280;">Pas de calcul pondéral pour cette section.<\/div>';
+  }
+}
+
+function renderEffects() {
+  var container = el('oc-effects-content');
+  if (!container) return;
+
+  var sections = [
+    {
+      title: 'SNC', color: '#1a56db', bg: '#eff6ff',
+      items: [
+        'Analgésie (spinale et supraspinale)',
+        '↓ DSC et possiblement ↓ PIC (en l\'absence d\'hypoventilation)',
+        'Actions psychomotrices (sédation vs agitation)',
+        'Actions psychoaffectives (euphorie μ1, dysphorie κ)',
+        'Myosis (stimulation Noyau Edinger-Westphal, NC III)',
+        'Myoclonies (à hautes doses)',
+        'Addiction (μ1) vs Dépendance physique (μ2)',
+        'Prurit'
+      ]
+    },
+    {
+      title: 'Système respiratoire', color: '#dc2626', bg: '#fef2f2',
+      items: [
+        '⚠ Dépression respiratoire: ↓ réponse des centres bulbaires aux stimuli hypercapniques et hypoxémiques (dose-dépendante, antagonisée par la douleur)',
+        'Bradypnée avec expirium prolongé + ↑ compensatrice du Vt',
+        'Respiration périodique de type Cheyne-Stoke',
+        '↓ Compliance / Rigidité thoracique (dose- et vitesse-dépendante, origine supraspinale GABAergique + sérotoninergique) → répond à la curarisation',
+        'Bronchoconstriction (action directe sur muscle lisse + histaminolibération)',
+        'Action antitussive (dépression centre de la toux) — mais toux si bolus rapide',
+        '↓ Activité ciliaire'
+      ]
+    },
+    {
+      title: 'Système cardiovasculaire', color: '#7c3aed', bg: '#f5f3ff',
+      items: [
+        'Absence de ↓ contractilité myocardique (sauf association N₂O)',
+        'Effets cardioprotecteurs (modèles animaux)',
+        'Hypotension orthostatique',
+        '⚠ Bradycardie sinusale (stimulation Noyau du X, ↓ conduction nœud AV)',
+        'Risque hypotension si hypovolémie (↓ tonus sympathique central)'
+      ]
+    },
+    {
+      title: 'Système digestif & urinaire', color: '#d97706', bg: '#fffbeb',
+      items: [
+        'Nausées/vomissements: stimulation zone chémoréceptrice (area postrema, plancher IVe ventricule) — aggravés par les afférences vestibulaires',
+        'Atonie fibres longitudinales → retard vidange gastrique, constipation, rétention urinaire',
+        'Hypertonie fibres circulaires et sphincters → hyperpression voies biliaires, hypertonie pylorique'
+      ]
+    },
+    {
+      title: 'Traitements des effets secondaires', color: '#059669', bg: '#f0fdf4',
+      items: [
+        '<strong>Vomissements:<\/strong> Ondansétron 0.1 mg/kg IV',
+        '<strong>Prurit:<\/strong> Tavegyl (clémastine) 0.0125 mg/kg IV  —  ou  —  Nubaïne (nalbuphine) 5 mg IV',
+        '<strong>Dépression respiratoire:<\/strong> Narcan (naloxone) à titrer 0.001 mg/kg IV · Ventilation au masque si nécessaire',
+        '<strong>Spasme sphinctérien:<\/strong> Glucagon 0.2–0.5 mg IV ou 1–2 mg IM'
+      ]
+    },
+    {
+      title: 'Profils réceptoriels comparatifs', color: '#374151', bg: '#f8fafc',
+      items: [
+        '<strong>μ1:<\/strong> Analgésie spinale/supraspinale · Euphorie · Faible addiction · Rétention urinaire · Myosis',
+        '<strong>μ2:<\/strong> Analgésie spinale · Dépression respiratoire · Dépendance physique · Constipation · Myosis',
+        '<strong>κ:<\/strong> Analgésie spinale/supraspinale · Dysphorie · Sédation · Diurétique · Faible addiction · Cardioprotection',
+        '<strong>δ:<\/strong> Analgésie spinale/supraspinale · Dépression respiratoire · Dépendance physique · Rétention urinaire · Bradycardie'
+      ]
+    }
+  ];
+
+  var html = '';
+  sections.forEach(function(s) {
+    html += '<div style="background:' + s.bg + ';border-left:4px solid ' + s.color + ';border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:10px;">'
+      + '<div style="font-size:13px;font-weight:bold;color:' + s.color + ';margin-bottom:8px;">' + s.title + '<\/div>'
+      + '<ul style="margin:0;padding-left:16px;">';
+    s.items.forEach(function(item) {
+      html += '<li style="font-size:12px;color:#374151;line-height:1.6;margin-bottom:2px;">' + item + '<\/li>';
+    });
+    html += '<\/ul><\/div>';
+  });
+
+  container.innerHTML = html;
+}
+
+// ================================================================
+// WIRE UP EVENTS + PORTS
+// ================================================================
+function init() {
+
+  populateSelect('oc-src-drug', OPIOIDS);
+  populateSelect('oc-pk-drug', OPIOIDS);
+
+  var mainTabs = ['converter','pk','practical','effects'];
+  mainTabs.forEach(function(t) {
+    var btn = el('oc-main-' + t);
+    if (btn) btn.addEventListener('click', function() { setMainTab(t); });
+  });
+
+  var converterInputs = ['oc-weight','oc-src-dose'];
+  converterInputs.forEach(function(id) {
+    var inp = el(id);
+    if (inp) inp.addEventListener('input', function() {
+      updateConverter();
+      if (el('oc-pract-wt')) el('oc-pract-wt').textContent = getWeight();
+    });
+  });
+
+  ['oc-src-drug','oc-src-unit','oc-src-route'].forEach(function(id) {
+    var sel = el(id);
+    if (sel) sel.addEventListener('change', updateConverter);
+  });
+
+  var eldCheck = el('oc-elderly');
+  if (eldCheck) eldCheck.addEventListener('change', updateConverter);
+
+  ['iv','po','mcgkg'].forEach(function(m) {
+    var btn = el('oc-conv-' + m);
+    if (btn) btn.addEventListener('click', function() { setConvDisplay(m); });
+  });
+
+  var pkSel = el('oc-pk-drug');
+  if (pkSel) pkSel.addEventListener('change', renderPKCard);
+
+  var ctxKeys = ['periop','postop','neurax','special'];
+  ctxKeys.forEach(function(k) {
+    var btn = el('oc-ctx-' + k);
+    if (btn) btn.addEventListener('click', function() {
+      activePractCtx = k;
+      ctxKeys.forEach(function(j) {
+        var b2 = el('oc-ctx-' + j);
+        if (b2) {
+          b2.style.background = (j === k) ? '#7c1d4b' : '#e2e8f0';
+          b2.style.color = (j === k) ? 'white' : '#374151';
+        }
+      });
+      renderPractical();
+    });
+  });
+
+  // Initial render
+  setMainTab('converter');
+  updateConverter();
+
+  // ---- [Template AL] persistance (sessionStorage) : onglet + mode conversion + contexte + âgé + champs ----
+  var STORE_KEY = 'oc_state_v1', saveT = null;
+  var FIELDS = ['oc-weight','oc-src-dose','oc-src-drug','oc-src-unit','oc-src-route','oc-pk-drug'];
+  function saveState() {
+    try {
+      var s = { v:1, t:Date.now(), main:activeMain, conv:activeConvDisplay, ctx:activePractCtx,
+                eld: (el('oc-elderly')||{}).checked || false, f:{} };
+      for (var j=0;j<FIELDS.length;j++){ var e=el(FIELDS[j]); if(e) s.f[FIELDS[j]]=e.value; }
+      sessionStorage.setItem(STORE_KEY, JSON.stringify(s));
+    } catch(e){}
+  }
+  function scheduleSave(){ clearTimeout(saveT); saveT=setTimeout(saveState,250); }
+  function styleCtx(k) {
+    activePractCtx = k;
+    ctxKeys.forEach(function(j) {
+      var b = el('oc-ctx-' + j);
+      if (b) { b.style.background = (j===k)?'#7c1d4b':'#e2e8f0'; b.style.color = (j===k)?'white':'#374151'; }
+    });
+  }
+  function restoreState() {
+    var raw=null,s;
+    try{ raw=sessionStorage.getItem(STORE_KEY); }catch(e){ return; }
+    if(!raw) return;
+    try{ s=JSON.parse(raw); }catch(e){ return; }
+    if(!s||s.v!==1||Date.now()-s.t>12*3600*1000) return;
+    var f=s.f||{};
+    function setv(id){ var e=el(id); if(f[id]!==undefined&&e) e.value=f[id]; }
+    FIELDS.forEach(setv);
+    var eld=el('oc-elderly'); if(eld) eld.checked=!!s.eld;
+    if(s.conv && ['iv','po','mcgkg'].indexOf(s.conv)!==-1) setConvDisplay(s.conv);
+    if(s.ctx && ctxKeys.indexOf(s.ctx)!==-1) styleCtx(s.ctx);
+    if(s.main && mainTabs.indexOf(s.main)!==-1) setMainTab(s.main);
+    if(el('oc-pract-wt')) el('oc-pract-wt').textContent=getWeight();
+    updateConverter();
+  }
+  restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+
+  // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    if (pw > 0) {
+      el('oc-weight').value = pw;
+    } else {
+      el('oc-weight').value = 70;
+    }
+    if (el('oc-pract-wt')) el('oc-pract-wt').textContent = getWeight();
+    updateConverter();
+    if (activeMain === 'practical') renderPractical();
+  }
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  applyProfile(hugGet());
+
+  // ── [Template urg] API externe setPatientData — globalThis (IIFE "use strict", 0 window.) ──
+  globalThis.setPatientData = function(data) {
+    if (!data) return false;
+    var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+    el('oc-weight').value = (weight !== undefined && weight > 0) ? weight : 70;
+    if (el('oc-pract-wt')) el('oc-pract-wt').textContent = getWeight();
+    updateConverter();
+    if (activeMain === 'practical') renderPractical();
+    scheduleSave();
+    return true;
+  };
+
+  // ── [Template AL] confort : Enter recalcule, état sauvegardé à chaque changement ──
+  var root = el('oc-app');
+  if (root) {
+    root.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter' || !e.target || e.target.tagName !== 'INPUT' || e.target.type !== 'number') return;
+      e.preventDefault(); e.target.blur();
+      updateConverter();
+      if (el('oc-pract-wt')) el('oc-pract-wt').textContent = getWeight();
+    });
+    ['input','change','click'].forEach(function(ev){ root.addEventListener(ev, scheduleSave); });
+  }
+  addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) saveState(); });
+
+}
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
