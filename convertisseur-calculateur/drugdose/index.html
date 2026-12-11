@@ -1,1 +1,1504 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DrugDose — à compléter</title></head><body><h1>DrugDose</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<title>InfusiCalc — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, cap repo 640px (les 2 apps),
+  plein écran ≤640 (radius 0 / shadow none) + inputs/select 16px anti-zoom iOS, touch-action
+  manipulation, compactage ≤380 (header, onglets catégories, boutons mode), theme-color,
+  pilule flottante assets/floating-nav.js.
+  Fonctionnel : init readyState (les 2 IIFE), persistance sessionStorage ic_state_v1 (champs +
+  mode + catégorie) et icref_state_v1 (ouvert + catégorie + drogue), v:1 + horodatage / 12h /
+  try/catch / debounce 250ms / délégation ['input','change','click'] / pagehide + visibilitychange,
+  restoreState AVANT applyProfile (priorité profil), Enter → recalcul, showResult scroll à
+  l'ouverture du panneau référence, API setPatientData via globalThis (strict-safe, 0 window.).
+  Calcul live → pas de scroll auto à la frappe (comme urg).
+  Contenu : DRUGS, REFDB, dilutions HUG, formules, couleurs, textes : STRICTEMENT inchangés.
+-->
+<!-- InfusiCalc v4 — Jimdo-safe, all calculations verified -->
+<!-- v4: Added Cardio category (Adenosine, Amiodarone, Atropine, Clonidine, Diltiazem, Esmolol, -->
+<!-- Labetalol, Metoprolol, Phentolamine). Added Thiopental (Hypnotic), Mivacurium (Relaxant), -->
+<!-- Levosimendan + Terlipressine (Vasoactive). Corrected dilutions against HUG reference photos: -->
+<!-- Dobutamine 5mg/mL, Remifentanil 20mcg/mL (2mg/100mL), Milrinone 100mcg/mL, -->
+<!-- Nitroprussiate 1mg/mL, Flumazenil 0.1mg/mL, Noradrenaline 100mcg/mL, Rocuronium 10mg/mL, -->
+<!-- Isoprenaline 100mcg/mL, Phenylephrine 50mcg/mL — all confirmed against the two official HUG -->
+<!-- Pharmacie Clinique "Dilutions Standard" documents (Service des Urgences + Soins Intensifs). -->
+<!-- Noradrenaline rate set to standard literature range (0.01-1 mcg/kg/min) since neither HUG -->
+<!-- source document specifies a numeric rate for this drug — the earlier photographed figure -->
+<!-- (3-180 mcg/kg/h) could not be corroborated and has been removed. -->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FFFFFF; }
+#ic-app, #icref-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#ic-app button, #icref-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #ic-app, #icref-app { border-radius: 0 !important; box-shadow: none !important; }
+  #ic-app input, #ic-app select, #ic-app textarea,
+  #icref-app input, #icref-app select, #icref-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #ic-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 15px !important; line-height: 1.3 !important; }
+  #ic-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #ic-app [id^="ic-tab-"], #icref-app [id^="icref-tab-"] { padding: 6px 2px !important; font-size: 9.5px !important; }
+  #ic-app #ic-minf, #ic-app #ic-mbol { padding: 10px !important; font-size: 13px !important; }
+  #icref-app #icref-toggle { font-size: 13px !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="ic-app" style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);box-sizing:border-box;">
+    <!-- HEADER -->
+    <div style="background:#0d6efd;color:white;padding:14px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">
+        <div style="font-size:26px;flex-shrink:0;">💊</div>
+        <div>
+            <div style="font-size:17px;font-weight:bold;">InfusiCalc</div>
+            <div style="font-size:11px;opacity:0.9;">Drug Infusion &amp; Bolus Calculator</div>
+        </div>
+    </div>
+    <!-- PATIENT -->
+    <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+        <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Patient</div>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <span style="font-weight:600;color:#374151;">Weight</span> <input type="number" id="ic-weight" value="70" min="1" max="300" step="0.1" style="width:80px;padding:8px 10px;border:2px solid #e2e8f0;border-radius:7px;font-size:16px;font-weight:bold;text-align:center;outline:none;box-sizing:border-box;" /> <select id="ic-wunit" style="padding:8px 10px;border:2px solid #e2e8f0;border-radius:7px;font-size:14px;background:white;outline:none;">
+                <option value="kg">kg</option>
+                <option value="lbs">lbs</option>
+            </select>
+        </div>
+    </div>
+    <!-- CATEGORY TABS -->
+    <div style="margin-bottom:10px;">
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button id="ic-tab-all" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#0d6efd;color:white;">All</button> <button id="ic-tab-Vasoactive" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#fde8d8;color:#7c3020;">Vaso</button> <button id="ic-tab-Cardio" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#fee2e2;color:#7f1d1d;">Cardio</button> <button id="ic-tab-Hypnotic" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#e0e7ff;color:#3730a3;">Hypno</button> <button id="ic-tab-Opioid" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#fce7f3;color:#7c1d4b;">Opioid</button> <button id="ic-tab-Relaxant" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#d1fae5;color:#064e3b;">Relax</button> <button id="ic-tab-Reversal" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#fef9c3;color:#713f12;">Rev</button> <button id="ic-tab-Urgences" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#cffafe;color:#155e75;">Urg</button> <button id="ic-tab-Other" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#f3f4f6;color:#374151;">Other</button>
+        </div>
+    </div>
+    <!-- DRUG SELECT -->
+    <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+        <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Drug</div>
+        <select id="ic-drug" style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:7px;font-size:15px;background:white;outline:none;margin-bottom:8px;box-sizing:border-box;"></select>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="ic-dcat" style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:bold;"></span> <span id="ic-note" style="font-size:11px;color:#6b7280;font-style:italic;"></span>
+        </div>
+    </div>
+    <!-- DILUTION -->
+    <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+        <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Dilution</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+            <input type="number" id="ic-damt" step="0.01" min="0" placeholder="Amount" style="width:90px;padding:8px 10px;border:2px solid #e2e8f0;border-radius:7px;font-size:14px;text-align:right;outline:none;box-sizing:border-box;" /> <span id="ic-dunit" style="font-weight:bold;color:#374151;min-width:28px;">mg</span> <span style="color:#94a3b8;">in</span> <input type="number" id="ic-dvol" step="0.1" min="0" placeholder="Volume" style="width:90px;padding:8px 10px;border:2px solid #e2e8f0;border-radius:7px;font-size:14px;text-align:right;outline:none;box-sizing:border-box;" /> <span style="color:#374151;font-weight:500;">mL</span>
+        </div>
+        <div id="ic-conc" style="font-size:14px;font-weight:700;color:#0d6efd;background:#e8f0fe;border-radius:6px;padding:8px 10px;margin-bottom:6px;"></div>
+        <div style="font-size:11px;color:#6b7280;background:#f8fafc;border-radius:5px;padding:6px 9px;">
+            <span style="font-weight:600;color:#374151;">Standard:</span> <span id="ic-std"></span>
+        </div>
+    </div>
+    <!-- MODE TOGGLE -->
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button id="ic-minf" style="flex:1;padding:12px;background:#0d6efd;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px;">💉 Infusion</button> <button id="ic-mbol" style="flex:1;padding:12px;background:#6b7280;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px;">⚡ Bolus</button>
+    </div>
+    <!-- INFUSION PANEL -->
+    <div id="ic-pinf">
+        <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Infusion Rate</div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+                <span style="font-weight:600;color:#374151;min-width:48px;">Rate:</span> <input type="number" id="ic-rate" step="0.01" min="0" placeholder="Enter rate" style="flex:1;padding:9px 10px;border:2px solid #e2e8f0;border-radius:7px;font-size:14px;text-align:right;outline:none;box-sizing:border-box;" /> <select id="ic-runit" style="width:130px;padding:9px 8px;border:2px solid #e2e8f0;border-radius:7px;font-size:13px;background:white;outline:none;">
+                    <option value="mcgkgmin">µg/kg/min</option>
+                    <option value="mcgkghr">µg/kg/hr</option>
+                    <option value="mgkghr">mg/kg/hr</option>
+                    <option value="mgkgmin">mg/kg/min</option>
+                    <option value="mcgmin">µg/min</option>
+                    <option value="mcghr">µg/hr</option>
+                    <option value="mghr">mg/hr</option>
+                    <option value="mgmin">mg/min</option>
+                    <option value="unitsmin">units/min</option>
+                    <option value="unitshr">units/hr</option>
+                    <option value="unitskghr">units/kg/hr</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+                <span style="font-weight:600;color:#0d6efd;min-width:48px;">mL/hr:</span> <input type="number" id="ic-mlhr" step="0.01" min="0" placeholder="Enter mL/hr" style="flex:1;padding:9px 10px;border:2px solid #0d6efd;border-radius:7px;font-size:15px;font-weight:bold;color:#0d6efd;text-align:right;outline:none;box-sizing:border-box;" /> <span style="font-weight:bold;color:#0d6efd;min-width:48px;">mL/hr</span>
+            </div>
+            <div id="ic-itrace" style="display:none;font-size:11px;color:#555;background:#f8fafc;border-radius:5px;padding:7px 9px;margin-top:6px;line-height:1.6;"></div>
+        </div>
+        <div style="background:#e8f0fe;border-left:4px solid #0d6efd;border-radius:0 8px 8px 0;padding:10px 13px;margin-bottom:10px;">
+            <div style="font-size:11px;font-weight:bold;color:#374151;margin-bottom:3px;">Standard Infusion Range</div>
+            <div id="ic-rng" style="font-size:13px;font-weight:bold;color:#0d6efd;">—</div>
+        </div>
+    </div>
+    <!-- BOLUS PANEL -->
+    <div id="ic-pbol" style="display:none;">
+        <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Bolus Dose</div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+                <span style="font-weight:600;color:#374151;min-width:48px;">Dose:</span> <input type="number" id="ic-bdose" step="0.01" min="0" placeholder="Enter dose" style="flex:1;padding:9px 10px;border:2px solid #e2e8f0;border-radius:7px;font-size:14px;text-align:right;outline:none;box-sizing:border-box;" /> <select id="ic-bunit" style="width:110px;padding:9px 8px;border:2px solid #e2e8f0;border-radius:7px;font-size:13px;background:white;outline:none;">
+                    <option value="mgkg">mg/kg</option>
+                    <option value="mcgkg">µg/kg</option>
+                    <option value="mg">mg</option>
+                    <option value="mcg">µg</option>
+                    <option value="units">units</option>
+                </select>
+            </div>
+            <div style="background:#e8f0fe;border:2px solid #0d6efd;border-radius:9px;padding:14px;text-align:center;margin-bottom:12px;">
+                <div style="font-size:12px;color:#6b7280;margin-bottom:4px;">Total Dose for Patient</div>
+                <div id="ic-btotal" style="font-size:30px;font-weight:bold;color:#0d6efd;">—</div>
+                <div id="ic-btounit" style="font-size:13px;color:#6b7280;">mg</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+                <span style="font-weight:600;color:#198754;min-width:60px;">Volume:</span> <input type="number" id="ic-bvol" step="0.01" min="0" placeholder="Enter volume" style="flex:1;padding:9px 10px;border:2px solid #198754;border-radius:7px;font-size:15px;font-weight:bold;color:#198754;text-align:right;outline:none;box-sizing:border-box;" /> <span style="font-weight:bold;color:#198754;">mL</span>
+            </div>
+            <div id="ic-btrace" style="display:none;font-size:11px;color:#555;background:#f8fafc;border-radius:5px;padding:7px 9px;margin-top:6px;line-height:1.6;"></div>
+        </div>
+        <div style="background:#d1fae5;border-left:4px solid #198754;border-radius:0 8px 8px 0;padding:10px 13px;margin-bottom:10px;">
+            <div style="font-size:11px;font-weight:bold;color:#374151;margin-bottom:3px;">Standard Bolus Range</div>
+            <div id="ic-brng" style="font-size:13px;font-weight:bold;color:#198754;">—</div>
+        </div>
+        <div id="ic-maxdose-warn" style="display:none;background:#fef2f2;border:2px solid #dc2626;border-radius:8px;padding:10px 13px;margin-bottom:10px;">
+            <div style="font-size:12px;font-weight:bold;color:#dc2626;" id="ic-maxdose-text"></div>
+        </div>
+        <div id="ic-nextdose-box" style="display:none;background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">🕑 Prochaine dose (optionnel)</div>
+            <div style="font-size:11px;color:#6b7280;margin-bottom:8px;" id="ic-nextdose-interval"></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:13px;font-weight:600;color:#374151;white-space:nowrap;">Heure derniere dose :</span> <input type="time" id="ic-lastdose-time" style="padding:8px 10px;border:2px solid #e2e8f0;border-radius:7px;font-size:15px;font-weight:bold;outline:none;box-sizing:border-box;" />
+            </div>
+            <div id="ic-nextdose-result" style="display:none;margin-top:10px;border-radius:8px;padding:11px 13px;text-align:center;">
+                <div style="font-size:12px;color:#6b7280;margin-bottom:2px;">Prochaine dose possible a :</div>
+                <div id="ic-nextdose-time" style="font-size:26px;font-weight:bold;color:#0d6efd;"></div>
+                <div id="ic-nextdose-countdown" style="font-size:12px;color:#6b7280;margin-top:3px;"></div>
+            </div>
+        </div>
+    </div>
+    <!-- WARNING -->
+    <div id="ic-warn" style="display:none;background:#fff3cd;border:2px solid #fd7e14;border-radius:8px;padding:11px 13px;color:#7a4800;font-size:12px;margin-bottom:10px;">
+        ⚠️ <span id="ic-wtext"></span>
+    </div>
+</div>
+
+<!-- DRUG REFERENCE WIDGET — Jimdo-safe, standalone -->
+<div id="icref-app" style="font-family:Arial,sans-serif;max-width:640px;margin:12px auto 0;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);box-sizing:border-box;">
+    <button id="icref-toggle" style="width:100%;padding:13px 16px;background:white;border:2px solid #0d6efd;border-radius:10px;font-size:14px;font-weight:bold;color:#0d6efd;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;box-sizing:border-box;"><span style="font-size:18px;">📖</span><span>Drug Reference</span> <span id="icref-arrow" style="margin-left:auto;font-size:12px;color:#94a3b8;">▼ Show</span></button>
+    <div id="icref-panel" style="display:none;margin-top:10px;">
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;">
+            <button id="icref-tab-all" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#0d6efd;color:white;">All</button> <button id="icref-tab-Vasoactive" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#fde8d8;color:#7c3020;">Vaso</button> <button id="icref-tab-Cardio" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#fee2e2;color:#7f1d1d;">Cardio</button> <button id="icref-tab-Hypnotic" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#e0e7ff;color:#3730a3;">Hypno</button> <button id="icref-tab-Opioid" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#fce7f3;color:#7c1d4b;">Opioid</button> <button id="icref-tab-Relaxant" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#d1fae5;color:#064e3b;">Relax</button> <button id="icref-tab-Reversal" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#fef9c3;color:#713f12;">Rev</button> <button id="icref-tab-Urgences" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#cffafe;color:#155e75;">Urg</button> <button id="icref-tab-Other" style="flex:1;min-width:46px;padding:7px 3px;border:none;border-radius:7px;font-size:10.5px;font-weight:bold;cursor:pointer;background:#f3f4f6;color:#374151;">Other</button>
+        </div>
+        <div style="background:white;border-radius:10px;padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+            <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Select Drug</div>
+            <select id="icref-drug" style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:7px;font-size:15px;background:white;outline:none;box-sizing:border-box;"></select>
+        </div>
+        <div id="icref-card" style="background:white;border-radius:10px;padding:16px 16px;box-shadow:0 1px 4px rgba(0,0,0,0.07);"></div>
+    </div>
+</div>
+
+<script>
+/* <![CDATA[ */
+(function() {
+"use strict";
+
+function init() {
+
+// ============================================================
+// DRUG DATABASE — verified against HUG reference photos
+// v4 additions/corrections logged in header comment above
+// ============================================================
+var DRUGS = [
+  // ==================== VASOACTIVE (alphabetical) ====================
+  {name:"Adrenaline (Epinephrine)", cat:"Vasoactive", type:"both", defRunit:"mcgkgmin", stdAmt:5,    stdU:"mg",    stdVol:50,  rMin:0.01,  rMax:1,    rUnit:"\u00b5g/kg/min",  bMin:0.01, bMax:1,   bUnit:"mg",      bDef:"mg",    note:"[HUG officiel] PSE non dilue: 5mg+45mL NaCl 0,9% = 100\u00b5g/mL. Bolus CIVAS pret a l'emploi 5mg/5mL (1mg/mL) ou amp 1mg/10mL non dilue (100\u00b5g/mL). Aerosol (bronchospasme/laryngospasme refractaire): 2mg(2mL)+3mL NaCl 0,9%. Central line preferred. pH 2,5-4. Incompatible avec bicarbonate et solutions alcalines."},
+  {name:"Dobutamine",               cat:"Vasoactive", type:"inf",  defRunit:"mcgkgmin", stdAmt:250,  stdU:"mg",    stdVol:50,  rMin:2.5,   rMax:10,   rUnit:"\u00b5g/kg/min",  bMin:null, bMax:null,bUnit:null,      bDef:"mg",    note:"Amp 250mg/50mL, pas de dilution. Sous controle ECG continu."},
+  {name:"Dopamine",                 cat:"Vasoactive", type:"inf",  defRunit:"mcgkgmin", stdAmt:50,   stdU:"mg",    stdVol:5,   rMin:2,     rMax:20,   rUnit:"\u00b5g/kg/min",  bMin:null, bMax:null,bUnit:null,      bDef:"mg",    note:"50mg/5mL = 10mg/mL."},
+  {name:"Ephedrine",                cat:"Vasoactive", type:"bol",  defRunit:"mghr",     stdAmt:30,   stdU:"mg",    stdVol:10,  rMin:null,  rMax:null, rUnit:null,              bMin:3,    bMax:9,   bUnit:"mg",      bDef:"mg",    note:"Bolus only \u2014 doses fractionnees 3 a 9 mg"},
+  {name:"Isoprenaline (Isuprel)",   cat:"Vasoactive", type:"both", defRunit:"mcgkghr",  stdAmt:5,    stdU:"mg",    stdVol:50,  rMin:3,     rMax:12,   rUnit:"\u00b5g/kg/hr",  bMin:2,    bMax:2,   bUnit:"\u00b5g", bDef:"mcg",   note:"[HUG officiel] CIVAS seringue prete a l'emploi 5mg/50mL = 100\u00b5g/mL (pas de dilution). Administrer a l'abri de la lumiere, stable 24h hors frigo. Titrer par 2\u00b5g IV. Incompatible avec furosemide et solutions alcalines. Cephalees, douleurs angineuses, tachycardie, arythmies ventriculaires \u2014 garder le patient couche, controler la PA."},
+  {name:"Levosimendan (Simdax)",    cat:"Vasoactive", type:"both", defRunit:"mcgkghr",  stdAmt:12.5, stdU:"mg",    stdVol:250, rMin:3,     rMax:12,   rUnit:"\u00b5g/kg/hr",  bMin:6,    bMax:12,  bUnit:"\u00b5g/kg",bDef:"mcgkg",note:"Diluer fiole 12,5mg/5mL dans 250mL Glucose 5%. Dose de charge sur 10 min. CI: hypoTA non controlee, hypovolemie, insuff. renale (ClCr<30), insuff. hepatique severe, torsades de pointes, obstruction chambre de chasse VG."},
+  {name:"Milrinone",                cat:"Vasoactive", type:"both", defRunit:"mcgkgmin", stdAmt:5,    stdU:"mg",    stdVol:50,  rMin:0.33,  rMax:0.75, rUnit:"\u00b5g/kg/min",  bMin:10,   bMax:50,  bUnit:"\u00b5g/kg",bDef:"mcgkg",note:"Pousse-seringue 5mg/50mL = 100\u00b5g/mL. Dose de charge 10-50\u00b5g/kg en 10 min; entretien 20-45\u00b5g/kg/h. A associer avec Noradrenaline (hypotenseur)."},
+  {name:"Nitroglycerin (Tridil/Perlinganit)", cat:"Vasoactive", type:"both", defRunit:"mcgkgmin", stdAmt:50, stdU:"mg", stdVol:50, rMin:0.1,   rMax:5,    rUnit:"\u00b5g/kg/min",  bMin:0.1,  bMax:0.3, bUnit:"mg",      bDef:"mg",    note:"[HUG officiel] PSE non dilue \u2014 fiole 50mg/50mL = 1mg/mL. Stable 24h. Adsorption sur tubulures en PVC (changer le reseau toutes les 24h). pH 3,6-5. Hypotension, cephalees."},
+  {name:"Nitroprussiate (Nipride/Nipruss)", cat:"Vasoactive", type:"inf", defRunit:"mcgkgmin", stdAmt:60, stdU:"mg", stdVol:60, rMin:0.3,   rMax:10,   rUnit:"\u00b5g/kg/min",  bMin:null, bMax:null,bUnit:null,      bDef:"mg",    note:"[HUG officiel] PSE: ampoule seche 60mg reconstituee avec 60mL G5% = 1mg/mL (aspirer d'abord ~3/4 du volume en G5% dans la seringue puis completer avec l'ampoule). Seringues et tubulures opaques, protege de la lumiere, stable 24h. pH 3,5-6. Incompatible avec l'amiodarone. Compatible avec heparine, insuline, midazolam, morphine. Si toxicite au cyanure suspectee: thiosulfate de sodium, ratio Nitroprussiate:thiosulfate = 1:10 (compatible en Y uniquement avec la dobutamine)."},
+  {name:"Noradrenaline",            cat:"Vasoactive", type:"inf",  defRunit:"mcgkgmin", stdAmt:5,    stdU:"mg",    stdVol:50,  rMin:0.01,  rMax:1,    rUnit:"\u00b5g/kg/min",  bMin:null, bMax:null,bUnit:null,      bDef:"mg",    note:"[HUG officiel] PSE non dilue \u2014 5mg/50mL = 100\u00b5g/mL (concentration max autorisee: 1mg/mL). Phlebogene, de preference VVC. Stable 24h. pH 3-4,5. Incompatible avec les solutions alcalines. Compatible avec l'amiodarone. Le tableau HUG ne precise pas de plage de debit chiffree \u2014 la plage ci-dessus (0,01-1\u00b5g/kg/min, litterature standard) est fournie a titre de reference generale, a confirmer avec le protocole du service."},
+  {name:"Phenylephrine",            cat:"Vasoactive", type:"both", defRunit:"mcgkgmin", stdAmt:5,    stdU:"mg",    stdVol:100, rMin:0.1,   rMax:2,    rUnit:"\u00b5g/kg/min",  bMin:50,   bMax:100, bUnit:"\u00b5g", bDef:"mcg",   note:"[HUG officiel] = Neo-synephrine. CIVAS seringue prete a l'emploi 0,5mg/10mL = 50\u00b5g/mL (pas de dilution). IVD, IM, SC. pH 3-6."},
+  {name:"Terlipressine (Haemopressin)", cat:"Vasoactive", type:"both", defRunit:"mghr", stdAmt:1,   stdU:"mg",    stdVol:5,   rMin:null,  rMax:null, rUnit:null,              bMin:1,    bMax:2,   bUnit:"mg",      bDef:"mg",    note:"[HUG officiel] Reconstituer flacon-amp 1mg (poudre) avec solvant fourni 5mL NaCl 0,9% = 0,2mg/mL (bolus). PSE continu: 3mg dans 48mL NaCl 0,9% = 0,0625mg/mL \u2014 debit selon prescription. Phlebogene, de preference VVC. Stable 24h. pH 3-4. Incompatible avec solutions alcalines. Eviter l'extravasation \u2014 tres agressif (risque de necrose cutanee)."},
+  {name:"Vasopressine-Arginine (Empressin)", cat:"Vasoactive", type:"inf", defRunit:"unitskghr", stdAmt:40, stdU:"units", stdVol:50, rMin:0.01, rMax:1, rUnit:"units/kg/hr", bMin:null, bMax:null, bUnit:null, bDef:"units", note:"[HUG officiel] PSE: 1 amp 40 UI + 48mL NaCl 0,9% = 0,8 UI/mL. Debuter a 0,01 UI/kg/h, debit max 1 UI/kg/h. Phlebogene, de preference VVC (risque de necrose). pH 2,5-4,5. Compatible en Y avec noradrenaline, dobutamine."},
+
+  // ==================== CARDIO / ANTIARYTHMIQUES (alphabetical) ====================
+  {name:"Adenosine (Krenosine)",    cat:"Cardio", type:"bol", defRunit:"mghr", stdAmt:6,  stdU:"mg", stdVol:2,  rMin:null, rMax:null, rUnit:null, bMin:3, bMax:6, bUnit:"mg", bDef:"mg", note:"[HUG officiel] Pas de dilution ni de reconstitution (3mg/mL). Bolus rapide PUIS RINCER LA VOIE VEINEUSE immediatement. pH 4,5-7,5. CI: asthme (bronchoconstriction), BAV. Effets: flush facial, nausee, dyspnee, oppression thoracique, sueur, palpitations, bradycardie, cephalees, vertiges, gout metallique."},
+  {name:"Amiodarone (Cordarone)",   cat:"Cardio", type:"bol", defRunit:"mghr", stdAmt:300, stdU:"mg", stdVol:20, rMin:null, rMax:null, rUnit:null, bMin:5, bMax:5, bUnit:"mg/kg", bDef:"mgkg", note:"[HUG officiel] Dilution avec G5% UNIQUEMENT. Bolus (rea): 300mg(6mL)+14mL G5%=15mg/mL. Dose de charge: 300mg(6mL) dans 100mL G5%=3mg/mL, administrer sur 30 min. PSE: 600mg(12mL)+36mL G5%=12,5mg/mL. Posologie cumulee max 15mg/kg/24h. pH 3,5-4,5. Incompatible avec bicarbonate, furosemide, Nitroprussiate, heparine, KCl. Compatible avec noradrenaline et dobutamine."},
+  {name:"Atropine",                 cat:"Cardio", type:"bol", defRunit:"mghr", stdAmt:1,  stdU:"mg", stdVol:5,  rMin:null, rMax:null, rUnit:null, bMin:0.02, bMax:0.02, bUnit:"mg/kg", bDef:"mgkg", note:"[HUG officiel] Seringue CIVAS 1mg/5mL = 200\u00b5g/mL, prete a l'emploi. Bolus IV 20\u00b5g/kg \u2014 NE PAS DEPASSER 3mg au total. IVD, phlebogene (de preference VVC). pH 3-6,5. Indication: bradycardie severe."},
+  {name:"Clonidine (Catapresan)",   cat:"Cardio", type:"both", defRunit:"mcgkgmin", stdAmt:150, stdU:"\u00b5g", stdVol:10, rMin:0.1, rMax:0.5, rUnit:"\u00b5g/kg/min", bMin:0, bMax:150, bUnit:"\u00b5g", bDef:"mcg", note:"[HUG officiel] Dilution NaCl 0,9% UNIQUEMENT. Bolus: 150\u00b5g(1mL)+9mL=15\u00b5g/mL. PSE: 450\u00b5g(3mL)+27mL=15\u00b5g/mL. Bolus sur minimum 10 min (risque hypoTA). Debit max PSE: 0,5\u00b5g/kg/min (borne mini ci-dessus estimee, a confirmer). Stable 24h. pH 4-7. Incompatible avec le midazolam."},
+  {name:"Diltiazem",                cat:"Cardio", type:"bol", defRunit:"mghr", stdAmt:25, stdU:"mg", stdVol:5, rMin:null, rMax:null, rUnit:null, bMin:0.25, bMax:0.35, bUnit:"mg/kg", bDef:"mgkg", note:"[HUG officiel] Diltiazem\u00ae 25mg/5mL(5mg/mL) ou Altiazem\u00ae 50mg/5mL(10mg/mL), reconstituer avec le solvant fourni. Bolus 0,25mg/kg sur 2 min; a repeter a 0,35mg/kg 15 min plus tard si besoin. pH 4,3-5,3. Incompatible avec furosemide."},
+  {name:"Esmolol (Brevibloc)",      cat:"Cardio", type:"both", defRunit:"mgkghr", stdAmt:100, stdU:"mg", stdVol:10, rMin:3, rMax:18, rUnit:"mg/kg/hr", bMin:0.5, bMax:0.5, bUnit:"mg/kg", bDef:"mgkg", note:"[HUG officiel] Bolus non dilue: 1amp 100mg/10mL=10mg/mL, IVD lent 1-2 min. PSE: 500mg=50mL (10mg/mL). Bolus 500\u00b5g/kg. Phlebogene, de preference VVC. pH 4,9-5,1. Incompatible avec bicarbonates."},
+  {name:"Labetalol (Trandate)",     cat:"Cardio", type:"both", defRunit:"mghr", stdAmt:200, stdU:"mg", stdVol:40, rMin:20, rMax:160, rUnit:"mg/hr", bMin:10, bMax:50, bUnit:"mg", bDef:"mg", note:"[HUG officiel] Dilution possible avec NaCl 0,9% ou G5%. Bolus non dilue: 1amp 100mg/20mL=5mg/mL, en IV sur min. 1 minute. PSE non dilue: 2amp 100mg/20mL=5mg/mL. Stable 24h. pH 3-4,5. Incompatible avec solutions alcalines (et heparine selon SIA). Baisse massive de la TAH, bradycardie, bronchospasme possibles."},
+  {name:"Metoprolol (Beloc)",       cat:"Cardio", type:"bol", defRunit:"mghr", stdAmt:5, stdU:"mg", stdVol:5, rMin:null, rMax:null, rUnit:null, bMin:1, bMax:5, bUnit:"mg", bDef:"mg", note:"[HUG officiel] Bolus non dilue: 5mg/5mL=1mg/mL. En IVD sur 2 minutes. CF protocole Test au Beloc\u00ae. pH 5-8."},
+  {name:"Nicardipine",              cat:"Cardio", type:"inf", defRunit:"mghr", stdAmt:20, stdU:"mg", stdVol:40, rMin:null, rMax:null, rUnit:null, bMin:null, bMax:null, bUnit:null, bDef:"mg", note:"[HUG officiel] PSE: 20mg(2 amp 10mg/10mL)+20mL NaCl 0,9%/G5%=40mL=0,5mg/mL. Si VVP: 10mg(1amp)+40mL=0,2mg/mL, changer le site d'injection aux 12h. Tres phlebogene, VVC si disponible. pH 3,5. Incompatible avec solution pH>6, bicarbonates, Ringer, furosemide, thiopental. Debit non chiffre dans le tableau HUG \u2014 selon prescription medicale."},
+  {name:"Nimodipine (Nimotop)",     cat:"Cardio", type:"inf", defRunit:"mghr", stdAmt:10, stdU:"mg", stdVol:50, rMin:null, rMax:null, rUnit:null, bMin:null, bMax:null, bUnit:null, bDef:"mg", note:"[HUG officiel] PSE non dilue: 1 fiole 10mg/50mL=0,2mg/mL. Stable 10h. Tres phlebogene, VVC si disponible. Perfusion d'entretien recommandee a 42mL/h (debit fixe, non pondere), sauf restriction hydrique."},
+  {name:"Phentolamine",             cat:"Cardio", type:"bol", defRunit:"mghr", stdAmt:10, stdU:"mg", stdVol:10, rMin:null, rMax:null, rUnit:null, bMin:1, bMax:1, bUnit:"mg", bDef:"mg", note:"Diluer 10mg (1mL) + 9mL NaCl 0,9% = 1mg/mL. Titration par bolus de 1mg. Indication: HTA peri-operatoire (phechromocytome)."},
+  {name:"Urapidil (Ebrantil)",      cat:"Cardio", type:"both", defRunit:"mghr", stdAmt:100, stdU:"mg", stdVol:50, rMin:5, rMax:40, rUnit:"mg/hr", bMin:12.5, bMax:25, bUnit:"mg", bDef:"mg", note:"[HUG officiel] PSE: 100mg(amp 50mg/10mL x2)+30mL NaCl 0,9%=50mL=2mg/mL. IVD 12,5-25mg. IV continu 5-40mg/h, augmentation par paliers de 5mg/h toutes les 10 min. pH 5,9-6,5. Incompatible avec le furosemide. Compatible avec amiodarone, esmolol, heparine, insuline, midazolam, morphine."},
+  {name:"Landiolol (Rapibloc)",     cat:"Cardio", type:"inf", defRunit:"mghr", stdAmt:300, stdU:"mg", stdVol:50, rMin:null, rMax:null, rUnit:null, bMin:null, bMax:null, bUnit:null, bDef:"mg", note:"[HUG officiel] Reconstitution du fiol sec 300mg avec 50mL NaCl 0,9%/G5% = 6mg/mL. Stable 24h. pH 6,9. Beta-bloquant ultra-rapide (famille de l'esmolol). Debit non chiffre dans le tableau HUG \u2014 selon prescription medicale."},
+
+  // ==================== HYPNOTIC (alphabetical) ====================
+  {name:"Dexmedetomidine",          cat:"Hypnotic",   type:"both", defRunit:"mcgkghr",  stdAmt:200,  stdU:"\u00b5g",stdVol:50, rMin:0.2,   rMax:0.5,  rUnit:"\u00b5g/kg/hr",  bMin:0.5,  bMax:1,   bUnit:"\u00b5g/kg",bDef:"mcgkg",note:"Dose de charge 0,5\u00b5g/kg sur 10 min. CI: bradycardie <50, TAS<100."},
+  {name:"Etomidate",                cat:"Hypnotic",   type:"bol",  defRunit:"mghr",     stdAmt:20,   stdU:"mg",    stdVol:10,  rMin:null,  rMax:null, rUnit:null,              bMin:0.2,  bMax:0.3, bUnit:"mg/kg",   bDef:"mgkg",  note:"Bolus only \u2014 adrenal suppression. Ne contient pas de conservateur (ne pas preparer a l'avance), garder a l'abri de la lumiere."},
+  {name:"Ketamine",                 cat:"Hypnotic",   type:"both", defRunit:"mgkghr",   stdAmt:500,  stdU:"mg",    stdVol:50,  rMin:1,     rMax:6,    rUnit:"mg/kg/hr",        bMin:1,    bMax:2,   bUnit:"mg/kg",   bDef:"mgkg",  note:"[HUG officiel] Bolus non dilue: 10mg/mL (amp 200mg/20mL). IVD, debit max 0,5mg/kg/min (limite de securite, PAS une dose therapeutique continue). PSE hypnotique: 500mg(10mL)+40mL NaCl=10mg/mL, debit 1-6mg/kg/h. PSE douleur (alt.): 100mg(10mL)+40mL NaCl=2mg/mL, DEBIT FIXE 0,1mg/kg/h. Induction generale 1-2mg/kg. pH 3,5-5,5. Prudence chez patient psychotique."},
+  {name:"Midazolam",                cat:"Hypnotic",   type:"both", defRunit:"mgkghr",   stdAmt:50,   stdU:"mg",    stdVol:50,  rMin:0.05,  rMax:0.2,  rUnit:"mg/kg/hr",        bMin:0.02, bMax:0.1, bUnit:"mg/kg",   bDef:"mgkg",  note:"[HUG officiel] Bolus non dilue: amp 5mg/5mL=1mg/mL. PSE: 50mg(10mL)+40mL NaCl=1mg/mL (alt. concentre non dilue 5mg/mL disponible en SIA). Titration sedation: 1-2mg IV. pH 3-4. Antidote = Anexate\u00ae. Incompatible avec les solutions basiques/alcalines. Reactions paradoxales possibles."},
+  {name:"Propofol",                 cat:"Hypnotic",   type:"both", defRunit:"mgkghr",   stdAmt:500,  stdU:"mg",    stdVol:50,  rMin:1,     rMax:12,   rUnit:"mg/kg/hr",        bMin:2,    bMax:2.5, bUnit:"mg/kg",   bDef:"mgkg",  note:"[HUG officiel] Bolus/PSE non dilue: fiole 500mg/50mL(1%)=10mg/mL. Alt. Soins Intensifs (2%): fiole 1000mg/50mL=20mg/mL. Induction 2-2,5mg/kg. Entretien/debit 4-12mg/kg/h. Ne pas conserver les flacons entames, ne jamais preparer les seringues a l'avance (stable 8h en seringue). pH 6-8,5. Incompatible avec le Mg++, le Ca++. Xylocaine 1% IVD + garrot 30s pour reduire la douleur a l'injection."},
+  {name:"Thiopental",               cat:"Hypnotic",   type:"bol",  defRunit:"mghr",     stdAmt:500,  stdU:"mg",    stdVol:20,  rMin:null,  rMax:null, rUnit:null,              bMin:5,    bMax:7,   bUnit:"mg/kg",   bDef:"mgkg",  note:"[HUG officiel] Reconstituer flacon-amp 500mg avec 20mL NaCl 0,9%/G5% = 25mg/mL. PSE (alt. plus diluee): 500mg(20mL)+30mL NaCl=10mg/mL, en discontinu sur 10-60 min (conc max 50mg/mL). Induction 5-7mg/kg. Convulsions/intoxication AL: 25-50mg. Inducteur de choix pour convulsions sur ALR. Phlebogene, de preference VVC. CI: porphyrie aigue intermittente. pH 10,2-11,2 \u2014 incompatible avec solutions acides; risque de projections oculaires et necrose/ischemie si injection paraveineuse ou arterielle."},
+
+  // ==================== OPIOID (alphabetical) ====================
+  {name:"Alfentanil",               cat:"Opioid",     type:"both", defRunit:"mcgkgmin", stdAmt:500,  stdU:"\u00b5g",stdVol:1,  rMin:0.5,   rMax:2,    rUnit:"\u00b5g/kg/min",  bMin:10,   bMax:30,  bUnit:"\u00b5g/kg",bDef:"mcgkg",note:"Rapifen. Amp 1mg/2mL = 500\u00b5g/mL. Bolus 10-30\u00b5g/kg selon situation. 20x plus puissant que la morphine."},
+  {name:"Buprenorphine (Temgesic)", cat:"Opioid",     type:"both", defRunit:"mcgkghr",  stdAmt:0.3,  stdU:"mg",    stdVol:1,   rMin:0.1,   rMax:0.6,  rUnit:"\u00b5g/kg/hr",  bMin:0.3,  bMax:0.6, bUnit:"\u00b5g/kg",bDef:"mcgkg",note:"Partial mu-agonist"},
+  {name:"Fentanyl",                 cat:"Opioid",     type:"both", defRunit:"mcgkghr",  stdAmt:50,   stdU:"\u00b5g",stdVol:1,  rMin:0.5,   rMax:5,    rUnit:"\u00b5g/kg/hr",  bMin:2,    bMax:20,  bUnit:"\u00b5g/kg",bDef:"mcgkg",note:"[HUG officiel] Bolus non dilue: 1amp 100\u00b5g/2mL=50\u00b5g/mL. PSE non dilue (SIA): 5amp 500\u00b5g/10mL=50\u00b5g/mL. Alt. dilue (SU): 500\u00b5g(10mL)+40mL NaCl=10\u00b5g/mL. Bolus 2-20\u00b5g/kg. 100x plus puissant que morphine. pH 6-7,5. Incompatible avec solutions alcalines, thiopental, phenytoine."},
+  {name:"Hydromorphone",            cat:"Opioid",     type:"both", defRunit:"mgkghr",   stdAmt:20,   stdU:"mg",    stdVol:20,  rMin:0.002, rMax:0.02, rUnit:"mg/kg/hr",        bMin:0.01, bMax:0.02,bUnit:"mg/kg",   bDef:"mgkg",  note:"5\u00d7 more potent than morphine"},
+  {name:"Morphine",                 cat:"Opioid",     type:"both", defRunit:"mgkghr",   stdAmt:1,    stdU:"mg",    stdVol:1,   rMin:0.01,  rMax:0.1,  rUnit:"mg/kg/hr",        bMin:0.05, bMax:0.1, bUnit:"mg/kg",   bDef:"mgkg",  note:"[HUG officiel] Bolus non dilue: amp 10mg/10mL=1mg/mL. PSE non dilue: 4amp 10mg/10mL=1mg/mL. Titration selon protocole. IV bolus 0,05-0,1mg/kg (ou 0,1mg/kg S/C). Voie intrathecale: amp 4mg/10mL (0,4mg/mL) \u2014 dosage selon situation, non calcule ici. pH 3-4. Antidote: Naloxone\u00ae."},
+  {name:"Nalbuphine",               cat:"Opioid",     type:"bol",  defRunit:"mghr",     stdAmt:20,   stdU:"mg",    stdVol:2,   rMin:null,  rMax:null, rUnit:null,              bMin:0.1,  bMax:0.3, bUnit:"mg/kg",   bDef:"mgkg",  note:"Mixed \u03bc-antagonist/\u03ba-agonist \u2014 ceiling on respiratory depression"},
+  {name:"Remifentanil",             cat:"Opioid",     type:"both", defRunit:"mcgkghr",  stdAmt:2000, stdU:"\u00b5g",stdVol:100, rMin:6,    rMax:30,   rUnit:"\u00b5g/kg/hr",  bMin:0.5,  bMax:1,   bUnit:"\u00b5g/kg",bDef:"mcgkg",note:"Ultiva. Standard bloc/anesthesie: reconstituer 2mg puis diluer dans 100mL NaCl 0,9% = 20\u00b5g/mL, perfusion 6-30\u00b5g/kg/h. Alt. HUG Soins Intensifs: 4mg(4mL)+36mL NaCl/G5%=100\u00b5g/mL, debit initial 0,1-0,15\u00b5g/kg/min puis paliers de 0,0025\u00b5g/kg/min/5min, EN CONTINU SANS BOLUS. pH 2,5-3,5. Compatible avec noradrenaline, dexmedetomidine, vancomycine, piperacilline-tazobactam. 100x plus puissant que morphine."},
+  {name:"Sufentanil",               cat:"Opioid",     type:"both", defRunit:"mcgkghr",  stdAmt:5,    stdU:"\u00b5g",stdVol:1,  rMin:0.1,   rMax:0.3,  rUnit:"\u00b5g/kg/hr",  bMin:0.1,  bMax:0.3, bUnit:"\u00b5g/kg",bDef:"mcgkg",note:"Amp 50\u00b5g/10mL = 5\u00b5g/mL. Bolus et perfusion continue 0,1-0,3\u00b5g/kg(/h). 1000x plus puissant que morphine."},
+  // ==================== RELAXANT (alphabetical) ====================
+  {name:"Atracurium",               cat:"Relaxant",   type:"both", defRunit:"mcgkgmin", stdAmt:5,    stdU:"mg",    stdVol:1,  rMin:5,     rMax:10,   rUnit:"\u00b5g/kg/min",  bMin:0.1,  bMax:0.6, bUnit:"mg/kg",   bDef:"mgkg",  note:"Bolus concentre (non dilue): 10mg/mL (amp 25mg/2,5mL ou 50mg/5mL). Intubation 0,5mg/kg; dose entretien 0,1-0,2mg/kg bolus; perfusion continue 0,3-0,6mg/kg/h. Ne pas injecter sur la meme voie que transfusion."},
+  {name:"Cisatracurium",            cat:"Relaxant",   type:"both", defRunit:"mcgkgmin", stdAmt:0.4,  stdU:"mg",    stdVol:1,  rMin:1,     rMax:3,    rUnit:"\u00b5g/kg/min",  bMin:0.1,  bMax:0.2, bUnit:"mg/kg",   bDef:"mgkg",  note:""},
+  {name:"Mivacurium (Mivacron)",    cat:"Relaxant",   type:"both", defRunit:"mgkghr",   stdAmt:2,    stdU:"mg",    stdVol:1,   rMin:0.4,   rMax:0.6,  rUnit:"mg/kg/hr",        bMin:0.1,  bMax:0.2, bUnit:"mg/kg",   bDef:"mgkg",  note:"Amp 10mg/5mL = 2mg/mL, pas de dilution. Intubation 0,2mg/kg; dose entretien 0,1mg/kg bolus; perfusion continue 0,4-0,6mg/kg/h. Myorelaxant non depolarisant de courte duree. Histaminoliberation, tachycardie, rougeur cutanee transitoire."},
+  {name:"Pancuronium",              cat:"Relaxant",   type:"both", defRunit:"mcgkgmin", stdAmt:0.4,  stdU:"mg",    stdVol:1,  rMin:0.5,   rMax:1.5,  rUnit:"\u00b5g/kg/min",  bMin:0.08, bMax:0.12,bUnit:"mg/kg",   bDef:"mgkg",  note:""},
+  {name:"Rocuronium",               cat:"Relaxant",   type:"both", defRunit:"mcgkgmin", stdAmt:10,   stdU:"mg",    stdVol:1,  rMin:3,     rMax:12,   rUnit:"\u00b5g/kg/min",  bMin:0.6,  bMax:1.2, bUnit:"mg/kg",   bDef:"mgkg",  note:"[HUG officiel] Bolus ET PSE non dilues \u2014 10mg/mL (amp 50mg/5mL, 2 amp=100mg/10mL). Intubation 0,6mg/kg (jusqu'a 1,2mg/kg en RSI); dose entretien 0,15mg/kg bolus; perfusion continue 0,3mg/kg/h. Stable 3 mois a temperature ambiante. pH 4. Incompatible avec furosemide, insuline, vancomycine. Antidote: Sugammadex (Bridion\u00ae)."},
+  {name:"Succinylcholine",          cat:"Relaxant",   type:"bol",  defRunit:"mghr",     stdAmt:10,   stdU:"mg",    stdVol:1,  rMin:null,  rMax:null, rUnit:null,              bMin:1,    bMax:2,   bUnit:"mg/kg",   bDef:"mgkg",  note:"Bolus only \u2014 CIVAS 100mg/10mL (10mg/mL). CI: hyperthermie maligne, deficit pseudocholinesterases, dystrophie musculaire, proliferation recepteurs muscariniques (brules, trauma medullaire, alitement prolonge), hyperkaliemie/insuff. renale, rhabdomyolyse, plaie penetrante du globe oculaire."},
+  {name:"Vecuronium",               cat:"Relaxant",   type:"both", defRunit:"mcgkgmin", stdAmt:0.2,  stdU:"mg",    stdVol:1,  rMin:0.5,   rMax:2,    rUnit:"\u00b5g/kg/min",  bMin:0.08, bMax:0.1, bUnit:"mg/kg",   bDef:"mgkg",  note:""},
+  // ==================== REVERSAL (alphabetical) ====================
+  {name:"Flumazenil (Anexate)",     cat:"Reversal",   type:"both", defRunit:"mghr",     stdAmt:0.5,  stdU:"mg",    stdVol:5,   rMin:0.1,   rMax:0.6,  rUnit:"mg/hr",           bMin:0.2,  bMax:1,   bUnit:"mg",      bDef:"mg",    note:"[HUG officiel] Bolus non dilue: amp 0,5mg/5mL=0,1mg/mL. PSE non dilue: 4amp 0,5mg (2mg=20mL)=0,1mg/mL. IVD direct sur 15-30 sec, dose totale max 1mg. Debit continu 0,1-0,6mg/h. pH 3-5. Re-sedation risk. Pas recommande chez les epileptiques et traumas craniens."},
+  {name:"Naloxone",                 cat:"Reversal",   type:"both", defRunit:"mcgkghr",  stdAmt:0.4,  stdU:"mg",    stdVol:10,  rMin:5,     rMax:20,   rUnit:"\u00b5g/kg/hr",  bMin:0.4,  bMax:2,   bUnit:"mg",      bDef:"mg",    note:"[HUG officiel] Bolus: amp 0,4mg/1mL dans 9mL NaCl=40\u00b5g/mL. PSE (alt.): 0,4mg(1mL) dans 39mL NaCl=40mL=10\u00b5g/mL. Titration IV par increments de 40-80\u00b5g. pH 3-4. Incompatible avec solutions alcalines. La plage de debit pondere ci-dessus (5-20\u00b5g/kg/h) est une reference clinique generale; le tableau HUG ne chiffre pas de debit continu explicite."},
+  {name:"Neostigmine (+ Robinul)",  cat:"Reversal",   type:"bol",  defRunit:"mghr",     stdAmt:2.5,  stdU:"mg",    stdVol:10,  rMin:null,  rMax:null, rUnit:null,              bMin:0.04, bMax:0.04,bUnit:"mg/kg",   bDef:"mgkg",  note:"Amp combinee HUG: 0,5mg robinul (glycopyrrolate) / 2,5mg neostigmine. Posologie: neostigmine 40\u00b5g/kg + robinul 10\u00b5g/kg. Controle curarisation par neurostimulation: minimum 4/4 au TOF avant injection."},
+  {name:"Sugammadex",               cat:"Reversal",   type:"bol",  defRunit:"mghr",     stdAmt:200,  stdU:"mg",    stdVol:2,   rMin:null,  rMax:null, rUnit:null,              bMin:2,    bMax:16,  bUnit:"mg/kg",   bDef:"mgkg",  note:"High concentration, pas de dilution. Bloc modere (TOF 1-3): 2mg/kg. Bloc profond (TOF=0, PTC 1-5): 4mg/kg. Situation \"inhibition rescue\" (can't intubate ou choc anaphylactique au rocuronium): 16mg/kg. Non recommande si insuff. renale severe/dialyse (ClCr<30)."},
+  // ==================== URGENCES / SOINS INTENSIFS (alphabetical) ====================
+  {name:"Alprostadil (Prostin)",    cat:"Urgences", type:"inf", defRunit:"mcgkgmin", stdAmt:0.5, stdU:"mg", stdVol:50, rMin:null, rMax:null, rUnit:null, bMin:null, bMax:null, bUnit:null, bDef:"mcg", note:"[HUG officiel] PSE: 0,5mg(1mL)+49mL NaCl 0,9%/G5%=10\u00b5g/mL. IMPORTANT: mettre le solvant dans la seringue AVANT le medicament pour eviter une reaction avec le plastique. Posologie non chiffree dans ce tableau \u2014 selon protocole/prescription."},
+  {name:"Calcium Chlorure 7.5%",   cat:"Urgences", type:"bol", defRunit:"mghr", stdAmt:1500, stdU:"mg", stdVol:20, rMin:null, rMax:null, rUnit:null, bMin:750, bMax:1500, bUnit:"mg", bDef:"mg", note:"[HUG officiel] Amp 1,5g=20mL=10mmol Ca2+ (75mg/mL=0,5mmol Ca2+/mL). Bolus non diluee. IVD 1/2 amp (10mL=5mmol Ca2+) en 5 min. Phlebogene, de preference VVC. pH 6-8. Incompatible avec ceftriaxone, bicarbonates, phosphates, sulfates, propofol, Nutriflex\u00ae. Compatible avec midazolam, fentanyl, furosemide, tacrolimus."},
+  {name:"Calcium Gluconate 10%",   cat:"Urgences", type:"bol", defRunit:"mghr", stdAmt:1000, stdU:"mg", stdVol:10, rMin:null, rMax:null, rUnit:null, bMin:1000, bMax:3000, bUnit:"mg", bDef:"mg", note:"[HUG officiel] Amp 1g=10mL=2,25mmol Ca2+ (100mg/mL=0,225mmol Ca2+/mL). Pas de dilution. IV lent 3-10 min non dilue. Debit max 0,35-0,9 mmol Ca2+/min. pH 6-8,2. Incompatible avec ceftriaxone, bicarbonates, phosphates, sulfates, propofol, Nutrition Parenterale. Compatible avec midazolam, fentanyl, furosemide, tacrolimus."},
+  {name:"Ciclosporine (Sandimmun)",cat:"Urgences", type:"inf", defRunit:"mghr", stdAmt:100, stdU:"mg", stdVol:50, rMin:null, rMax:null, rUnit:null, bMin:null, bMax:null, bUnit:null, bDef:"mg", note:"[HUG officiel] PSE: 100mg(2mL)+48mL NaCl 0,9%/G5%=2mg/mL, sur VVP de preference, 2-6h. pH 6-7. Administrer seul sur VVP pour eviter les erreurs de dosage plasmatique effectues sur voie centrale. Posologie selon taux residuels \u2014 voir protocole."},
+  {name:"Esomeprazole (Nexium)",   cat:"Urgences", type:"both", defRunit:"mghr", stdAmt:40, stdU:"mg", stdVol:5, rMin:8, rMax:8, rUnit:"mg/hr", bMin:40, bMax:40, bUnit:"mg", bDef:"mg", note:"[HUG officiel] Reconstituer 1 flacon 40mg avec 5mL NaCl 0,9%/G5%=8mg/mL. Bolus sur 3-5 min (conc max 8mg/mL). Perfusion 24h: reconstituer 3 flacons (120mg) dans 250mL=0,5mg/mL, debit fixe 8mg/h (16mL/h), changer la perfusion toutes les 12h. pH 9 \u2014 perfuser seul, incompatible avec de nombreuses substances."},
+  {name:"Furosemide (Lasix)",      cat:"Urgences", type:"both", defRunit:"mghr", stdAmt:250, stdU:"mg", stdVol:50, rMin:null, rMax:null, rUnit:null, bMin:20, bMax:250, bUnit:"mg", bDef:"mg", note:"[HUG officiel] Dilution NaCl 0,9% uniquement. Bolus: 20mg+8mL=2mg/mL ou 40mg+16mL=2mg/mL. PSE: 250mg+25mL=5mg/mL. Injection lente, debit max 4mg/min. Stable 24h. pH 8-9,3. Incompatible avec les substances acides \u2014 perfuser seul si possible. Compatible avec la Nutrition Parenterale Totale."},
+  {name:"Glucagon (Glucagen)",     cat:"Urgences", type:"both", defRunit:"mghr", stdAmt:3, stdU:"mg", stdVol:60, rMin:1, rMax:5, rUnit:"mg/hr", bMin:0.02, bMax:0.02, bUnit:"mg/kg", bDef:"mgkg", note:"[HUG officiel] Reconstituer flacon-amp 1mg avec le solvant fourni. Bolus non dilue=1mg/mL. Coma hypoglycemique: 0,02mg/kg. Intoxication beta-bloquant: 3-10mg en bolus (dose fixe non ponderale, non calculee ici). PSE: 3mg(3mL)+57mL G5%=0,05mg/mL, debit 1-5mg/h. pH 2,5-3. Nausee/vomissement si dose>1mg, hypoTA, effet inotrope +."},
+  {name:"Insuline rapide (Novorapid)", cat:"Urgences", type:"inf", defRunit:"unitshr", stdAmt:50, stdU:"units", stdVol:50, rMin:null, rMax:null, rUnit:null, bMin:null, bMax:null, bUnit:null, bDef:"units", note:"[HUG officiel] PSE: 50 UI (0,5mL, a prelever avec une seringue a insuline)+49,5mL NaCl 0,9%=1 UI/mL. ADMINISTRER AVEC UN FILTRE EN LIGNE Pall AEF1E 0,22 micron. pH 7-7,8. Debit selon protocole glycemique du service. Hypoglycemie, hypokaliemie."},
+  {name:"Liothyronine T3 (Thyrotardin)", cat:"Urgences", type:"inf", defRunit:"mcghr", stdAmt:100, stdU:"\u00b5g", stdVol:50, rMin:3, rMax:3, rUnit:"\u00b5g/hr", bMin:null, bMax:null, bUnit:null, bDef:"mcg", note:"[HUG officiel] PSE: 100\u00b5g dans 50mL=2\u00b5g/mL. Perfusion FIXE 3\u00b5g/h. Conserver au frigo. NE PAS CONFONDRE avec L-Thyroxine (T4, levothyroxine). Selon the Swiss Donation Pathway: traitement du debit cardiaque faible et/ou de l'hypotension refractaire au remplissage/vasoactifs chez le donneur en mort cerebrale. pH 8,5-11,5."},
+  {name:"Octreotide (Sandostatin)",cat:"Urgences", type:"both", defRunit:"mcgkghr", stdAmt:500, stdU:"\u00b5g", stdVol:50, rMin:null, rMax:7, rUnit:"\u00b5g/kg/hr", bMin:50, bMax:50, bUnit:"\u00b5g", bDef:"mcg", note:"[HUG officiel] Bolus non dilue: 0,05mg/1mL=50\u00b5g/mL. PSE: 0,5mg+45mL NaCl/G5%=10\u00b5g/mL. Debit max (SU, pondere): 7\u00b5g/kg/h; alt. SIA (fixe, non pondere): max 100\u00b5g/h. Conserver au frigo. pH 3,9-4,5. Reaction locale au point d'injection, nausees, vomissements, diarrhees, crampes abdominales."},
+  {name:"Phenytoine (Phenhydan)",  cat:"Urgences", type:"bol", defRunit:"mghr", stdAmt:250, stdU:"mg", stdVol:5, rMin:null, rMax:null, rUnit:null, bMin:250, bMax:250, bUnit:"mg", bDef:"mg", note:"[HUG officiel] Amp 250mg/5mL=50mg/mL, bolus non dilue. IV lent 5-10 min, debit max 50mg/min. TOUJOURS ADMINISTRER SEUL (pH 11). Surveillance sous scope lors de la 1ere dose. BAV, TV, tachycardie, depression respiratoire, anoxie. Posologies ponderales (ex. status epilepticus 15-20mg/kg) non detaillees dans ce tableau \u2014 verifier le protocole."},
+  {name:"Salbutamol (Ventolin)",   cat:"Urgences", type:"both", defRunit:"mcgkgmin", stdAmt:5, stdU:"mg", stdVol:50, rMin:null, rMax:null, rUnit:null, bMin:null, bMax:null, bUnit:null, bDef:"mcg", note:"[HUG officiel] Bolus: 1mg(1mL)+19mL NaCl=50\u00b5g/mL. PSE: 5mg(5mL)+45mL NaCl/G5%=100\u00b5g/mL. Posologie non chiffree dans le tableau HUG \u2014 se referer au protocole. pH 3,5. Tremblements des extremites, palpitations, tachycardie, nausees, hypokaliemie."},
+  {name:"Tacrolimus (Prograf)",    cat:"Urgences", type:"inf", defRunit:"mghr", stdAmt:5, stdU:"mg", stdVol:50, rMin:null, rMax:null, rUnit:null, bMin:null, bMax:null, bUnit:null, bDef:"mg", note:"[HUG officiel] PSE: 5mg(1mL)+49mL NaCl 0,9%/G5%=0,1mg/mL, sur 2h ou en continu sur 24h. Contient de l'huile de ricin (extraction d'un plastifiant DEHP a partir du PVC) et peut etre adsorbe par le PVC. Effectuer les prelevements (TDM) sur une autre voie que celle utilisee pour l'administration."},
+
+  // ==================== OTHER (alphabetical) ====================
+  {name:"Dexamethasone",            cat:"Other",      type:"bol",  defRunit:"mghr",     stdAmt:8,    stdU:"mg",    stdVol:2,   rMin:null,  rMax:null, rUnit:null,              bMin:4,    bMax:10,  bUnit:"mg",      bDef:"mg",    note:"PONV: 4-8 mg"},
+  {name:"Ketorolac (Toradol)",      cat:"Other",      type:"bol",  defRunit:"mghr",     stdAmt:30,   stdU:"mg",    stdVol:1,   rMin:null,  rMax:null, rUnit:null,              bMin:0,    bMax:0.5, bUnit:"mg/kg",   bDef:"mgkg",  note:"NSAID \u2014 0.5 mg/kg, max 30mg/dose, max 90mg/24h (repeat min 8h)", maxSingleDose:30, maxSingleDoseU:"mg", repeatInterval:8, repeatIntervalLabel:"8h", autofillResult:true, autofillMg:30, autofillMl:1},
+  {name:"Lidocaine",                cat:"Other",      type:"both", defRunit:"mgkghr",   stdAmt:500,  stdU:"mg",    stdVol:50,  rMin:0.5,   rMax:3,    rUnit:"mg/kg/hr",        bMin:1,    bMax:1.5, bUnit:"mg/kg",   bDef:"mgkg",  note:""},
+  {name:"Ondansetron",              cat:"Other",      type:"bol",  defRunit:"mghr",     stdAmt:8,    stdU:"mg",    stdVol:10,  rMin:null,  rMax:null, rUnit:null,              bMin:4,    bMax:8,   bUnit:"mg",      bDef:"mg",    note:"Anti-emetic"},
+  {name:"Paracetamol (Perfalgan)",  cat:"Other",      type:"bol",  defRunit:"mghr",     stdAmt:1000, stdU:"mg",    stdVol:100, rMin:null,  rMax:null, rUnit:null,              bMin:10,   bMax:15,  bUnit:"mg/kg",   bDef:"mgkg",  note:"15 min infusion. Max 1g/dose, max 4g/24h. Weight <50kg: max 60mg/kg/24h", maxSingleDose:1000, maxSingleDoseU:"mg", repeatInterval:6, repeatIntervalLabel:"6h", autofillResult:true, autofillMg:1000, autofillMl:100}
+];
+
+// ============================================================
+// ELEMENT CACHE
+// ============================================================
+function el(id) { return document.getElementById(id); }
+var E = {
+  weight:el('ic-weight'), wunit:el('ic-wunit'),
+  drug:el('ic-drug'),
+  dcat:el('ic-dcat'),   note:el('ic-note'),
+  damt:el('ic-damt'),   dvol:el('ic-dvol'),
+  dunit:el('ic-dunit'), conc:el('ic-conc'), std:el('ic-std'),
+  minf:el('ic-minf'),   mbol:el('ic-mbol'),
+  pinf:el('ic-pinf'),   pbol:el('ic-pbol'),
+  rate:el('ic-rate'),   runit:el('ic-runit'),
+  mlhr:el('ic-mlhr'),   rng:el('ic-rng'),
+  itrace:el('ic-itrace'),
+  bdose:el('ic-bdose'), bunit:el('ic-bunit'),
+  btotal:el('ic-btotal'), btounit:el('ic-btounit'),
+  bvol:el('ic-bvol'),   brng:el('ic-brng'),
+  btrace:el('ic-btrace'),
+  warn:el('ic-warn'),   wtext:el('ic-wtext'),
+  maxdoseWarn:el('ic-maxdose-warn'), maxdoseText:el('ic-maxdose-text'),
+  nextdoseBox:el('ic-nextdose-box'), nextdoseInterval:el('ic-nextdose-interval'),
+  lastdoseTime:el('ic-lastdose-time'),
+  nextdoseResult:el('ic-nextdose-result'),
+  nextdoseTime:el('ic-nextdose-time'),
+  nextdoseCountdown:el('ic-nextdose-countdown')
+};
+
+var mode = 'inf';
+var busy = false;
+var activeCat = 'all';
+
+var TAB_COLORS = {
+  all:       { bg:'#0d6efd', color:'white' },
+  Vasoactive:{ bg:'#fde8d8', color:'#7c3020' },
+  Cardio:    { bg:'#fee2e2', color:'#7f1d1d' },
+  Hypnotic:  { bg:'#e0e7ff', color:'#3730a3' },
+  Opioid:    { bg:'#fce7f3', color:'#7c1d4b' },
+  Relaxant:  { bg:'#d1fae5', color:'#064e3b' },
+  Reversal:  { bg:'#fef9c3', color:'#713f12' },
+  Urgences:  { bg:'#cffafe', color:'#155e75' },
+  Other:     { bg:'#f3f4f6', color:'#374151' }
+};
+var BADGE_COLORS = {
+  Vasoactive:{ bg:'#fde8d8', color:'#7c3020' },
+  Cardio:    { bg:'#fee2e2', color:'#7f1d1d' },
+  Hypnotic:  { bg:'#dde5ff', color:'#3730a3' },
+  Opioid:    { bg:'#fce7f3', color:'#7c1d4b' },
+  Relaxant:  { bg:'#d1fae5', color:'#064e3b' },
+  Reversal:  { bg:'#fef9c3', color:'#713f12' },
+  Urgences:  { bg:'#cffafe', color:'#155e75' },
+  Other:     { bg:'#f3f4f6', color:'#374151' }
+};
+
+// ============================================================
+// PURE CALCULATION FUNCTIONS (logic unchanged, verified)
+// ============================================================
+function getWeightKg() {
+  var w = parseFloat(E.weight.value);
+  if (isNaN(w) || w <= 0) w = 70;
+  return E.wunit.value === 'lbs' ? w * 0.453592 : w;
+}
+function getDrug() {
+  return DRUGS.filter(function(d){ return d.name === E.drug.value; })[0] || DRUGS[0];
+}
+function getDilution(drug) {
+  var amt = parseFloat(E.damt.value);
+  var vol = parseFloat(E.dvol.value);
+  if (isNaN(amt) || amt <= 0) amt = drug.stdAmt;
+  if (isNaN(vol) || vol <= 0) vol = drug.stdVol;
+  return { amt:amt, vol:vol, conc:amt/vol };
+}
+function rateToStdPerHr(rate, u, drug, kg) {
+  var perKg=u.indexOf('kg')!==-1, perMin=u.indexOf('min')!==-1;
+  var inMcg=u.indexOf('mcg')===0, inMg=u.indexOf('mg')===0;
+  var t=rate;
+  if(perKg) t*=kg;
+  if(perMin) t*=60;
+  if(drug.stdU==='mg'&&inMcg) t/=1000;
+  else if(drug.stdU==='\u00b5g'&&inMg) t*=1000;
+  return t;
+}
+function stdPerHrToRate(totalPerHr, u, drug, kg) {
+  var perKg=u.indexOf('kg')!==-1, perMin=u.indexOf('min')!==-1;
+  var inMcg=u.indexOf('mcg')===0, inMg=u.indexOf('mg')===0;
+  var r=totalPerHr;
+  if(drug.stdU==='mg'&&inMcg) r*=1000;
+  else if(drug.stdU==='\u00b5g'&&inMg) r/=1000;
+  if(perMin) r/=60;
+  if(perKg) r/=kg;
+  return r;
+}
+function bolusToStd(dose, u, drug, kg) {
+  var isMcg=(u==='mcg'||u==='mcgkg'), isMg=(u==='mg'||u==='mgkg'), perKg=(u==='mgkg'||u==='mcgkg');
+  var t=dose;
+  if(perKg) t*=kg;
+  if(drug.stdU==='mg'&&isMcg) t/=1000;
+  else if(drug.stdU==='\u00b5g'&&isMg) t*=1000;
+  return t;
+}
+function stdToBolus(totalInStd, u, drug, kg) {
+  var isMcg=(u==='mcg'||u==='mcgkg'), isMg=(u==='mg'||u==='mgkg'), perKg=(u==='mgkg'||u==='mcgkg');
+  var d=totalInStd;
+  if(drug.stdU==='mg'&&isMcg) d*=1000;
+  else if(drug.stdU==='\u00b5g'&&isMg) d/=1000;
+  if(perKg) d/=kg;
+  return d;
+}
+function formatNum(n) {
+  if(isNaN(n)||!isFinite(n)) return '';
+  if(n===0) return '0';
+  var a=Math.abs(n), dec;
+  if(a>=100) dec=1; else if(a>=10) dec=2; else if(a>=1) dec=3;
+  else if(a>=0.1) dec=3; else dec=4;
+  return parseFloat(n.toFixed(dec)).toString();
+}
+function unitLabel(u) {
+  var m={mcgkgmin:'\u00b5g/kg/min',mcgkghr:'\u00b5g/kg/hr',mgkghr:'mg/kg/hr',mgkgmin:'mg/kg/min',
+    mcgmin:'\u00b5g/min',mcghr:'\u00b5g/hr',mghr:'mg/hr',mgmin:'mg/min',
+    unitsmin:'units/min',unitshr:'units/hr',
+    mgkg:'mg/kg',mcgkg:'\u00b5g/kg',mg:'mg',mcg:'\u00b5g',units:'units'};
+  return m[u]||u;
+}
+function bolusDisplayLabel(u, drug) {
+  if(u==='mcg'||u==='mcgkg') return '\u00b5g';
+  if(u==='mg'||u==='mgkg') return 'mg';
+  if(u==='units') return 'units';
+  return drug.stdU;
+}
+function bolusDisplayTotal(totalInStd, u, drug) {
+  var t=totalInStd;
+  if(drug.stdU==='mg'&&(u==='mcg'||u==='mcgkg')) t*=1000;
+  else if(drug.stdU==='\u00b5g'&&(u==='mg'||u==='mgkg')) t/=1000;
+  return t;
+}
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function updateConcDisplay(drug) {
+  var dil=getDilution(drug);
+  var src=(E.damt.value&&E.dvol.value)?'entered':'standard';
+  E.conc.innerHTML='Concentration: <strong>'+formatNum(dil.conc)+' '+drug.stdU+'/mL<\/strong>'
+    +' <span style="font-size:11px;font-weight:normal;color:#555;">('+src+': '+dil.amt+' '+drug.stdU+' in '+dil.vol+' mL)<\/span>';
+}
+function showWarning(txt) { E.warn.style.display='block'; E.wtext.textContent=txt; }
+function hideWarning()    { E.warn.style.display='none'; }
+function checkRange(drug, dose, u, kg) {
+  if(drug.bMin==null||drug.bMax==null||!drug.bUnit){hideWarning();return;}
+  var rPerKg=drug.bUnit.indexOf('/kg')!==-1;
+  var rIsMcg=drug.bUnit.indexOf('\u00b5g')===0||drug.bUnit.indexOf('mcg')===0;
+  var rIsMg=drug.bUnit.indexOf('mg')===0;
+  var iPerKg=(u==='mgkg'||u==='mcgkg');
+  var iIsMcg=(u==='mcg'||u==='mcgkg');
+  var iIsMg=(u==='mg'||u==='mgkg');
+  var cmp=dose;
+  if(rIsMcg&&iIsMg) cmp*=1000;
+  if(rIsMg&&iIsMcg) cmp/=1000;
+  if(rPerKg&&!iPerKg) cmp/=kg;
+  if(!rPerKg&&iPerKg) cmp*=kg;
+  if(cmp<drug.bMin||cmp>drug.bMax){
+    showWarning('Outside standard range ('+drug.bMin+'\u2013'+drug.bMax+' '+drug.bUnit+')');
+  } else { hideWarning(); }
+}
+function checkBolusVolumeSanity(vol) {
+  if(vol>500) showWarning('Volume '+vol.toFixed(1)+' mL seems very large \u2014 please verify dilution and dose unit.');
+}
+
+// ============================================================
+// CATEGORY TABS
+// ============================================================
+function setTab(cat) {
+  activeCat = cat;
+  var tabs = ['all','Vasoactive','Cardio','Hypnotic','Opioid','Relaxant','Reversal','Urgences','Other'];
+  for(var i=0;i<tabs.length;i++){
+    var btn=el('ic-tab-'+tabs[i]);
+    if(!btn) continue;
+    var col=TAB_COLORS[tabs[i]];
+    if(tabs[i]===cat){
+      btn.style.background=col.bg; btn.style.color=col.color;
+      btn.style.boxShadow='0 0 0 2px '+col.bg+', 0 0 0 3px #333';
+      btn.style.transform='translateY(-1px)';
+    } else {
+      btn.style.background='#f1f5f9'; btn.style.color='#94a3b8';
+      btn.style.boxShadow='none'; btn.style.transform='none';
+    }
+  }
+  filterDrugs();
+}
+
+// ============================================================
+// DRUG FILTER / LOAD
+// ============================================================
+function filterDrugs() {
+  var list = activeCat==='all' ? DRUGS : DRUGS.filter(function(d){ return d.cat===activeCat; });
+  var cur = E.drug.value;
+  E.drug.innerHTML='';
+  list.forEach(function(drug){
+    var o=document.createElement('option'); o.value=drug.name; o.textContent=drug.name; E.drug.appendChild(o);
+  });
+  var still = list.filter(function(d){ return d.name===cur; });
+  if(still.length>0) E.drug.value=cur;
+  loadDrug();
+}
+
+function setMode(m) {
+  mode=m;
+  E.minf.style.background=m==='inf'?'#0d6efd':'#6b7280';
+  E.mbol.style.background =m==='bol'?'#0d6efd':'#6b7280';
+  E.pinf.style.display=m==='inf'?'block':'none';
+  E.pbol.style.display =m==='bol'?'block':'none';
+}
+
+function loadDrug() {
+  var drug=getDrug();
+  var bc=BADGE_COLORS[drug.cat]||{bg:'#e9ecef',color:'#333'};
+  E.dcat.textContent=drug.cat;
+  E.dcat.style.background=bc.bg; E.dcat.style.color=bc.color;
+  E.note.textContent=drug.note||'';
+  E.damt.value = drug.stdAmt;
+  E.dvol.value = drug.stdVol;
+  if (drug.autofillResult) {
+    var kg0 = getWeightKg();
+    var rawMg = drug.name.indexOf('Ketorolac') !== -1 ? 0.5 * kg0 : 15 * kg0;
+    var cappedMg0 = Math.min(rawMg, drug.autofillMg);
+    var dil0 = drug.stdAmt / drug.stdVol;
+    var cappedMl0 = cappedMg0 / dil0;
+    setTimeout(function() {
+      if (mode !== 'bol') setMode('bol');
+      E.btotal.textContent = formatNum(cappedMg0);
+      E.btounit.textContent = 'mg';
+      E.bvol.value = formatNum(cappedMl0);
+      E.btrace.style.display = 'none';
+      checkMaxDose(drug, rawMg);
+    }, 0);
+  }
+  E.dunit.textContent=drug.stdU;
+  E.std.textContent=drug.stdAmt+' '+drug.stdU+' in '+drug.stdVol+' mL';
+  updateConcDisplay(drug);
+  if(drug.type==='inf'&&mode==='bol') setMode('inf');
+  else if(drug.type==='bol'&&mode==='inf') setMode('bol');
+  if(drug.type!=='bol'){
+    for(var i=0;i<E.runit.options.length;i++){
+      if(E.runit.options[i].value===drug.defRunit){E.runit.selectedIndex=i;break;}
+    }
+    E.rate.value=''; E.mlhr.value=''; E.itrace.style.display='none';
+    E.rng.innerHTML=(drug.rMin!=null&&drug.rMax!=null)
+      ?drug.rMin+' \u2013 '+drug.rMax+' '+drug.rUnit:'No standard infusion range';
+  }
+  if(drug.type!=='inf'){
+    for(var j=0;j<E.bunit.options.length;j++){
+      if(E.bunit.options[j].value===drug.bDef){E.bunit.selectedIndex=j;break;}
+    }
+    E.bdose.value=''; E.bvol.value='';
+    E.btotal.textContent='\u2014'; E.btrace.style.display='none';
+    E.btounit.textContent=bolusDisplayLabel(drug.bDef,drug);
+    E.brng.innerHTML=(drug.bMin!=null&&drug.bMax!=null)
+      ?drug.bMin+' \u2013 '+drug.bMax+' '+drug.bUnit:'No standard bolus range';
+  }
+  hideWarning();
+  var hasInterval = drug.repeatInterval != null;
+  E.nextdoseBox.style.display = hasInterval ? 'block' : 'none';
+  E.nextdoseInterval.textContent = hasInterval
+    ? 'Intervalle minimum : ' + drug.repeatIntervalLabel + ' entre les doses'
+    : '';
+  E.lastdoseTime.value = '';
+  E.nextdoseResult.style.display = 'none';
+  E.maxdoseWarn.style.display = 'none';
+}
+
+// ============================================================
+// INFUSION CALCULATIONS
+// ============================================================
+function calcFromRate() {
+  if(busy||mode!=='inf') return; busy=true;
+  var drug=getDrug(), kg=getWeightKg(), rate=parseFloat(E.rate.value), u=E.runit.value, dil=getDilution(drug);
+  if(!isNaN(rate)&&rate>0){
+    var sph=rateToStdPerHr(rate,u,drug,kg), mlhr=sph/dil.conc;
+    E.mlhr.value=formatNum(mlhr);
+    E.itrace.innerHTML=rate+' '+unitLabel(u)
+      +(u.indexOf('kg')!==-1?' &times; '+kg.toFixed(1)+' kg':'')
+      +(u.indexOf('min')!==-1?' &times; 60':'')
+      +(drug.stdU==='mg'&&u.indexOf('mcg')===0?' &div; 1000':'')
+      +(drug.stdU==='\u00b5g'&&u.indexOf('mg')===0?' &times; 1000':'')
+      +' = <strong>'+formatNum(sph)+' '+drug.stdU+'/hr<\/strong>'
+      +' &div; '+formatNum(dil.conc)+' '+drug.stdU+'/mL'
+      +' = <strong>'+formatNum(mlhr)+' mL/hr<\/strong>';
+    E.itrace.style.display='block';
+  } else { E.mlhr.value=''; E.itrace.style.display='none'; }
+  updateConcDisplay(drug); busy=false;
+}
+function calcFromMlhr() {
+  if(busy||mode!=='inf') return; busy=true;
+  var drug=getDrug(), kg=getWeightKg(), mlhr=parseFloat(E.mlhr.value), u=E.runit.value, dil=getDilution(drug);
+  if(!isNaN(mlhr)&&mlhr>0){
+    var sph=mlhr*dil.conc, rate=stdPerHrToRate(sph,u,drug,kg);
+    E.rate.value=formatNum(rate);
+    E.itrace.innerHTML=formatNum(mlhr)+' mL/hr &times; '+formatNum(dil.conc)+' '+drug.stdU+'/mL'
+      +' = <strong>'+formatNum(sph)+' '+drug.stdU+'/hr<\/strong>'
+      +' &rarr; <strong>'+formatNum(rate)+' '+unitLabel(u)+'<\/strong>';
+    E.itrace.style.display='block';
+  } else { E.rate.value=''; E.itrace.style.display='none'; }
+  updateConcDisplay(drug); busy=false;
+}
+
+// ============================================================
+// BOLUS CALCULATIONS
+// ============================================================
+function calcFromDose() {
+  if(busy||mode!=='bol') return; busy=true;
+  var drug=getDrug(), kg=getWeightKg(), dose=parseFloat(E.bdose.value), u=E.bunit.value, dil=getDilution(drug);
+  hideWarning();
+  if(isNaN(dose)||dose<=0){ E.bvol.value=''; E.btotal.textContent='\u2014'; E.btrace.style.display='none'; updateConcDisplay(drug); busy=false; return; }
+  var tis=bolusToStd(dose,u,drug,kg), dtot=bolusDisplayTotal(tis,u,drug), dlbl=bolusDisplayLabel(u,drug), vol=tis/dil.conc;
+  var cappedTis = tis, cappedVol = vol;
+  if (drug.maxSingleDose && tis > drug.maxSingleDose) {
+    cappedTis = drug.maxSingleDose;
+    cappedVol = cappedTis / dil.conc;
+  }
+  var cappedDtot = bolusDisplayTotal(cappedTis, u, drug);
+  E.btotal.textContent = formatNum(cappedDtot);
+  E.btounit.textContent = dlbl;
+  E.bvol.value = formatNum(cappedVol);
+  var steps=dose+' '+unitLabel(u);
+  var pKg=(u==='mgkg'||u==='mcgkg');
+  if(pKg) steps+=' &times; '+kg.toFixed(1)+' kg = <strong>'+formatNum(dose*kg)+' '+(u==='mgkg'?'mg':'\u00b5g')+'<\/strong>';
+  if(drug.stdU==='mg'&&(u==='mcg'||u==='mcgkg')) steps+=' &div; 1000 = <strong>'+formatNum(tis)+' mg<\/strong>';
+  else if(drug.stdU==='\u00b5g'&&(u==='mg'||u==='mgkg')) steps+=' &times; 1000 = <strong>'+formatNum(tis)+' \u00b5g<\/strong>';
+  else if(!pKg) steps+=' = <strong>'+formatNum(tis)+' '+drug.stdU+'<\/strong>';
+  steps+=' &div; '+formatNum(dil.conc)+' '+drug.stdU+'/mL = <strong>'+formatNum(vol)+' mL<\/strong>';
+  if (drug.maxSingleDose && tis > drug.maxSingleDose) {
+    steps += ' <span style="color:#dc2626;font-weight:bold;">→ plafonné à ' + drug.maxSingleDose + ' ' + drug.maxSingleDoseU + ' = ' + formatNum(cappedVol) + ' mL<\/span>';
+  }
+  E.btrace.innerHTML=steps; E.btrace.style.display='block';
+  checkRange(drug,dose,u,kg); checkBolusVolumeSanity(cappedVol);
+  checkMaxDose(drug, tis);
+  updateConcDisplay(drug); busy=false;
+}
+function calcFromVolume() {
+  if(busy||mode!=='bol') return; busy=true;
+  var drug=getDrug(), kg=getWeightKg(), vol=parseFloat(E.bvol.value), u=E.bunit.value, dil=getDilution(drug);
+  hideWarning();
+  if(isNaN(vol)||vol<=0){ E.bdose.value=''; E.btotal.textContent='\u2014'; E.btrace.style.display='none'; updateConcDisplay(drug); busy=false; return; }
+  var tis=vol*dil.conc, dose=stdToBolus(tis,u,drug,kg), dtot=bolusDisplayTotal(tis,u,drug), dlbl=bolusDisplayLabel(u,drug);
+  var cappedTisV = tis, cappedDoseV = dose, cappedDtotV = dtot;
+  if (drug.maxSingleDose && tis > drug.maxSingleDose) {
+    cappedTisV  = drug.maxSingleDose;
+    cappedDtotV = bolusDisplayTotal(cappedTisV, u, drug);
+    cappedDoseV = stdToBolus(cappedTisV, u, drug, kg);
+  }
+  E.bdose.value = formatNum(cappedDoseV);
+  E.btotal.textContent = formatNum(cappedDtotV);
+  E.btounit.textContent = dlbl;
+  var steps=formatNum(vol)+' mL &times; '+formatNum(dil.conc)+' '+drug.stdU+'/mL = <strong>'+formatNum(tis)+' '+drug.stdU+'<\/strong>';
+  if(drug.stdU==='mg'&&(u==='mcg'||u==='mcgkg')) steps+=' &times; 1000 = <strong>'+formatNum(tis*1000)+' \u00b5g<\/strong>';
+  else if(drug.stdU==='\u00b5g'&&(u==='mg'||u==='mcgkg')) steps+=' &div; 1000 = <strong>'+formatNum(tis/1000)+' mg<\/strong>';
+  if(u==='mgkg'||u==='mcgkg') steps+=' &div; '+kg.toFixed(1)+' kg = <strong>'+formatNum(dose)+' '+unitLabel(u)+'<\/strong>';
+  else steps+=' &rarr; <strong>'+formatNum(dose)+' '+unitLabel(u)+'<\/strong>';
+  E.btrace.innerHTML=steps; E.btrace.style.display='block';
+  checkRange(drug,dose,u,kg); checkBolusVolumeSanity(vol);
+  checkMaxDose(drug, tis);
+  updateConcDisplay(drug); busy=false;
+}
+
+// ============================================================
+// MAX DOSE & NEXT DOSE FUNCTIONS
+// ============================================================
+function checkMaxDose(drug, totalMg) {
+  var mw = E.maxdoseWarn;
+  var mt = E.maxdoseText;
+  if (!drug.maxSingleDose) { mw.style.display = 'none'; return; }
+  if (totalMg > drug.maxSingleDose) {
+    mw.style.display = 'block';
+    mt.innerHTML = '⚠️ Dose unitaire dépassée ! '
+      + 'Max = <strong>' + drug.maxSingleDose + ' ' + drug.maxSingleDoseU + '<\/strong>'
+      + ' &mdash; dose calculée : ' + totalMg.toFixed(1) + ' ' + drug.maxSingleDoseU;
+  } else {
+    mw.style.display = 'none';
+  }
+}
+
+function calcNextDose() {
+  var drug = getDrug();
+  if (!drug.repeatInterval) return;
+  var timeVal = E.lastdoseTime.value;
+  var res = E.nextdoseResult;
+  if (!timeVal) { res.style.display = 'none'; return; }
+  var parts = timeVal.split(':');
+  var h = parseInt(parts[0]), m = parseInt(parts[1]);
+  var lastMs = h * 3600000 + m * 60000;
+  var nextMs = lastMs + drug.repeatInterval * 3600000;
+  nextMs = nextMs % 86400000;
+  var nh = Math.floor(nextMs / 3600000);
+  var nm = Math.floor((nextMs % 3600000) / 60000);
+  var nextStr = (nh < 10 ? '0' : '') + nh + ':' + (nm < 10 ? '0' : '') + nm;
+  E.nextdoseTime.textContent = nextStr;
+  var now = new Date();
+  var nowMs = now.getHours() * 3600000 + now.getMinutes() * 60000 + now.getSeconds() * 1000;
+  var diffMs = nextMs - nowMs;
+  if (diffMs < 0) diffMs += 86400000;
+  var diffH = Math.floor(diffMs / 3600000);
+  var diffM = Math.floor((diffMs % 3600000) / 60000);
+  var isPast = nextMs <= nowMs;
+  if (isPast && diffMs > 3600000 * 22) {
+    E.nextdoseCountdown.textContent = '✅ Dose autorisée maintenant';
+    E.nextdoseResult.style.background = '#f0fdf4';
+    E.nextdoseTime.style.color = '#16a34a';
+  } else if (diffH === 0 && diffM < 10) {
+    E.nextdoseCountdown.textContent = 'Dans ' + diffM + ' min';
+    E.nextdoseResult.style.background = '#fff7ed';
+    E.nextdoseTime.style.color = '#ea580c';
+  } else {
+    E.nextdoseCountdown.textContent = 'Dans ' + diffH + 'h ' + (diffM < 10 ? '0' : '') + diffM + 'min';
+    E.nextdoseResult.style.background = '#e8f0fe';
+    E.nextdoseTime.style.color = '#0d6efd';
+  }
+  res.style.display = 'block';
+}
+
+// ============================================================
+// RECALC HELPERS
+// ============================================================
+function recalcInf(){ if(E.rate.value) calcFromRate(); else if(E.mlhr.value) calcFromMlhr(); else updateConcDisplay(getDrug()); }
+function recalcBol(){
+  var drug = getDrug();
+  if (drug.autofillResult && !E.bdose.value && !E.bvol.value) {
+    var kg0 = getWeightKg();
+    var rawMg = drug.name.indexOf('Ketorolac') !== -1 ? 0.5 * kg0 : 15 * kg0;
+    var cappedMg0 = Math.min(rawMg, drug.autofillMg);
+    var dil0 = drug.stdAmt / drug.stdVol;
+    var cappedMl0 = cappedMg0 / dil0;
+    E.btotal.textContent = formatNum(cappedMg0);
+    E.btounit.textContent = 'mg';
+    E.bvol.value = formatNum(cappedMl0);
+    E.btrace.style.display = 'none';
+    checkMaxDose(drug, rawMg);
+  } else if(E.bdose.value) calcFromDose();
+  else if(E.bvol.value) calcFromVolume();
+  else updateConcDisplay(getDrug());
+}
+function recalcAll(){ if(mode==='inf') recalcInf(); else recalcBol(); }
+
+// ============================================================
+// EVENT LISTENERS
+// ============================================================
+var cats=['all','Vasoactive','Cardio','Hypnotic','Opioid','Relaxant','Reversal','Urgences','Other'];
+for(var ti=0;ti<cats.length;ti++){
+  (function(cat){
+    var btn=el('ic-tab-'+cat);
+    if(btn) btn.addEventListener('click',function(){ setTab(cat); });
+  })(cats[ti]);
+}
+E.drug.addEventListener('change', loadDrug);
+E.minf.addEventListener('click', function(){ setMode('inf'); recalcAll(); });
+E.mbol.addEventListener('click', function(){ setMode('bol'); recalcAll(); });
+E.weight.addEventListener('input', recalcAll);
+E.wunit.addEventListener('change', recalcAll);
+E.damt.addEventListener('input', recalcAll);
+E.dvol.addEventListener('input', recalcAll);
+E.rate.addEventListener('input', calcFromRate);
+E.mlhr.addEventListener('input', calcFromMlhr);
+E.runit.addEventListener('change', recalcInf);
+E.bdose.addEventListener('input', calcFromDose);
+E.bvol.addEventListener('input', calcFromVolume);
+E.bunit.addEventListener('change', recalcBol);
+
+var ldEl = document.getElementById('ic-lastdose-time');
+if (ldEl) ldEl.addEventListener('change', calcNextDose);
+if (ldEl) ldEl.addEventListener('input', calcNextDose);
+
+// INIT
+setTab('all');
+setMode('inf');
+
+// ---- [Template AL] persistance (sessionStorage) : champs + mode + catégorie ----
+var STORE_KEY = 'ic_state_v1', saveT = null;
+var FIELDS = ['ic-weight','ic-wunit','ic-drug','ic-damt','ic-dvol','ic-rate','ic-runit','ic-mlhr','ic-bdose','ic-bunit','ic-bvol','ic-lastdose-time'];
+function saveState() {
+  try {
+    var s = { v:1, t:Date.now(), mode:mode, cat:activeCat, f:{} };
+    for (var j=0;j<FIELDS.length;j++){ var e=el(FIELDS[j]); if(e) s.f[FIELDS[j]]=e.value; }
+    sessionStorage.setItem(STORE_KEY, JSON.stringify(s));
+  } catch(e){}
+}
+function scheduleSave(){ clearTimeout(saveT); saveT=setTimeout(saveState,250); }
+function restoreState() {
+  var raw=null,s;
+  try{ raw=sessionStorage.getItem(STORE_KEY); }catch(e){ return; }
+  if(!raw) return;
+  try{ s=JSON.parse(raw); }catch(e){ return; }
+  if(!s||s.v!==1||Date.now()-s.t>12*3600*1000) return;
+  var f=s.f||{};
+  if(s.cat && TAB_COLORS[s.cat]) setTab(s.cat);
+  if(f['ic-drug']){
+    var found=false;
+    for(var k=0;k<E.drug.options.length;k++){ if(E.drug.options[k].value===f['ic-drug']){found=true;break;} }
+    if(found){ E.drug.value=f['ic-drug']; loadDrug(); }
+  }
+  function setv(id){ var e=el(id); if(f[id]!==undefined&&e) e.value=f[id]; }
+  FIELDS.forEach(setv);
+  var drug=getDrug();
+  if(s.mode==='bol' && drug.type!=='inf') setMode('bol');
+  else if(s.mode==='inf' && drug.type!=='bol') setMode('inf');
+  recalcAll();
+  if(E.lastdoseTime.value) calcNextDose();
+  // re-run after loadDrug's autofill setTimeout so restored dose/volume win
+  setTimeout(recalcAll, 0);
+}
+restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+
+// ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+var HUG_KEY = 'hug_patient_v1';
+function hugGet() {
+  try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+  catch (e) { return null; }
+}
+function applyProfile(p) {
+  if (!p) return;
+  var pw = parseFloat(p.weight);
+  if (pw > 0) {
+    E.weight.value = pw;
+    E.wunit.value  = 'kg';
+  } else {
+    E.weight.value = '';
+  }
+  recalcAll();
+}
+addEventListener('hug-patient', function(e) {
+  if (e && e.detail) applyProfile(e.detail);
+});
+addEventListener('storage', function(e) {
+  if (e.key === HUG_KEY) applyProfile(hugGet());
+});
+applyProfile(hugGet());
+
+// ── [Template urg] API externe setPatientData — globalThis (strict-safe, 0 window.) ──
+globalThis.setPatientData = function(data) {
+  if (!data) return false;
+  var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+  if (weight !== undefined && weight > 0) { E.weight.value = weight; E.wunit.value = 'kg'; }
+  else { E.weight.value = ''; }
+  recalcAll();
+  scheduleSave();
+  return true;
+};
+
+// ── [Template AL] confort : Enter recalcule, état sauvegardé à chaque changement ──
+var root = el('ic-app');
+if (root) {
+  root.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter' || !e.target || e.target.tagName !== 'INPUT') return;
+    e.target.blur();
+    recalcAll();
+    if (e.target.id === 'ic-lastdose-time') calcNextDose();
+  });
+  ['input','change','click'].forEach(function(ev){ root.addEventListener(ev, scheduleSave); });
+}
+addEventListener('pagehide', saveState);
+document.addEventListener('visibilitychange', function(){ if(document.hidden) saveState(); });
+
+} // end init
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+}()); // IIFE
+
+// ============================================================
+// DRUG REFERENCE — pharmacology data + UI logic
+// Jimdo-safe: id-based addEventListener only, all styles inline
+// ============================================================
+(function() {
+"use strict";
+
+var REF_BADGE = {
+  Vasoactive:{ bg:'#fde8d8', color:'#7c3020', border:'#f4a57a' },
+  Cardio:    { bg:'#fee2e2', color:'#7f1d1d', border:'#fca5a5' },
+  Hypnotic:  { bg:'#e0e7ff', color:'#3730a3', border:'#a5b4fc' },
+  Opioid:    { bg:'#fce7f3', color:'#7c1d4b', border:'#f9a8d4' },
+  Relaxant:  { bg:'#d1fae5', color:'#064e3b', border:'#6ee7b7' },
+  Reversal:  { bg:'#fef9c3', color:'#713f12', border:'#fde047' },
+  Urgences:  { bg:'#cffafe', color:'#155e75', border:'#67e8f9' },
+  Other:     { bg:'#f3f4f6', color:'#374151', border:'#d1d5db' }
+};
+var REF_TAB_COLORS = {
+  all:       { bg:'#0d6efd', color:'white' },
+  Vasoactive:{ bg:'#fde8d8', color:'#7c3020' },
+  Cardio:    { bg:'#fee2e2', color:'#7f1d1d' },
+  Hypnotic:  { bg:'#e0e7ff', color:'#3730a3' },
+  Opioid:    { bg:'#fce7f3', color:'#7c1d4b' },
+  Relaxant:  { bg:'#d1fae5', color:'#064e3b' },
+  Reversal:  { bg:'#fef9c3', color:'#713f12' },
+  Urgences:  { bg:'#cffafe', color:'#155e75' },
+  Other:     { bg:'#f3f4f6', color:'#374151' }
+};
+
+var REFDB = [
+  { name:"Adrenaline (Epinephrine)", cat:"Vasoactive",
+    cls:"Endogenous catecholamine — non-selective α/β-adrenoceptor agonist",
+    moa:"Activates α1 (vasoconstriction), β1 (inotropy/chronotropy) and β2 (bronchodilation) adrenoceptors via Gs-protein cAMP and Gq-protein IP3/DAG pathways. At low doses β-effects predominate; at high doses α-vasoconstriction dominates.",
+    onset:"Seconds (IV bolus)", duration:"3–5 min",
+    indications:"Cardiac arrest (VF/PEA/asystole), anaphylactic shock, severe bronchospasm, vasoplegic shock adjunct.",
+    cautions:"Tachyarrhythmias, hypertensive crisis, myocardial ischaemia; extravasation causes tissue necrosis — central line preferred. Precipitates with sodium bicarbonate and lidocaine if co-injected." },
+  { name:"Dobutamine", cat:"Vasoactive",
+    cls:"Synthetic catecholamine — selective β1/β2 agonist",
+    moa:"Primarily β1 agonism → increases myocardial contractility and heart rate via cAMP-mediated PKA activation of L-type Ca²⁺ channels and phospholamban. Mild β2-mediated vasodilation reduces afterload.",
+    onset:"1–2 min", duration:"~10 min",
+    indications:"Low cardiac output states: cardiogenic shock, septic shock, acute right ventricular failure.",
+    cautions:"Tachycardia, proarrhythmic; may increase ischaemia in obstructive cardiomyopathy; withdrawal syndrome after prolonged infusion." },
+  { name:"Dopamine", cat:"Vasoactive",
+    cls:"Endogenous catecholamine precursor — dopaminergic / β1 / α1 agonist (dose-dependent)",
+    moa:"Low doses (2–5 µg/kg/min): D1/D2 agonism → renal/mesenteric vasodilation. Moderate (5–10): β1 → inotropy/chronotropy. High (>10): α1 → vasoconstriction.",
+    onset:"2–4 min", duration:"~10 min",
+    indications:"Cardiogenic shock with hypotension, haemodynamic instability post-cardiac surgery.",
+    cautions:"Arrhythmogenic at high doses; extravasation → necrosis; avoid in phaeochromocytoma." },
+  { name:"Ephedrine", cat:"Vasoactive",
+    cls:"Non-catecholamine sympathomimetic — indirect and direct α/β agonist",
+    moa:"Displaces noradrenaline from presynaptic vesicles (indirect) and directly activates α1/β1 receptors → increased SVR and cardiac output.",
+    onset:"~1 min (IV)", duration:"10–60 min",
+    indications:"Spinal/epidural hypotension, anaesthetic-induced hypotension, hypotension of general/regional anaesthesia.",
+    cautions:"Tachyphylaxis (noradrenaline depletion), tachycardia, anxiety, tremblements; risk of angle-closure glaucoma crisis; avoid with MAOIs." },
+  { name:"Isoprenaline (Isuprel)", cat:"Vasoactive",
+    cls:"Synthetic catecholamine — non-selective β1/β2 agonist",
+    moa:"Full β1/β2 agonist: increases HR, inotropy (β1) and causes peripheral/pulmonary vasodilation (β2) via cAMP↑.",
+    onset:"Immediate (IV)", duration:"~2 min",
+    indications:"Complete AV block, Adams-Stokes syndrome, cor pulmonale aigu, bronchospasm (Ile), bridge to pacing.",
+    cautions:"Tachycardia, palpitations, precordial pain, vertigo, cephalées; contraindicated in ischaemic heart disease." },
+  { name:"Levosimendan (Simdax)", cat:"Vasoactive",
+    cls:"Calcium sensitiser — inodilator",
+    moa:"Binds troponin C, increasing myofilament sensitivity to calcium without raising intracellular Ca²⁺ (no increase in myocardial O2 demand). Also opens ATP-sensitive K⁺ channels in vascular smooth muscle (vasodilation) and mitochondria (cardioprotection).",
+    onset:"~10–20 min", duration:"Active metabolite persists days after infusion stops",
+    indications:"Acute decompensated heart failure with low cardiac output, bridge in cardiogenic shock, precedes intra-aortic balloon pump placement.",
+    cautions:"Hypotension, headache; contraindicated in uncontrolled hypotension, hypovolaemia, severe renal (ClCr<30) or hepatic impairment, torsades de pointes, LVOT obstruction." },
+  { name:"Milrinone", cat:"Vasoactive",
+    cls:"Phosphodiesterase-3 (PDE-3) inhibitor — inodilator",
+    moa:"Inhibits PDE-3 → cAMP↑ → PKA activation → enhanced Ca²⁺ influx (inotropy) + vascular smooth muscle relaxation (vasodilation), independent of β-receptors.",
+    onset:"5–15 min", duration:"3–6 h",
+    indications:"Low cardiac output with high SVR/PVR, right ventricular dysfunction, pulmonary hypertension.",
+    cautions:"Hypotension from vasodilation — often paired with noradrenaline; arrhythmias; accumulates in renal failure." },
+  { name:"Nitroglycerin (Tridil)", cat:"Vasoactive",
+    cls:"Organic nitrate — NO donor, vasodilator",
+    moa:"Converted to nitric oxide (NO) → activates guanylate cyclase → cGMP↑ → smooth muscle relaxation, predominantly venodilation at low doses.",
+    onset:"1–2 min (IV)", duration:"3–5 min",
+    indications:"Hypertensive crisis, acute coronary syndromes, pulmonary oedema, controlled hypotension, angina.",
+    cautions:"Headache, hypotension, flush cutané; tolerance with prolonged use; contraindicated with PDE-5 inhibitors; non-PVC tubing (adsorption)." },
+  { name:"Nitroprussiate (Nipride)", cat:"Vasoactive",
+    cls:"Inorganic nitroprusside — direct NO donor, balanced vasodilator",
+    moa:"Non-enzymatic release of NO → cGMP↑ → equal arterial and venous dilation. Also releases cyanide ions metabolised to thiocyanate.",
+    onset:"Seconds", duration:"1–2 min",
+    indications:"Hypertensive emergencies, controlled hypotension during surgery, acute severe heart failure, mitral insufficiency.",
+    cautions:"Cyanide toxicity with prolonged high-dose use; methaemoglobinaemia; hypothyroidism; protect strictly from light; anxiety, hypersudation." },
+  { name:"Noradrenaline", cat:"Vasoactive",
+    cls:"Endogenous catecholamine — predominant α1 agonist with moderate β1",
+    moa:"Potent α1-adrenoceptor agonism → vasoconstriction → increased SVR. Moderate β1 → mild inotropy.",
+    onset:"1–2 min", duration:"~5 min",
+    indications:"Distributive/vasoplegic shock (septic, neurogenic), post-CPB vasodilation; first-line vasopressor in septic shock.",
+    cautions:"Peripheral/mesenteric ischaemia and necrosis on extravasation — central line mandatory; tachycardia or reflex bradycardia; photophobia." },
+  { name:"Phenylephrine", cat:"Vasoactive",
+    cls:"Synthetic phenethylamine — selective α1-adrenoceptor agonist",
+    moa:"Selective α1 agonism → vasoconstriction of arterioles and venous capacitance vessels → increased SVR. Reflex bradycardia via baroreceptors.",
+    onset:"~1 min (IV)", duration:"15–20 min",
+    indications:"Spinal anaesthesia hypotension (particularly obstetric), short-term vasopressor support, glaucome aigu (rarely).",
+    cautions:"Reflex bradycardia; reduces cardiac output in low-CO patients; hypertensive crisis with surdosage." },
+  { name:"Terlipressine (Haemopressin)", cat:"Vasoactive",
+    cls:"Synthetic vasopressin analogue — V1 receptor agonist",
+    moa:"V1a receptor agonism on vascular smooth muscle → sustained splanchnic and systemic vasoconstriction, longer acting than native vasopressin due to slow enzymatic cleavage to the active metabolite.",
+    onset:"Minutes", duration:"4–6 h",
+    indications:"Catecholamine/vasopressor-refractory vasoplegic shock, oesophageal variceal bleeding, hepatorenal syndrome.",
+    cautions:"Severe vasoconstriction with cutaneous/digital necrosis if not given strictly IV (central line preferred); coronary/mesenteric ischaemia; hyponatraemia." },
+  { name:"Adenosine (Krenosine)", cat:"Cardio",
+    cls:"Endogenous purine nucleoside — A1 adenosine receptor agonist",
+    moa:"Activates A1 receptors in the AV node → Gi-coupled opening of GIRK K⁺ channels → hyperpolarisation and transient AV nodal conduction block, terminating re-entrant tachycardias dependent on the AV node.",
+    onset:"Seconds", duration:"<10 seconds (half-life ~10s)",
+    indications:"Paroxysmal supraventricular tachycardia (PSVT), diagnosis/treatment of Wolff-Parkinson-White-associated arrhythmias.",
+    cautions:"Transient asystole/flush/chest pain expected; contraindicated in asthma (bronchospasm) and high-grade AV block; 3.6% risk of new arrhythmia (AF/VF)." },
+  { name:"Amiodarone (Cordarone)", cat:"Cardio",
+    cls:"Class III antiarrhythmic (benzofuran derivative) — multi-channel blocker",
+    moa:"Primarily blocks cardiac K⁺ channels (prolongs repolarisation/QT), with additional Na⁺ channel, Ca²⁺ channel and non-competitive β-adrenergic blocking effects — broad-spectrum antiarrhythmic activity.",
+    onset:"Minutes (IV loading)", duration:"Very long (tissue half-life weeks) due to high lipophilicity",
+    indications:"Wide range of tachyarrhythmias, included in ACLS algorithms for shock-refractory ventricular tachycardia/fibrillation.",
+    cautions:"QT prolongation/torsades de pointes, hypotension, bradycardia; long half-life — delayed toxicity (thyroid, pulmonary fibrosis, hepatic)." },
+  { name:"Atropine", cat:"Cardio",
+    cls:"Belladonna alkaloid — competitive muscarinic (M) receptor antagonist",
+    moa:"Blocks muscarinic acetylcholine receptors, predominantly M2 in the SA/AV node → removes vagal tone → increases heart rate and AV conduction.",
+    onset:"~1 min (IV)", duration:"30–60 min",
+    indications:"Severe symptomatic bradycardia, premedication to reduce secretions/vagal reflexes.",
+    cautions:"Dry mouth, mydriasis, raised intraocular pressure; tachycardia; avoid in narrow-angle glaucoma; max total dose 3mg." },
+  { name:"Clonidine (Catapresan)", cat:"Cardio",
+    cls:"Imidazoline derivative — central α2-adrenoceptor agonist",
+    moa:"Activates central presynaptic α2 receptors in the brainstem → reduced sympathetic outflow → decreased heart rate, contractility and vascular tone; also spinal α2 activation potentiates analgesia.",
+    onset:"Minutes (IV)", duration:"6–10 h",
+    indications:"Antihypertensive, potentiates analgesia/anaesthesia, prevention and treatment of post-anaesthesia shivering.",
+    cautions:"Severe bradyarrhythmia if 2nd/3rd-degree AV block or sick sinus syndrome; sedation, drowsiness; rebound hypertension on abrupt withdrawal; contraindicated in pregnancy." },
+  { name:"Diltiazem", cat:"Cardio",
+    cls:"Non-dihydropyridine calcium channel blocker (benzothiazepine)",
+    moa:"Blocks L-type Ca²⁺ channels in cardiac and vascular smooth muscle → negative chronotropy/dromotropy (AV node) and coronary/peripheral vasodilation.",
+    onset:"Minutes (IV)", duration:"1–3 h",
+    indications:"Acute hypertensive crisis, Prinzmetal angina, rate control in supraventricular arrhythmias.",
+    cautions:"Reflex tachycardia, prolonged hypotension; avoid combining with β-blockers (risk of severe bradycardia/AV block)." },
+  { name:"Esmolol (Brevibloc)", cat:"Cardio",
+    cls:"Ultra-short-acting cardioselective β1-adrenoceptor antagonist",
+    moa:"Selective β1 blockade → decreased heart rate, AV conduction and contractility. Rapidly hydrolysed by red blood cell esterases → very short, titratable, predictable offset.",
+    onset:"~1 min", duration:"~10–20 min (esterase-dependent)",
+    indications:"Supraventricular tachycardia, hypertension (especially perioperative), blunting the haemodynamic response to laryngoscopy.",
+    cautions:"Bradycardia, hypotension reversible within 30 min; caution in bronchospastic disease; risk of tissue necrosis/ulceration on extravasation." },
+  { name:"Labetalol (Trandate)", cat:"Cardio",
+    cls:"Combined non-selective β-adrenoceptor and selective α1-adrenoceptor antagonist",
+    moa:"β-blockade (non-selective) reduces heart rate and contractility; concurrent α1-blockade produces additional peripheral vasodilation, giving balanced blood pressure reduction without reflex tachycardia.",
+    onset:"2–5 min (IV)", duration:"2–4 h",
+    indications:"Hypertension of any cause, hypertensive emergencies (including obstetric), controlled hypotension.",
+    cautions:"Orthostatic hypotension, bradycardia with overdose; incompatible with sodium bicarbonate in the same line." },
+  { name:"Metoprolol (Beloc)", cat:"Cardio",
+    cls:"Selective β1-adrenoceptor antagonist",
+    moa:"Selectively blocks cardiac β1 receptors → decreased heart rate, AV conduction, contractility and myocardial oxygen demand.",
+    onset:"Minutes (IV)", duration:"3–6 h",
+    indications:"Hypertension, supraventricular tachyarrhythmia, myocardial infarction (rate/BP control).",
+    cautions:"Bradycardia, hypotension, decreased myocardial contractility; caution in reactive airway disease and decompensated heart failure." },
+  { name:"Phentolamine", cat:"Cardio",
+    cls:"Non-selective α-adrenoceptor antagonist",
+    moa:"Competitive blockade of α1 and α2 receptors → arterial and venous vasodilation, reversing catecholamine-mediated vasoconstriction.",
+    onset:"~2 min (IV)", duration:"15–30 min",
+    indications:"Perioperative hypertension in phaeochromocytoma, catecholamine extravasation (local infiltration, off-label).",
+    cautions:"Reflex tachycardia, angina, orthostatic hypotension, nausea/vomiting, nasal congestion." },
+  { name:"Nicardipine", cat:"Cardio",
+    cls:"Dihydropyridine calcium channel blocker",
+    moa:"Selective blockade of L-type Ca²⁺ channels in vascular smooth muscle (more vascular- than cardiac-selective) → potent arterial vasodilation with relatively little negative inotropy/chronotropy.",
+    onset:"5–15 min (IV)", duration:"~3 h",
+    indications:"Hypertensive emergencies, controlled hypotension, cerebral vasospasm adjunct.",
+    cautions:"Very phlebogenic — central line preferred; reflex tachycardia; incompatible with pH>6 solutions, bicarbonates, Ringer's, furosemide, thiopental." },
+  { name:"Nimodipine (Nimotop)", cat:"Cardio",
+    cls:"Dihydropyridine calcium channel blocker with cerebral selectivity",
+    moa:"Highly lipophilic → crosses the blood-brain barrier preferentially, blocking L-type Ca²⁺ channels in cerebral vasculature → reduces vasospasm-related ischaemia.",
+    onset:"Minutes", duration:"Continuous infusion effect",
+    indications:"Prevention/treatment of cerebral vasospasm following aneurysmal subarachnoid haemorrhage.",
+    cautions:"Very phlebogenic — central line preferred; hypotension; large infusion volume (42mL/h maintenance) — consider fluid restriction status." },
+  { name:"Urapidil (Ebrantil)", cat:"Cardio",
+    cls:"α1-adrenoceptor antagonist with central 5-HT1A agonist activity",
+    moa:"Peripheral α1-blockade → arterial vasodilation without significant reflex tachycardia, aided by central 5-HT1A-mediated sympatholysis that resets the baroreflex set-point.",
+    onset:"Minutes (IV)", duration:"4–6 h",
+    indications:"Hypertensive emergencies, perioperative hypertension.",
+    cautions:"Incompatible with furosemide; hypotension with rapid administration." },
+  { name:"Landiolol (Rapibloc)", cat:"Cardio",
+    cls:"Ultra-selective, ultra-short-acting β1-adrenoceptor antagonist",
+    moa:"Highly β1-selective blockade (greater selectivity than esmolol) with rapid esterase-mediated hydrolysis → very short, titratable offset with minimal effect on blood pressure at rate-control doses.",
+    onset:"Minutes", duration:"Very short (esterase-dependent)",
+    indications:"Rate control in supraventricular tachyarrhythmias, particularly where haemodynamic stability is a priority (e.g. septic cardiomyopathy, perioperative AF).",
+    cautions:"Bradycardia; caution in bronchospastic disease and decompensated heart failure." },
+  { name:"Vasopressine-Arginine (Empressin)", cat:"Vasoactive",
+    cls:"Synthetic arginine vasopressin — V1/V2 receptor agonist",
+    moa:"Synthetic form of endogenous arginine vasopressin: V1a receptors (vascular) mediate Ca²⁺-dependent smooth muscle contraction independent of adrenoceptors; V2 receptors (renal) drive aquaporin-2 insertion and water reabsorption. HUG doses it on a weight-based units/kg/h scale.",
+    onset:"~15 min", duration:"Continuous effect during infusion",
+    indications:"Catecholamine-refractory vasodilatory shock.",
+    cautions:"Risk of cutaneous/digital necrosis on extravasation — central line preferred; coronary/mesenteric ischaemia at high doses." },
+  { name:"Dexmedetomidine", cat:"Hypnotic",
+    cls:"Highly selective α2-adrenoceptor agonist — sedative/analgesic/anxiolytic",
+    moa:"Activates presynaptic α2A receptors in locus coeruleus → inhibits noradrenaline release → sedation resembling natural sleep with preserved arousability. Spinal α2 → analgesia.",
+    onset:"10–15 min (loading)", duration:"Infusion-dependent; offset ~30 min",
+    indications:"ICU sedation, procedural sedation (awake fibreoptic intubation), opioid-sparing adjunct analgesia.",
+    cautions:"Bradycardia and hypotension especially with loading dose; avoid in 2nd/3rd-degree AV block; rebound hypertension on abrupt withdrawal." },
+  { name:"Etomidate", cat:"Hypnotic",
+    cls:"Imidazole derivative — GABA-A positive allosteric modulator",
+    moa:"Selectively potentiates GABA-A receptors → increases Cl⁻ conductance → neuronal hyperpolarisation. Minimal cardiovascular depression. Inhibits 11β-hydroxylase → transient adrenocortical suppression.",
+    onset:"~30 s", duration:"3–8 min",
+    indications:"Rapid sequence induction with haemodynamic instability/shock, cardioversion.",
+    cautions:"Adrenocortical suppression — avoid repeated doses; myoclonic movements; pain on injection; contraindicated in porphyria." },
+  { name:"Ketamine", cat:"Hypnotic",
+    cls:"Phencyclidine derivative — non-competitive NMDA receptor antagonist",
+    moa:"Blocks the Mg²⁺ site of the NMDA receptor channel → dissociative anaesthesia. Indirect sympathomimetic effect via inhibition of noradrenaline reuptake → cardiovascular stimulation.",
+    onset:"~60 s (IV)", duration:"10–20 min",
+    indications:"Induction in haemodynamic instability/trauma, procedural sedation, bronchospasm, sub-anaesthetic analgesia infusion.",
+    cautions:"Emergence phenomena (hallucinations, dysphoria); raised intracranial/intraocular pressure; laryngospasm; hypersalivation; prudence in psychotic patients." },
+  { name:"Midazolam", cat:"Hypnotic",
+    cls:"Water-soluble imidazobenzodiazepine — GABA-A positive allosteric modulator",
+    moa:"Binds the benzodiazepine site of GABA-A receptors → increases frequency of Cl⁻ channel opening → sedation, anxiolysis, anterograde amnesia.",
+    onset:"2–3 min (IV)", duration:"15–80 min",
+    indications:"Premedication, procedural/ICU sedation, status epilepticus, anxiolysis.",
+    cautions:"Respiratory depression (synergism with opioids); paradoxical reactions (agitation, confusion); reversible with flumazenil." },
+  { name:"Propofol", cat:"Hypnotic",
+    cls:"Alkylphenol derivative — GABA-A positive allosteric modulator",
+    moa:"Potentiates GABA-A receptors → prolongs Cl⁻ channel opening → hyperpolarisation. Lipid emulsion formulation facilitates rapid CNS penetration and offset.",
+    onset:"~30 s", duration:"5–10 min (bolus)",
+    indications:"IV induction and TIVA maintenance, procedural/ICU sedation.",
+    cautions:"Hypotension and apnoea on induction; propofol infusion syndrome with prolonged high-dose use; use within 8h of preparation; pain on injection." },
+  { name:"Thiopental", cat:"Hypnotic",
+    cls:"Barbiturate — GABA-A positive allosteric modulator / direct agonist at high dose",
+    moa:"Potentiates and, at higher concentrations, directly activates GABA-A receptors → prolonged Cl⁻ channel opening → profound CNS depression. Potent anticonvulsant/cerebroprotective effect.",
+    onset:"~30 s", duration:"5–10 min (redistribution-limited)",
+    indications:"Induction of general anaesthesia, treatment of choice for seizures related to local anaesthetic toxicity/regional block convulsions.",
+    cautions:"Myocardial and circulatory depression; histamine release; highly alkaline (pH≥11) — causes eye irritation if splashed, and tissue necrosis/distal ischaemia if given paravenously or intra-arterially; contraindicated in acute intermittent porphyria." },
+  { name:"Alfentanil", cat:"Opioid",
+    cls:"Synthetic piperidine opioid — highly selective µ-opioid receptor (MOR) agonist",
+    moa:"Full agonist at µ-opioid receptors → inhibition of adenylyl cyclase and Ca²⁺ channels, GIRK channel activation → analgesia, sedation, respiratory depression.",
+    onset:"~45 s", duration:"5–10 min",
+    indications:"Short procedures needing rapid-offset analgesia, TIVA supplement, brief laryngoscopy attenuation.",
+    cautions:"Chest wall rigidity at high doses, respiratory depression, bradycardia." },
+  { name:"Buprenorphine (Temgesic)", cat:"Opioid",
+    cls:"Semi-synthetic thebaine derivative — partial MOR agonist / KOR antagonist",
+    moa:"Partial agonist at µ-opioid receptors (high affinity, slow dissociation — ceiling effect on respiratory depression). KOR antagonism reduces dysphoria.",
+    onset:"~15 min (IV)", duration:"6–9 h",
+    indications:"Moderate-to-severe pain, opioid use disorder treatment.",
+    cautions:"Difficult reversal with naloxone; precipitates withdrawal if switched from full agonists." },
+  { name:"Fentanyl", cat:"Opioid",
+    cls:"Synthetic piperidine opioid — highly selective µ-opioid receptor agonist",
+    moa:"Full MOR agonist — highly lipophilic → rapid CNS penetration and redistribution. 100× more potent than morphine.",
+    onset:"~1–2 min (IV)", duration:"30–60 min",
+    indications:"Intraoperative analgesia, RSI adjunct, ICU analgesia/sedation, epidural/intrathecal neuraxial analgesia.",
+    cautions:"Chest wall rigidity, bronchospasm, respiratory depression, bradycardia, pruritis; context-sensitive half-life increases with prolonged infusion." },
+  { name:"Hydromorphone", cat:"Opioid",
+    cls:"Semi-synthetic morphinan — full µ-opioid receptor agonist",
+    moa:"Full MOR agonist with 5× greater potency than morphine.",
+    onset:"5 min (IV)", duration:"3–4 h",
+    indications:"Moderate-to-severe acute and chronic pain, PCA, opioid rotation from morphine.",
+    cautions:"Accumulation of neuroexcitatory metabolite in renal failure; respiratory depression." },
+  { name:"Morphine", cat:"Opioid",
+    cls:"Natural opium alkaloid — full µ-opioid receptor agonist",
+    moa:"Prototype full MOR agonist. Active metabolite morphine-6-glucuronide is itself a potent agonist; morphine-3-glucuronide is neuroexcitatory. More hydrophilic than synthetic opioids → slower onset.",
+    onset:"5–10 min (IV)", duration:"3–6 h",
+    indications:"Severe acute pain, post-operative analgesia, acute pulmonary oedema, neuraxial (epidural/intrathecal) use.",
+    cautions:"Histamine release (pruritis, bronchospasm, hypotension); metabolite accumulation in renal failure; respiratory depression." },
+  { name:"Nalbuphine", cat:"Opioid",
+    cls:"Semi-synthetic phenanthrene — mixed µ-opioid receptor antagonist / κ-opioid receptor agonist",
+    moa:"Antagonist at MOR, full agonist at KOR — analgesia with a ceiling effect on respiratory depression; partial reversal of MOR side effects (pruritis, urinary retention).",
+    onset:"2–3 min (IV)", duration:"3–6 h",
+    indications:"Moderate-to-severe pain, reversal of opioid-induced pruritis, labour analgesia.",
+    cautions:"Precipitates withdrawal in opioid-dependent patients; dysphoria; ceiling effect limits use in severe pain." },
+  { name:"Remifentanil", cat:"Opioid",
+    cls:"Synthetic piperidine opioid — ultrashort-acting full MOR agonist",
+    moa:"Full MOR agonist, uniquely hydrolysed by non-specific plasma/tissue esterases (organ-independent) → rapid, predictable offset regardless of infusion duration.",
+    onset:"~1 min", duration:"3–10 min (esterase-dependent)",
+    indications:"TIVA maintenance, neurosurgery, awake craniotomy, procedural analgesia.",
+    cautions:"Acute tolerance/hyperalgesia with prolonged infusion; abrupt offset with rebound pain — plan post-op analgesia; bradycardia/hypotension." },
+  { name:"Sufentanil", cat:"Opioid",
+    cls:"Synthetic thienyl analogue of fentanyl — full MOR agonist (highest µ-affinity)",
+    moa:"Full MOR agonist, highest receptor affinity of clinical opioids; 5–10× more potent than fentanyl.",
+    onset:"~1–3 min (IV)", duration:"20–45 min (bolus)",
+    indications:"High-dose opioid cardiac anaesthesia, TIVA, neuraxial analgesia (gold standard in obstetrics).",
+    cautions:"Pronounced respiratory depression/apnoea; chest wall rigidity; bradycardia; HTA transitoire." },
+  { name:"Atracurium", cat:"Relaxant",
+    cls:"Bis-quaternary isoquinolinium — non-depolarising neuromuscular blocker (NDNMB)",
+    moa:"Competitive antagonist at postsynaptic nicotinic ACh receptors at the NMJ. Undergoes spontaneous Hofmann degradation (organ-independent) + ester hydrolysis by plasma cholinesterases.",
+    onset:"2–3 min", duration:"20–35 min",
+    indications:"Tracheal intubation, intraoperative muscle relaxation of medium duration — organ-independent elimination ideal in hepatic/renal failure.",
+    cautions:"Histamine release (hypotension); do not inject on the same line as a transfusion." },
+  { name:"Cisatracurium", cat:"Relaxant",
+    cls:"Stereoisomer of atracurium — non-depolarising NDNMB",
+    moa:"Same Hofmann degradation as atracurium but ~3× more potent → lower doses → negligible histamine release.",
+    onset:"3–5 min", duration:"40–60 min",
+    indications:"Preferred NDNMB in hepatic/renal failure, ICU muscle relaxation.",
+    cautions:"Slower onset than atracurium/rocuronium; store 2–8°C." },
+  { name:"Mivacurium (Mivacron)", cat:"Relaxant",
+    cls:"Bis-quaternary benzylisoquinolinium — short-acting non-depolarising NDNMB",
+    moa:"Competitive antagonist at postsynaptic nAChR at the NMJ. Rapidly hydrolysed by plasma (pseudo)cholinesterase — shortest duration of the non-depolarising agents.",
+    onset:"2–3 min", duration:"15–20 min",
+    indications:"Tracheal intubation, short procedures requiring brief muscle relaxation.",
+    cautions:"Histaminoliberation (flush, hypotension), tachycardia; prolonged block in pseudocholinesterase deficiency." },
+  { name:"Pancuronium", cat:"Relaxant",
+    cls:"Bis-quaternary aminosteroid — long-acting non-depolarising NDNMB",
+    moa:"Competitive nAChR antagonist plus muscarinic (M2) antagonism → tachycardia (vagolytic). Primarily renal excretion.",
+    onset:"3–5 min", duration:"60–100 min",
+    indications:"Prolonged surgical relaxation, cardiac surgery (avoids histamine release).",
+    cautions:"Tachycardia/hypertension; accumulation in renal/hepatic failure; not reversible by sugammadex." },
+  { name:"Rocuronium", cat:"Relaxant",
+    cls:"Monoquaternary aminosteroid — intermediate-acting non-depolarising NDNMB",
+    moa:"Competitive nAChR antagonist with fastest onset among non-depolarising agents. Minimal histamine release. Hepatic elimination. Uniquely reversible by sugammadex.",
+    onset:"60–90 s (0.6 mg/kg); <60 s at 1.2 mg/kg", duration:"30–60 min",
+    indications:"Standard RSI alternative to succinylcholine, routine intubation; fully reversible with sugammadex.",
+    cautions:"Anaphylaxis (most common NMBD implicated); prolonged block in hepatic failure." },
+  { name:"Succinylcholine", cat:"Relaxant",
+    cls:"Bis-cholinergic ester — depolarising neuromuscular blocker",
+    moa:"Structural analogue of ACh → persistent depolarisation of the end-plate → fasciculations then flaccid paralysis. Degraded slowly by plasma (pseudo)cholinesterase.",
+    onset:"~45–60 s", duration:"8–12 min",
+    indications:"Rapid sequence induction — fastest reliable intubating conditions; laryngospasm treatment.",
+    cautions:"Contraindicated in: malignant hyperthermia history, pseudocholinesterase deficiency, myopathies/dystrophies, conditions with muscarinic receptor proliferation (burns, spinal cord/neurological trauma, prolonged immobilisation), hyperkalaemia/renal failure/rhabdomyolysis, penetrating eye injury. Fasciculations/muscle pain, hyperkalaemia, raised IOP, bradycardia." },
+  { name:"Vecuronium", cat:"Relaxant",
+    cls:"Monoquaternary aminosteroid — intermediate-acting non-depolarising NDNMB",
+    moa:"Competitive nAChR antagonist. Cardiovascularly neutral (no vagolytic activity). Hepatic elimination predominant.",
+    onset:"2–3 min", duration:"25–40 min",
+    indications:"Standard tracheal intubation, situations requiring cardiovascular stability.",
+    cautions:"Prolonged block in hepatic failure and hypothermia; accumulation in ICU." },
+  { name:"Flumazenil (Anexate)", cat:"Reversal",
+    cls:"Imidazobenzodiazepine — competitive GABA-A antagonist (benzodiazepine site)",
+    moa:"Competitively displaces benzodiazepine agonists from the GABA-A benzodiazepine binding site without intrinsic activity — reverses BZD sedation/amnesia/respiratory depression.",
+    onset:"1–2 min", duration:"45–90 min",
+    indications:"Reversal of benzodiazepine sedation/anaesthesia, BZD overdose.",
+    cautions:"Re-sedation risk (short half-life vs long-acting BZDs); precipitates withdrawal/seizures in BZD-dependent patients; not recommended in epileptics or head trauma." },
+  { name:"Naloxone", cat:"Reversal",
+    cls:"N-allyl derivative of oxymorphone — competitive opioid receptor antagonist (pan-opioid)",
+    moa:"Competitive antagonist at µ, κ and δ-opioid receptors with highest affinity for MOR — reverses analgesia, sedation and respiratory depression. Very short half-life.",
+    onset:"1–2 min (IV)", duration:"30–90 min",
+    indications:"Opioid-induced respiratory depression, opioid overdose, post-operative opioid titration.",
+    cautions:"Re-narcotisation (short half-life) — repeated dosing/infusion often required; acute withdrawal (pain return, tachycardia, hypertension, pulmonary oedema, seizures)." },
+  { name:"Neostigmine (+ Robinul)", cat:"Reversal",
+    cls:"Quaternary ammonium carbamate — reversible acetylcholinesterase (AChE) inhibitor, given with the antimuscarinic glycopyrrolate (Robinul)",
+    moa:"Carbamylates the AChE active site → ACh accumulates at the NMJ → competes with residual NDNMB for nAChR → reverses neuromuscular blockade. Concurrent muscarinic AChE inhibition (bradycardia, salivation, bronchospasm) requires co-administration of glycopyrrolate, an antimuscarinic that blocks these peripheral effects without crossing the blood-brain barrier.",
+    onset:"5–10 min", duration:"30–60 min",
+    indications:"Reversal of non-depolarising NMBD at moderate block depth (TOF ≥2 required — minimum 4/4 responses recommended before decurarisation).",
+    cautions:"Bradycardia/arrhythmia, bronchospasm, hypersecretion, agitation; does not reverse deep block adequately — use sugammadex instead." },
+  { name:"Sugammadex", cat:"Reversal",
+    cls:"Modified γ-cyclodextrin — selective relaxant binding agent (SRBA)",
+    moa:"Encapsulates the steroidal core of rocuronium (and vecuronium) with very high affinity → free plasma drug concentration falls → NMJ function restored. Complex excreted renally unchanged.",
+    onset:"~3 min (2 mg/kg); <3 min (16 mg/kg immediate reversal)", duration:"Sustained (stable complex)",
+    indications:"Reversal of rocuronium/vecuronium NMB at any depth: moderate block (TOF 1–3) 2mg/kg; deep block (TOF=0, PTC 1–5) 4mg/kg; immediate 'can't intubate/can't oxygenate' or anaphylaxis rescue 16mg/kg.",
+    cautions:"Not recommended in severe renal impairment/dialysis (ClCr<30); hypersensitivity reactions; re-curarisation possible if rocuronium re-given within 24h." },
+  { name:"Alprostadil (Prostin)", cat:"Urgences",
+    cls:"Prostaglandin E1 (PGE1) analogue",
+    moa:"Activates prostaglandin EP receptors → smooth muscle relaxation; in neonates, maintains patency of the ductus arteriosus by preventing its physiological closure.",
+    onset:"Minutes", duration:"Continuous infusion effect, rebound closure possible within minutes of stopping",
+    indications:"Maintaining ductal patency in ductal-dependent congenital heart disease pending definitive repair.",
+    cautions:"Apnoea (especially in neonates — ventilatory support should be available), fever, flushing, hypotension." },
+  { name:"Calcium Gluconate 10% / Calcium Chlorure 7.5%", cat:"Urgences",
+    cls:"Calcium salts — extracellular Ca²⁺ replacement",
+    moa:"Directly raises extracellular ionised calcium, stabilising cardiac myocyte membranes (antagonising hyperkalaemia's arrhythmogenic effect) and restoring calcium-dependent muscle contraction and coagulation function.",
+    onset:"Minutes (IV)", duration:"30–60 min",
+    indications:"Hyperkalaemia with ECG changes, calcium channel blocker toxicity, hypocalcaemia, citrate toxicity during massive transfusion.",
+    cautions:"Tissue necrosis if extravasated; incompatible with ceftriaxone, bicarbonate, phosphate and sulfate solutions (precipitation risk); chloride salt delivers ~3× more elemental calcium per mL than gluconate at the concentrations supplied — do not substitute mL-for-mL between the two." },
+  { name:"Ciclosporine (Sandimmun)", cat:"Urgences",
+    cls:"Calcineurin inhibitor — immunosuppressant",
+    moa:"Binds cyclophilin, inhibiting calcineurin phosphatase → blocks NFAT-mediated transcription of IL-2 → suppresses T-lymphocyte activation.",
+    onset:"Hours (levels build over days)", duration:"Requires trough-level monitoring",
+    indications:"Immunosuppression after solid organ transplantation.",
+    cautions:"Nephrotoxicity, hypertension, neurotoxicity; narrow therapeutic index — draw levels from a line not used for administration." },
+  { name:"Esomeprazole (Nexium)", cat:"Urgences",
+    cls:"Proton pump inhibitor (PPI)",
+    moa:"Irreversibly inhibits the H+/K+-ATPase (proton pump) of gastric parietal cells → profound suppression of gastric acid secretion.",
+    onset:"~1 h", duration:"Up to 24 h (irreversible enzyme inhibition, effect outlasts plasma half-life)",
+    indications:"Upper GI bleeding, stress ulcer prophylaxis, GERD.",
+    cautions:"Must be infused alone — incompatible with numerous co-administered drugs." },
+  { name:"Furosemide (Lasix)", cat:"Urgences",
+    cls:"Loop diuretic — Na-K-2Cl cotransporter (NKCC2) inhibitor",
+    moa:"Blocks the NKCC2 transporter in the thick ascending limb of the loop of Henle → prevents sodium/potassium/chloride reabsorption → potent diuresis and natriuresis.",
+    onset:"~5 min (IV)", duration:"~2 h",
+    indications:"Pulmonary oedema, fluid overload, hyperkalaemia (adjunct), forced diuresis.",
+    cautions:"Hypokalaemia, hypovolaemia, ototoxicity with rapid high-dose administration; incompatible with acidic solutions." },
+  { name:"Glucagon (Glucagen)", cat:"Urgences",
+    cls:"Pancreatic peptide hormone",
+    moa:"Activates hepatic glucagon receptors (Gs-coupled) → glycogenolysis and gluconeogenesis → raises blood glucose; independently increases myocardial cAMP through the same Gs pathway, producing a positive inotropic/chronotropic effect independent of β-receptors.",
+    onset:"Minutes", duration:"~1–2 h",
+    indications:"Severe hypoglycaemia (especially when IV glucose access is difficult), beta-blocker/calcium-channel-blocker overdose (bypasses the blocked receptor).",
+    cautions:"Nausea/vomiting especially with doses >1mg; ineffective if hepatic glycogen stores are depleted." },
+  { name:"Insuline rapide (Novorapid)", cat:"Urgences",
+    cls:"Rapid-acting insulin analogue",
+    moa:"Activates the insulin receptor tyrosine kinase → GLUT4 translocation → cellular glucose uptake; also drives potassium into cells via Na-K-ATPase stimulation.",
+    onset:"~15 min (IV effect is faster/near-immediate)", duration:"3–5 h (SC); minutes-to-hours titrated IV",
+    indications:"Hyperglycaemia management, hyperkalaemia (with glucose, drives K+ intracellularly), diabetic ketoacidosis.",
+    cautions:"Hypoglycaemia, hypokalaemia; requires an in-line filter per HUG protocol; frequent glucose monitoring mandatory." },
+  { name:"Liothyronine T3 (Thyrotardin)", cat:"Urgences",
+    cls:"Synthetic triiodothyronine (T3) — active thyroid hormone",
+    moa:"Directly activates nuclear thyroid hormone receptors (bypassing the need for peripheral T4→T3 conversion, which is impaired in critical illness/brain death) → increases basal metabolic rate, myocardial contractility and vascular tone.",
+    onset:"Hours", duration:"Requires continuous infusion for sustained effect",
+    indications:"Haemodynamic optimisation of the brain-dead organ donor with low cardiac output/vasopressor-refractory hypotension (Swiss Donation Pathway).",
+    cautions:"Tachyarrhythmia, myocardial oxygen demand increase; do not confuse with levothyroxine (T4)." },
+  { name:"Octreotide (Sandostatin)", cat:"Urgences",
+    cls:"Synthetic somatostatin analogue",
+    moa:"Activates somatostatin receptors (predominantly SSTR2/5) → inhibits release of numerous GI/pancreatic hormones (gastrin, insulin, glucagon, VIP) and splanchnic blood flow → reduces portal pressure.",
+    onset:"Minutes", duration:"~6–12 h (long-acting relative to native somatostatin)",
+    indications:"Variceal bleeding, high-output GI fistulae, refractory hypoglycaemia (sulfonylurea overdose), carcinoid crisis.",
+    cautions:"GI symptoms (nausea, cramping, diarrhoea), local injection site reactions, gallstone formation with prolonged use." },
+  { name:"Phenytoine (Phenhydan)", cat:"Urgences",
+    cls:"Hydantoin derivative — voltage-gated Na+ channel blocker",
+    moa:"Use-dependent blockade of neuronal voltage-gated Na+ channels, stabilising the inactivated state → reduces high-frequency repetitive neuronal firing without suppressing normal single action potentials.",
+    onset:"Minutes (loading)", duration:"Long (variable, non-linear pharmacokinetics)",
+    indications:"Status epilepticus (second-line after benzodiazepines), seizure prophylaxis.",
+    cautions:"Cardiac arrhythmia/AV block/hypotension if infused too fast — must always be given alone, cardiac monitoring for first dose; highly alkaline solution (pH 11)." },
+  { name:"Salbutamol (Ventolin)", cat:"Urgences",
+    cls:"Short-acting β2-adrenoceptor agonist (SABA)",
+    moa:"Selective β2 agonism → bronchial smooth muscle relaxation via cAMP-mediated pathways; IV use also shifts potassium intracellularly.",
+    onset:"Minutes", duration:"4–6 h",
+    indications:"Acute bronchospasm/asthma exacerbation, adjunct for hyperkalaemia.",
+    cautions:"Tachycardia, tremor, hypokalaemia; caution in cardiac disease." },
+  { name:"Tacrolimus (Prograf)", cat:"Urgences",
+    cls:"Calcineurin inhibitor — immunosuppressant (macrolide structure)",
+    moa:"Binds FKBP-12, inhibiting calcineurin phosphatase → blocks NFAT-mediated IL-2 gene transcription → suppresses T-lymphocyte activation; more potent than ciclosporin on a mg-for-mg basis.",
+    onset:"Hours (levels build over days)", duration:"Requires trough-level monitoring",
+    indications:"Immunosuppression after solid organ transplantation.",
+    cautions:"Nephrotoxicity, neurotoxicity (tremor, seizures), hyperglycaemia; draw trough levels from a line not used for administration; PVC-adsorption relevant to line/tubing choice." },
+  { name:"Potassium Chlorure 7.45% (KCl)", cat:"Urgences",
+    cls:"Electrolyte replacement — potassium chloride",
+    moa:"Directly replaces extracellular/intracellular potassium deficit, restoring normal resting membrane potential and cardiac/neuromuscular excitability.",
+    onset:"Immediate (IV)", duration:"N/A — depends on total body deficit corrected",
+    indications:"Hypokalaemia.",
+    cautions:"NOT INCLUDED IN THE CALCULATOR ABOVE — dosed in mmol, a unit this tool does not convert, and undiluted bolus administration is dangerous (cardiac arrest risk). HUG standard: 1mmol/mL, max rate 20mmol/h, peripheral line only if ≤40mmol/L, always via a pump — never as a manual push. Always use the ready-to-use premixed bags where possible." },
+  { name:"Potassium Phosphate (K-Phos)", cat:"Urgences",
+    cls:"Electrolyte replacement — potassium phosphate",
+    moa:"Replaces phosphate needed for ATP/2,3-DPG synthesis and potassium needed for membrane excitability.",
+    onset:"Hours", duration:"N/A — depends on total body deficit corrected",
+    indications:"Hypophosphataemia (e.g. refeeding syndrome, DKA recovery).",
+    cautions:"NOT INCLUDED IN THE CALCULATOR ABOVE — dosed in mmol. Incompatible with calcium and magnesium (precipitation); risk of hypocalcaemia if infused too rapidly; max rate 7.5mmol/h." },
+  { name:"Digifab / Anti-Digoxine", cat:"Urgences",
+    cls:"Digoxin-specific antibody Fab fragments",
+    moa:"Fab fragments bind free digoxin (and cross-react with related cardiac glycosides) with high affinity, removing it from cardiac Na+/K+-ATPase binding sites and creating a concentration gradient that pulls tissue-bound digoxin back into plasma for renal Fab-digoxin complex clearance.",
+    onset:"Minutes (faster if given as a slow IV push in imminent cardiac arrest)", duration:"Hours (renal clearance-dependent)",
+    indications:"Life-threatening digoxin (or related glycoside) toxicity.",
+    cautions:"NOT INCLUDED IN THE CALCULATOR ABOVE — dosing is based on ingested/body digoxin load, not simple mg/kg. Hypersensitivity reactions more frequent with rapid administration. See toxinfo.ch/antidot_fr for dosing tables." },
+  { name:"Artesunate (Malacef)", cat:"Urgences",
+    cls:"Semisynthetic artemisinin derivative — antimalarial",
+    moa:"Activated by intraparasitic haem-iron, generating free radicals that alkylate and damage parasite proteins → rapid reduction of Plasmodium parasitaemia.",
+    onset:"Rapid parasiticidal action", duration:"Short half-life, requires repeat dosing per protocol",
+    indications:"Severe/complicated malaria (first-line IV treatment).",
+    cautions:"NOT INCLUDED IN THE CALCULATOR ABOVE — follow the dedicated Service des Urgences Malacef protocol (2.4mg/kg at admission, then at 12h, 24h, then once daily). Risk of post-treatment delayed haemolysis — monitor FBC regularly up to day 30." },
+  { name:"Thiosulfate de Sodium", cat:"Urgences",
+    cls:"Sulfur donor — cyanide antidote",
+    moa:"Provides a sulfur substrate for the mitochondrial enzyme rhodanese, which converts cyanide to the far less toxic thiocyanate for renal excretion — used to manage the cyanide released during nitroprusside metabolism.",
+    onset:"Requires enzymatic conversion — adjunctive, not immediate",
+    duration:"N/A",
+    indications:"Cyanide toxicity, particularly associated with prolonged/high-dose sodium nitroprusside infusion.",
+    cautions:"NOT INCLUDED IN THE CALCULATOR ABOVE — administered in a fixed nitroprusside:thiosulfate ratio of 1:10; compatible in Y-line only with dobutamine." },
+  { name:"Dexamethasone", cat:"Other",
+    cls:"Synthetic fluorinated glucocorticoid — GR agonist",
+    moa:"Binds the glucocorticoid receptor → transrepression of pro-inflammatory genes (NF-κB) and inhibition of phospholipase A2 → reduced prostaglandins/cytokines. Long half-life, no mineralocorticoid activity.",
+    onset:"30–60 min (anti-emetic effect)", duration:"36–54 h",
+    indications:"PONV prophylaxis, post-extubation laryngeal oedema, antiemetic/analgesic adjunct.",
+    cautions:"Hyperglycaemia; single perioperative dose considered low-risk for adrenal suppression." },
+  { name:"Ketorolac (Toradol)", cat:"Other",
+    cls:"Pyrrolizine carboxylic acid derivative — non-selective COX inhibitor (NSAID)",
+    moa:"Reversible COX-1/COX-2 inhibition → decreased prostaglandin/thromboxane synthesis → anti-nociception and anti-inflammation; COX-1 inhibition also reduces platelet TXA2 (antiplatelet effect).",
+    onset:"30–60 min (IV)", duration:"4–8 h",
+    indications:"Moderate-to-severe post-operative pain (opioid-sparing), short-term parenteral NSAID analgesia.",
+    cautions:"Renal impairment, GI ulceration/bleeding, platelet dysfunction; contraindicated in active peptic ulcer, renal failure, bleeding disorders, third trimester of pregnancy; max 30 mg/dose, 90 mg/24h." },
+  { name:"Lidocaine", cat:"Other",
+    cls:"Aminoethylamide — class Ib antiarrhythmic / local anaesthetic / IV analgesic",
+    moa:"Blocks voltage-gated Na⁺ channels → stabilises the inactivated state → decreases excitability and conduction. IV: central anti-nociceptive and anti-inflammatory effects.",
+    onset:"~45–90 s (IV bolus)", duration:"15–20 min (bolus)",
+    indications:"Ventricular arrhythmias, attenuating intubation response, multimodal perioperative IV analgesia.",
+    cautions:"CNS toxicity (tinnitus, seizures) and cardiovascular toxicity at high plasma levels; narrow therapeutic index for IV use." },
+  { name:"Ondansetron", cat:"Other",
+    cls:"Carbazole derivative — selective 5-HT3 receptor antagonist",
+    moa:"Blocks serotonin 5-HT3 receptors on vagal afferents and in the chemoreceptor trigger zone → antiemetic effect.",
+    onset:"~30 min (IV)", duration:"8–12 h",
+    indications:"PONV prophylaxis/treatment, chemotherapy-induced nausea.",
+    cautions:"QTc prolongation (dose-dependent); headache; constipation." },
+  { name:"Paracetamol (Perfalgan)", cat:"Other",
+    cls:"Para-aminophenol derivative — central COX inhibitor / endocannabinoid modulator",
+    moa:"Centrally active COX inhibition (COX-3); active metabolite AM404 inhibits anandamide reuptake → TRPV1/CB1 activation → supraspinal anti-nociception.",
+    onset:"~15 min (IV)", duration:"4–6 h",
+    indications:"Mild-to-moderate pain, opioid-sparing multimodal analgesia, antipyresis.",
+    cautions:"Hepatotoxicity via NAPQI accumulation in overdose or hepatic impairment; max 1 g/dose, 4 g/24h (60 mg/kg/24h if <50 kg); no anti-inflammatory or antiplatelet effect." },
+  { name:"NO inhalé (Monoxyde d'azote)", cat:"Other",
+    cls:"Inhaled gas — direct nitric oxide (NO) donor, selective pulmonary vasodilator",
+    moa:"Diffuses across the alveolar-capillary membrane into pulmonary vascular smooth muscle → activates guanylate cyclase → cGMP↑ → selective pulmonary vasodilation with negligible systemic effect (rapidly inactivated by haemoglobin). Dosed in ppm via the ventilator circuit, not mg/kg — not included in the bolus/infusion calculator above.",
+    onset:"Within minutes of starting delivery", duration:"Effect ends within minutes of stopping (short half-life)",
+    indications:"Pulmonary hypertension, hypoxaemia/ARDS (dose 1–30 ppm; raccord en T + rallonge entre tube oro-trachéal et filtre; increase fresh gas flows accordingly).",
+    cautions:"Methaemoglobinaemia (risk factors: G6PD deficiency, prematurity, methaemoglobin reductase deficiency); haemorrhage risk via platelet aggregation inhibition; local respiratory irritation; rebound pulmonary hypertension if stopped abruptly — wean gradually." }
+];
+
+var refOpen = false;
+var refCat  = 'all';
+
+function elR(id) { return document.getElementById(id); }
+
+function refRenderCard(drug) {
+  var bc = REF_BADGE[drug.cat] || { bg:'#f3f4f6', color:'#374151', border:'#d1d5db' };
+  var card = elR('icref-card');
+  if (!card) return;
+  card.innerHTML =
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">'
+    + '<span style="font-size:16px;font-weight:bold;color:#1a1a2e;">' + drug.name + '<\/span>'
+    + '<span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:bold;background:' + bc.bg + ';color:' + bc.color + ';border:1px solid ' + bc.border + ';">' + drug.cat + '<\/span>'
+    + '<\/div>'
+    + '<div style="margin-bottom:10px;">'
+    + '<div style="font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Class<\/div>'
+    + '<div style="font-size:13px;color:#374151;line-height:1.5;">' + drug.cls + '<\/div>'
+    + '<\/div>'
+    + '<div style="margin-bottom:10px;background:#f0f4ff;border-left:3px solid #0d6efd;border-radius:0 6px 6px 0;padding:9px 11px;">'
+    + '<div style="font-size:10px;font-weight:bold;color:#3730a3;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Mechanism of Action<\/div>'
+    + '<div style="font-size:12px;color:#1e293b;line-height:1.6;">' + drug.moa + '<\/div>'
+    + '<\/div>'
+    + '<div style="display:flex;gap:8px;margin-bottom:10px;">'
+    + '<div style="flex:1;background:#f8fafc;border-radius:7px;padding:8px 10px;">'
+    + '<div style="font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px;">Onset (IV)<\/div>'
+    + '<div style="font-size:13px;font-weight:bold;color:#0d6efd;">' + drug.onset + '<\/div>'
+    + '<\/div>'
+    + '<div style="flex:1;background:#f8fafc;border-radius:7px;padding:8px 10px;">'
+    + '<div style="font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px;">Duration<\/div>'
+    + '<div style="font-size:13px;font-weight:bold;color:#0d6efd;">' + drug.duration + '<\/div>'
+    + '<\/div>'
+    + '<\/div>'
+    + '<div style="margin-bottom:10px;">'
+    + '<div style="font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Clinical Indications<\/div>'
+    + '<div style="font-size:12px;color:#374151;line-height:1.55;">' + drug.indications + '<\/div>'
+    + '<\/div>'
+    + '<div style="background:#fff7ed;border-left:3px solid #fd7e14;border-radius:0 6px 6px 0;padding:9px 11px;">'
+    + '<div style="font-size:10px;font-weight:bold;color:#92400e;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">&#9888; Cautions / Contraindications<\/div>'
+    + '<div style="font-size:12px;color:#374151;line-height:1.55;">' + drug.cautions + '<\/div>'
+    + '<\/div>';
+}
+
+function refFilterDrugs() {
+  var list = refCat === 'all' ? REFDB : REFDB.filter(function(d){ return d.cat === refCat; });
+  var sel = elR('icref-drug');
+  if (!sel) return;
+  var cur = sel.value;
+  sel.innerHTML = '';
+  list.forEach(function(d) {
+    var o = document.createElement('option');
+    o.value = d.name; o.textContent = d.name;
+    sel.appendChild(o);
+  });
+  var still = list.filter(function(d){ return d.name === cur; });
+  if (still.length > 0) sel.value = cur;
+  refShowSelected();
+}
+
+function refShowSelected() {
+  var sel = elR('icref-drug');
+  if (!sel) return;
+  var drug = REFDB.filter(function(d){ return d.name === sel.value; })[0];
+  if (drug) refRenderCard(drug);
+}
+
+function refSetTab(cat) {
+  refCat = cat;
+  var tabs = ['all','Vasoactive','Cardio','Hypnotic','Opioid','Relaxant','Reversal','Urgences','Other'];
+  for (var i = 0; i < tabs.length; i++) {
+    var btn = elR('icref-tab-' + tabs[i]);
+    if (!btn) continue;
+    var col = REF_TAB_COLORS[tabs[i]];
+    if (tabs[i] === cat) {
+      btn.style.background = col.bg;
+      btn.style.color = col.color;
+      btn.style.boxShadow = '0 0 0 2px ' + col.bg + ', 0 0 0 3px #333';
+      btn.style.transform = 'translateY(-1px)';
+    } else {
+      btn.style.background = '#f1f5f9';
+      btn.style.color = '#94a3b8';
+      btn.style.boxShadow = 'none';
+      btn.style.transform = 'none';
+    }
+  }
+  refFilterDrugs();
+}
+
+// [Template AL] showResult : affichage + scroll doux (try/catch)
+function showResult(r) {
+  r.style.display = 'block';
+  try { r.scrollIntoView({ behavior:'smooth', block:'nearest' }); } catch(e){}
+}
+
+// ---- [Template AL] persistance (sessionStorage) : ouvert + catégorie + drogue ----
+var REF_STORE = 'icref_state_v1', refSaveT = null;
+function refSaveState() {
+  try {
+    var sel = elR('icref-drug');
+    sessionStorage.setItem(REF_STORE, JSON.stringify({ v:1, t:Date.now(), open:refOpen, cat:refCat, drug: sel ? sel.value : '' }));
+  } catch(e){}
+}
+function refScheduleSave(){ clearTimeout(refSaveT); refSaveT = setTimeout(refSaveState, 250); }
+function refRestoreState() {
+  var raw=null,s;
+  try{ raw=sessionStorage.getItem(REF_STORE); }catch(e){ return; }
+  if(!raw) return;
+  try{ s=JSON.parse(raw); }catch(e){ return; }
+  if(!s||s.v!==1||Date.now()-s.t>12*3600*1000) return;
+  if(!s.open) return;
+  var panel=elR('icref-panel'), arrow=elR('icref-arrow');
+  refOpen=true;
+  if(panel) panel.style.display='block';
+  if(arrow) arrow.innerHTML='&#9650; Hide';
+  refSetTab(s.cat && REF_TAB_COLORS[s.cat] ? s.cat : 'all');
+  var sel=elR('icref-drug');
+  if(sel && s.drug){
+    for(var k=0;k<sel.options.length;k++){
+      if(sel.options[k].value===s.drug){ sel.value=s.drug; refShowSelected(); break; }
+    }
+  }
+}
+
+function initRef() {
+  var toggleBtn = elR('icref-toggle');
+  var panel     = elR('icref-panel');
+  var arrow     = elR('icref-arrow');
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function() {
+      refOpen = !refOpen;
+      panel.style.display = refOpen ? 'block' : 'none';
+      arrow.innerHTML = refOpen ? '&#9650; Hide' : '&#9660; Show';
+      if (refOpen) { refSetTab('all'); showResult(panel); }
+      refScheduleSave();
+    });
+  }
+  var refTabs = ['all','Vasoactive','Cardio','Hypnotic','Opioid','Relaxant','Reversal','Urgences','Other'];
+  for (var ti = 0; ti < refTabs.length; ti++) {
+    (function(cat) {
+      var btn = elR('icref-tab-' + cat);
+      if (btn) btn.addEventListener('click', function() { refSetTab(cat); refScheduleSave(); });
+    })(refTabs[ti]);
+  }
+  var drugSel = elR('icref-drug');
+  if (drugSel) drugSel.addEventListener('change', function(){ refShowSelected(); refScheduleSave(); });
+
+  refRestoreState();
+  var rootR = elR('icref-app');
+  if (rootR) ['input','change','click'].forEach(function(ev){ rootR.addEventListener(ev, refScheduleSave); });
+  addEventListener('pagehide', refSaveState);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) refSaveState(); });
+}
+
+// [Template urg] init robuste
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initRef);
+} else {
+  initRef();
+}
+})(); // end Drug Reference IIFE
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
