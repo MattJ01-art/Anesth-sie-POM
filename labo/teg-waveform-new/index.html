@@ -1,1 +1,1105 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEG Waveform — à compléter</title></head><body><h1>TEG Waveform</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<title>Tracé TEG — Reconstructeur éducatif de thromboélastographie</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #tw-app {
+      max-width: 100% !important;
+      border-radius: 0 !important;
+    }
+    #tw-app input[type="number"],
+    #tw-app input[type="text"],
+    #tw-app select,
+    #tw-app textarea {
+      font-size: 16px !important;
+    }
+    #tw-app button {
+      touch-action: manipulation;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="tw-app" style=
+"font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;max-width:620px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);box-sizing:border-box;color:#1a1a2e;line-height:1.5;">
+    <!-- HEADER -->
+
+    <div style="background:#0d6efd;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;">
+            <svg viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentcolor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12h3l2-6 4 12 3-9 2 3h4">
+            </path></svg>
+        </div>
+
+        <div style="flex:1;">
+            <div id="t-title" style="font-size:16px;font-weight:bold;color:white;">
+                TEG Waveform
+            </div>
+
+            <div id="t-sub" style="font-size:11px;opacity:0.85;color:white;margin-top:2px;">
+                Educational Reconstructor
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="btn-en" style="background:rgba(255,255,255,0.9);color:#0d6efd;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;touch-action:manipulation;">EN</button>
+            <button id="btn-fr" style="background:rgba(255,255,255,0.3);color:white;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;touch-action:manipulation;">FR</button>
+        </div>
+    </div>
+    <!-- WEIGHT CARD -->
+
+    <div id="w-card" style="background:white;border-radius:10px;padding:16px 18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div id="w-label" style="flex:1;font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;">
+                Patient weight
+            </div>
+            <span id="w-badge" style="flex-shrink:0;font-size:11px;font-weight:bold;padding:3px 10px;border-radius:20px;background:#e9ecef;color:#444;">Adult pathway</span>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input type="number" id="w-input" step="0.1" min="0" inputmode="decimal" style=
+            "flex:1;min-width:0;padding:11px 14px;border:2px solid #ddd;border-radius:8px;font-size:15px;color:#1a1a2e;background:white;box-sizing:border-box;outline:none;font-family:inherit;" />
+            <span style="font-size:13px;font-weight:bold;color:#666;">kg</span> <button id="w-clear" style=
+            "flex-shrink:0;padding:9px 14px;border:none;border-radius:20px;cursor:pointer;font-size:12px;font-weight:bold;color:#333;background:#e9ecef;touch-action:manipulation;">Clear</button>
+        </div>
+
+        <div id="w-note" style="font-size:12px;color:#666;margin-top:10px;line-height:1.6;">
+        </div>
+    </div>
+    <!-- MINOR WARNING (profile age < 18 while adult pathway active) -->
+
+    <div id="tw-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#842029;line-height:1.5;"></div>
+    <!-- TRANSIENT STATUS (replaces alert()) -->
+
+    <div id="tw-status" style="display:none;border-left:4px solid #dc3545;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:13px;line-height:1.5;"></div>
+    <!-- STAGE CARD -->
+
+    <div style="background:white;border-radius:10px;padding:16px 18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div id="t-stage-lbl" style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+            Data available
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="stage-1" style="padding:7px 13px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;touch-action:manipulation;">1 · R</button>
+            <button id="stage-2" style="padding:7px 13px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;touch-action:manipulation;">2 · R + K + α</button>
+            <button id="stage-3" style="padding:7px 13px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;touch-action:manipulation;">3 · + MA</button>
+            <button id="stage-4" style="padding:7px 13px;border-radius:20px;border:2px solid #ddd;background:white;font-size:12px;font-weight:bold;color:#444;cursor:pointer;touch-action:manipulation;">4 · + LY30</button>
+        </div>
+
+        <div id="stage-hint" style="font-size:12px;color:#666;margin-top:10px;line-height:1.6;">
+        </div>
+    </div>
+    <!-- INPUT CARD -->
+
+    <div style="background:white;border-radius:10px;padding:16px 18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div id="t-enter" style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">
+            Enter TEG values
+        </div>
+
+        <div id="ch-grid" style="display:flex;flex-wrap:wrap;gap:10px;">
+        </div>
+        <button id="btn-draw" style=
+        "display:block;width:100%;padding:12px 16px;margin-top:14px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;touch-action:manipulation;">Reconstruct waveform
+        →</button>
+    </div>
+    <!-- CANVAS -->
+
+    <div id="canvas-wrap" style="display:none;background:white;border-radius:10px;padding:10px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <canvas id="teg-canvas" height="340" style="width:100%;display:block;">
+        </canvas>
+
+        <div id="stage-badge" style="display:none;margin-top:8px;font-size:12px;font-weight:bold;color:#444;">
+        </div>
+
+        <div id="ch-legend" style="display:none;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:#444;">
+            <span style="display:inline-flex;align-items:center;gap:5px;">CK</span> <span style="display:inline-flex;align-items:center;gap:5px;">CKH</span> <span style=
+            "display:inline-flex;align-items:center;gap:5px;">CRT</span> <span style="display:inline-flex;align-items:center;gap:5px;">CFF</span> <span style=
+            "display:inline-flex;align-items:center;gap:5px;"><span id="t-normband">Estimated</span></span> <span style="display:inline-flex;align-items:center;gap:5px;"><span id="t-normband2">Normal
+            band</span></span>
+        </div>
+    </div>
+    <!-- PHASE CARDS -->
+
+    <div id="phase-cards" style="display:none;flex-direction:column;gap:8px;margin-bottom:12px;">
+    </div>
+    <!-- MORPHOLOGY -->
+
+    <div id="morphology" style="display:none;background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div id="t-morph-title" style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">
+            Coagulation phenotype
+        </div>
+
+        <div id="morphology-text" style="font-size:13px;line-height:1.8;color:#222;">
+        </div>
+
+        <div id="morphology-phenotype" style="margin-top:10px;font-size:13px;font-weight:bold;color:#0d6efd;">
+        </div>
+    </div>
+    <!-- RECOMMENDATIONS -->
+
+    <div id="rec-card" style="display:none;background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div id="t-rec-title" style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">
+            Appendix 4 recommendations
+        </div>
+
+        <div id="rec-body" style="font-size:14px;line-height:1.7;">
+        </div>
+    </div>
+    <!-- ARCHETYPES -->
+
+    <div id="archetypes" style="display:none;background:white;border-radius:10px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;">
+        <div id="t-arch-title" style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">
+            Pattern recognition
+        </div>
+
+        <div id="arch-row" style="display:flex;flex-wrap:wrap;gap:8px;">
+        </div>
+    </div>
+    <button id="reset-btn" style=
+    "display:none;width:100%;padding:9px 16px;cursor:pointer;font-size:13px;font-weight:bold;color:#333;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;touch-action:manipulation;"><span id="t-reset">↩ New
+    tracing</span></button>
+    <div id="debug-log" style="display:none;margin-top:12px;padding:10px;background:#fff3cd;border:1px solid #ffc107;border-radius:8px;font-size:11px;color:#7a4800;white-space:pre-wrap;">
+    </div>
+
+    <div id="t-disclaimer" style="font-size:11px;color:#888;margin-top:14px;line-height:1.5;">
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  function el(id) { return document.getElementById(id); }
+
+  var lang = 'en';
+  var stage = 1;
+  var COLORS = { CK:'#e07060', CKH:'#6090d8', CRT:'#50b8a0', CFF:'#a0c860' };
+  var lastShow = null;
+  var lastRaw = null;
+  var currentProfile = null;
+
+  /* ── Translations ── */
+  var T = {
+    en:{
+      title:'TEG Waveform', sub:'Educational Reconstructor',
+      enter:'Enter TEG values — all four channels',
+      stageLbl:'Data available',
+      r:'R-TIME', k:'K-TIME', a:'α ANGLE', ly:'LY30',
+      cffNote:'R-time: not available for CFF channel',
+      draw:'Reconstruct waveform →',
+      normband:'Estimated', normband2:'Normal band',
+      morphTitle:'Coagulation phenotype',
+      archTitle:'Pattern recognition — archetypal shapes',
+      recTitle:'Appendix 4 recommendations',
+      reset:'↩ New tracing',
+      noData:'Enter at least one R-time (CK, CRT or CKH) to reconstruct.',
+      estimated:'estimated from current values', confirmed:'confirmed',
+      stageHints:[
+        'Stage 1 — R-time only: only the reaction phase is confirmed. Rise shape and MA are estimated from population norms. Useful for early detection of prolonged R.',
+        'Stage 2 — R + K + α known: the ascending limb shape is confirmed. MA is mathematically estimated from K and α — watch for a shallow slope.',
+        'Stage 3 — MA confirmed: the full spindle shape is now known. LY30 still pending — fibrinolysis tail is not yet visible.',
+        'Stage 4 — Complete: all parameters confirmed. Full waveform including fibrinolysis.'
+      ],
+      stageLabels:['Stage 1 — Early','Stage 2 — Mid','Stage 3 — MA','Stage 4 — Complete'],
+      dashedNote:' — dashed = estimated',
+      phaseR_lbl:'R-TIME — Reaction phase',
+      phaseR_bio:'Coagulation enzymes are activating. No fibrin exists yet. The trace is flat — latency of the intrinsic pathway. A longer R reflects factor deficiency, anticoagulation, or heparin. Visible from the very first minutes.',
+      phaseK_lbl:'K-TIME — Kinetic phase',
+      phaseK_bio:'Fibrin strands begin cross-linking. Amplitude rises from 2 to 20 mm. Driven by fibrinogen concentration. A prolonged K with a shallow α angle is the signature of hypofibrinogenaemia.',
+      phaseA_lbl:'α-ANGLE — Acceleration',
+      phaseA_bio:'The steepest segment. Fibrin and platelets co-amplify. The tangent angle here is α. A flat angle means slow fibrin build-up. Compare CK α with CFF α to isolate the cause.',
+      phaseMA_lbl:'MA — Maximum amplitude',
+      phaseMA_bio:'Peak clot width. ~80% platelet (GPIIb/IIIa), ~20% fibrin. CFF-MA isolates the fibrinogen contribution. If CRT-MA is low but CFF-MA is normal → platelet problem. If both low → fibrinogen depleted first.',
+      phaseLY_lbl:'LY30 — Fibrinolysis',
+      phaseLY_bio:'% clot dissolved 30 min after MA. >8% = hyperfibrinolysis. The right side of the spindle narrows visibly. Catastrophic haemorrhage risk. TXA targets this.',
+      phaseHep_lbl:'CK vs CKH — Heparin detection',
+      phaseHep_bio:'CKH contains heparinase. If CK R-time exceeds CKH R-time by >2 min, clinically significant heparin effect. The CKH curve opens earlier than CK.',
+      archNormal:'Normal', archFactors:'Factor\ndeficiency', archFibrinogen:'Hypo-\nfibrinogenaemia', archPlatelets:'Thrombo-\ncytopenia', archFibrinolysis:'Hyper-\nfibrinolysis',
+      phenotype:'Phenotype', yours:'← yours',
+      wLabel:'Patient weight', wPh:'e.g. 18', wClear:'Clear',
+      wEmpty:'Optional. Leave empty for the adult pathway. Enter a weight below 50 kg to switch the dosing recommendations to pediatric weight-based doses (mL/kg, mg/kg).',
+      wAdult:'Adult pathway: fixed adult doses (units / grams).',
+      wPeds:'Pediatric pathway: doses calculated per kg. You can change the weight at any time; recommendations update immediately.',
+      wBad:'Invalid weight. Enter a value between 0.3 and 300 kg. Adult pathway applied until corrected.',
+      badgeAdult:'Adult pathway', badgePeds:'Pediatric < 50 kg', badgeBad:'Invalid weight',
+      pathAdult:'Adult pathway (no weight, or ≥ 50 kg)', pathPeds:'Pediatric pathway (< 50 kg)', weightLine:'Weight',
+      minorWarn:'⚠️ Minor patient (< 18 y) on adult pathway. Verify that pediatric dosing is not more appropriate, or enter a weight < 50 kg to switch to pediatric pathway.',
+      recNote:'Recommendations use measured values only. Estimated (dashed) values are never used for dosing.',
+      recNone:'No treatment trigger from the measured values.',
+      disclaimer:'Educational tool: reconstructed curves are simulated from the entered values and do not replace the real tracing, clinical judgment or local protocols.'
+    },
+    fr:{
+      title:'Tracé TEG', sub:'Reconstructeur éducatif',
+      enter:'Entrer les valeurs TEG — quatre canaux',
+      stageLbl:'Données disponibles',
+      r:'R-TIME', k:'K-TIME', a:'ANGLE α', ly:'LY30',
+      cffNote:'R-time : non disponible pour le canal CFF',
+      draw:'Reconstruire le tracé →',
+      normband:'Estimé', normband2:'Bande normale',
+      morphTitle:'Phénotype de coagulation',
+      archTitle:'Mémoire visuelle — formes archétypales',
+      recTitle:'Recommandations Annexe 4',
+      reset:'↩ Nouveau tracé',
+      noData:'Entrez au moins un R-time (CK, CRT ou CKH) pour reconstruire.',
+      estimated:'estimé à partir des valeurs actuelles', confirmed:'confirmé',
+      stageHints:[
+        'Stade 1 — R-time seul : seule la phase de réaction est confirmée. La forme de la montée et la MA sont estimées à partir des normes de population. Utile pour la détection précoce d\'un R prolongé.',
+        'Stade 2 — R + K + α connus : la branche ascendante est confirmée. La MA est estimée mathématiquement à partir de K et α — surveiller une pente plate.',
+        'Stade 3 — MA confirmée : la forme complète du fuseau est connue. LY30 encore en attente.',
+        'Stade 4 — Complet : tous les paramètres confirmés. Tracé complet avec fibrinolyse.'
+      ],
+      stageLabels:['Stade 1 — Précoce','Stade 2 — Intermédiaire','Stade 3 — MA','Stade 4 — Complet'],
+      dashedNote:' — pointillé = estimé',
+      phaseR_lbl:'R-TIME — Phase de réaction',
+      phaseR_bio:'Les enzymes de coagulation s\'activent. Aucune fibrine. Le tracé est plat — latence de la voie intrinsèque. Un R prolongé reflète un déficit factoriel, une anticoagulation ou de l\'héparine. Visible dès les premières minutes.',
+      phaseK_lbl:'K-TIME — Phase cinétique',
+      phaseK_bio:'Les brins de fibrine se réticulent. L\'amplitude monte de 2 à 20 mm. Gouverné par le fibrinogène. Un K prolongé avec un angle α plat est la signature de l\'hypofibrinogénémie.',
+      phaseA_lbl:'ANGLE α — Accélération',
+      phaseA_bio:'Le segment le plus pentu. Fibrine et plaquettes s\'amplifient. Un angle plat = formation lente de fibrine. Comparer α CK avec α CFF pour isoler la cause.',
+      phaseMA_lbl:'MA — Amplitude maximale',
+      phaseMA_bio:'Largeur maximale du caillot. ~80% plaquettes, ~20% fibrine. La MA-CFF isole le fibrinogène. Si MA-CRT basse et MA-CFF normale → plaquettes. Si les deux basses → fibrinogène épuisé.',
+      phaseLY_lbl:'LY30 — Fibrinolyse',
+      phaseLY_bio:'% caillot dissous 30 min après MA. >8% = hyperfibrinolyse. Le côté droit du fuseau se rétrécit. Risque hémorragique catastrophique. Acide tranexamique cible cette phase.',
+      phaseHep_lbl:'CK vs CKH — Détection héparine',
+      phaseHep_bio:'Le CKH contient de l\'héparinase. Si R-time CK supérieur au R-time CKH de >2 min, effet héparine significatif.',
+      archNormal:'Normal', archFactors:'Déficit\nfacteurs', archFibrinogen:'Hypo-\nfibrinogénémie', archPlatelets:'Thrombo-\ncytopénie', archFibrinolysis:'Hyper-\nfibrinolyse',
+      phenotype:'Phénotype', yours:'← le vôtre',
+      wLabel:'Poids du patient', wPh:'ex. 18', wClear:'Effacer',
+      wEmpty:'Facultatif. Laisser vide pour la voie adulte. Saisir un poids < 50 kg pour passer aux doses pédiatriques par kg (mL/kg, mg/kg).',
+      wAdult:'Voie adulte : doses adultes fixes (unités / grammes).',
+      wPeds:'Voie pédiatrique : doses calculées par kg. Le poids peut être modifié à tout moment ; les recommandations se mettent à jour immédiatement.',
+      wBad:'Poids invalide. Entrez une valeur entre 0,3 et 300 kg. Voie adulte appliquée tant que non corrigé.',
+      badgeAdult:'Voie adulte', badgePeds:'Pédiatrie < 50 kg', badgeBad:'Poids invalide',
+      pathAdult:'Voie adulte (sans poids, ou ≥ 50 kg)', pathPeds:'Voie pédiatrique (< 50 kg)', weightLine:'Poids',
+      minorWarn:'⚠️ Patient mineur (< 18 ans) sur la voie adulte. Vérifiez que la posologie pédiatrique n\'est pas plus appropriée, ou saisissez un poids < 50 kg pour basculer sur la voie pédiatrique.',
+      recNote:'Les recommandations utilisent uniquement les valeurs mesurées. Les valeurs estimées (pointillés) ne sont jamais utilisées pour le dosage.',
+      recNone:'Aucun déclencheur de traitement selon les valeurs mesurées.',
+      disclaimer:'Outil pédagogique : les courbes reconstruites sont simulées à partir des valeurs saisies et ne remplacent ni le tracé réel, ni le jugement clinique, ni les protocoles locaux.'
+    }
+  };
+  function tx(k) { return T[lang][k]; }
+
+  var ARCHETYPES = [
+    { id:'normal',       R:6.5, K:1.5, alpha:70, MA:62, LY30:1  },
+    { id:'factors',      R:14,  K:3.5, alpha:48, MA:56, LY30:1  },
+    { id:'fibrinogen',   R:7,   K:5,   alpha:28, MA:40, LY30:1  },
+    { id:'platelets',    R:6.5, K:2.8, alpha:52, MA:38, LY30:1  },
+    { id:'fibrinolysis', R:6.5, K:1.5, alpha:70, MA:62, LY30:22 }
+  ];
+
+  /* ══════════ PERSISTENCE (sessionStorage, 12h TTL) ══════════ */
+  var STATE_KEY = 'teg_waveform_state_v1';
+  var STATE_TTL = 12 * 60 * 60 * 1000;
+  var saveTimer = null;
+
+  function saveState() {
+    try {
+      var inputs = {};
+      for (var i = 0; i < INPUT_IDS.length; i++) {
+        var v = el(INPUT_IDS[i]).value;
+        if (v) { inputs[INPUT_IDS[i]] = v; }
+      }
+      var state = {
+        ts: Date.now(),
+        lang: lang,
+        stage: stage,
+        inputs: inputs,
+        weight: el('w-input').value,
+        drawn: el('canvas-wrap').style.display === 'block'
+      };
+      sessionStorage.setItem(STATE_KEY, JSON.stringify(state));
+    } catch (e) { /* quota / privacy */ }
+  }
+  function debouncedSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 250);
+  }
+  function loadState() {
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) { return null; }
+      var st = JSON.parse(raw);
+      if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) {
+        sessionStorage.removeItem(STATE_KEY);
+        return null;
+      }
+      return st;
+    } catch (e) { return null; }
+  }
+
+  /* ══════════ STATUS MESSAGE (replaces alert) ══════════ */
+  var statusTimer = null;
+  function showStatus(msg, type) {
+    var s = el('tw-status');
+    if (!s) { return; }
+    s.textContent = msg;
+    s.style.display = 'block';
+    if (type === 'ok') {
+      s.style.background = '#d1fae5'; s.style.borderLeftColor = '#198754'; s.style.color = '#0a3d20';
+    } else {
+      s.style.background = '#f8d7da'; s.style.borderLeftColor = '#dc3545'; s.style.color = '#842029';
+    }
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function() { s.style.display = 'none'; }, 4000);
+  }
+
+  /* ══════════ INPUT GRID ══════════ */
+  function field(id, label, unit, step, max, estId) {
+    return '<div style="flex:1;min-width:70px;">' +
+      '<div style="font-size:9px;letter-spacing:0.8px;color:#888;text-transform:uppercase;font-weight:bold;margin-bottom:3px;">' + label + '<\/div>' +
+      '<input type="number" id="' + id + '" step="' + step + '" min="0" max="' + max + '" inputmode="decimal" style="width:100%;padding:6px 8px;border:2px solid #ddd;border-radius:6px;font-size:15px;font-weight:bold;color:#1a1a2e;background:white;box-sizing:border-box;outline:none;font-family:inherit;">' +
+      '<div style="font-size:9px;color:#888;margin-top:2px;">' + unit + '<\/div>' +
+      (estId ? '<div id="' + estId + '" style="display:none;font-size:9px;color:#d97706;font-style:italic;">estimated<\/div>' : '') +
+      '<\/div>';
+  }
+  function block(col, title, rows, ref) {
+    var h = '<div style="flex:1 1 250px;background:#f8f9fa;border:1px solid #e9ecef;border-left:4px solid ' + col + ';border-radius:10px;padding:12px;box-sizing:border-box;">';
+    h += '<div style="font-size:11px;letter-spacing:0.5px;font-weight:bold;text-transform:uppercase;color:' + col + ';margin-bottom:10px;">' + title + '<\/div>';
+    for (var i = 0; i < rows.length; i++) { h += '<div style="display:flex;gap:8px;margin-bottom:8px;">' + rows[i] + '<\/div>'; }
+    h += '<div style="font-size:10px;color:#888;margin-top:4px;line-height:1.5;">' + ref + '<\/div><\/div>';
+    return h;
+  }
+  function buildGrid() {
+    var h = '';
+    h += block(COLORS.CK, 'CK — Citrated Kaolin', [
+      field('ck-r', 'R-time', 'min', '0.1', 30) + field('ck-ma', 'MA', 'mm', '0.5', 100, 'est-ck-ma'),
+      field('ck-k', 'K-time', 'min', '0.1', 20) + field('ck-alpha', 'α angle', '°', '0.5', 90),
+      field('ck-ly30', 'LY30', '%', '0.1', 100) + '<div style="flex:1;"><\/div>'
+    ], 'R: 4.6–9.1 · MA: 52–69 · K: 0.8–2.1 · α: 63–78° · LY30: 0–8%');
+    h += block(COLORS.CKH, 'CKH — + Heparinase', [
+      field('ckh-r', 'R-time', 'min', '0.1', 30) + field('ckh-ma', 'MA', 'mm', '0.5', 100, 'est-ckh-ma'),
+      field('ckh-k', 'K-time', 'min', '0.1', 20) + field('ckh-alpha', 'α angle', '°', '0.5', 90)
+    ], 'R: 4.3–8.3 · MA: 52–69 · K: 0.8–2.1 · α: 63–78°');
+    h += block(COLORS.CRT, 'CRT — Citrated RT', [
+      field('crt-r', 'R-time', 'min', '0.1', 30) + field('crt-ma', 'MA', 'mm', '0.5', 100, 'est-crt-ma'),
+      field('crt-k', 'K-time', 'min', '0.1', 20) + field('crt-alpha', 'α angle', '°', '0.5', 90),
+      field('crt-ly30', 'LY30', '%', '0.1', 100) + '<div style="flex:1;"><\/div>'
+    ], 'R: 0.3–1.1 · MA: 52–70 · K: 0.8–2.7 · α: 60–78° · LY30: 0–2.2%');
+    h += block(COLORS.CFF, 'CFF — Functional Fibrinogen', [
+      field('cff-ma', 'MA', 'mm', '0.5', 60, 'est-cff-ma') + '<div style="flex:1;"><\/div>'
+    ], '<span id="t-cff-note">R-time: not available for CFF channel<\/span><br>MA: 15–25');
+    el('ch-grid').innerHTML = h;
+  }
+  buildGrid();
+
+  var INPUT_IDS = ['ck-r','ck-k','ck-alpha','ck-ma','ck-ly30','ckh-r','ckh-k','ckh-alpha','ckh-ma','crt-r','crt-k','crt-alpha','crt-ma','crt-ly30','cff-ma'];
+
+  /* ══════════ WEIGHT ══════════ */
+  function getWeight() {
+    var raw = el('w-input').value;
+    if (raw === null || String(raw).replace(/\s/g, '') === '') { return { w: null, bad: false }; }
+    var v = parseFloat(String(raw).replace(',', '.'));
+    if (isNaN(v) || v < 0.3 || v > 300) { return { w: null, bad: true }; }
+    return { w: v, bad: false };
+  }
+  function renderWeight() {
+    var g = getWeight(), badge = el('w-badge'), note = el('w-note');
+    el('w-label').textContent = tx('wLabel');
+    el('w-clear').textContent = tx('wClear');
+    el('w-input').placeholder = tx('wPh');
+    if (g.bad) {
+      badge.textContent = tx('badgeBad'); badge.style.background = '#f8d7da'; badge.style.color = '#842029';
+      note.textContent = tx('wBad'); note.style.color = '#842029'; el('w-input').style.borderColor = '#dc3545';
+    } else if (g.w !== null && g.w < 50) {
+      badge.textContent = tx('badgePeds'); badge.style.background = '#fff3cd'; badge.style.color = '#7a4800';
+      note.textContent = tx('wPeds'); note.style.color = '#666'; el('w-input').style.borderColor = '#ffc107';
+    } else if (g.w !== null) {
+      badge.textContent = tx('badgeAdult'); badge.style.background = '#d1fae5'; badge.style.color = '#0a3d20';
+      note.textContent = tx('wAdult'); note.style.color = '#666'; el('w-input').style.borderColor = '#198754';
+    } else {
+      badge.textContent = tx('badgeAdult'); badge.style.background = '#e9ecef'; badge.style.color = '#444';
+      note.textContent = tx('wEmpty'); note.style.color = '#666'; el('w-input').style.borderColor = '#ddd';
+    }
+    updateMinorWarning();
+  }
+
+  /* ══════════ MINOR WARNING ══════════ */
+  function updateMinorWarning() {
+    var w = el('tw-minor-warning');
+    if (!w) { return; }
+    if (!currentProfile) { w.style.display = 'none'; return; }
+    var y = parseInt(currentProfile.ageYears, 10);
+    var m = parseInt(currentProfile.ageMonths, 10);
+    if (isNaN(y)) { y = 0; }
+    if (isNaN(m)) { m = 0; }
+    if (y === 0 && m === 0) { w.style.display = 'none'; return; }
+    var age = y + m / 12;
+    var g = getWeight();
+    var isPeds = (g.w !== null && g.w < 50);
+    if (age < 18 && !isPeds) {
+      w.textContent = tx('minorWarn');
+      w.style.display = 'block';
+    } else {
+      w.style.display = 'none';
+    }
+  }
+
+  /* ══════════ STAGE MANAGEMENT ══════════ */
+  function setStage(s) {
+    stage = s;
+    updateStageUI();
+  }
+  function updateStageUI() {
+    for (var n = 1; n <= 4; n++) {
+      var b = el('stage-' + n), on = (n === stage);
+      b.style.background = on ? '#0d6efd' : 'white';
+      b.style.borderColor = on ? '#0d6efd' : '#ddd';
+      b.style.color = on ? 'white' : '#444';
+    }
+    el('stage-hint').textContent = tx('stageHints')[stage - 1];
+    var fields = {
+      'ck-r': stage >= 1, 'ck-k': stage >= 2, 'ck-alpha': stage >= 2, 'ck-ma': stage >= 3, 'ck-ly30': stage >= 4,
+      'ckh-r': stage >= 1, 'ckh-k': stage >= 2, 'ckh-alpha': stage >= 2, 'ckh-ma': stage >= 3,
+      'crt-r': stage >= 1, 'crt-k': stage >= 2, 'crt-alpha': stage >= 2, 'crt-ma': stage >= 3, 'crt-ly30': stage >= 4,
+      'cff-ma': stage >= 3
+    };
+    for (var id in fields) {
+      if (!fields.hasOwnProperty(id)) { continue; }
+      var inp = el(id);
+      if (!inp) { continue; }
+      inp.disabled = !fields[id];
+      inp.style.opacity = fields[id] ? '1' : '0.3';
+      if (!fields[id]) { inp.value = ''; }
+    }
+    var est = ['est-ck-ma','est-ckh-ma','est-crt-ma','est-cff-ma'];
+    for (var i = 0; i < est.length; i++) { el(est[i]).style.display = stage < 3 ? 'block' : 'none'; }
+  }
+
+  /* ══════════ ESTIMATION ══════════ */
+  function estimateMA(K, alpha) {
+    var tanA = Math.tan(alpha * Math.PI / 180);
+    if (tanA <= 0 || K <= 0) { return 60; }
+    var MA = 60;
+    for (var i = 0; i < 50; i++) {
+      var lam = tanA / (MA / 2);
+      var MAn = 20 / (1 - Math.exp(-lam * K));
+      if (!isFinite(MAn) || MAn > 200) { MA = 60; break; }
+      if (Math.abs(MAn - MA) < 0.01) { MA = MAn; break; }
+      MA = MA * 0.5 + MAn * 0.5;
+    }
+    return Math.max(10, Math.min(100, MA));
+  }
+  function estimateAlpha(K) { return Math.max(20, Math.min(85, 90 - 15 * K)); }
+  function estimateK(alpha) { return Math.max(0.5, Math.min(6, (90 - alpha) / 15)); }
+
+  /* ══════════ WAVE MATH ══════════ */
+  function computeWave(R, K, alpha, MA, LY30, totalMin) {
+    LY30 = LY30 || 0;
+    var lam = Math.tan(alpha * Math.PI / 180) / (MA / 2);
+    if (lam <= 0) { lam = 0.01; }
+    var tMA = R + Math.log(200) / lam;
+    var pts = [];
+    for (var i = 0; i <= 500; i++) {
+      var t = (i / 500) * totalMin;
+      var a = t < R ? 0 : MA * (1 - Math.exp(-lam * (t - R)));
+      if (t > tMA) { a = a * Math.max(0, 1 - (LY30 / 100) * ((t - tMA) / 30)); }
+      pts.push({ t: t, a: a });
+    }
+    return { pts: pts, lam: lam, tMA: tMA };
+  }
+  function waveUntil(pts, tc) { return pts.filter(function(p) { return p.t <= tc; }); }
+
+  /* ══════════ CANVAS HELPERS ══════════ */
+  function makeCoords(W, H, totalMin, maxMM) {
+    var pad = { l:48, r:18, t:24, b:40 };
+    var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    return {
+      pad: pad, pw: pw, ph: ph,
+      toX: function(t) { return pad.l + (t / totalMin) * pw; },
+      toY: function(a) { return pad.t + ph / 2 - (a / maxMM) * (ph / 2); },
+      toYn: function(a) { return pad.t + ph / 2 + (a / maxMM) * (ph / 2); }
+    };
+  }
+  function drawBase(ctx, W, H, c, totalMin) {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#eceff3'; ctx.lineWidth = 1;
+    var gl = [-60,-40,-20,0,20,40,60], i, y;
+    for (i = 0; i < gl.length; i++) { y = c.toY(gl[i]); ctx.beginPath(); ctx.moveTo(c.pad.l, y); ctx.lineTo(c.pad.l + c.pw, y); ctx.stroke(); }
+    var tm;
+    for (tm = 0; tm <= totalMin; tm += 10) { ctx.beginPath(); ctx.moveTo(c.toX(tm), c.pad.t); ctx.lineTo(c.toX(tm), c.pad.t + c.ph); ctx.stroke(); }
+    ctx.strokeStyle = '#999'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(c.pad.l, c.toY(0)); ctx.lineTo(c.pad.l + c.pw, c.toY(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(c.pad.l, c.pad.t); ctx.lineTo(c.pad.l, c.pad.t + c.ph); ctx.stroke();
+    ctx.fillStyle = '#666'; ctx.font = '9px Arial'; ctx.textAlign = 'right';
+    var yl = [60, 40, 20, 0];
+    for (i = 0; i < yl.length; i++) { ctx.fillText(yl[i], c.pad.l - 5, c.toY(yl[i]) + 3); }
+    ctx.textAlign = 'center';
+    for (tm = 0; tm <= totalMin; tm += 10) { ctx.fillText(tm, c.toX(tm), c.pad.t + c.ph + 14); }
+    ctx.fillText('min', c.pad.l + c.pw / 2, c.pad.t + c.ph + 28);
+    ctx.save(); ctx.translate(12, c.pad.t + c.ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('mm', 0, 0); ctx.restore();
+  }
+  function drawNormalBand(ctx, c, totalMin) {
+    var lo = computeWave(9.1, 2.1, 63, 52, 0, totalMin), hi = computeWave(4.6, 0.8, 78, 69, 0, totalMin), i;
+    ctx.fillStyle = 'rgba(13,110,253,0.07)';
+    ctx.beginPath();
+    for (i = 0; i < hi.pts.length; i++) { if (i === 0) { ctx.moveTo(c.toX(hi.pts[i].t), c.toY(hi.pts[i].a)); } else { ctx.lineTo(c.toX(hi.pts[i].t), c.toY(hi.pts[i].a)); } }
+    for (i = lo.pts.length - 1; i >= 0; i--) { ctx.lineTo(c.toX(lo.pts[i].t), c.toY(lo.pts[i].a)); }
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    for (i = 0; i < hi.pts.length; i++) { if (i === 0) { ctx.moveTo(c.toX(hi.pts[i].t), c.toYn(hi.pts[i].a)); } else { ctx.lineTo(c.toX(hi.pts[i].t), c.toYn(hi.pts[i].a)); } }
+    for (i = lo.pts.length - 1; i >= 0; i--) { ctx.lineTo(c.toX(lo.pts[i].t), c.toYn(lo.pts[i].a)); }
+    ctx.closePath(); ctx.fill();
+  }
+  function drawPhaseMarker(ctx, x, label, col, padT, ph) {
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.45; ctx.setLineDash([2, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, padT + 4); ctx.lineTo(x, padT + ph - 4); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.fillStyle = col; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(label, x, padT + 2);
+  }
+  function drawMAline(ctx, c, MA, color, label) {
+    var y = c.toY(MA);
+    ctx.strokeStyle = color; ctx.globalAlpha = 0.4; ctx.setLineDash([3, 5]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(c.pad.l, y); ctx.lineTo(c.pad.l + c.pw, y); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.fillStyle = color; ctx.font = '9px Arial'; ctx.textAlign = 'left';
+    ctx.fillText(label, c.pad.l + 3, y - 3);
+  }
+  function strokePts(ctx, pts, c, mirror) {
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i++) {
+      var x = c.toX(pts[i].t), y = mirror ? c.toYn(pts[i].a) : c.toY(pts[i].a);
+      if (i === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+    }
+    ctx.stroke();
+  }
+  function drawSegment(ctx, pts, color, c, dashed, alpha) {
+    if (!pts || pts.length < 2) { return; }
+    ctx.strokeStyle = color; ctx.lineWidth = 1.4;
+    ctx.globalAlpha = dashed ? (alpha || 0.45) : 1;
+    ctx.setLineDash(dashed ? [4, 5] : []);
+    strokePts(ctx, pts, c, false); strokePts(ctx, pts, c, true);
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  function animateSegment(ctx, pts, color, c, onDone) {
+    var step = 0, total = pts.length;
+    ctx.setLineDash([]);
+    function frame() {
+      step += 4; if (step > total) { step = total; }
+      ctx.strokeStyle = color; ctx.lineWidth = 1.4; ctx.globalAlpha = 1;
+      var part = pts.slice(0, step);
+      strokePts(ctx, part, c, false); strokePts(ctx, part, c, true);
+      if (step < total) { requestAnimationFrame(frame); } else if (onDone) { onDone(); }
+    }
+    requestAnimationFrame(frame);
+  }
+  function drawChannelProgressive(ctx, res, color, c, tConfirmed, animate, onDone) {
+    var all = res.pts;
+    var solid = tConfirmed >= 70 ? all : waveUntil(all, tConfirmed);
+    var dashed = tConfirmed >= 70 ? [] : all.filter(function(p) { return p.t >= tConfirmed; });
+    if (dashed.length > 1) { drawSegment(ctx, dashed, color, c, true, 0.4); }
+    if (animate) { animateSegment(ctx, solid, color, c, onDone); }
+    else { drawSegment(ctx, solid, color, c, false, 1); if (onDone) { onDone(); } }
+  }
+
+  /* ══════════ MAIN DRAW ══════════ */
+  function drawAll() {
+    function v(id) { var x = parseFloat(el(id).value); return isNaN(x) ? null : x; }
+
+    var rawCkR = v('ck-r'), rawCkhR = v('ckh-r'), rawCrtR = v('crt-r');
+    var ck_R = rawCkR;
+    if (ck_R === null) { ck_R = (rawCrtR !== null) ? rawCrtR : rawCkhR; }
+    if (ck_R === null) { showStatus(tx('noData'), 'error'); return; }
+
+    var ck_K = v('ck-k'), ck_A = v('ck-alpha'), ck_MA = v('ck-ma'), ck_LY = v('ck-ly30') || 0;
+    var ck_K_est = false, ck_A_est = false, ck_MA_est = false;
+    if (ck_K === null && ck_A !== null) { ck_K = estimateK(ck_A); ck_K_est = true; }
+    if (ck_A === null && ck_K !== null) { ck_A = estimateAlpha(ck_K); ck_A_est = true; }
+    if (ck_K === null && ck_A === null) { ck_K = 1.5; ck_A = 70; ck_K_est = true; ck_A_est = true; }
+    if (ck_MA === null) { ck_MA = estimateMA(ck_K, ck_A); ck_MA_est = true; }
+
+    var tConfirmed;
+    if (stage === 1) { tConfirmed = ck_R + 0.5; }
+    else if (stage === 2) { tConfirmed = ck_R + ck_K + 2; }
+    else { tConfirmed = 70; }
+
+    var ckh = { R: v('ckh-r'), K: v('ckh-k'), alpha: v('ckh-alpha'), MA: v('ckh-ma') };
+    var crt = { R: v('crt-r'), K: v('crt-k'), alpha: v('crt-alpha'), MA: v('crt-ma'), LY30: v('crt-ly30') || 0 };
+    var cff = { MA: v('cff-ma') };
+    var hasCKH = ckh.R !== null, hasCRT = crt.R !== null, hasCFF = cff.MA !== null;
+
+    lastRaw = { ckR: rawCkR, ckhR: rawCkhR, crtR: rawCrtR, maCFF: cff.MA, maCRT: v('crt-ma'), lyCK: v('ck-ly30'), lyCRT: v('crt-ly30') };
+
+    function fillChannel(ch, refK, refA) {
+      var Ke = false, Ae = false, MAe = false;
+      if (!ch.K && ch.alpha) { ch.K = estimateK(ch.alpha); Ke = true; }
+      if (!ch.alpha && ch.K) { ch.alpha = estimateAlpha(ch.K); Ae = true; }
+      if (!ch.K) { ch.K = refK; Ke = true; }
+      if (!ch.alpha) { ch.alpha = refA; Ae = true; }
+      if (!ch.MA) { ch.MA = estimateMA(ch.K, ch.alpha); MAe = true; }
+      ch._est = { K: Ke, A: Ae, MA: MAe };
+      return ch;
+    }
+    if (hasCKH) { fillChannel(ckh, ck_K, ck_A); }
+    if (hasCRT) { crt = fillChannel(crt, ck_K * 1.1, ck_A * 0.95); }
+    if (hasCFF) { cff.K = 1.5; cff.R = (hasCRT && crt.R) ? crt.R * 0.8 : 0.8; cff = fillChannel(cff, 1.5, 60); }
+
+    var totalMin = 70, maxMM = 85;
+    var ckRes = computeWave(ck_R, ck_K, ck_A, ck_MA, ck_LY, totalMin);
+    var ckhRes = hasCKH ? computeWave(ckh.R, ckh.K, ckh.alpha, ckh.MA, 0, totalMin) : null;
+    var crtRes = hasCRT ? computeWave(crt.R, crt.K, crt.alpha, crt.MA, crt.LY30, totalMin) : null;
+    var cffRes = hasCFF ? computeWave(cff.R, cff.K, cff.alpha, cff.MA, 0, totalMin) : null;
+
+    var wrap = el('canvas-wrap'); wrap.style.display = 'block';
+    var canvas = el('teg-canvas');
+    var W = canvas.offsetWidth || 560; canvas.width = W; canvas.height = 340;
+    var ctx = canvas.getContext('2d');
+    var c = makeCoords(W, 340, totalMin, maxMM);
+
+    drawBase(ctx, W, 340, c, totalMin);
+    drawNormalBand(ctx, c, totalMin);
+
+    drawMAline(ctx, c, ck_MA, COLORS.CK, (ck_MA_est ? '~' : '') + 'CK ' + ck_MA.toFixed(0) + 'mm');
+    if (hasCKH) { drawMAline(ctx, c, ckh.MA, COLORS.CKH, (ckh._est && ckh._est.MA ? '~' : '') + 'CKH ' + ckh.MA.toFixed(0) + 'mm'); }
+    if (hasCRT) { drawMAline(ctx, c, crt.MA, COLORS.CRT, (crt._est && crt._est.MA ? '~' : '') + 'CRT ' + crt.MA.toFixed(0) + 'mm'); }
+    if (hasCFF) { drawMAline(ctx, c, cff.MA, COLORS.CFF, 'CFF ' + cff.MA.toFixed(0) + 'mm'); }
+
+    drawPhaseMarker(ctx, c.toX(ck_R), 'R', COLORS.CK, c.pad.t, c.ph);
+    if (stage >= 2) { drawPhaseMarker(ctx, c.toX(ck_R + ck_K), 'K', '#888888', c.pad.t, c.ph); }
+    if (stage >= 3) { drawPhaseMarker(ctx, c.toX(ckRes.tMA), 'MA', COLORS.CK, c.pad.t, c.ph); }
+    if (hasCKH) { drawPhaseMarker(ctx, c.toX(ckh.R), 'R(CKH)', COLORS.CKH, c.pad.t, c.ph); }
+    if (hasCRT) { drawPhaseMarker(ctx, c.toX(crt.R), 'R(CRT)', COLORS.CRT, c.pad.t, c.ph); }
+    if (stage === 4 && ck_LY > 0.5) { drawPhaseMarker(ctx, c.toX(Math.min(ckRes.tMA + 30, totalMin)), 'LY30(CK)', '#a53fa9', c.pad.t, c.ph); }
+    if (stage === 4 && hasCRT && crt.LY30 > 0.5) { drawPhaseMarker(ctx, c.toX(Math.min(crtRes.tMA + 30, totalMin)), 'LY30(CRT)', '#2f8f7a', c.pad.t, c.ph); }
+
+    lastShow = function() {
+      try {
+        showStageBadge(stage);
+        showPhaseCards(ck_R, ck_K, ck_A, ck_MA, ck_LY, ck_K_est, ck_A_est, ck_MA_est, ckh, hasCKH, crt, hasCRT, cff, hasCFF);
+        showMorphology(ck_R, ck_K, ck_A, ck_MA, ck_LY, cff, hasCFF, ckh, hasCKH, crt, hasCRT, ck_MA_est);
+        showArchetypes(ck_R, ck_K, ck_A, ck_MA, ck_LY, hasCRT, crt);
+        renderRecs();
+        el('ch-legend').style.display = 'flex';
+        el('reset-btn').style.display = 'block';
+      } catch (e) { logDebug('Error: ' + e.message); }
+    };
+    lastShow();
+
+    function drawCK() { drawChannelProgressive(ctx, ckRes, COLORS.CK, c, tConfirmed, true, null); }
+    function drawCKH() { if (ckhRes) { drawSegment(ctx, ckhRes.pts, COLORS.CKH, c, false, 1); } drawCK(); }
+    function drawCRT() { if (crtRes) { drawSegment(ctx, crtRes.pts, COLORS.CRT, c, false, 1); } drawCKH(); }
+    if (cffRes) { drawSegment(ctx, cffRes.pts, COLORS.CFF, c, false, 1); }
+    drawCRT();
+
+    /* Scroll to canvas after draw */
+    setTimeout(function() {
+      var w = el('canvas-wrap');
+      if (w && w.scrollIntoView) {
+        try { w.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        catch (e) { w.scrollIntoView(); }
+      }
+    }, 80);
+  }
+
+  function showStageBadge(s) {
+    var colors = ['#e07060', '#d97706', '#50b8a0', '#198754'];
+    var b = el('stage-badge'); b.style.display = 'block';
+    b.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + colors[s - 1] + ';margin-right:6px;"><\/span>' + tx('stageLabels')[s - 1] + (s < 4 ? '<span style="font-weight:normal;color:#888;">' + tx('dashedNote') + '<\/span>' : '');
+  }
+
+  /* ══════════ PHASE CARDS ══════════ */
+  function showPhaseCards(R, K, A, MA, LY, K_est, A_est, MA_est, ckh, hasCKH, crt, hasCRT, cff, hasCFF) {
+    try {
+      var cont = el('phase-cards');
+      cont.style.display = 'flex'; cont.innerHTML = '';
+      function sc(val, lo, hi) { if (val === null || val === undefined) { return '#888'; } return val < lo ? '#2a63b5' : (val > hi ? '#c0392b' : '#198754'); }
+      var rVal = 'CK R = ' + (R !== null ? R.toFixed(1) : '—') + ' min' + (hasCKH ? ' · CKH R = ' + (ckh.R !== null ? ckh.R.toFixed(1) : '—') + ' min · Δ = ' + (R !== null && ckh.R !== null ? (R - ckh.R).toFixed(1) : '—') + ' min' + (R !== null && ckh.R !== null && (R - ckh.R) > 2 ? ' ⚠' : '') : '');
+      var maVal = 'MA(CK) = ' + (MA_est ? '~' : '') + (MA !== null ? MA.toFixed(0) : '—') + ' mm' + (hasCRT ? ' · MA(CRT) = ' + (crt._est && crt._est.MA ? '~' : '') + (crt.MA !== null ? crt.MA.toFixed(0) : '—') + ' mm' : '') + (hasCFF ? ' · MA(CFF) = ' + (cff.MA !== null ? cff.MA.toFixed(0) : '—') + ' mm' : '');
+      var phases = [
+        { lbl: tx('phaseR_lbl'), bio: tx('phaseR_bio'), col: COLORS.CK, val: rVal, sc: sc(R, 4.6, 9.1), est: false },
+        { lbl: tx('phaseK_lbl'), bio: tx('phaseK_bio'), col: '#888888', val: 'K = ' + (K_est ? '~' : '') + (K !== null ? K.toFixed(1) : '—') + ' min · α = ' + (A_est ? '~' : '') + (A !== null ? A.toFixed(0) : '—') + '°', sc: sc(K, 0.8, 2.1), est: K_est || A_est },
+        { lbl: tx('phaseA_lbl'), bio: tx('phaseA_bio'), col: COLORS.CKH, val: 'α(CK) = ' + (A_est ? '~' : '') + (A !== null ? A.toFixed(0) : '—') + '°' + (hasCFF && cff.alpha ? ' · α(CFF) = ~' + cff.alpha.toFixed(0) + '°' : ''), sc: sc(A, 63, 78), est: A_est },
+        { lbl: tx('phaseMA_lbl'), bio: tx('phaseMA_bio'), col: COLORS.CRT, val: maVal, sc: sc(MA, 52, 69), est: MA_est }
+      ];
+      if (LY > 0 || stage >= 4) { phases.push({ lbl: tx('phaseLY_lbl') + ' (CK)', bio: tx('phaseLY_bio'), col: '#a53fa9', val: 'LY30 = ' + (LY !== null ? LY.toFixed(1) : '—') + '%', sc: sc(LY, 0, 8), est: stage < 4 }); }
+      if (hasCRT && (crt.LY30 > 0 || stage >= 4)) { phases.push({ lbl: tx('phaseLY_lbl') + ' (CRT)', bio: tx('phaseLY_bio'), col: '#2f8f7a', val: 'LY30 = ' + crt.LY30.toFixed(1) + '%', sc: sc(crt.LY30, 0, 2.2), est: stage < 4 }); }
+      if (hasCKH) { phases.push({ lbl: tx('phaseHep_lbl'), bio: tx('phaseHep_bio'), col: COLORS.CKH, val: 'CK R = ' + (R !== null ? R.toFixed(1) : '—') + ' · CKH R = ' + (ckh.R !== null ? ckh.R.toFixed(1) : '—') + (R !== null && ckh.R !== null && (R - ckh.R) > 2 ? ' ⚠ heparin effect' : ''), sc: '#888888', est: false }); }
+
+      phases.forEach(function(ph, idx) {
+        var div = document.createElement('div');
+        div.style.cssText = 'background:white;border-radius:10px;padding:13px 15px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 2px 6px rgba(0,0,0,0.06);border-left:4px solid ' + ph.col + ';opacity:0;transform:translateY(6px);transition:opacity 0.45s,transform 0.45s;';
+        div.innerHTML =
+          '<div style="flex:1;">' +
+          '<div style="font-size:11px;letter-spacing:0.5px;text-transform:uppercase;font-weight:bold;margin-bottom:5px;color:' + ph.col + ';">' + ph.lbl + '<\/div>' +
+          '<div style="font-size:13px;color:#444;line-height:1.7;">' + ph.bio + '<\/div>' +
+          '<div style="font-size:12px;font-weight:bold;margin-top:6px;color:' + ph.sc + ';">' + ph.val + '<\/div>' +
+          (ph.est ? '<div style="font-size:11px;color:#d97706;margin-top:3px;font-style:italic;">⚠ ' + tx('estimated') + '<\/div>' : '<div style="font-size:11px;color:#198754;margin-top:3px;">✓ ' + tx('confirmed') + '<\/div>') +
+          '<\/div>';
+        cont.appendChild(div);
+        setTimeout(function() { div.style.opacity = '1'; div.style.transform = 'translateY(0)'; }, idx * 170 + 400);
+      });
+    } catch (e) { logDebug('Error in showPhaseCards: ' + e.message); }
+  }
+
+  /* ══════════ APPENDIX 4 RECOMMENDATIONS ══════════ */
+  function buildRecs(raw) {
+    var isEN = (lang === 'en'), recs = [];
+    var W = getWeight().w, isPeds = (W !== null && W < 50);
+    var CK_R = raw.ckR, CKH_R = raw.ckhR, CRT_R = raw.crtR, MA_CFF = raw.maCFF, MA_CRT = raw.maCRT;
+
+    var heparinPresent = false;
+    if (CK_R !== null && CKH_R !== null) {
+      var diff = CK_R - CKH_R;
+      if (diff > 2) {
+        heparinPresent = true;
+        recs.push({
+          cat: isEN ? 'Heparin Effect' : 'Effet Héparine', col: '#1565c0', bg: '#e3f2fd',
+          trig: isEN ? 'CK R (' + CK_R.toFixed(1) + ' min) − CKH R (' + CKH_R.toFixed(1) + ' min) = ' + diff.toFixed(1) + ' min (> 2 min)'
+                     : 'R-time CK (' + CK_R.toFixed(1) + ' min) − R-time CKH (' + CKH_R.toFixed(1) + ' min) = ' + diff.toFixed(1) + ' min (> 2 min)',
+          act: isEN ? '💉 <strong>Protamine 50–100 mg<\/strong><br><small>Use CKH R-time to assess clotting factor adequacy below<\/small>'
+                    : '💉 <strong>Protamine 50–100 mg<\/strong><br><small>Utiliser le R-time CKH pour évaluer les facteurs de coagulation ci-dessous<\/small>'
+        });
+      }
+    }
+
+    var rF = (heparinPresent && CKH_R !== null) ? CKH_R : (CK_R !== null ? CK_R : CRT_R);
+    var rLbl = (heparinPresent && CKH_R !== null) ? (isEN ? 'CKH R-time (heparin present)' : 'R-time CKH (héparine présente)')
+             : (CK_R !== null ? (isEN ? 'CK R-time' : 'R-time CK') : (isEN ? 'CRT R-time' : 'R-time CRT'));
+    if (rF !== null && rF >= 10) {
+      if (isPeds) {
+        var ffpMin = Math.round(W * 15), ffpMax = Math.round(W * 20), pcc = Math.round(W * 25);
+        recs.push({
+          cat: isEN ? 'Coagulation Factors (Pediatric <50 kg)' : 'Facteurs de Coagulation (Pédiatrique <50 kg)', col: '#b71c1c', bg: '#ffebee',
+          trig: rLbl + ' = ' + rF.toFixed(1) + ' min (≥ 10 min)',
+          act: isEN ? '🩸 <strong>Give FFP ' + ffpMin + '–' + ffpMax + ' mL<\/strong> (15–20 mL/kg, max 4 adult units)<br><small>Target PT ratio &lt;1.5. Alternative: PCC ' + pcc + ' units (25 u/kg)<\/small>'
+                    : '🩸 <strong>Donner PFC ' + ffpMin + '–' + ffpMax + ' mL<\/strong> (15–20 mL/kg, max 4u adultes)<br><small>Cible PT ratio &lt;1.5. Alternative PCC : ' + pcc + ' u (25 u/kg)<\/small>'
+        });
+      } else {
+        var fu = rF <= 14 ? '2' : '4';
+        recs.push({
+          cat: isEN ? 'Coagulation Factors' : 'Facteurs de Coagulation', col: '#b71c1c', bg: '#ffebee',
+          trig: rLbl + ' = ' + rF.toFixed(1) + ' min (' + (rF <= 14 ? '10–14 min' : '> 14 min') + ')',
+          act: isEN ? '🩸 <strong>Give ' + fu + ' units FFP<\/strong>' : '🩸 <strong>Donner ' + fu + ' unités PFC<\/strong>'
+        });
+      }
+    }
+
+    if (MA_CFF !== null && MA_CFF <= 14) {
+      if (isPeds) {
+        var fi = Math.round(W * 20), f25 = Math.round(W * 25), f50 = Math.round(W * 50);
+        recs.push({
+          cat: isEN ? 'Fibrin Clot (Pediatric <50 kg)' : 'Caillot Fibrine (Pédiatrique <50 kg)', col: '#2e7d32', bg: '#e8f5e9',
+          trig: 'MA(CFF) = ' + MA_CFF.toFixed(0) + ' mm (≤ 14 mm)',
+          act: isEN ? '🧪 <strong>Fibrinogen Concentrate : ' + fi + ' mg<\/strong> (' + (fi / 1000).toFixed(2) + ' g at 20 mg/kg)<br><small>Re-dose up to total 25–50 mg/kg (' + f25 + '–' + f50 + ' mg) if fibrinogen remains &lt;1.5–2 g/L (+20 mg/kg ≈ +0.35 g/L)<\/small>'
+                    : '🧪 <strong>Concentré Fibrinogène : ' + fi + ' mg<\/strong> (' + (fi / 1000).toFixed(2) + ' g à 20 mg/kg)<br><small>Ré-injecter jusqu\'à total 25–50 mg/kg (' + f25 + '–' + f50 + ' mg) si Fibrinogène &lt; 1.5–2 g/L (+20 mg/kg ≈ +0.35 g/L)<\/small>'
+        });
+      } else {
+        var cu = MA_CFF >= 7 ? '2' : '3', fg = MA_CFF >= 7 ? '4' : '6';
+        recs.push({
+          cat: isEN ? 'Fibrin Clot (CFF)' : 'Caillot Fibrine (CFF)', col: '#2e7d32', bg: '#e8f5e9',
+          trig: 'MA(CFF) = ' + MA_CFF.toFixed(0) + ' mm (' + (MA_CFF >= 7 ? '7–14 mm' : '0–7 mm') + ')',
+          act: isEN ? '🧪 <strong>Give ' + cu + ' units Cryoprecipitate<\/strong> <em>or<\/em> <strong>Fibrinogen Concentrate ' + fg + ' g<\/strong>'
+                    : '🧪 <strong>Donner ' + cu + ' unités Cryoprécipité<\/strong> <em>ou<\/em> <strong>Concentré Fibrinogène ' + fg + ' g<\/strong>'
+        });
+      }
+    }
+
+    if (MA_CRT !== null && (MA_CFF === null || MA_CFF > 14) && MA_CRT < 50) {
+      if (isPeds) {
+        var pMin = Math.round(W * 15), pMax = Math.round(W * 20);
+        recs.push({
+          cat: isEN ? 'Platelet Clot (Pediatric <50 kg)' : 'Caillot Plaquettes (Pédiatrique <50 kg)', col: '#e65100', bg: '#fff3e0',
+          trig: 'MA(CRT) = ' + MA_CRT.toFixed(0) + ' mm (< 50 mm)',
+          act: isEN ? '🩸 <strong>Platelets : ' + pMin + '–' + pMax + ' mL<\/strong> (15–20 mL/kg, max 1 adult dose)<br><small>Target platelets &gt; 75 × 10⁹/L<\/small>'
+                    : '🩸 <strong>Plaquettes : ' + pMin + '–' + pMax + ' mL<\/strong> (15–20 mL/kg, max 1 dose adulte)<br><small>Cible plaquettes &gt; 75 × 10⁹/L<\/small>'
+        });
+      } else {
+        var pu = MA_CRT >= 45 ? '1' : '2';
+        recs.push({
+          cat: isEN ? 'Platelet & Fibrin Clot (CRT)' : 'Caillot Plaquettes & Fibrine (CRT)', col: '#e65100', bg: '#fff3e0',
+          trig: 'MA(CRT) = ' + MA_CRT.toFixed(0) + ' mm (' + (MA_CRT >= 45 ? '45–49 mm' : '< 45 mm') + ')',
+          act: isEN ? '🩸 <strong>Give ' + pu + ' unit Platelets<\/strong>' : '🩸 <strong>Donner ' + pu + ' unité Plaquettes<\/strong>'
+        });
+      }
+    }
+
+    var maxLy = Math.max(raw.lyCK !== null ? raw.lyCK : 0, raw.lyCRT !== null ? raw.lyCRT : 0);
+    if (maxLy > 8) {
+      if (isPeds) {
+        var tb = Math.min(1000, Math.round(W * 15)), ti = Math.round(W * 2);
+        recs.push({
+          cat: isEN ? 'Fibrinolysis (Pediatric <50 kg)' : 'Fibrinolyse (Pédiatrique <50 kg)', col: '#6a1b9a', bg: '#f3e5f5',
+          trig: 'LY30 = ' + maxLy.toFixed(1) + '% (> 8%)',
+          act: isEN ? '💊 <strong>Tranexamic Acid (TXA) : ' + tb + ' mg IV over 10 min<\/strong> (15 mg/kg, max 1000 mg)<br><small>Maintenance: ' + ti + ' mg/h (2 mg/kg/h) for ≥ 8 h<\/small>'
+                    : '💊 <strong>Acide Tranexamique (TXA) : ' + tb + ' mg IV sur 10 min<\/strong> (15 mg/kg, max 1000 mg)<br><small>Entretien : ' + ti + ' mg/h (2 mg/kg/h) pendant ≥ 8 h<\/small>'
+        });
+      } else {
+        recs.push({
+          cat: isEN ? 'Fibrinolysis' : 'Fibrinolyse', col: '#6a1b9a', bg: '#f3e5f5',
+          trig: 'LY30 = ' + maxLy.toFixed(1) + '% (> 8%)',
+          act: isEN ? '💊 <strong>TXA 1–2 g IV<\/strong> <em>or<\/em> <strong>10–20 mg/kg<\/strong>' : '💊 <strong>Acide Tranexamique 1–2 g IV<\/strong> <em>ou<\/em> <strong>10–20 mg/kg<\/strong>'
+        });
+      }
+    }
+
+    if (isPeds) {
+      var cMin = Math.round(W * 15), cMax = Math.round(W * 30);
+      recs.push({
+        cat: isEN ? 'Calcium Replacement (Calcium Gluconate 10%)' : 'Recharge Calcium (Gluconate de Calcium 10%)', col: '#00838f', bg: '#e0f7fa',
+        trig: isEN ? 'Rapid blood/FFP infusion (> 1 mL/kg/min) or iCa < 1.1 mmol/L' : 'Transfusion rapide (> 1 mL/kg/min) ou Ca ionisé < 1.1 mmol/L',
+        act: isEN ? '⚡ <strong>Calcium Gluconate 10% : ' + cMin + '–' + cMax + ' mg IV (' + (cMin / 100).toFixed(1) + '–' + (cMax / 100).toFixed(1) + ' mL)<\/strong> (15–30 mg/kg)<br><small>Neonate (≤1 mo): 100–200 mg/kg bolus. Max infusion rate: 100 mg/min. Target iCa &gt; 1.1 mmol/L.<\/small>'
+                  : '⚡ <strong>Gluconate de Calcium 10% : ' + cMin + '–' + cMax + ' mg IV (' + (cMin / 100).toFixed(1) + '–' + (cMax / 100).toFixed(1) + ' mL)<\/strong> (15–30 mg/kg)<br><small>Nouveau-né (≤1 mois) : 100–200 mg/kg bolus. Vitesse max : 100 mg/min. Cible Ca ionisé &gt; 1.1 mmol/L.<\/small>'
+      });
+    }
+    return recs;
+  }
+
+  function renderRecs() {
+    if (!lastRaw) { el('rec-card').style.display = 'none'; return; }
+    el('rec-card').style.display = 'block';
+    el('t-rec-title').textContent = tx('recTitle');
+    var g = getWeight(), isPeds = (g.w !== null && g.w < 50), recs = buildRecs(lastRaw), h = '';
+    h += '<div style="background:' + (isPeds ? '#fff3cd' : '#f0f4ff') + ';border-left:4px solid ' + (isPeds ? '#ffc107' : '#0d6efd') + ';border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:' + (isPeds ? '#7a4800' : '#222') + ';">';
+    h += '<strong>' + (isPeds ? tx('pathPeds') : tx('pathAdult')) + '<\/strong>';
+    if (g.w !== null) { h += '<br>' + tx('weightLine') + ' : ' + g.w + ' kg'; }
+    if (g.bad) { h += '<br><span style="color:#842029;font-weight:bold;">' + tx('wBad') + '<\/span>'; }
+    h += '<\/div>';
+    h += '<div style="font-size:11px;color:#888;margin-bottom:10px;line-height:1.5;">' + tx('recNote') + '<\/div>';
+    if (recs.length === 0) {
+      h += '<div style="background:#d1fae5;border-left:4px solid #198754;border-radius:8px;padding:12px 14px;font-size:14px;font-weight:bold;color:#0a3d20;">' + tx('recNone') + '<\/div>';
+    } else {
+      for (var i = 0; i < recs.length; i++) {
+        var r = recs[i];
+        h += '<div style="background:' + r.bg + ';border-left:4px solid ' + r.col + ';border-radius:8px;padding:12px 14px;margin-bottom:10px;">' +
+             '<div style="font-size:11px;font-weight:bold;color:' + r.col + ';text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">' + r.cat + '<\/div>' +
+             '<div style="font-size:12px;color:#444;margin-bottom:6px;">▸ ' + r.trig + '<\/div>' +
+             '<div style="font-size:15px;color:' + r.col + ';">' + r.act + '<\/div><\/div>';
+      }
+    }
+    el('rec-body').innerHTML = h;
+  }
+
+  /* ══════════ MORPHOLOGY ══════════ */
+  function showMorphology(R, K, A, MA, LY, cff, hasCFF, ckh, hasCKH, crt, hasCRT, MA_est) {
+    try {
+      var isEN = (lang === 'en');
+      el('morphology').style.display = 'block';
+      el('t-morph-title').textContent = tx('morphTitle');
+      var lines = [];
+      var estNote = MA_est ? (isEN ? ' <em style="color:#d97706;font-size:11px;">(MA estimated)<\/em>' : ' <em style="color:#d97706;font-size:11px;">(MA estimée)<\/em>') : '';
+      var rVal = Number(R) || 0, kVal = Number(K) || 0, aVal = Number(A) || 0, maV = Number(MA) || 0;
+
+      if (rVal > 9.1) { lines.push(isEN ? '⬛ <strong>R-time prolonged (' + rVal.toFixed(1) + ' min, ref 4.6–9.1)<\/strong> — factor deficiency, anticoagulation, or heparin.' : '⬛ <strong>R-time prolongé (' + rVal.toFixed(1) + ' min)<\/strong> — déficit facteurs, anticoagulation ou héparine.'); }
+      else if (rVal < 4.6 && R !== null) { lines.push(isEN ? '🔺 <strong>R-time shortened (' + rVal.toFixed(1) + ' min)<\/strong> — pro-thrombotic state.' : '🔺 <strong>R-time raccourci (' + rVal.toFixed(1) + ' min)<\/strong> — état pro-thrombotique.'); }
+      else if (R !== null) { lines.push('✅ <strong>R-time ' + (isEN ? 'normal' : 'normal') + ' (' + rVal.toFixed(1) + ' min)<\/strong>'); }
+
+      if (hasCKH && R !== null && ckh.R !== null && (R - ckh.R) > 2) { lines.push(isEN ? '⬛ <strong>CK R − CKH R = ' + (R - ckh.R).toFixed(1) + ' min (> 2 min)<\/strong> — significant heparin effect. Consider protamine.' : '⬛ <strong>CK R − CKH R = ' + (R - ckh.R).toFixed(1) + ' min<\/strong> — effet héparine significatif. Envisager protamine.'); }
+
+      if (K !== null && (kVal > 2.1 || aVal < 63)) { lines.push(isEN ? '⬛ <strong>K ' + kVal.toFixed(1) + ' min / α ' + aVal.toFixed(0) + '°<\/strong> — slow fibrin polymerisation. Likely hypofibrinogenaemia.' : '⬛ <strong>K ' + kVal.toFixed(1) + ' min / α ' + aVal.toFixed(0) + '°<\/strong> — polymérisation fibrine lente. Probable hypofibrinogénémie.'); }
+      else if (K !== null) { lines.push('✅ <strong>K ' + kVal.toFixed(1) + ' min / α ' + aVal.toFixed(0) + '°<\/strong>'); }
+
+      if (MA !== null && maV < 52) {
+        if (hasCFF && cff.MA !== null && cff.MA < 17) { lines.push(isEN ? '⬛ <strong>MA(CK) ' + maV.toFixed(0) + 'mm + CFF-MA ' + cff.MA.toFixed(0) + 'mm<\/strong>' + estNote + ' — both depleted. Treat fibrinogen first.' : '⬛ <strong>MA(CK) ' + maV.toFixed(0) + 'mm + MA-CFF ' + cff.MA.toFixed(0) + 'mm<\/strong>' + estNote + ' — fibrinogène ET plaquettes épuisés.'); }
+        else if (hasCFF && cff.MA !== null) { lines.push(isEN ? '⬛ <strong>MA(CK) ' + maV.toFixed(0) + 'mm, CFF-MA normal (' + cff.MA.toFixed(0) + 'mm)<\/strong>' + estNote + ' — platelet problem.' : '⬛ <strong>MA(CK) ' + maV.toFixed(0) + 'mm, MA-CFF normale<\/strong>' + estNote + ' — problème plaquettaire.'); }
+        else { lines.push(isEN ? '⬛ <strong>MA(CK) low (' + maV.toFixed(0) + 'mm)<\/strong>' + estNote : '⬛ <strong>MA(CK) basse (' + maV.toFixed(0) + 'mm)<\/strong>' + estNote); }
+      } else if (MA !== null && maV > 70) { lines.push(isEN ? '🔺 <strong>MA(CK) elevated (' + maV.toFixed(0) + 'mm)<\/strong>' + estNote + ' — pro-thrombotic.' : '🔺 <strong>MA(CK) élevée (' + maV.toFixed(0) + 'mm)<\/strong>' + estNote); }
+      else if (MA !== null) { lines.push('✅ <strong>MA(CK) ' + maV.toFixed(0) + ' mm<\/strong>' + estNote); }
+
+      if (LY !== null && LY > 8) { lines.push(isEN ? '⬛ <strong>LY30 (CK) ' + LY.toFixed(1) + '%<\/strong> — hyperfibrinolysis. Consider TXA immediately.' : '⬛ <strong>LY30 (CK) ' + LY.toFixed(1) + '%<\/strong> — hyperfibrinolyse. Envisager acide tranexamique.'); }
+      else if (LY !== null && LY > 0) { lines.push('✅ <strong>LY30 (CK) ' + LY.toFixed(1) + '%<\/strong>'); }
+
+      if (hasCRT && crt.LY30 > 2.2) { lines.push(isEN ? '⬛ <strong>LY30 (CRT) ' + crt.LY30.toFixed(1) + '%<\/strong> — hyperfibrinolysis. Consider TXA immediately.' : '⬛ <strong>LY30 (CRT) ' + crt.LY30.toFixed(1) + '%<\/strong> — hyperfibrinolyse. Envisager acide tranexamique.'); }
+      else if (hasCRT && crt.LY30 > 0) { lines.push('✅ <strong>LY30 (CRT) ' + crt.LY30.toFixed(1) + '%<\/strong>'); }
+
+      el('morphology-text').innerHTML = lines.join('<br><br>');
+
+      var phen = [], lyV = LY !== null ? LY : 0, crtLy = hasCRT ? crt.LY30 : 0;
+      if (R !== null && R >= 4.6 && R <= 9.1 && K !== null && K <= 2.1 && A !== null && A >= 63 && MA !== null && MA >= 52 && MA <= 69 && lyV <= 8 && crtLy <= 2.2) { phen.push(isEN ? 'Normal coagulation' : 'Coagulation normale'); }
+      if (R !== null && R > 9.1) { phen.push(isEN ? 'Factor deficiency/anticoagulation' : 'Déficit facteurs/anticoagulation'); }
+      if (K !== null && (kVal > 2.1 || aVal < 63)) { phen.push(isEN ? 'Hypofibrinogenaemia' : 'Hypofibrinogénémie'); }
+      if (MA !== null && maV < 52 && (K === null || kVal <= 2.1) && (A === null || aVal >= 63)) { phen.push(isEN ? 'Thrombocytopenia' : 'Thrombocytopénie'); }
+      if (lyV > 8 || crtLy > 2.2) { phen.push(isEN ? 'Hyperfibrinolysis' : 'Hyperfibrinolyse'); }
+      if ((R !== null && R < 4.6) || (MA !== null && maV > 70)) { phen.push(isEN ? 'Pro-thrombotic state' : 'État pro-thrombotique'); }
+      if (phen.length === 0) { phen.push('Normal'); }
+      el('morphology-phenotype').textContent = '→ ' + tx('phenotype') + ': ' + phen.join(' + ');
+    } catch (e) { logDebug('Error in showMorphology: ' + e.message); }
+  }
+
+  /* ══════════ ARCHETYPES ══════════ */
+  function showArchetypes(R, K, A, MA, LY, hasCRT, crt) {
+    try {
+      el('archetypes').style.display = 'block';
+      el('t-arch-title').textContent = tx('archTitle');
+      var labels = { normal: tx('archNormal'), factors: tx('archFactors'), fibrinogen: tx('archFibrinogen'), platelets: tx('archPlatelets'), fibrinolysis: tx('archFibrinolysis') };
+      var my = [], lyV = LY !== null ? LY : 0, kVal = Number(K) || 0, aVal = Number(A) || 0, maV = Number(MA) || 0;
+      if (R !== null && R >= 4.6 && R <= 9.1 && K !== null && K <= 2.1 && A !== null && A >= 63 && MA !== null && MA >= 52 && MA <= 69 && lyV <= 8) { my.push('normal'); }
+      if (R !== null && R > 9.1) { my.push('factors'); }
+      if (K !== null && (kVal > 2.1 || aVal < 63)) { my.push('fibrinogen'); }
+      if (MA !== null && maV < 52 && (K === null || kVal <= 2.1) && (A === null || aVal >= 63)) { my.push('platelets'); }
+      if (lyV > 8 || (hasCRT && crt && crt.LY30 > 2.2)) { my.push('fibrinolysis'); }
+      if (my.length === 0) { my = ['normal']; }
+      var row = el('arch-row'); row.innerHTML = '';
+      ARCHETYPES.forEach(function(arch) {
+        var isMatch = my.indexOf(arch.id) !== -1;
+        var card = document.createElement('div');
+        card.style.cssText = 'flex:1 1 90px;min-width:90px;box-sizing:border-box;border-radius:8px;padding:8px 6px;text-align:center;border:2px solid ' + (isMatch ? '#0d6efd' : '#e9ecef') + ';background:' + (isMatch ? '#f0f4ff' : '#f8f9fa') + ';';
+        var c2 = document.createElement('canvas'); c2.height = 52; c2.style.cssText = 'width:100%;display:block;margin-bottom:5px;';
+        card.appendChild(c2);
+        var ld = document.createElement('div');
+        ld.style.cssText = 'font-size:10px;line-height:1.4;font-weight:' + (isMatch ? 'bold' : 'normal') + ';color:' + (isMatch ? '#0d6efd' : '#666') + ';';
+        ld.innerHTML = labels[arch.id].replace('\n', '<br>'); card.appendChild(ld);
+        if (isMatch) { var mt = document.createElement('div'); mt.style.cssText = 'font-size:9px;font-weight:bold;color:#0d6efd;margin-top:2px;'; mt.textContent = tx('yours'); card.appendChild(mt); }
+        row.appendChild(card);
+        var cw = c2.offsetWidth || 80; c2.width = cw;
+        var m = c2.getContext('2d');
+        m.fillStyle = '#ffffff'; m.fillRect(0, 0, cw, 52);
+        var res = computeWave(arch.R, arch.K, arch.alpha, arch.MA, arch.LY30, 70);
+        m.strokeStyle = isMatch ? '#0d6efd' : '#9aa3b5'; m.lineWidth = 1.2;
+        var sgn, idx;
+        for (sgn = -1; sgn <= 1; sgn += 2) {
+          m.beginPath();
+          for (idx = 0; idx < res.pts.length; idx++) {
+            var p = res.pts[idx], x = 2 + (p.t / 70) * (cw - 4), y = 26 + sgn * (p.a / 85) * 22;
+            if (idx === 0) { m.moveTo(x, y); } else { m.lineTo(x, y); }
+          }
+          m.stroke();
+        }
+      });
+    } catch (e) { logDebug('Error in showArchetypes: ' + e.message); }
+  }
+
+  function logDebug(msg) {
+    var d = el('debug-log');
+    if (d) { d.style.display = 'block'; d.textContent += msg + '\n'; }
+  }
+
+  /* ══════════ LANGUAGE ══════════ */
+  function setLang(l) {
+    lang = l;
+    var a = (l === 'en');
+    el('btn-en').style.background = a ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)';
+    el('btn-en').style.color = a ? '#0d6efd' : 'white';
+    el('btn-fr').style.background = a ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.9)';
+    el('btn-fr').style.color = a ? 'white' : '#0d6efd';
+    el('t-title').textContent = tx('title'); el('t-sub').textContent = tx('sub');
+    el('t-enter').textContent = tx('enter'); el('t-stage-lbl').textContent = tx('stageLbl');
+    el('btn-draw').textContent = tx('draw'); el('t-reset').textContent = tx('reset');
+    el('t-normband').textContent = tx('normband'); el('t-normband2').textContent = tx('normband2');
+    el('t-cff-note').textContent = tx('cffNote'); el('t-disclaimer').textContent = tx('disclaimer');
+    el('t-morph-title').textContent = tx('morphTitle'); el('t-arch-title').textContent = tx('archTitle'); el('t-rec-title').textContent = tx('recTitle');
+    renderWeight(); updateStageUI();
+    if (lastShow) { lastShow(); }
+  }
+
+  /* ══════════ RESET ══════════ */
+  function resetAll() {
+    for (var i = 0; i < INPUT_IDS.length; i++) { var e = el(INPUT_IDS[i]); if (e) { e.value = ''; e.disabled = false; } }
+    el('canvas-wrap').style.display = 'none';
+    el('stage-badge').style.display = 'none';
+    el('ch-legend').style.display = 'none';
+    var pc = el('phase-cards'); pc.style.display = 'none'; pc.innerHTML = '';
+    el('morphology').style.display = 'none';
+    el('rec-card').style.display = 'none';
+    el('archetypes').style.display = 'none';
+    el('reset-btn').style.display = 'none';
+    el('debug-log').style.display = 'none'; el('debug-log').textContent = '';
+    el('tw-status').style.display = 'none';
+    lastShow = null; lastRaw = null;
+    try { sessionStorage.removeItem(STATE_KEY); } catch (e) {}
+    updateStageUI();
+  }
+
+  /* ══════════ EVENTS ══════════ */
+  el('btn-en').addEventListener('click', function() { setLang('en'); });
+  el('btn-fr').addEventListener('click', function() { setLang('fr'); });
+  el('stage-1').addEventListener('click', function() { setStage(1); });
+  el('stage-2').addEventListener('click', function() { setStage(2); });
+  el('stage-3').addEventListener('click', function() { setStage(3); });
+  el('stage-4').addEventListener('click', function() { setStage(4); });
+  el('btn-draw').addEventListener('click', drawAll);
+  el('reset-btn').addEventListener('click', resetAll);
+  el('w-input').addEventListener('input', function() { renderWeight(); if (lastRaw) { renderRecs(); } });
+  el('w-clear').addEventListener('click', function() { el('w-input').value = ''; renderWeight(); if (lastRaw) { renderRecs(); } });
+
+  /* Enter validates: any numeric input triggers drawAll */
+  (function bindEnter() {
+    for (var i = 0; i < INPUT_IDS.length; i++) {
+      (function(id) {
+        var inp = el(id);
+        if (inp) {
+          inp.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); drawAll(); }
+          });
+        }
+      })(INPUT_IDS[i]);
+    }
+  })();
+
+  /* Persistence: save on input/change/click (debounced) + pagehide */
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', debouncedSave);
+  document.addEventListener('click', debouncedSave);
+  addEventListener('pagehide', saveState);
+
+  /* ══════════ INIT: restore state BEFORE applying profile ══════════ */
+  (function restoreState() {
+    var st = loadState();
+    if (!st) {
+      setLang('en');
+      return;
+    }
+    /* 1) Restore weight */
+    el('w-input').value = st.weight || '';
+    /* 2) Restore stage variable BEFORE setLang (which calls updateStageUI) */
+    if (typeof st.stage === 'number' && st.stage >= 1 && st.stage <= 4) {
+      stage = st.stage;
+    }
+    /* 3) Restore lang (calls updateStageUI which clears disabled fields) */
+    var savedLang = (st.lang === 'fr') ? 'fr' : 'en';
+    setLang(savedLang);
+    /* 4) Restore input values (only enabled fields will keep values) */
+    if (st.inputs) {
+      for (var id in st.inputs) {
+        if (st.inputs.hasOwnProperty(id)) {
+          var inp = el(id);
+          if (inp && !inp.disabled) { inp.value = st.inputs[id]; }
+        }
+      }
+    }
+    /* 5) Auto-redraw if previously drawn */
+    if (st.drawn) {
+      drawAll();
+    }
+  })();
+
+  /* ══════════ SHARED PATIENT PROFILE (overrides restored weight) ══════════ */
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) { currentProfile = null; updateMinorWarning(); return; }
+    currentProfile = p;
+    var pw = parseFloat(p.weight);
+    el('w-input').value = (pw > 0) ? pw : '';
+    renderWeight();
+    if (lastRaw) { renderRecs(); }
+  }
+  addEventListener('hug-patient', function(e) {
+    if (e && e.detail) applyProfile(e.detail);
+  });
+  addEventListener('storage', function(e) {
+    if (e.key === HUG_KEY) applyProfile(hugGet());
+  });
+  applyProfile(hugGet());
+
+}); // end DOMContentLoaded
+})();
+/* ]]> */
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
