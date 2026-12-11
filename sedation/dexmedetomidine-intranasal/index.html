@@ -1,1 +1,561 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dexmédétomidine intranasale — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<title>Dexmédétomidine Intranasale — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES KÉTAMINE / FENTANYL INTRANASAL (templates AL + urg) :
+  Affichage :
+  1. <meta viewport width=device-width, initial-scale=1, viewport-fit=cover> — sans lui le mobile
+     utilise un viewport ~980 px → widget rétréci/centré.
+  2. html text-size-adjust + body{margin:0} + padding bas calc(84px + env(safe-area-inset-bottom))
+     → réserve la place de la pilule flottante (template AL).
+  3. Conteneur aligné sur le standard repo : max-width 640 px (« matches other repo widgets »).
+  4. Plein écran ≤640 px : border-radius:0 + box-shadow:none (template AL), inputs 16 px anti-zoom iOS,
+     boutons touch-action:manipulation ; compactage ≤380 px (header, boutons Calculer/Reset,
+     boutons d'accordéon, texte des panneaux).
+  5. meta theme-color à la couleur du widget.
+  6. Pilule flottante Accueil/Retour : assets/floating-nav.js (asset partagé repo des templates).
+  Fonctionnel :
+  7. Init robuste readyState (template urg) — injection tardive du script.
+  8. Persistance sessionStorage dex_state_v1 (template AL) : champs + panneau ouvert (index),
+     v:1 + horodatage, expiration 12 h, try/catch, debounce 250 ms,
+     délégation ['input','change','click'], flush pagehide + visibilitychange.
+  9. restoreState() AVANT applyProfile(hugGet()) — le profil partagé garde la priorité.
+  10. Enter dans les champs → blur() + click() sur Calculer ; showResult() scroll doux (try/catch).
+  11. API externe setPatientData (template urg) — globale SANS 'window.' (IIFE non-strict).
+  Accordéon à classes (.dacc-btn/.dacc-panel) conservé TEL QUEL (comportement inchangé) ;
+  contenu médical, logique de calcul (max 4 mcg/kg, max 200 mcg, 100 mcg/mL) et styles internes
+  STRICTEMENT inchangés.
+-->
+<style>
+/* iOS: disable text auto-inflation (template) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FFFFFF; }
+
+#dex-new { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#dex-new button { touch-action: manipulation; }
+
+/* Plein écran sur téléphone + inputs ≥16px anti-zoom iOS (templates) */
+@media (max-width: 640px) {
+  #dex-new { border-radius: 0 !important; box-shadow: none !important; }
+  #dex-new input[type="number"],
+  #dex-new input[type="text"],
+  #dex-new input[type="search"],
+  #dex-new select,
+  #dex-new textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Very narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  /* Header title/subtitle shrink */
+  #dex-new > div:first-child > div:nth-child(2) > div:first-child {
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+  }
+  #dex-new > div:first-child > div:nth-child(2) > div:nth-child(2) {
+    font-size: 10px !important;
+  }
+
+  /* Calc/Reset buttons: reduce padding so they stay on one row */
+  #dex-new #dex-calc-btn,
+  #dex-new #dex-reset-btn {
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+  }
+
+  /* Accordion buttons: reduce padding */
+  #dex-new .dacc-btn {
+    padding: 12px 14px !important;
+    font-size: 13px !important;
+  }
+
+  /* Accordion panel inner lists / paragraphs: smaller font */
+  #dex-new .dacc-panel p,
+  #dex-new .dacc-panel li {
+    font-size: 12px !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="dex-new" style=
+"font-family:Arial,sans-serif;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#0d6efd;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">
+            👃
+        </div>
+
+        <div>
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                Protocole Dexmédétomidine Intranasal
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;margin-top:2px;">
+                HUG – Service d'Accueil et d'Urgence Pédiatrique
+            </div>
+        </div>
+    </div>
+    <!-- ===== CALCULATEUR (toujours visible en haut) ===== -->
+
+    <div style="background:#f8f9fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.7;border-left:4px solid #0d6efd;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+        <div style="font-size:13px;font-weight:bold;color:#0d6efd;text-transform:uppercase;margin-bottom:10px;">
+            💊 Calculateur de dose
+        </div>
+        <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;" for="poids">Poids (kg)</label> <input style=
+        "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" type="number" id="poids" min="0"
+        step="0.1" placeholder="Ex : 15" /> <label style="display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;" for="dosageMcgKg">Dosage (mcg/kg)</label> <input style=
+        "width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;color:#333;background:white;box-sizing:border-box;margin-bottom:8px;" type="number" id="dosageMcgKg" min=
+        "0" max="4" step="0.1" placeholder="Ex : 2 ou 4" /> <!-- Rappel posologique -->
+
+        <div style="background:#fff3cd;border-left:3px solid #ffc107;border-radius:4px;padding:6px 10px;margin-bottom:10px;font-size:12px;color:#7a4800;">
+            ⚕️ <strong>Rappel :</strong> 100 mcg/mL, max 4 mcg/kg, dose totale max 200 mcg
+        </div>
+        <button id="dex-calc-btn" style="padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#0d6efd;margin-right:8px;">▶
+        Calculer</button> <button id="dex-reset-btn" style="padding:11px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:white;background:#dc3545;">↺
+        Réinitialiser</button>
+        <div id="result" style="margin-top:12px;">
+        </div>
+    </div>
+    <!-- ===== PROTOCOLE (onglets fermés) ===== -->
+
+    <div style="background:white;border-radius:10px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+        <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">
+            Protocole détaillé
+        </div>
+        <!-- INDICATIONS -->
+
+        <div style="margin-bottom:6px;overflow:hidden;">
+            <button class="dacc-btn" style=
+            "width:100%;background:white;color:#0d6efd;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;border-radius:8px;">
+            Indications</button>
+            <div class="dacc-panel" style="display:none;padding:14px 16px;border-top:2px solid #e0e8ff;">
+                <ol style="margin:0;padding-left:20px;">
+                    <li style="margin-bottom:5px;font-size:13px;">Anxiolyse du jeune enfant (2 mcg/kg intranasal, peu efficace)
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">Sédation procédurale chez le jeune enfant à jeun (4 mcg/kg intranasal)
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">Exemples :
+                        <ul style="padding-left:20px;margin:0 0 8px;">
+                            <li style="margin-bottom:5px;font-size:13px;">Examen gynécologique externe
+                            </li>
+
+                            <li style="margin-bottom:5px;font-size:13px;">Examen ophtalmologique
+                            </li>
+
+                            <li style="margin-bottom:5px;font-size:13px;">Pose de voie veineuse avec EMLA (min. 60 min)
+                            </li>
+
+                            <li style="margin-bottom:5px;font-size:13px;">Suture de plaie avec anesthésique local (LET min. 45 min)
+                            </li>
+
+                            <li style="margin-bottom:5px;font-size:13px;">Scanner (avec monitoring et présence infirmière)
+                            </li>
+
+                            <li style="margin-bottom:5px;font-size:13px;">Sédation procédurale de l'enfant TSA, combinée avec midazolam PO et MEOPA
+                            </li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <!-- DÉBUT ET PIC D'ACTION -->
+
+        <div style="margin-bottom:6px;overflow:hidden;">
+            <button class="dacc-btn" style=
+            "width:100%;background:white;color:#0d6efd;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;border-radius:8px;">
+            Début et Pic d'action</button>
+            <div class="dacc-panel" style="display:none;padding:14px 16px;border-top:2px solid #e0e8ff;">
+                <p style="font-size:13px;color:#444;margin:8px 0;">
+                    <strong>Début d'action :</strong> 20 – 40 min
+                </p>
+
+                <p style="font-size:13px;color:#444;margin:8px 0;">
+                    <strong>Pic d'action :</strong> 60 – 90 min
+                </p>
+            </div>
+        </div>
+        <!-- CONTRE-INDICATIONS -->
+
+        <div style="margin-bottom:6px;overflow:hidden;">
+            <button class="dacc-btn" style=
+            "width:100%;background:white;color:#0d6efd;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;border-radius:8px;">
+            Contre-indications</button>
+            <div class="dacc-panel" style="display:none;padding:14px 16px;border-top:2px solid #e0e8ff;">
+                <ul style="padding-left:20px;margin:0 0 8px;">
+                    <li style="margin-bottom:5px;font-size:13px;">
+                        <strong>Absolues :</strong>
+                        <ul style="padding-left:20px;margin:0 0 8px;">
+                            <li style="margin-bottom:5px;font-size:13px;">Allergie à la dexmédétomidine
+                            </li>
+
+                            <li style="margin-bottom:5px;font-size:13px;">ASA &gt; 2
+                            </li>
+
+                            <li style="margin-bottom:5px;font-size:13px;">Bloc cardiaque niveau 2/3 ou instabilité hémodynamique
+                            </li>
+
+                            <li style="margin-bottom:5px;font-size:13px;">Altération de la conscience, pathologie cérébrovasculaire aiguë, TCC
+                            </li>
+
+                            <li style="margin-bottom:5px;font-size:13px;">Occlusion nasale complète
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">
+                        <strong>Relatives :</strong>
+                        <ul style="padding-left:20px;margin:0 0 8px;">
+                            <li style="margin-bottom:5px;font-size:13px;">Traumatisme nasal – épistaxis
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!-- SURVEILLANCES -->
+
+        <div style="margin-bottom:6px;overflow:hidden;">
+            <button class="dacc-btn" style=
+            "width:100%;background:white;color:#0d6efd;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;border-radius:8px;">
+            Surveillances</button>
+            <div class="dacc-panel" style="display:none;padding:14px 16px;border-top:2px solid #e0e8ff;">
+                <ul style="padding-left:20px;margin:0 0 8px;">
+                    <li style="margin-bottom:5px;font-size:13px;">Patient installé en position semi-assise (45°) ou avec la tête tournée sur le côté
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">Lorsque éveillé, peut être observé sans monitoring
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">Monitoring complet : ballon et aspiration prêts, surveillance à débuter au moment où l'enfant commence à paraître somnolent
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">Peut aller au LHCD après 90 min ou plus tôt si patient montre des signes d'éveil, avec parents/accompagnant
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">Contrôle clinique (sat – FR – FC – score de sédation) pour préparation au retour à domicile
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!-- PRÉPARATION / ADMINISTRATION -->
+
+        <div style="margin-bottom:6px;overflow:hidden;">
+            <button class="dacc-btn" style=
+            "width:100%;background:white;color:#0d6efd;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;border-radius:8px;">
+            Préparation / Administration</button>
+            <div class="dacc-panel" style="display:none;padding:14px 16px;border-top:2px solid #e0e8ff;">
+                <ul style="padding-left:20px;margin:0 0 8px;">
+                    <li style="margin-bottom:5px;font-size:13px;">
+                        <strong>Double contrôle du dosage :</strong> Dose max = 200 mcg
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">
+                        <strong>Environnement favorable au sommeil :</strong> (diminuer toutes stimulations)
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">
+                        <strong>Technique aseptique :</strong> Utiliser une seringue de 1 ml, prélever la dose prescrite et rajouter 0.1 ml afin de purger l'embout
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">
+                        <strong>Diviser la dose entre les deux narines :</strong> Volume maximal par narine = 1 ml
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">
+                        <strong>Insérer l'embout dans la narine en direction du septum et administrer rapidement</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!-- EFFETS SECONDAIRES -->
+
+        <div style="margin-bottom:6px;overflow:hidden;">
+            <button class="dacc-btn" style=
+            "width:100%;background:white;color:#0d6efd;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;border-radius:8px;">
+            Effets secondaires et traitement</button>
+            <div class="dacc-panel" style="display:none;padding:14px 16px;border-top:2px solid #e0e8ff;">
+                <p style="font-size:13px;color:#444;margin:8px 0;">
+                    (à documenter dans le dossier patient)
+                </p>
+
+                <ul style="padding-left:20px;margin:0 0 8px;">
+                    <li style="margin-bottom:5px;font-size:13px;">
+                        <strong>Dépression respiratoire/désaturation (rare) :</strong> Ouverture des voies aériennes, O₂, ventilation
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">
+                        <strong>Bradycardie/Tachycardie (généralement spontanément réversible) :</strong> Stimulation et observation
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">
+                        <strong>Hypotension (rarement symptomatique) :</strong> Stimulation, VVP, bolus NaCl 20 ml/kg, répéter si nécessaire
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!-- RETOUR À DOMICILE -->
+
+        <div style="margin-bottom:6px;overflow:hidden;">
+            <button class="dacc-btn" style=
+            "width:100%;background:white;color:#0d6efd;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;border-radius:8px;">
+            Retour à domicile</button>
+            <div class="dacc-panel" style="display:none;padding:14px 16px;border-top:2px solid #e0e8ff;">
+                <p style="font-size:13px;color:#444;margin:8px 0;">
+                    <strong>Retour à domicile :</strong>
+                </p>
+
+                <p style="font-size:13px;color:#444;margin:8px 0;">
+                    Pas avant 90 minutes après la dose, avec :
+                </p>
+
+                <ul style="padding-left:20px;margin:0 0 8px;">
+                    <li style="margin-bottom:5px;font-size:13px;">Respiration normale
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">Saturation normale
+                    </li>
+                </ul>
+
+                <p style="font-size:13px;color:#444;margin:8px 0;">
+                    Circulation normale inclut tension artérielle. Retour à l'état d'éveil et capacité de vocalisation antérieure (même s'il peut paraître somnolent)
+                </p>
+
+                <p style="font-size:13px;color:#444;margin:8px 0;">
+                    Actif, tient sa tête et tient assis (petits enfants) ou peut marcher (grands enfants)
+                </p>
+            </div>
+        </div>
+        <!-- INSTRUCTIONS AUX PARENTS -->
+
+        <div style="margin-bottom:6px;overflow:hidden;">
+            <button class="dacc-btn" style=
+            "width:100%;background:white;color:#0d6efd;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;border-radius:8px;">
+            Instructions aux parents</button>
+            <div class="dacc-panel" style="display:none;padding:14px 16px;border-top:2px solid #e0e8ff;">
+                <ul style="padding-left:20px;margin:0 0 8px;">
+                    <li style="margin-bottom:5px;font-size:13px;">Introduction progressive de liquides puis solides
+                    </li>
+
+                    <li style="margin-bottom:5px;font-size:13px;">Accompagnement pendant au moins 2 heures
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- fin protocole -->
+</div>
+<!-- fin dex-new -->
+<script>
+/* <![CDATA[ */
+(function() {
+
+function init() {
+
+    // ---- Accordion logic (unchanged behavior) ----
+    var root = document.getElementById('dex-new');
+    if (!root) return;
+
+    root.querySelectorAll('.dacc-panel').forEach(function(p) {
+      p.style.display = 'none';
+    });
+
+    root.querySelectorAll('.dacc-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var panel = this.nextElementSibling;
+        var isOpen = panel.style.display === 'block';
+        // Close all panels and reset all buttons
+        root.querySelectorAll('.dacc-panel').forEach(function(p) { p.style.display = 'none'; });
+        root.querySelectorAll('.dacc-btn').forEach(function(b) { b.style.background = 'white'; b.style.color = '#0d6efd'; });
+        // If it was closed, open it and highlight button
+        if (!isOpen) {
+          panel.style.display = 'block';
+          this.style.background = '#0d6efd';
+          this.style.color = 'white';
+        }
+      });
+    });
+
+    // [Template AL] showResult : affichage + scroll doux (try/catch)
+    function showResult(r) {
+      r.style.display = 'block';
+      try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+
+    // ---- Calculator logic (unchanged) ----
+    function dexCalc() {
+      var poids        = parseFloat(document.getElementById('poids').value);
+      var dosageMcgKg  = parseFloat(document.getElementById('dosageMcgKg').value);
+      var resultDiv    = document.getElementById('result');
+      var CONCENTRATION   = 100; // mcg/ml
+      var MAX_DOSE_PER_KG = 4;
+      var MAX_TOTAL       = 200;
+
+      if (isNaN(poids) || poids <= 0 || isNaN(dosageMcgKg) || dosageMcgKg <= 0) {
+        resultDiv.innerHTML = '<span style="color:#dc3545;font-weight:bold;">⚠️ Veuillez entrer un poids valide (&gt;0 kg) et un dosage valide (&gt;0 mcg/kg).<\/span>';
+        showResult(resultDiv);
+        return;
+      }
+
+      var dose = poids * dosageMcgKg;
+      var adjustedDosage = dosageMcgKg;
+      var warnings = [];
+
+      if (dosageMcgKg > MAX_DOSE_PER_KG) {
+        adjustedDosage = MAX_DOSE_PER_KG;
+        dose = poids * MAX_DOSE_PER_KG;
+        warnings.push('Dosage ajusté à ' + MAX_DOSE_PER_KG + ' mcg/kg (maximum autorisé)');
+      }
+
+      if (dose > MAX_TOTAL) {
+        dose = MAX_TOTAL;
+        warnings.push('Limite globale de 200 mcg atteinte');
+      }
+
+      var volume = dose / CONCENTRATION;
+
+      var warningsHtml = warnings.map(function(w) {
+        return '<div style="background:#fff3cd;border-left:3px solid #ffc107;border-radius:4px;padding:4px 8px;margin-top:6px;font-size:12px;color:#7a4800;">⚠️ ' + w + '<\/div>';
+      }).join('');
+
+      resultDiv.innerHTML =
+        '<div style="font-size:24px;font-weight:bold;color:#0d6efd;margin-bottom:4px;">' + dose.toFixed(0) + ' <span style="font-size:16px;font-weight:normal;color:#888;">mcg<\/span><\/div>' +
+        '<div style="font-size:13px;color:#666;margin-bottom:8px;">' + volume.toFixed(2) + ' ml à 100 mcg/ml<\/div>' +
+        '<div style="font-size:13px;margin-bottom:2px;"><strong>Poids :<\/strong> ' + poids + ' kg<\/div>' +
+        '<div style="font-size:13px;margin-bottom:2px;"><strong>Dosage :<\/strong> ' + adjustedDosage + ' mcg/kg<\/div>' +
+        '<div style="font-size:13px;margin-bottom:2px;"><strong>Volume par narine :<\/strong> ' + (volume / 2).toFixed(2) + ' ml<\/div>' +
+        warningsHtml;
+      showResult(resultDiv);
+    }
+
+    var dexCalcBtn = document.getElementById('dex-calc-btn');
+    if (dexCalcBtn) dexCalcBtn.addEventListener('click', dexCalc);
+
+    var dexResetBtn = document.getElementById('dex-reset-btn');
+    if (dexResetBtn) dexResetBtn.addEventListener('click', function() {
+      document.getElementById('poids').value = '';
+      document.getElementById('dosageMcgKg').value = '';
+      document.getElementById('result').innerHTML = '';
+    });
+
+    // ---- [Template AL] persistance (sessionStorage, survit aux changements de page dans le même onglet) ----
+    var STORE_KEY = 'dex_state_v1', saveT = null;
+    var FIELDS = ['poids', 'dosageMcgKg'];
+    function openPanel() {
+      var pans = root.querySelectorAll('.dacc-panel');
+      for (var i = 0; i < pans.length; i++) {
+        if (pans[i].style.display === 'block') return i + 1;
+      }
+      return 0;
+    }
+    function saveState() {
+      try {
+        // Panneau ouvert = équivalent de la section active / du panneau ouvert des templates
+        var s = { v: 1, t: Date.now(), pan: openPanel(), f: {} };
+        for (var j = 0; j < FIELDS.length; j++) {
+          var e = document.getElementById(FIELDS[j]);
+          if (e) s.f[FIELDS[j]] = e.value;
+        }
+        sessionStorage.setItem(STORE_KEY, JSON.stringify(s));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      var f = s.f || {};
+      function setv(id) { var e = document.getElementById(id); if (f[id] !== undefined && e) e.value = f[id]; }
+      setv('poids'); setv('dosageMcgKg');
+      // Restaure le panneau ouvert via son bouton (listeners déjà bindés ci-dessus)
+      if (typeof s.pan === 'number' && s.pan >= 1) {
+        var btns = root.querySelectorAll('.dacc-btn');
+        if (btns[s.pan - 1]) btns[s.pan - 1].click();
+      }
+    }
+    restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+
+    // ── SHARED PATIENT PROFILE (from the "Profil patient" widget) ─────
+    // Only the weight is used here. Empty weight clears the field.
+    var HUG_KEY = 'hug_patient_v1';
+    function hugGet() {
+      try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+      catch (e) { return null; }
+    }
+    function applyProfile(p) {
+      if (!p) return;
+      var pw = parseFloat(p.weight);
+      document.getElementById('poids').value = (pw > 0) ? pw : '';
+      // Refresh result only if it was already displayed (avoid showing the
+      // error placeholder on load when the dosage field is still empty).
+      if (document.getElementById('result').innerHTML !== '') {
+        dexCalc();
+      }
+    }
+    // 1) Same page: live update from the profile widget
+    addEventListener('hug-patient', function(e) {
+      if (e && e.detail) applyProfile(e.detail);
+    });
+    // 2) Another tab changed the profile
+    addEventListener('storage', function(e) {
+      if (e.key === HUG_KEY) applyProfile(hugGet());
+    });
+    // 3) On load: pick up the profile already entered
+    applyProfile(hugGet());
+
+    // ── [Template urg] API externe setPatientData ─────
+    // Globale sans écrire 'window.' (contrainte Jimdo du widget ; IIFE en mode non-strict).
+    setPatientData = function(data) {
+      if (!data) return false;
+      var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+      if (weight !== undefined && weight > 0) { document.getElementById('poids').value = weight; }
+      else { document.getElementById('poids').value = ''; }
+      // Refresh the result only if it was already displayed (même logique que applyProfile)
+      if (document.getElementById('result').innerHTML !== '') {
+        dexCalc();
+      }
+      scheduleSave();
+      return true;
+    };
+
+    // ── [Template AL] confort : Enter valide, état sauvegardé à chaque changement ──
+    root.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter') return;
+      var id = e.target && e.target.id;
+      if (id === 'poids' || id === 'dosageMcgKg') {
+        e.target.blur();
+        document.getElementById('dex-calc-btn').click();
+      }
+    });
+    ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+
+}
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
