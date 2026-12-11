@@ -1,1 +1,241 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calculateur NO — à compléter</title></head><body><h1>Calculateur NO</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<title>Rappel NO — Calculateur de débit pour l'administration du NO</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #no-calc {
+      max-width: 100% !important;
+      border-radius: 0 !important;
+    }
+    #no-calc input[type="number"],
+    #no-calc input[type="text"],
+    #no-calc select,
+    #no-calc textarea {
+      font-size: 16px !important;
+    }
+    #no-calc button {
+      touch-action: manipulation;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- NO Flow Rate Calculator – restyled in InfusiCalc design -->
+<!-- All logic and content unchanged -->
+
+<div id="no-calc" style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; background: #f5f7fa; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+    <!-- HEADER -->
+
+    <div style="background: #0d6efd; color: white; padding: 15px; border-radius: 10px; margin-bottom: 15px; display: flex; align-items: center; gap: 12px;">
+        <div style="font-size: 26px;">
+            💨
+        </div>
+
+        <div>
+            <div style="font-weight: bold; font-size: 18px;">
+                Rappel NO
+            </div>
+
+            <div style="font-size: 12px; opacity: 0.9;">
+                Calculateur de débit pour l'administration du NO
+            </div>
+        </div>
+    </div>
+    <!-- REMINDER NOTE -->
+
+    <div style=
+    "background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 10px 14px; margin-bottom: 15px; font-size: 13px; color: #7a4800; display: flex; gap: 8px; align-items: flex-start;">
+        <span style="font-size: 16px; margin-top: 1px;">⚠️</span> <span>Pensez à mettre un débit de gaz frais à <strong>1,5 × le volume/minute</strong></span>
+    </div>
+    <!-- INPUTS -->
+
+    <div style="background: white; border-radius: 10px; padding: 16px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="font-size: 12px; font-weight: bold; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;">
+            Paramètres
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <div style="font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px;">
+                Dose désirée de NO (ppm)
+            </div>
+            <input type="number" id="no-desiredDose" inputmode="decimal" style=
+            "width: 100%; padding: 10px 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 15px; color: #333; outline: none; box-sizing: border-box;" onfocus=
+            "this.style.borderColor='#0d6efd'" onblur="this.style.borderColor='#ddd'" />
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <div style="font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px;">
+                Volume minute (L/min)
+            </div>
+            <input type="number" id="no-minuteVolume" inputmode="decimal" style=
+            "width: 100%; padding: 10px 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 15px; color: #333; outline: none; box-sizing: border-box;" onfocus=
+            "this.style.borderColor='#0d6efd'" onblur="this.style.borderColor='#ddd'" />
+        </div>
+
+        <div style="margin-bottom: 4px;">
+            <div style="font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px;">
+                Concentration bonbonne NO (ppm)
+            </div>
+            <input type="number" id="no-tankConcentration" inputmode="decimal" style=
+            "width: 100%; padding: 10px 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 15px; color: #333; outline: none; box-sizing: border-box;" onfocus=
+            "this.style.borderColor='#0d6efd'" onblur="this.style.borderColor='#ddd'" />
+        </div>
+    </div>
+    <!-- BUTTONS -->
+
+    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+        <button onclick="noCalculate()" style="flex: 2; padding: 12px; background: #0d6efd; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; touch-action: manipulation;">▶
+        Calculer</button> <button onclick="noReset()" style=
+        "flex: 1; padding: 12px; background: #6c757d; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; touch-action: manipulation;">↺ Reset</button>
+    </div>
+    <!-- RESULT -->
+
+    <div id="no-result">
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+
+  /* ── Persistence (sessionStorage, 12h TTL) ── */
+  var STATE_KEY = 'no_flow_state_v1';
+  var STATE_TTL = 12 * 60 * 60 * 1000;
+  var saveTimer = null;
+
+  function saveState() {
+    try {
+      var st = {
+        ts: Date.now(),
+        desiredDose: document.getElementById('no-desiredDose').value,
+        minuteVolume: document.getElementById('no-minuteVolume').value,
+        tankConcentration: document.getElementById('no-tankConcentration').value
+      };
+      sessionStorage.setItem(STATE_KEY, JSON.stringify(st));
+    } catch (e) { /* quota / privacy mode — ignore */ }
+  }
+  function debouncedSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 250);
+  }
+  function loadState() {
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) { return null; }
+      var st = JSON.parse(raw);
+      if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) {
+        sessionStorage.removeItem(STATE_KEY);
+        return null;
+      }
+      return st;
+    } catch (e) { return null; }
+  }
+
+  window.noCalculate = function() {
+    var desiredDose       = parseFloat(document.getElementById('no-desiredDose').value);
+    var minuteVolume      = parseFloat(document.getElementById('no-minuteVolume').value);
+    var tankConcentration = parseFloat(document.getElementById('no-tankConcentration').value);
+    var resultEl          = document.getElementById('no-result');
+
+    // Validate
+    if (isNaN(desiredDose) || isNaN(minuteVolume) || isNaN(tankConcentration)) {
+      resultEl.innerHTML =
+        '<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px 14px;font-size:14px;color:#7a4800;">⚠️ Veuillez entrer des valeurs valides.<\/div>';
+      return;
+    }
+
+    if (tankConcentration <= desiredDose) {
+      resultEl.innerHTML =
+        '<div style="background:#f8d7da;border:1px solid #f5c2c7;border-radius:8px;padding:12px 14px;font-size:14px;color:#842029;">⛔ Erreur : La concentration de la bonbonne doit être supérieure à la dose désirée.<\/div>';
+      return;
+    }
+
+    // Calculate: NO flow rate = (desired dose × minute volume) / (tank concentration − desired dose)
+    var noFlow   = (desiredDose * minuteVolume) / (tankConcentration - desiredDose);
+    var noFlowML = noFlow * 1000;
+
+    resultEl.innerHTML =
+      '<div style="background: white; border-radius: 10px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">' +
+        '<div style="font-size: 12px; font-weight: bold; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; text-align:center;">Résultat — Débit NO<\/div>' +
+        '<div style="display:flex; gap:10px; margin-bottom:14px;">' +
+          '<div style="flex:1; background:#eff6ff; border-radius:8px; padding:12px; text-align:center;">' +
+            '<div style="font-size:11px; font-weight:bold; color:#2563eb; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">L / min<\/div>' +
+            '<div style="font-size:32px; font-weight:bold; color:#0d6efd; line-height:1.1;">' + noFlow.toFixed(3) + '<\/div>' +
+          '<\/div>' +
+          '<div style="flex:1; background:#f0fdf4; border-radius:8px; padding:12px; text-align:center;">' +
+            '<div style="font-size:11px; font-weight:bold; color:#16a34a; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">mL / min<\/div>' +
+            '<div style="font-size:32px; font-weight:bold; color:#15803d; line-height:1.1;">' + noFlowML.toFixed(1) + '<\/div>' +
+          '<\/div>' +
+        '<\/div>' +
+        '<div style="padding-top: 12px; border-top: 1px solid #eee; font-size: 12px; color: #888; line-height: 1.7;">' +
+          '<strong style="color:#555;">Formule :<\/strong> (' + desiredDose + ' ppm × ' + minuteVolume + ' L/min) / (' + tankConcentration + ' − ' + desiredDose + ' ppm)' +
+          '<br><strong style="color:#555;">Débit gaz frais conseillé :<\/strong> ' + (minuteVolume * 1.5).toFixed(2) + ' L/min' +
+        '<\/div>' +
+      '<\/div>';
+
+    // Scroll the result into view (smooth) after DOM update
+    setTimeout(function() {
+      var r = document.getElementById('no-result');
+      if (r && r.scrollIntoView) {
+        try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+        catch (e) { r.scrollIntoView(); }
+      }
+    }, 60);
+  };
+
+  window.noReset = function() {
+    document.getElementById('no-desiredDose').value      = '';
+    document.getElementById('no-minuteVolume').value     = '';
+    document.getElementById('no-tankConcentration').value = '';
+    document.getElementById('no-result').innerHTML        = '';
+    try { sessionStorage.removeItem(STATE_KEY); } catch (e) {}
+  };
+
+  /* ── Restore saved state at load ── */
+  (function restore() {
+    var st = loadState();
+    if (!st) { return; }
+    if (st.desiredDose !== undefined)      { document.getElementById('no-desiredDose').value = st.desiredDose; }
+    if (st.minuteVolume !== undefined)     { document.getElementById('no-minuteVolume').value = st.minuteVolume; }
+    if (st.tankConcentration !== undefined){ document.getElementById('no-tankConcentration').value = st.tankConcentration; }
+    // Auto re-calculate if all three values were present
+    if (st.desiredDose && st.minuteVolume && st.tankConcentration) {
+      window.noCalculate();
+    }
+  })();
+
+  /* ── Save on input / change / click (debounced 250 ms) + pagehide ── */
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', debouncedSave);
+  document.addEventListener('click', debouncedSave);
+  addEventListener('pagehide', saveState);
+
+  /* ── Enter validates the form (any of the 3 inputs) ── */
+  ['no-desiredDose', 'no-minuteVolume', 'no-tankConcentration'].forEach(function(id) {
+    var inp = document.getElementById(id);
+    if (inp) {
+      inp.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); window.noCalculate(); }
+      });
+    }
+  });
+
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
