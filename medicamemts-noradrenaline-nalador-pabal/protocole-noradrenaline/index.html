@@ -1,1 +1,302 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protocole noradrénaline — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0061A4">
+<title>Noradrénaline Césarienne — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0), touch-action manipulation, compactage ≤380 (header, champs TAS,
+  chiffres résultats, chiffre du bandeau de départ), theme-color, pilule assets/floating-nav.js.
+  Les champs TAS sont déjà 18px (≥16px anti-zoom iOS) : conservés grands (pattern urg),
+  seul leur padding compacte à ≤380.
+  Fonctionnel : persistance sessionStorage nor_state_v1 (TAS 1/2/3), v:1 + horodatage / 12h /
+  try/catch / debounce 250ms / délégation ['input','change','click'] / pagehide +
+  visibilitychange, restoreState → updateCalc(), Enter → recalcul / ferme le clavier.
+  Déjà présents (conservés verbatim) : init readyState, listeners par id, hook Android
+  globalThis.setPatientData no-op, 0 class/onclick/window/classList/querySelectorAll/localStorage.
+  Non applicables : profil patient partagé (pas de poids ; hook no-op intentionnel), scroll auto
+  (calcul live sans accordéon). Contenu : seuils 80/120%, départ 20 ml/h, bolus 5–10 µg,
+  paliers ±5 ml/h : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #F1F4F9; }
+#nor-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#nor-app input, #nor-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #nor-app { border-radius: 0 !important; }
+}
+@media (max-width: 380px) {
+  #nor-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #nor-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #nor-app [id^="nor-tas"] { padding: 10px 2px !important; font-size: 16px !important; }
+  #nor-app #res-hypo, #nor-app #res-base, #nor-app #res-hta { font-size: 18px !important; }
+  #nor-app div[style*="font-size:32px"] { font-size: 28px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Noradrénaline Césarienne — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+
+<div id="nor-app" style=
+"max-width:640px;margin:0 auto;background:#F1F4F9;border-radius:16px;overflow:hidden;padding-bottom:24px;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif;color:#1A1C1E;line-height:1.5;-webkit-font-smoothing:antialiased;box-sizing:border-box;">
+    <!-- ── TOP APP BAR ── -->
+    <div style="background:#0061A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">🩺</div>
+        <div style="flex:1;">
+            <div style="font-size:20px;font-weight:500;color:#fff;letter-spacing:0.15px;line-height:1.2;">Noradrénaline Césarienne</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">Protocole HUG · Gynéco-Obstétrique · v2 10.2024</div>
+        </div>
+    </div>
+    <!-- ── INDICATIONS / CI ── -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 12px 8px;">
+        <div style="border-radius:16px;padding:14px 16px;border:1px solid #B4F3A9;background:#B4F3A9;box-sizing:border-box;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px;color:#006E1C;">✅ Indications</div>
+            <div style="font-size:12px;line-height:1.5;color:#002203;">
+                • Césa élective ou U0.5-U2<br />
+                • RS ou RPC sans péridurale
+            </div>
+        </div>
+        <div style="border-radius:16px;padding:14px 16px;border:1px solid #F9DEDC;background:#FFDAD6;box-sizing:border-box;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px;color:#BA1A1A;">🚫 Contre-Ind.</div>
+            <div style="font-size:12px;line-height:1.5;color:#410002;">
+                • HTA / Prééclampsie<br />
+                • CS sous péridurale
+            </div>
+        </div>
+    </div>
+    <!-- ── PRÉPARATION ── -->
+    <div style="font-size:11px;font-weight:700;color:#0061A4;text-transform:uppercase;letter-spacing:0.8px;padding:12px 20px 6px;">Préparation</div>
+    <div style="background:#F8F9FF;margin:0 12px 8px;padding:16px 18px;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="display:flex;align-items:center;">
+            <div style="background:#D1E4FF;color:#001D36;padding:8px 12px;border-radius:12px;display:inline-block;text-align:center;margin-right:12px;">
+                <div style="font-size:10px;opacity:0.8;">Concentration</div>
+                <div style="font-size:20px;font-weight:700;">10 µg/ml</div>
+            </div>
+            <div style="font-size:12px;color:#43474E;line-height:1.5;">
+                Ampoule de <strong>Noradrénaline Ultra</strong><br />
+                Prélèvement direct de <strong>50 ml</strong>
+            </div>
+        </div>
+        <div style="margin-top:12px;padding:10px 12px;background:#DFE3EB;border-radius:12px;font-size:12px;">
+            ⚠️ <strong>TAS Baseline :</strong> Moyenne de 3 mesures avant la rachi. Cibles : 80% à 120% de cette valeur.
+        </div>
+    </div>
+    <!-- ── CALCULATEUR ── -->
+    <div style="font-size:11px;font-weight:700;color:#0061A4;text-transform:uppercase;letter-spacing:0.8px;padding:12px 20px 6px;">Calculateur TAS Baseline</div>
+    <div style="background:#F8F9FF;margin:0 12px 8px;padding:16px 18px;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+            <div style="flex:1;text-align:center;">
+                <div style="font-size:11px;font-weight:700;color:#43474E;margin-bottom:4px;">TAS 1</div>
+                <input id="nor-tas1" type="number" placeholder="---" style="width:100%;padding:12px 4px;border:2px solid #C3C7CF;border-radius:12px;font-size:18px;font-weight:700;text-align:center;outline:none;box-sizing:border-box;font-family:inherit;-webkit-appearance:none;appearance:none;" />
+            </div>
+            <div style="flex:1;text-align:center;">
+                <div style="font-size:11px;font-weight:700;color:#43474E;margin-bottom:4px;">TAS 2</div>
+                <input id="nor-tas2" type="number" placeholder="---" style="width:100%;padding:12px 4px;border:2px solid #C3C7CF;border-radius:12px;font-size:18px;font-weight:700;text-align:center;outline:none;box-sizing:border-box;font-family:inherit;-webkit-appearance:none;appearance:none;" />
+            </div>
+            <div style="flex:1;text-align:center;">
+                <div style="font-size:11px;font-weight:700;color:#43474E;margin-bottom:4px;">TAS 3</div>
+                <input id="nor-tas3" type="number" placeholder="---" style="width:100%;padding:12px 4px;border:2px solid #C3C7CF;border-radius:12px;font-size:18px;font-weight:700;text-align:center;outline:none;box-sizing:border-box;font-family:inherit;-webkit-appearance:none;appearance:none;" />
+            </div>
+        </div>
+        <div id="nor-results-area" style="display:none;">
+            <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px;margin-top:12px;">
+                <div style="border-radius:12px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;background:#FFDAD6;color:#410002;">
+                    <div style="font-size:10px;font-weight:700;margin-bottom:2px;">SEUIL HYPO</div>
+                    <div id="res-hypo" style="font-size:20px;font-weight:700;">--</div>
+                    <div style="font-size:10px;opacity:0.8;">80% baseline</div>
+                </div>
+                <div style="border-radius:12px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;background:#D1E4FF;color:#001D36;">
+                    <div style="font-size:10px;font-weight:700;margin-bottom:2px;">BASELINE</div>
+                    <div id="res-base" style="font-size:20px;font-weight:700;">--</div>
+                    <div style="font-size:10px;opacity:0.8;">moyenne mmHg</div>
+                </div>
+                <div style="border-radius:12px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;background:#FFDAD6;color:#410002;">
+                    <div style="font-size:10px;font-weight:700;margin-bottom:2px;">SEUIL HTA</div>
+                    <div id="res-hta" style="font-size:20px;font-weight:700;">--</div>
+                    <div style="font-size:10px;opacity:0.8;">120% baseline</div>
+                </div>
+            </div>
+            <div style="text-align:center;margin-top:12px;font-size:12px;font-weight:700;color:#006E1C;">
+                ✅ Zone Cible : <span id="res-range">--</span> mmHg
+            </div>
+        </div>
+    </div>
+    <!-- ── START PERFUSION BANNER ── -->
+    <div style="background:#0061A4;color:white;margin:0 12px 8px;padding:16px 18px;border-radius:16px;text-align:center;box-shadow:0 4px 12px rgba(0,97,164,0.3);box-sizing:border-box;">
+        <div style="font-size:12px;opacity:0.9;font-weight:500;">Dès ponction RS + Co-remplissage</div>
+        <div style="font-size:14px;font-weight:700;margin-top:4px;">Démarrer Noradrénaline Ultra</div>
+        <div style="font-size:32px;font-weight:700;margin:4px 0;">20 ml/h</div>
+        <div style="font-size:12px;opacity:0.8;">Débit de départ fixe</div>
+    </div>
+    <!-- ── ALGORITHME ── -->
+    <div style="font-size:11px;font-weight:700;color:#0061A4;text-transform:uppercase;letter-spacing:0.8px;padding:12px 20px 6px;">Algorithme de Décision</div>
+    <!-- Normal -->
+    <div style="margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="padding:12px 18px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;color:white;background:#006E1C;">
+            <span>TAS Normale</span> <span id="algo-range-norm" style="font-size:12px;font-weight:500;opacity:0.9;">80-120% baseline</span>
+        </div>
+        <div style="padding:12px 18px;font-size:13px;line-height:1.5;background:#B4F3A9;color:#002203;">
+            <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;">
+                <div style="font-size:24px;">✅</div>
+                <div style="font-weight:700;">Poursuite de la perfusion au même débit.</div>
+            </div>
+        </div>
+    </div>
+    <!-- HTA -->
+    <div style="margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="padding:12px 18px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;color:white;background:#BA1A1A;">
+            <span>Hypertension</span> <span id="algo-range-hta" style="font-size:12px;font-weight:500;opacity:0.9;">&gt; 120% baseline</span>
+        </div>
+        <div style="padding:12px 18px;font-size:13px;line-height:1.5;background:#FFDAD6;color:#410002;">
+            <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;">
+                <div style="width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white;margin-top:2px;background:#BA1A1A;">1</div>
+                <div><strong>STOP Perfusion</strong> immédiatement.</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;">
+                <div style="width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white;margin-top:2px;background:#BA1A1A;">2</div>
+                <div>Reprendre quand TAS &lt; 120% : <strong>Diminuer de 5 ml/h</strong>.</div>
+            </div>
+        </div>
+    </div>
+    <!-- Hypotension -->
+    <div style="margin:0 12px 8px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="padding:12px 18px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;color:white;background:#6750A4;">
+            <span>Hypotension</span> <span id="algo-range-hypo" style="font-size:12px;font-weight:500;opacity:0.9;">&lt; 80% ou &lt; 100 mmHg</span>
+        </div>
+        <div style="padding:12px 18px;font-size:13px;line-height:1.5;background:#EADDFF;color:#21005D;">
+            <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;">
+                <div style="width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white;margin-top:2px;background:#6750A4;">1</div>
+                <div>
+                    <strong>Bolus Noradrénaline Ultra : 5 – 10 µg</strong>
+                    <div style="font-size:12px;opacity:0.8;margin-top:2px;">Soit 0,5 à 1,0 ml de la seringue</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;">
+                <div style="width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white;margin-top:2px;background:#6750A4;">2</div>
+                <div><strong>Augmenter le débit de 5 ml/h</strong>.</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align:center;font-size:11px;color:#73777F;padding:16px;line-height:1.4;">
+        HUG · Service d'Anesthésie Gynéco-Obstétrique<br />
+        Dre M. Suppan · Usage clinique uniquement
+    </div>
+</div>
+<!-- end #nor-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+
+    function el(id) { return document.getElementById(id); }
+
+    function updateCalc() {
+      var t1 = parseFloat(el('nor-tas1').value);
+      var t2 = parseFloat(el('nor-tas2').value);
+      var t3 = parseFloat(el('nor-tas3').value);
+
+      var count = 0, sum = 0;
+      if (!isNaN(t1) && t1 > 0) { sum += t1; count++; }
+      if (!isNaN(t2) && t2 > 0) { sum += t2; count++; }
+      if (!isNaN(t3) && t3 > 0) { sum += t3; count++; }
+
+      if (count === 0) {
+        el('nor-results-area').style.display = 'none';
+        return;
+      }
+
+      el('nor-results-area').style.display = 'block';
+
+      var baseline = sum / count;
+      var lo = Math.round(baseline * 0.8);
+      var hi = Math.round(baseline * 1.2);
+      var baseRound = Math.round(baseline);
+
+      el('res-base').textContent = baseRound;
+      el('res-hypo').textContent = lo;
+      el('res-hta').textContent  = hi;
+      el('res-range').textContent = lo + ' – ' + hi;
+
+      el('algo-range-norm').textContent = lo + ' – ' + hi + ' mmHg';
+      el('algo-range-hta').textContent  = '> ' + hi + ' mmHg';
+      el('algo-range-hypo').textContent = '< ' + lo + ' mmHg (ou <100)';
+    }
+
+    // ── Android Profile Hook (kept, no-op) ────────────
+    globalThis.setPatientData = function(data) {
+      return true;
+    };
+
+    // ── Wire up ───────────────────────────────────────
+    var ids = ['nor-tas1', 'nor-tas2', 'nor-tas3'];
+    for (var i = 0; i < ids.length; i++) {
+      var e = el(ids[i]);
+      if (e) e.addEventListener('input', updateCalc);
+    }
+
+    // ---- [Template AL] persistance (sessionStorage) : TAS 1/2/3 ----
+    var STORE_KEY = 'nor_state_v1', saveT = null;
+    function saveState() {
+      try {
+        var s = { v: 1, t: Date.now(), f: {} };
+        for (var j = 0; j < ids.length; j++) {
+          var e = el(ids[j]);
+          if (e) s.f[ids[j]] = e.value;
+        }
+        sessionStorage.setItem(STORE_KEY, JSON.stringify(s));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      var f = s.f || {};
+      for (var k = 0; k < ids.length; k++) {
+        var e = el(ids[k]);
+        if (e && f[ids[k]] !== undefined) e.value = f[ids[k]];
+      }
+      updateCalc();
+    }
+    restoreState();
+
+    // ── [Template AL] confort : Enter recalcule, état sauvegardé à chaque changement + flush ──
+    var root = el('nor-app');
+    if (root) {
+      root.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter' || !e.target || e.target.tagName !== 'INPUT') return;
+        e.preventDefault(); e.target.blur(); updateCalc();
+      });
+      ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+    }
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
