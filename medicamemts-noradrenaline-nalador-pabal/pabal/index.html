@@ -1,1 +1,605 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pabal — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Carbétocine (Pabal®) — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, cap repo 640px (560→640),
+  plein écran ≤640 (border-radius:0) + recherche 16px anti-zoom iOS, touch-action manipulation,
+  compactage ≤380 (header, cartes spec, lignes proc, chiffres « en bref », resets checklist),
+  theme-color, pilule assets/floating-nav.js.
+  Correctif sticky : la barre top était position:sticky dans #pab-app overflow:hidden (ne collait
+  pas) → overflow:hidden;overflow:clip (clip ne crée pas de conteneur de scroll → sticky fonctionne).
+  Fonctionnel : persistance sessionStorage pab_state_v1 de la NAVIGATION uniquement (recherche +
+  sections ouvertes + lignes ouvertes) — les coches des deux checklists restent éphémères
+  (même choix clinique que Nalador) ; v:1 + horodatage / 12h / try/catch / debounce 250ms /
+  délégation ['input','change','click'] / pagehide + visibilitychange ; restoreState rejoue le
+  filtre si recherche non vide, sinon restaure les ouvertures manuelles ; scroll doux à
+  l'ouverture explicite d'une section/ligne ; Enter → ferme le clavier de recherche.
+  Déjà présents (conservés verbatim) : init readyState, listeners par id, checklists mémoire,
+  0 class/onclick/window/classList/querySelectorAll/localStorage.
+  Non applicables (pas de poids / âge) : profil patient partagé, setPatientData.
+  Contenu : 100 µg IVD lent 1 min, dose unique, timing, CI, checklists 7/6 : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #EFE9F5; }
+#pab-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; width: 100%; }
+#pab-app button, #pab-app [role="checkbox"] { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #pab-app { border-radius: 0 !important; }
+  #pab-app input, #pab-app select, #pab-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #pab-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #pab-app > div:first-child > div:nth-child(2) > span { font-size: 10px !important; }
+  #pab-app [id^="pab-btn-sp-"] { padding: 12px 14px !important; }
+  #pab-app [id^="pab-sname-"] { font-size: 14px !important; }
+  #pab-app [id^="pab-pbtn-"] { padding: 9px 14px !important; }
+  #pab-app [id^="pab-pname-"] { font-size: 13px !important; }
+  #pab-app div[style*="font-size:18px"] { font-size: 16px !important; }
+  #pab-app #pab-ck1-r, #pab-app #pab-ck2-r { padding: 3px 8px !important; font-size: 10px !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="pab-app" style=
+"max-width:640px;margin:0 auto;background:#F7F2FA;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1D1B20;-webkit-tap-highlight-color:transparent;box-sizing:border-box;border-radius:16px;overflow:hidden;overflow:clip;">
+    <!-- TOP BAR -->
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;flex-shrink:0;position:sticky;top:0;z-index:30;box-shadow:0 2px 4px rgba(0,0,0,0.12);box-sizing:border-box;height:64px;">
+        <div aria-hidden="true" style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;color:#fff;">🩸</div>
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;line-height:28px;color:#fff;letter-spacing:0.15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                Carbétocine (Pabal®)<span style="font-size:11px;font-weight:700;line-height:14px;background:rgba(255,255,255,0.2);color:#fff;padding:2px 10px;border-radius:50px;letter-spacing:0.3px;margin-left:auto;">HUG</span>
+            </div>
+            <span style="font-size:12px;font-weight:400;line-height:16px;color:rgba(255,255,255,0.8);display:block;margin-top:1px;">Fiche d’attitude · Obstétrique</span>
+        </div>
+    </div>
+
+    <div id="pab-scroll">
+        <!-- SEARCH -->
+        <div style="padding:12px 16px 0;position:relative;">
+            <input id="pab-search-inp" type="text" placeholder="Rechercher (ex : dose, placenta, éclampsie…)" aria-label="Rechercher" autocomplete="off" style="width:100%;background:#fff;border:2px solid #CAC4D0;border-radius:50px;padding:11px 16px 11px 44px;font-family:'Google Sans',Roboto,sans-serif;font-size:13.5px;font-weight:600;line-height:20px;color:#6750A4;outline:none;box-sizing:border-box;" />
+            <span id="pab-search-icon" aria-hidden="true" style="position:absolute;left:28px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;color:#79747E;opacity:0.6;">🔍</span>
+        </div>
+
+        <div id="pab-empty-state" style="display:none;text-align:center;padding:32px 16px;color:#79747E;font-size:14px;font-weight:400;line-height:20px;">
+            <span style="font-size:40px;margin-bottom:8px;display:block;">🔎</span> Aucun contenu ne correspond à votre recherche.
+        </div>
+        <!-- EN BREF -->
+        <div style="display:flex;gap:8px;padding:6px 12px 2px;">
+            <div style="flex:1;background:#fff;border:1px solid #E7E0EB;border-radius:16px;padding:10px 6px;text-align:center;">
+                <div style="font-size:18px;font-weight:800;color:#6750A4;line-height:1.2;">100 µg</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;line-height:1.3;">1 ampoule · 1 ml</div>
+            </div>
+            <div style="flex:1;background:#fff;border:1px solid #E7E0EB;border-radius:16px;padding:10px 6px;text-align:center;">
+                <div style="font-size:18px;font-weight:800;color:#6750A4;line-height:1.2;">IVD lent</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;line-height:1.3;">sur 1 minute</div>
+            </div>
+            <div style="flex:1;background:#fff;border:1px solid #E7E0EB;border-radius:16px;padding:10px 6px;text-align:center;">
+                <div style="font-size:18px;font-weight:800;color:#B3261E;line-height:1.2;">Dose unique</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;line-height:1.3;">pas de 2<sup>e</sup> dose</div>
+            </div>
+        </div>
+        <!-- SECTION LABEL -->
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Fiche d’attitude</div>
+        <!-- ══════════════ CATÉGORIES ══════════════ -->
+        <!-- INDICATION -->
+        <div id="pab-sp-ind" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="pab-btn-sp-ind" type="button" aria-expanded="false" style="width:100%;border:none;border-left:4px solid #6750A4;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#EADDFF;">🎯</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="pab-sname-ind" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Indication</span> <span id="pab-smeta-ind" style="display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Risque accru d’hémorragie lors de césarienne</span></span> <span id="pab-arr-sp-ind" aria-hidden="true" style="font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">▾</span></button>
+            <div id="pab-list-sp-ind" style="display:none;border-top:1px solid #E7E0EB;overflow:hidden;background:#FEF7FF;">
+                <button id="pab-pbtn-ind-cible" type="button" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+                <span id="pab-pname-ind-cible" style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Indication</span> <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#EADDFF;color:#6750A4;">Indication</span> <span id="pab-arr-ind-cible" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="pab-body-ind-cible" style="display:none;background:#FEF7FF;padding:12px 16px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="font-size:13.5px;line-height:1.55;color:#1D1B20;margin:8px 0;">
+                        Situations présentant un <strong>risque accru d’hémorragie lors de césarienne</strong>.
+                    </div>
+                    <div style="margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #1D4ED8;background:#DBEAFE;color:#1E3A5F;font-size:12.5px;line-height:1.5;">
+                        <strong>Prévention de l’atonie utérine post-césarienne.</strong>
+                    </div>
+                    <div style="font-size:13.5px;line-height:1.55;color:#1D1B20;margin:8px 0;">
+                        * Alternative à l’ocytocine, <strong>laissée au choix des médecins en charge</strong>.
+                    </div>
+                </div>
+                <button id="pab-pbtn-ind-exemples" type="button" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span id="pab-pname-ind-exemples" style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Exemples d’indications</span> <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#DBEAFE;color:#1D4ED8;">Liste non exhaustive</span> <span id="pab-arr-ind-exemples" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="pab-body-ind-exemples" style="display:none;background:#FEF7FF;padding:12px 16px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="font-size:13.5px;line-height:1.5;color:#1D1B20;margin:6px 0;">
+                        <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Césarienne élective itérative</span></div>
+                        <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Césarienne pour placenta prævia</span></div>
+                        <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Césarienne pour gémellaire</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ADMINISTRATION -->
+        <div id="pab-sp-admin" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="pab-btn-sp-admin" type="button" aria-expanded="false" style="width:100%;border:none;border-left:4px solid #B3261E;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FFDAD6;">💉</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="pab-sname-admin" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Administration et posologie</span> <span id="pab-smeta-admin" style="display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">1 ampoule de 1 ml = 100 µg, IVD lent sur 1 minute</span></span> <span id="pab-arr-sp-admin" aria-hidden="true" style="font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">▾</span></button>
+            <div id="pab-list-sp-admin" style="display:none;border-top:1px solid #E7E0EB;overflow:hidden;background:#FEF7FF;">
+                <button id="pab-pbtn-admin-dose" type="button" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+                <span id="pab-pname-admin-dose" style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Dose et voie</span> <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#FFDAD6;color:#B3261E;">Dose</span> <span id="pab-arr-admin-dose" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="pab-body-admin-dose" style="display:none;background:#FEF7FF;padding:12px 16px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="border:1px solid #E7E0EB;border-left:4px solid #B3261E;border-radius:8px;padding:8px 12px;margin:6px 0;background:#fff;">
+                        <div style="font-size:11.5px;font-weight:600;color:#79747E;line-height:1.4;">Carbétocine (Pabal®)</div>
+                        <div style="font-size:15px;font-weight:700;color:#B3261E;line-height:1.35;margin-top:2px;">1 ampoule · 1 ml · 100 µg</div>
+                    </div>
+                    <div style="border:1px solid #E7E0EB;border-left:4px solid #B3261E;border-radius:8px;padding:8px 12px;margin:6px 0;background:#fff;">
+                        <div style="font-size:11.5px;font-weight:600;color:#79747E;line-height:1.4;">Voie</div>
+                        <div style="font-size:15px;font-weight:700;color:#B3261E;line-height:1.35;margin-top:2px;">IVD lent sur 1 minute</div>
+                    </div>
+                </div>
+                <button id="pab-pbtn-admin-moment" type="button" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span id="pab-pname-admin-moment" style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Moment d’administration</span> <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#FFDAD6;color:#B3261E;">Timing</span> <span id="pab-arr-admin-moment" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="pab-body-admin-moment" style="display:none;background:#FEF7FF;padding:12px 16px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="font-size:13.5px;line-height:1.55;color:#1D1B20;margin:8px 0;">
+                        1 ampoule injectée en IVD lent sur 1 minute <strong>immédiatement après la naissance par césarienne, avant la délivrance du placenta</strong>.
+                    </div>
+                </div>
+                <button id="pab-pbtn-admin-unique" type="button" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span id="pab-pname-admin-unique" style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Dose unique</span> <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#FEF3C7;color:#B45309;">Attention</span> <span id="pab-arr-admin-unique" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="pab-body-admin-unique" style="display:none;background:#FEF7FF;padding:12px 16px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #B3261E;background:#FFDAD6;color:#7F1D1D;font-size:13px;line-height:1.5;">
+                        <strong>Le Pabal® est destiné à une administration unique : il ne faut pas donner une deuxième dose.</strong>
+                    </div>
+                </div>
+                <button id="pab-pbtn-admin-effet" type="button" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span id="pab-pname-admin-effet" style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Effet et traitement complémentaire</span> <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#CCFBF1;color:#0F766E;">Info</span> <span id="pab-arr-admin-effet" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="pab-body-admin-effet" style="display:none;background:#FEF7FF;padding:12px 16px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="font-size:13.5px;line-height:1.55;color:#1D1B20;margin:8px 0;">
+                        Le Pabal® a un <strong>effet utérotonique persistant plusieurs heures</strong> et aucune étude n’a montré d’interaction avec d’autres médicaments.
+                    </div>
+                    <div style="margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #B45309;background:#FEF3C7;color:#78350F;font-size:13px;line-height:1.5;">
+                        En cas de persistance de saignement et/ou d’atonie utérine, il faut envisager l’instauration d’un <strong>traitement complémentaire par Syntocinon® ou Nalador®</strong> (selon protocole hémorragie du post-partum).
+                    </div>
+                </div>
+                <button id="pab-pbtn-admin-check" type="button" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span id="pab-pname-admin-check" style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Checklist d’administration</span> <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#DBEAFE;color:#1D4ED8;">Checklist</span> <span id="pab-arr-admin-check" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="pab-body-admin-check" style="display:none;background:#FEF7FF;padding:12px 16px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="margin:10px 0;border:1px solid #E7E0EB;border-radius:12px;overflow:hidden;background:#fff;">
+                        <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#EADDFF;">
+                            <div style="flex:1;font-size:12.5px;font-weight:700;color:#21005D;line-height:1.35;">☑ Avant et pendant l’injection</div>
+                            <div id="pab-ck1-n" style="font-family:'Google Sans',Roboto,monospace;font-size:11px;font-weight:700;color:#21005D;white-space:nowrap;">0 / 7</div>
+                            <button id="pab-ck1-r" type="button" style="border:none;background:rgba(255,255,255,0.7);color:#21005D;border-radius:50px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">↺</button>
+                        </div>
+                        <div id="pab-ck1-i0" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck1-b0" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck1-t0" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Césarienne avec risque accru d’hémorragie (prévention de l’atonie utérine)</span>
+                        </div>
+                        <div id="pab-ck1-i1" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck1-b1" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck1-t1" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Naissance effectuée : ne jamais utiliser avant la naissance</span>
+                        </div>
+                        <div id="pab-ck1-i2" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck1-b2" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck1-t2" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Aucune contre-indication (voir la liste)</span>
+                        </div>
+                        <div id="pab-ck1-i3" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck1-b3" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck1-t3" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">1 ampoule de 1 ml contenant 100 µg de carbétocine (Pabal®)</span>
+                        </div>
+                        <div id="pab-ck1-i4" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck1-b4" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck1-t4" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Injection en IVD lent sur 1 minute</span>
+                        </div>
+                        <div id="pab-ck1-i5" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck1-b5" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck1-t5" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Immédiatement après la naissance, avant la délivrance du placenta</span>
+                        </div>
+                        <div id="pab-ck1-i6" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck1-b6" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck1-t6" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Dose unique : ne pas redonner de Pabal®</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- CONTRE-INDICATIONS -->
+        <div id="pab-sp-ci" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="pab-btn-sp-ci" type="button" aria-expanded="false" style="width:100%;border:none;border-left:4px solid #B3261E;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FFDAD6;">⛔</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="pab-sname-ci" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Contre-indications</span> <span id="pab-smeta-ci" style="display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Jamais avant la naissance · liste à vérifier</span></span> <span id="pab-arr-sp-ci" aria-hidden="true" style="font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">▾</span></button>
+            <div id="pab-list-sp-ci" style="display:none;border-top:1px solid #E7E0EB;overflow:hidden;background:#FEF7FF;">
+                <button id="pab-pbtn-ci-avant" type="button" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+                <span id="pab-pname-ci-avant" style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Avant la naissance</span> <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#FFDAD6;color:#B3261E;">Interdit</span> <span id="pab-arr-ci-avant" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="pab-body-ci-avant" style="display:none;background:#FEF7FF;padding:12px 16px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #B3261E;background:#FFDAD6;color:#7F1D1D;font-size:13px;line-height:1.5;">
+                        <strong>Ne doit pas être utilisé avant la naissance.</strong>
+                    </div>
+                </div>
+                <button id="pab-pbtn-ci-liste" type="button" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span id="pab-pname-ci-liste" style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Contre-indications à vérifier</span> <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#DBEAFE;color:#1D4ED8;">Checklist</span> <span id="pab-arr-ci-liste" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="pab-body-ci-liste" style="display:none;background:#FEF7FF;padding:12px 16px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="font-size:13.5px;line-height:1.55;color:#1D1B20;margin:8px 0;">
+                        Ne doit pas être utilisé dans les situations suivantes :
+                    </div>
+                    <div id="pab-ciban" style="margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #1D4ED8;background:#DBEAFE;color:#1E3A5F;font-size:13px;font-weight:700;line-height:1.5;">
+                        Aucune contre-indication cochée.
+                    </div>
+                    <div style="margin:10px 0;border:1px solid #E7E0EB;border-radius:12px;overflow:hidden;background:#fff;">
+                        <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#EADDFF;">
+                            <div style="flex:1;font-size:12.5px;font-weight:700;color:#21005D;line-height:1.35;">☑ Contre-indications (cocher si présente)</div>
+                            <div id="pab-ck2-n" style="font-family:'Google Sans',Roboto,monospace;font-size:11px;font-weight:700;color:#21005D;white-space:nowrap;">0 / 6</div>
+                            <button id="pab-ck2-r" type="button" style="border:none;background:rgba(255,255,255,0.7);color:#21005D;border-radius:50px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">↺</button>
+                        </div>
+                        <div id="pab-ck2-i0" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck2-b0" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck2-t0" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Utilisation pour le déclenchement du travail</span>
+                        </div>
+                        <div id="pab-ck2-i1" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck2-b1" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck2-t1" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Hypersensibilité à la carbétocine ou à l’ocytocine</span>
+                        </div>
+                        <div id="pab-ck2-i2" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck2-b2" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck2-t2" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Pré-éclampsie ou éclampsie</span>
+                        </div>
+                        <div id="pab-ck2-i3" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck2-b3" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck2-t3" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Affections rénales ou hépatiques</span>
+                        </div>
+                        <div id="pab-ck2-i4" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck2-b4" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck2-t4" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Maladies cardiovasculaires sévères</span>
+                        </div>
+                        <div id="pab-ck2-i5" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;">
+                            <span id="pab-ck2-b5" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="pab-ck2-t5" style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:#1D1B20;">Épilepsie</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- DOCUMENT SOURCE -->
+        <div id="pab-sp-doc" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="pab-btn-sp-doc" type="button" aria-expanded="false" style="width:100%;border:none;border-left:4px solid #6750A4;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#F7F2FA;">ℹ️</span> <span style="flex:1;min-width:0;display:block;"><span id="pab-sname-doc" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Document source</span> <span id="pab-smeta-doc" style="display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Fiche d’attitude · version 1.1 · juin 2020</span></span> <span id="pab-arr-sp-doc" aria-hidden="true" style="font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">▾</span></button>
+            <div id="pab-list-sp-doc" style="display:none;border-top:1px solid #E7E0EB;overflow:hidden;background:#FEF7FF;">
+                <button id="pab-pbtn-doc-infos" type="button" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+                <span id="pab-pname-doc-infos" style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Informations du document</span> <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#CCFBF1;color:#0F766E;">Info</span> <span id="pab-arr-doc-infos" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="pab-body-doc-infos" style="display:none;background:#FEF7FF;padding:12px 16px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div>
+                        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:8px;background:#fff;margin-bottom:4px;border:1px solid #E7E0EB;">
+                            <span style="font-size:10.5px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;flex-shrink:0;width:88px;padding-top:2px;">Document</span>
+                            <div style="font-size:13.5px;font-weight:400;line-height:1.55;color:#1D1B20;flex:1;min-width:0;word-break:break-word;">Fiche d’attitude (document départemental) · Département de la femme, de l’enfant et de l’adolescent</div>
+                        </div>
+                        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:8px;background:#fff;margin-bottom:4px;border:1px solid #E7E0EB;">
+                            <span style="font-size:10.5px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;flex-shrink:0;width:88px;padding-top:2px;">Portée</span>
+                            <div style="font-size:13.5px;font-weight:400;line-height:1.55;color:#1D1B20;flex:1;min-width:0;word-break:break-word;">Service d’obstétrique</div>
+                        </div>
+                        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:8px;background:#fff;margin-bottom:4px;border:1px solid #E7E0EB;">
+                            <span style="font-size:10.5px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;flex-shrink:0;width:88px;padding-top:2px;">Version</span>
+                            <div style="font-size:13.5px;font-weight:400;line-height:1.55;color:#1D1B20;flex:1;min-width:0;word-break:break-word;">1.1 · 1 page</div>
+                        </div>
+                        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:8px;background:#fff;margin-bottom:4px;border:1px solid #E7E0EB;">
+                            <span style="font-size:10.5px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;flex-shrink:0;width:88px;padding-top:2px;">Dates</span>
+                            <div style="font-size:13.5px;font-weight:400;line-height:1.55;color:#1D1B20;flex:1;min-width:0;word-break:break-word;">Créé en 2019 · modifié en juin 2020 · approuvé le 03.06.2020</div>
+                        </div>
+                        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:8px;background:#fff;margin-bottom:4px;border:1px solid #E7E0EB;">
+                            <span style="font-size:10.5px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;flex-shrink:0;width:88px;padding-top:2px;">Approuvé par</span>
+                            <div style="font-size:13.5px;font-weight:400;line-height:1.55;color:#1D1B20;flex:1;min-width:0;word-break:break-word;">
+                                <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Pre Martinez de Tejada</span></div>
+                                <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Pr G. Savodelli</span></div>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:8px;background:#fff;margin-bottom:4px;border:1px solid #E7E0EB;">
+                            <span style="font-size:10.5px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;flex-shrink:0;width:88px;padding-top:2px;">Rédacteurs</span>
+                            <div style="font-size:13.5px;font-weight:400;line-height:1.55;color:#1D1B20;flex:1;min-width:0;word-break:break-word;">
+                                <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Pre B. Martinez de Tejada</span></div>
+                                <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Mme L. Van Baalen</span></div>
+                                <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Mme B. Pierret</span></div>
+                                <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Mme C.-Y. Montandon</span></div>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:8px;background:#fff;margin-bottom:4px;border:1px solid #E7E0EB;">
+                            <span style="font-size:10.5px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;flex-shrink:0;width:88px;padding-top:2px;">Responsables</span>
+                            <div style="font-size:13.5px;font-weight:400;line-height:1.55;color:#1D1B20;flex:1;min-width:0;word-break:break-word;">
+                                <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Pre B. Martinez de Tejada</span></div>
+                                <div style="display:flex;gap:7px;margin:2px 0;"><span style="color:#6750A4;font-weight:900;">•</span><span style="flex:1;">Mme L. Van Baalen</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #B45309;background:#FEF3C7;color:#78350F;font-size:12.5px;line-height:1.5;">
+                        Document de 2020 : vérifier qu’il s’agit de la version en vigueur.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin:12px 12px 0;background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;color:#78350F;line-height:1.5;">
+            ⚠️ Transcription de la fiche d’attitude HUG « Indication et utilisation de la carbétocine (Pabal®) », version 1.1 (juin 2020). Vérifier la version en vigueur. Ne remplace pas le document source ni le jugement clinique.
+        </div>
+        <div style="text-align:center;font-family:'Google Sans',Roboto,sans-serif;font-size:11px;color:#79747E;padding:14px;">
+            HUG Obstétrique · Usage clinique uniquement
+        </div>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+    var P = 'pab-';
+    function el(id) { return document.getElementById(id); }
+
+    var SPEC_KEYS = ["ind", "admin", "ci", "doc"];
+    var PROCS_BY_SPEC = {"ind": ["ind-cible", "ind-exemples"], "admin": ["admin-dose", "admin-moment", "admin-unique", "admin-effet", "admin-check"], "ci": ["ci-avant", "ci-liste"], "doc": ["doc-infos"]};
+    var CHECKS = [{"id": "ck1", "n": 7}, {"id": "ck2", "n": 6}];
+    var CIID = 'ck2';
+
+    function updateCI(cnt) {
+      var b = el(P + 'ciban');
+      if (!b) return;
+      if (cnt > 0) {
+        b.style.background = '#FFDAD6'; b.style.color = '#7F1D1D'; b.style.borderLeftColor = '#B3261E';
+        b.textContent = '⛔ ' + cnt + (cnt > 1 ? ' contre-indications cochées' : ' contre-indication cochée') + ' : le Pabal® ne doit pas être utilisé.';
+      } else {
+        b.style.background = '#DBEAFE'; b.style.color = '#1E3A5F'; b.style.borderLeftColor = '#1D4ED8';
+        b.textContent = 'Aucune contre-indication cochée.';
+      }
+    }
+
+    var SPEC_ARR_CLOSED_BG = '#F7F2FA';
+    var SPEC_ARR_CLOSED_BORDER = '#E7E0EB';
+    var SPEC_ARR_CLOSED_COLOR = '#79747E';
+    var SPEC_ARR_OPEN_BG = '#EADDFF';
+    var SPEC_ARR_OPEN_BORDER = '#6750A4';
+    var SPEC_ARR_OPEN_COLOR = '#6750A4';
+    var PROC_ARR_OPEN_COLOR = '#6750A4';
+    var PROC_ARR_CLOSED_COLOR = '#79747E';
+    var CARD_BORDER_CLOSED = '#E7E0EB';
+    var CARD_BORDER_OPEN = '#6750A4';
+    var CARD_SHADOW_CLOSED = '0 1px 3px rgba(0,0,0,0.06)';
+    var CARD_SHADOW_OPEN = '0 2px 6px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.06)';
+
+    function setSpecVisual(specKey, isOpen) {
+      var arr = el(P + 'arr-sp-' + specKey);
+      var card = el(P + 'sp-' + specKey);
+      if (arr) {
+        arr.textContent = isOpen ? '▴' : '▾';
+        arr.style.background = isOpen ? SPEC_ARR_OPEN_BG : SPEC_ARR_CLOSED_BG;
+        arr.style.borderColor = isOpen ? SPEC_ARR_OPEN_BORDER : SPEC_ARR_CLOSED_BORDER;
+        arr.style.color = isOpen ? SPEC_ARR_OPEN_COLOR : SPEC_ARR_CLOSED_COLOR;
+      }
+      if (card) {
+        card.style.borderColor = isOpen ? CARD_BORDER_OPEN : CARD_BORDER_CLOSED;
+        card.style.boxShadow = isOpen ? CARD_SHADOW_OPEN : CARD_SHADOW_CLOSED;
+      }
+    }
+    function setProcVisual(procId, isOpen) {
+      var body = el(P + 'body-' + procId);
+      var arr = el(P + 'arr-' + procId);
+      if (body) body.style.display = isOpen ? 'block' : 'none';
+      if (arr) {
+        arr.textContent = isOpen ? '▼' : '▶';
+        arr.style.color = isOpen ? PROC_ARR_OPEN_COLOR : PROC_ARR_CLOSED_COLOR;
+      }
+    }
+    function toggleSpec(specKey) {
+      var list = el(P + 'list-sp-' + specKey);
+      var btn = el(P + 'btn-sp-' + specKey);
+      if (!list) return;
+      var isOpen = list.style.display === 'block';
+      list.style.display = isOpen ? 'none' : 'block';
+      setSpecVisual(specKey, !isOpen);
+      if (btn) btn.setAttribute('aria-expanded', String(!isOpen));
+    }
+    function toggleProc(procId) {
+      var body = el(P + 'body-' + procId);
+      if (!body) return;
+      setProcVisual(procId, body.style.display !== 'block');
+    }
+
+    function filterProcs() {
+      var q = el(P + 'search-inp').value.replace(/^\s+|\s+$/g, '').toLowerCase();
+      var empty = el(P + 'empty-state');
+      var anyVisible = false;
+      var s, p, k, sc, list, procIds, matchFound, pid, pbtn, b, pn, specName, specMeta, fullText, match;
+
+      for (s = 0; s < SPEC_KEYS.length; s++) {
+        k = SPEC_KEYS[s];
+        sc = el(P + 'sp-' + k);
+        list = el(P + 'list-sp-' + k);
+        if (!sc || !list) continue;
+        specName = (el(P + 'sname-' + k) || { textContent: '' }).textContent.toLowerCase();
+        specMeta = (el(P + 'smeta-' + k) || { textContent: '' }).textContent.toLowerCase();
+        procIds = PROCS_BY_SPEC[k] || [];
+        matchFound = false;
+
+        if (!q) {
+          list.style.display = 'none';
+          setSpecVisual(k, false);
+          el(P + 'btn-sp-' + k).setAttribute('aria-expanded', 'false');
+          for (p = 0; p < procIds.length; p++) {
+            pbtn = el(P + 'pbtn-' + procIds[p]);
+            if (pbtn) pbtn.style.display = '';
+            setProcVisual(procIds[p], false);
+          }
+          sc.style.display = 'block';
+          anyVisible = true;
+          continue;
+        }
+
+        for (p = 0; p < procIds.length; p++) {
+          pid = procIds[p];
+          pbtn = el(P + 'pbtn-' + pid);
+          b = el(P + 'body-' + pid);
+          pn = (el(P + 'pname-' + pid) || { textContent: '' }).textContent.toLowerCase();
+          fullText = pn + ' ' + (b ? b.textContent.toLowerCase() : '') + ' ' + specName + ' ' + specMeta;
+          match = fullText.indexOf(q) !== -1;
+          if (pbtn) pbtn.style.display = match ? '' : 'none';
+          if (match) matchFound = true;
+          setProcVisual(pid, match);
+        }
+
+        if (specName.indexOf(q) !== -1 || specMeta.indexOf(q) !== -1) {
+          matchFound = true;
+          for (p = 0; p < procIds.length; p++) {
+            pbtn = el(P + 'pbtn-' + procIds[p]);
+            if (pbtn) pbtn.style.display = '';
+          }
+        }
+
+        if (matchFound) {
+          sc.style.display = 'block';
+          list.style.display = 'block';
+          setSpecVisual(k, true);
+          anyVisible = true;
+        } else {
+          sc.style.display = 'none';
+        }
+      }
+      if (empty) empty.style.display = (!anyVisible && q.length > 0) ? 'block' : 'none';
+    }
+
+    var searchInp = el(P + 'search-inp');
+    searchInp.addEventListener('input', filterProcs);
+    searchInp.addEventListener('focus', function() {
+      var ico = el(P + 'search-icon');
+      if (ico) { ico.style.opacity = '1'; ico.style.color = '#6750A4'; }
+    });
+    searchInp.addEventListener('blur', function() {
+      var ico = el(P + 'search-icon');
+      if (ico) { ico.style.opacity = '0.6'; ico.style.color = '#79747E'; }
+    });
+
+    // [Template AL] showResult : scroll doux à l'ouverture explicite
+    function showResult(r) {
+      if (!r) return;
+      try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+    function wireSpec(key) {
+      el(P + 'btn-sp-' + key).addEventListener('click', function() {
+        toggleSpec(key);
+        var l = el(P + 'list-sp-' + key);
+        if (l && l.style.display === 'block') showResult(l);
+      });
+    }
+    function wireProc(procId) {
+      el(P + 'pbtn-' + procId).addEventListener('click', function() {
+        toggleProc(procId);
+        var b = el(P + 'body-' + procId);
+        if (b && b.style.display === 'block') showResult(b);
+      });
+    }
+    var si, pi, kk, pp;
+    for (si = 0; si < SPEC_KEYS.length; si++) {
+      kk = SPEC_KEYS[si];
+      wireSpec(kk);
+      pp = PROCS_BY_SPEC[kk] || [];
+      for (pi = 0; pi < pp.length; pi++) { wireProc(pp[pi]); }
+      setSpecVisual(kk, false);
+      el(P + 'list-sp-' + kk).style.display = 'none';
+      for (pi = 0; pi < pp.length; pi++) { setProcVisual(pp[pi], false); }
+      if (pp.length > 0) {
+        el(P + 'pbtn-' + pp[pp.length - 1]).style.borderBottom = 'none';
+      }
+    }
+
+    function setItem(cid, i, on) {
+      var bx = el(P + cid + '-b' + i), tx = el(P + cid + '-t' + i), rw = el(P + cid + '-i' + i);
+      bx.style.background = on ? '#16A34A' : '#fff';
+      bx.style.borderColor = on ? '#16A34A' : '#79747E';
+      bx.textContent = on ? '✓' : '';
+      tx.style.opacity = on ? '0.55' : '1';
+      tx.style.textDecoration = on ? 'line-through' : 'none';
+      rw.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    function bindCheck(c) {
+      var state = [], i;
+      for (i = 0; i < c.n; i++) { state.push(false); }
+      function refresh() {
+        var cnt = 0, k;
+        for (k = 0; k < c.n; k++) { if (state[k]) cnt++; }
+        el(P + c.id + '-n').textContent = cnt + ' / ' + c.n;
+        if (c.id === CIID) { updateCI(cnt); }
+      }
+      function wire(idx) {
+        var row = el(P + c.id + '-i' + idx);
+        function tog() { state[idx] = !state[idx]; setItem(c.id, idx, state[idx]); refresh(); }
+        row.addEventListener('click', tog);
+        row.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); }
+        });
+      }
+      for (i = 0; i < c.n; i++) { wire(i); }
+      el(P + c.id + '-r').addEventListener('click', function() {
+        var k;
+        for (k = 0; k < c.n; k++) { state[k] = false; setItem(c.id, k, false); }
+        refresh();
+      });
+    }
+    for (si = 0; si < CHECKS.length; si++) { bindCheck(CHECKS[si]); }
+
+    if (el(P + 'empty-state')) el(P + 'empty-state').style.display = 'none';
+
+    // ---- [Template AL] persistance (sessionStorage) : NAVIGATION uniquement ----
+    // (les coches des checklists restent éphémères, même choix clinique que Nalador)
+    var STORE_KEY = 'pab_state_v1', saveT = null;
+    function allProcIds() {
+      var a = [];
+      for (var s = 0; s < SPEC_KEYS.length; s++) {
+        var pp = PROCS_BY_SPEC[SPEC_KEYS[s]] || [];
+        for (var i = 0; i < pp.length; i++) a.push(pp[i]);
+      }
+      return a;
+    }
+    function collectOpen() {
+      var specs = [], procs = [];
+      for (var s = 0; s < SPEC_KEYS.length; s++) {
+        var l = el(P + 'list-sp-' + SPEC_KEYS[s]);
+        if (l && l.style.display === 'block') specs.push(SPEC_KEYS[s]);
+      }
+      var ap = allProcIds();
+      for (var p = 0; p < ap.length; p++) {
+        var b = el(P + 'body-' + ap[p]);
+        if (b && b.style.display === 'block') procs.push(ap[p]);
+      }
+      return { specs: specs, procs: procs };
+    }
+    function saveState() {
+      try {
+        var o = collectOpen();
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({
+          v: 1, t: Date.now(), q: el(P + 'search-inp').value, specs: o.specs, procs: o.procs
+        }));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      var q = (typeof s.q === 'string') ? s.q : '';
+      el(P + 'search-inp').value = q;
+      if (q !== '') { filterProcs(); return; } // ouvertures pilotées par les matchs
+      var specs = Array.isArray(s.specs) ? s.specs : [];
+      for (var i = 0; i < specs.length; i++) {
+        var l = el(P + 'list-sp-' + specs[i]);
+        var sc = el(P + 'sp-' + specs[i]);
+        if (l) { l.style.display = 'block'; setSpecVisual(specs[i], true); var b = el(P + 'btn-sp-' + specs[i]); if (b) b.setAttribute('aria-expanded', 'true'); }
+        if (sc) sc.style.display = 'block';
+      }
+      var procs = Array.isArray(s.procs) ? s.procs : [];
+      for (var j = 0; j < procs.length; j++) setProcVisual(procs[j], true);
+    }
+    restoreState();
+
+    // ── [Template AL] sauvegarde à chaque changement + flush + Enter ──
+    var root = el('pab-app');
+    if (root) {
+      root.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.target && e.target.id === P + 'search-inp') { e.preventDefault(); e.target.blur(); }
+      });
+      ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+    }
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
