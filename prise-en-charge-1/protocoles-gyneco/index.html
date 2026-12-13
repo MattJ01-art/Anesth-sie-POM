@@ -1,1 +1,887 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protocoles gynéco — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Gynécologie · Obstétrique — Anesthésie HUG</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Google Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #gyn1 { max-width: 100% !important; border-radius: 0 !important; }
+    #gyn1 input[type="text"],
+    #gyn1 input[type="number"],
+    #gyn1 input[type="search"],
+    #gyn1 select,
+    #gyn1 textarea { font-size: 16px !important; }
+    #gyn1 button { touch-action: manipulation; }
+  }
+</style>
+</head>
+<body>
+
+<div id="gyn1" style=
+"max-width:560px;margin:0 auto;background:#F7F2FA;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1D1B20;box-sizing:border-box;padding-bottom:20px;border-radius:16px;overflow:hidden;">
+    <!-- HEADER -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            🩺
+        </div>
+
+        <div style="flex:1;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Gynécologie · Obstétrique
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                HUG · Anesthésie · Recommandations
+            </div>
+        </div>
+    </div>
+    <!-- MINOR WARNING -->
+
+    <div id="gyn-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:8px;padding:10px 14px;margin:10px 12px 0;font-size:13px;color:#842029;line-height:1.5;"></div>
+    <!-- SEX TOGGLE -->
+
+    <div style="background:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E7E0EB;">
+        <span style="font-size:11px;font-weight:700;color:#6750A4;text-transform:uppercase;letter-spacing:0.5px;">Sexe du patient</span>
+        <div style="display:flex;background:#F7F2FA;border-radius:50px;padding:3px;">
+            <button id="g1-sm" type="button" style=
+            "border:none;background:transparent;color:#79747E;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;border-radius:50px;">♂
+            M</button> <button id="g1-sf" type="button" style=
+            "border:none;background:transparent;color:#79747E;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;border-radius:50px;">♀
+            F</button>
+        </div>
+    </div>
+    <!-- SEARCH -->
+
+    <div style="padding:12px 12px 0;position:relative;">
+        <span style="position:absolute;left:24px;top:50%;transform:translateY(-50%);font-size:15px;opacity:0.6;pointer-events:none;">🔍</span> <input id="g1-q" type="text" placeholder="Rechercher..."
+        style=
+        "width:100%;background:#fff;border:2px solid #CAC4D0;border-radius:50px;padding:11px 16px 11px 40px;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;color:#6750A4;font-weight:600;outline:none;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,0.06);"
+        onfocus="this.style.borderColor='#6750A4'" onblur="this.style.borderColor='#CAC4D0'" />
+    </div>
+    <!-- SECTION 1 : GYNÉCOLOGIE GÉNÉRALE -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+        Gynécologie générale
+    </div>
+
+    <div id="g1-general" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div id="g1-ob-general" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;border-left:4px solid #6750A4;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">
+                📘
+            </div>
+            <div style="flex:1;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Référentiels généraux</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">Grades · Récapitulatif · Antibioprophylaxie</div>
+            </div>
+            <span id="g1-oa-general" style=
+            "font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;">▾</span>
+        </div>
+
+        <div id="g1-ol-general" style="display:none;border-top:1px solid #E7E0EB;padding:10px 14px 14px;background:#FEF7FF;">
+            <div id="g1-pb-grades" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Grades de risques chirurgicaux</div>
+                <span style="background:#DCFCE7;color:#14532D;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Réf</span> <span id="g1-pa-grades" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+
+            <div id="g1-pc-grades" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;min-width:520px;border-radius:12px;overflow:hidden;">
+                    <tr>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Grade I</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Grade II</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Grade III</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Grade IV</th>
+                    </tr>
+                    <tr>
+                        <td style="padding:8px;vertical-align:top;color:#49454F;">Chirurgie vulvaire superficielle<br />Curetage évacuateur<br />Conisation<br />Cercle urétin<br />Chirurgie simple du sein</td>
+                        <td style="padding:8px;vertical-align:top;color:#49454F;">Chirurgie sein position demi-assise<br />Chir gynéco par laparotomie ou laparoscopie<br />TOT, TVT, Colporraphie, Hystéroscopie, Hystérectomie vaginale<br />Assistance accouchement</td>
+                        <td style="padding:8px;vertical-align:top;color:#49454F;">Césarienne</td>
+                        <td style="padding:8px;vertical-align:top;color:#49454F;">Césarienne haut risque avec hystérectomie (placenta accreta/incerta/percreta)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div id="g1-pb-recap" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Récapitulatif des interventions</div>
+                <span style="background:#DCFCE7;color:#14532D;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Tableau</span> <span id="g1-pa-recap" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+
+            <div id="g1-pc-recap" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;min-width:540px;border-radius:12px;overflow:hidden;">
+                    <tr>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Intervention</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Durée</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Anesthésie</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">ALR</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Antibio</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Remarques</th>
+                    </tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Curetage</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">15'</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG ML</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Chlamydia+ → vibra</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AGT ISR si vomissements</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Conisations</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">15'</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AL + sédation</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">ALR non indiquée</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Vapo lasers</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">20-30'</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG ML</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Enchaînement ventilation</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Bartholinite</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">20-30'</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG ML</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Après prélèvement</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Hystéroscopie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1-2h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG ML</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Si opératoire</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Bilan entrée/sortie</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">TVT/TOT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG ML</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG profonde</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Incontinence vaginale</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1-2h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG ML</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Incontinence laps</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">2-4h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AGT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Douloureuse</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Vulvectomie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1/3h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG ML</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Multimodale</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">HT vaginale</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1-2h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AGT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">HT/ovariectomie tomie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1-2h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AGT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">TAP/Pain buster</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">TLH</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1-3h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AGT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Ovaire scopie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1-2h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AGT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Myomectomie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1-3h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AGT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Si tomie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Risque saignement</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Laps diag</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AGT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Endométriose</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1-6h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AGT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">X</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Massage 4h</td></tr>
+                    <tr><td style="padding:8px;color:#49454F;">Débulking</td><td style="padding:8px;color:#49454F;">3-6h</td><td style="padding:8px;color:#49454F;">AGT + péri</td><td style="padding:8px;color:#49454F;">X</td><td style="padding:8px;color:#49454F;"></td><td style="padding:8px;color:#49454F;">2 VVP + KTA + PCEA</td></tr>
+                </table>
+            </div>
+
+            <div id="g1-pb-tech" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Particularités techniques</div>
+                <span id="g1-pa-tech" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+
+            <div id="g1-pc-tech" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">Équipement : Laparoscopies → 1 VVP 18/16G + rallonge. Oncologie → gripper sur PAC.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">AG ML → évaluer intubation. ALR possible voie vaginale. AIVOC propofol.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">Laparotomie xypho-pubienne → péridurale thoracique. Pfannenstiel → TAP.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;">Clexane 40 mg SC 6h post-op. Pas de Clexane ambulatoires.</div>
+            </div>
+
+            <div id="g1-pb-abx" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Antibioprophylaxie (détail)</div>
+                <span id="g1-pa-abx" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+
+            <div id="g1-pc-abx" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;overflow-x:auto;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;font-size:11.5px;border-radius:0 12px 12px 0;">Céfuroxime 1,5g IVL à l'incision. AIVOC. NVPO : dexaméthasone 4mg + zofran 4mg. Pas d'anticoagulation J0.</div>
+                <table style="width:100%;border-collapse:collapse;background:#fff;min-width:520px;font-size:11.5px;border-radius:12px;overflow:hidden;">
+                    <tr>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Indication</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Antibiotique</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Remarques</th>
+                    </tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Chir propre</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Aucun</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">HSC diag, IVG chlamydia négatif</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">IVG Chlamydia+</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Doxycycline 100mg IV</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Au frigo</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Chir sénologique</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Cefuroxime 1,5g + 2e dose 3-4h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Allergie : Clinda ou Vanco</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Propre-contaminée</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Cefazolin 2g + 2e dose</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Digestif : + Métronidazole</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">V-Notes</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Cefazolin 2g + Métronidazole</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Endocardite</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Augmentin 2,2g IV</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Valves méca</td></tr>
+                    <tr><td style="padding:8px;color:#49454F;">MRSA</td><td style="padding:8px;color:#49454F;">Vancomycine 1g</td><td style="padding:8px;color:#49454F;">60 min, avant incision</td></tr>
+                </table>
+            </div>
+
+            <div id="g1-pb-abrev" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Abréviations hystérectomie</div>
+                <span id="g1-pa-abrev" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+
+            <div id="g1-pc-abrev" style="display:none;padding:10px;background:#F7F2FA;font-size:12px;">
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">TLH</b> — Total laparoscopic hysterectomy.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">STLH</b> — Subtotal, col conservé.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">HTA</b> — Hystérectomie totale abdominale.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">TLH Da Vinci</b> — Robot bloc Julliard.</div>
+            </div>
+        </div>
+    </div>
+    <!-- SECTION 2 : SÉNOLOGIE -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Sénologie</div>
+
+    <div id="g1-seno" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div id="g1-ob-seno" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;border-left:4px solid #6750A4;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🎗️</div>
+            <div style="flex:1;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Sénologie</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">Tumorectomie · Mastectomie · Reconstruction</div>
+            </div>
+            <span id="g1-oa-seno" style=
+            "font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;">▾</span>
+        </div>
+        <div id="g1-ol-seno" style="display:none;border-top:1px solid #E7E0EB;padding:10px 14px 14px;background:#FEF7FF;">
+            <div id="g1-pb-senorecap" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Récapitulatif sénologique</div>
+                <span style="background:#DCFCE7;color:#14532D;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Tableau</span> <span id="g1-pa-senorecap" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g1-pc-senorecap" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;overflow-x:auto;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;font-size:11.5px;border-radius:0 12px 12px 0;">Céfuroxime 1,5g IVL. AIVOC. NVPO : dexaméthasone + zofran. Pas d'anticoagulation J0.</div>
+                <table style="width:100%;border-collapse:collapse;background:#fff;min-width:480px;font-size:11.5px;border-radius:12px;overflow:hidden;">
+                    <tr>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Intervention</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Temps</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">AG</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Remarques</th>
+                    </tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Fibroad. sein</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">30-45 min</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG ML</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Ambulatoire</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Tumorectomie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">45-60 min</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG ML</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">+/- ggl sentinel</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Mastectomie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">1-2h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AG ML/AGT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Saignement 500 ml/côté</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Mast+Reconstr</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">3-6h</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">AGT</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">2 VVP si bilat</td></tr>
+                    <tr><td style="padding:8px;color:#49454F;">Curage axillaire</td><td style="padding:8px;color:#49454F;">1h</td><td style="padding:8px;color:#49454F;">AG ML</td><td style="padding:8px;color:#49454F;">Selon sentinel</td></tr>
+                </table>
+            </div>
+
+            <div id="g1-pb-tum" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Tumorectomie / Mastectomie simple</div>
+                <span style="background:#DBEAFE;color:#1D4ED8;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">ML</span> <span style="background:#DCFCE7;color:#14532D;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">AIVOC</span> <span id="g1-pa-tum" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g1-pc-tum" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;margin-bottom:6px;border-radius:0 12px 12px 0;">Chirurgie 30-90 min, NVPO +++ → AIVOC + BIS.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Consultation :</b> Douleur chronique, anxiété. Hypnose.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Installation :</b> Bras en croix, brassard/VVP controlatéral. Bilatéral → PNI + VVP pied.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Anesthésie :</b> Temesta 1mg. AGML (AGT-ISR si CI). AIVOC, méphamésone 4mg, zofran 4mg, Zinacef 1,5g.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Post-op :</b> Pas Clexane. Paracétamol 1g 4x/j, Irfen 400mg 3x/j, Sevredol réserve. Zofran x3/j + dropéridol.</div>
+            </div>
+
+            <div id="g1-pb-reconstr" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Reconstruction / Radiothérapie</div>
+                <span style="background:#FFDAD6;color:#B3261E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">IV</span> <span style="background:#FEF3C7;color:#B45309;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">IOT</span> <span id="g1-pa-reconstr" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g1-pc-reconstr" style="display:none;padding:10px;background:#F7F2FA;font-size:11.5px;">
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;margin-bottom:6px;border-radius:0 12px 12px 0;">NVPO +++ → AIVOC + BIS + dexaméthasone 4-8mg + zofran.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Anesthésie :</b> AGT, VVP 18G (pied si bilat), Bair hugger, AIVOC. Méphamésone, Zofran, Zinacef.</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;margin-bottom:6px;border-radius:0 12px 12px 0;">
+                    <b>Radiothérapie salle GY03 :</b> 20-30 min, personnel quitte la salle. Surveillée depuis SAS.
+                    <ol style="margin:6px 0 0 18px;padding-left:0;">
+                        <li>Ventilateur « salle 3 »</li>
+                        <li>Câble Vuelink → CO₂ sur moniteur Philips</li>
+                        <li>Câble RS45 box noire</li>
+                        <li>Caméra champ opératoire</li>
+                        <li>Tête + pompe AIVOC visibles</li>
+                        <li>Seringue propofol pleine</li>
+                        <li>Ouverture porte interrompt rayons</li>
+                    </ol>
+                </div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Post-op :</b> Pas Clexane. Paracétamol, Irfen, Sevredol, Nexium, Zofran+dropéridol.</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;border-radius:0 12px 12px 0;"><b>Risque :</b> Saignement 500 ml/côté, choc si bilat. Peser compresses. Cyklocapron 10-15 mg/kg. Hydrocortisone si instabilité.</div>
+            </div>
+        </div>
+    </div>
+    <!-- SECTION 3 : CHIRURGIES VAGINALES -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Chirurgies vaginales</div>
+
+    <div id="g1-vag" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div id="g1-ob-vag" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;border-left:4px solid #6750A4;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🔹</div>
+            <div style="flex:1;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Interventions vaginales</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">Curetage · Ponction · Hystéroscopie · TOT</div>
+            </div>
+            <span id="g1-oa-vag" style=
+            "font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;">▾</span>
+        </div>
+        <div id="g1-ol-vag" style="display:none;border-top:1px solid #E7E0EB;padding:10px 14px 14px;background:#FEF7FF;">
+            <div id="g1-pb-curet" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Curetage (IVG/ITG)</div>
+                <span style="background:#DBEAFE;color:#1D4ED8;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">ML</span> <span style="background:#FEF3C7;color:#B45309;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">ISR si &gt;20 SA</span> <span id="g1-pa-curet" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g1-pc-curet" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">Circonstances : FC, GNE, rétention, IVG/ITG &gt;14 SA. Aspiration+curetage si ≤12 SA. Stérilet même temps. Dafalgan préméd J-1.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">Consultation jour même. Nausées/vomissements fréquents. Bilan aucun.</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;margin-bottom:6px;border-radius:0 12px 12px 0;">&lt;14 SA : AG MF/ML ; &gt;20 SA : AGT ISR ; 14-20 SA : évaluer senior — AG ML + SG.</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;margin-bottom:6px;border-radius:0 12px 12px 0;">Risque hémorragique augmenté → VVP 18G, propofol. 5 UI Syntocinon dans 100 mL NaCl. Doxycycline si Chlamydia+. Rh- → Rophylac 300µg IM.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;">Post-op : Dafalgan, Kétorolac IV. Risques : broncho-aspiration, perforation utérine.</div>
+            </div>
+
+            <div id="g1-pb-ponct" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Ponction d'ovocytes</div>
+                <span style="background:#CCFBF1;color:#0F766E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">AL</span> <span style="background:#FFDAD6;color:#8C0032;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Court</span> <span id="g1-pa-ponct" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g1-pc-ponct" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">Infirmier anesthésiste seul possible. Début 7h30 strict. Dafalgan + Irfen préméd.</div>
+                <div style="background:#FFDAD6;border-left:4px solid #B3261E;padding:8px 12px;color:#7F1D1D;margin-bottom:6px;font-weight:600;border-radius:0 12px 12px 0;">❌ Pas d'alcool (chlorexhidine aqueuse), pas de protoxyde.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">AL +/- sédation : Propofol 0.5-1 + sufenta 2,5-5µg. Casque VR. AG à éviter.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;">Post-op cochés sur protocole papier. Risques : perforation, hémorragie.</div>
+            </div>
+
+            <div id="g1-pb-court" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Chirurgies courtes</div>
+                <span style="background:#DBEAFE;color:#1D4ED8;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">ML</span> <span style="background:#CCFBF1;color:#0F766E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">RS</span> <span id="g1-pa-court" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g1-pc-court" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">~30 min. Dafalgan 1g préméd. Bilan si ≥65 ans.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;">AG ML ou RS. Prilocaïne 40-60mg + Fenta 20µg, ou Bupiv 7,5-10mg + Fenta. Kefzol 2g.</div>
+            </div>
+
+            <div id="g1-pb-conis" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Conisation</div>
+                <span style="background:#CCFBF1;color:#0F766E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">AL</span> <span style="background:#DBEAFE;color:#1D4ED8;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">ML possible</span> <span id="g1-pa-conis" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g1-pc-conis" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">AL pure possible. Dafalgan 1g préméd.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;">AL +/- sédation (Propofol 0,5-1 + sufenta 2,5µg). Casque VR. RS pas recommandée.</div>
+            </div>
+
+            <div id="g1-pb-hyst" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Hystéroscopie</div>
+                <span style="background:#DBEAFE;color:#1D4ED8;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">ML</span> <span id="g1-pa-hyst" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g1-pc-hyst" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">Ambulatoire. Dafalgan préméd.</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;margin-bottom:6px;border-radius:0 12px 12px 0;">Rinçage NaCl 0,9% (somanol plus utilisé). Résection limitée 1h. Bair Hugger. Contrôle électrolytes si &gt;12L.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;">NaCl → surcharge + acidose résolutive. Somanol → hyponatrémie. AG ML. Kefzol 2g. Risques : perforation, surcharge.</div>
+            </div>
+
+            <div id="g1-pb-tot" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">TOT / TVT</div>
+                <span style="background:#DBEAFE;color:#1D4ED8;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">ML</span> <span style="background:#CCFBF1;color:#0F766E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">RS possible</span> <span id="g1-pa-tot" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g1-pc-tot" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">45 min-1h, ambulatoire. Dafalgan préméd. Bilan si ≥65 ans.</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;border-radius:0 12px 12px 0;">AG ML ou RS. Moment douloureux passage bandelette → AG profonde. Kefzol 2g. Risque lésion nerveuse.</div>
+            </div>
+
+            <div id="g1-pb-vn" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Hystérectomie vaginale (V-Notes)</div>
+                <span style="background:#FFDAD6;color:#B3261E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">AGT</span> <span style="background:#CCFBF1;color:#0F766E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">ALR</span> <span id="g1-pa-vn" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g1-pc-vn" style="display:none;padding:10px;background:#F7F2FA;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">Abord vaginal ou V-Notes. Bilan ≥65 ans. Groupe+RAI &lt;96h.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Anesthésie :</b> 1 VVP 18/16G, AGT. Si CI AGT : rachi-péri ou continue (&gt;70 ans).</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Post-op :</b> Kefzol 2g (V-Notes + métronidazole). Annexe V-Notes : ambulatoire, pas Clexane.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Risques :</b> Saignement, difficulté technique, conversion.</div>
+            </div>
+        </div>
+    </div>
+    <!-- ============================================================
+         gyn2 CONTENT MERGED HERE
+         ============================================================ -->
+    <!-- SECTION 4 : CHIRURGIE MINI-INVASIVE -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Chirurgie mini-invasive</div>
+
+    <div id="g2-laps" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div id="g2-ob-laps" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;border-left:4px solid #6750A4;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🔍</div>
+            <div style="flex:1;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Laparoscopie &amp; Robotique</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">Généralités · Complications · Da Vinci</div>
+            </div>
+            <span id="g2-oa-laps" style=
+            "font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;">▾</span>
+        </div>
+        <div id="g2-ol-laps" style="display:none;border-top:1px solid #E7E0EB;padding:10px 14px 14px;background:#FEF7FF;">
+            <div id="g2-pb-lapsgen" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Laparoscopie générale</div>
+                <span style="background:#FFDAD6;color:#B3261E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">AGT</span> <span id="g2-pa-lapsgen" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-lapsgen" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Bilan :</b> Groupe/RAI &lt;96h, labo/ECG selon âge/comorbidités.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Installation :</b> DD, position gynéco + Trendelenburg extrême, matelas mousse, bras le long. Vérifier appuis, NMT, VVP après installation.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Équipement :</b> Monitoring, NMT, BIS, T°. VVP 18G, AGT, SNG, bottes. SV par gynéco, noter diurèse.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Maintien :</b> AIVOC propofol, opiacés, curares jusqu'exsufflation. Bridion si TOF&lt;4/4.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Valeurs :</b> Trend max 25°, P insuff max 10-12 mmHg. VPC-VG.</div>
+                <div style="background:#FFDAD6;border-left:4px solid #B3261E;padding:8px 12px;color:#7F1D1D;margin-bottom:6px;font-weight:600;border-radius:0 12px 12px 0;"><b>CI :</b> PNO, emphysème/COPD sévère, ischémie sévère, valvulopathie régurgitation, IC sévère, choc non contrôlé, shunt D→G, HTAP. FOP connu → CI absolue si ATCD AVC.</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;border-radius:0 12px 12px 0;">Obésité morbide : laps d'abord. Tube 7, hypercapnie permissive. IRC : P insuff 10-12. HTIC : neuro préop. Glaucome : ophtalmo préop.</div>
+            </div>
+
+            <div id="g2-pb-lapscomp" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Complications de la laparoscopie</div>
+                <span style="background:#DCFCE7;color:#14532D;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Tableau</span> <span id="g2-pa-lapscomp" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-lapscomp" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;background:#fff;min-width:520px;font-size:11.5px;border-radius:12px;overflow:hidden;">
+                    <tr>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Système</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Complication</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Mécanisme</th>
+                        <th style="padding:8px;text-align:left;background:#EADDFF;color:#21005D;font-weight:700;">Prévention</th>
+                    </tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Pulm</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">IOT sélective</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Carène remonte</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Fixation, auscultation</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Inhalation</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">RGO</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">SNG</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Obstruction VAS</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Trend, surcharge</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">P ballon, apports restrictifs</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Hypercapnie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">CO2 résorbé</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Ventilation, baisser P</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Atélectasie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Baisse CRF</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Recrutement, PEEP</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Embolie gaz</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Intravasculaire</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Arrêt PNP, Trend-DLG, 100% O2</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">CV</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Collapsus</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Baisse retour</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Hydratation pré-insufflation</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Tachycardie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">HyperCO2</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">CO2/O2, clonidine</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Bradycardie</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Vagal</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Exsuffler, atropine</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">HTA</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">RVS</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">CO2/O2, clonidine</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Rein</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Baisse GFR</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Flux rénal</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">P abdo limitée</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Autres</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Plaie organes</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Trocarts</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Relaxation</td></tr>
+                    <tr><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;"></td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Diffusion CO2</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">Fuite</td><td style="padding:8px;border-bottom:1px solid #E7E0EB;color:#49454F;">P limitée</td></tr>
+                    <tr><td style="padding:8px;color:#49454F;">Nerveuses</td><td style="padding:8px;color:#49454F;">Appuis</td><td style="padding:8px;color:#49454F;">-</td><td style="padding:8px;color:#49454F;">Positionnement</td></tr>
+                </table>
+            </div>
+
+            <div id="g2-pb-robot" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Robotique Da Vinci</div>
+                <span style="background:#FFDAD6;color:#B3261E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">AGT</span> <span id="g2-pa-robot" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-robot" style="display:none;padding:10px;background:#F7F2FA;font-size:11.5px;">
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Vacation :</b> Jeudi (1/2), 8h-16h, bloc Julliard. Personnel gynéco se déplace.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Consultations :</b> Pré-hosp policlinique gynéco, pré-anesthésie gynobst.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Hospitalisation :</b> 4GM (24.119 / 32.308) matin SDS.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Transfert :</b> 1ʳᵉ par infirmières 4GM ~7h30. 2ᵉ l-transport (33556).</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Installation :</b> Lithotomie, jambes sur jambière, bottes, bras le long, tête côté anesthésiste. 1 VVP.</div>
+                <div style="background:#FFDAD6;border-left:4px solid #B3261E;padding:8px 12px;color:#7F1D1D;margin-bottom:6px;font-weight:600;border-radius:0 12px 12px 0;">Curarisation continue. Technique idem laps. Robot docké vers le bas, côté jambe gauche.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Réveil :</b> SSPI Opéra. Transfert Maternité, retour 4GM. Après 22h : 5GOM. Walder 12-14. Durée SSPI max 4h. Si &gt;4h → SINPI.</div>
+            </div>
+        </div>
+    </div>
+    <!-- SECTION 5 : ENDOMÉTRIOSE & CARCINOLOGIE -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Endométriose &amp; Carcinologie</div>
+
+    <div id="g2-onco" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div id="g2-ob-onco" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;border-left:4px solid #6750A4;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">⚕️</div>
+            <div style="flex:1;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Endométriose &amp; Carcinologie</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">Débulking · Chimio IP</div>
+            </div>
+            <span id="g2-oa-onco" style=
+            "font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;">▾</span>
+        </div>
+        <div id="g2-ol-onco" style="display:none;border-top:1px solid #E7E0EB;padding:10px 14px 14px;background:#FEF7FF;">
+            <div id="g2-pb-endomet" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Chirurgie de l'endométriose</div>
+                <span style="background:#FFDAD6;color:#B3261E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">AGT</span> <span style="background:#CCFBF1;color:#0F766E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">ALR</span> <span id="g2-pa-endomet" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-endomet" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Consultation :</b> Douleur chronique, anxiété. Hypnose préop.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Bilan :</b> Groupage, RAI 96h.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Anesthésie :</b> Idem laps. Kefzol 2g + métronidazole si digestif.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Analgésie :</b> Opiacés, Kétamine 0,15-0,5 mg/kg, Clonidine max 1 µg/kg, MgSO4.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Post-op :</b> Clexane. Paracétamol, Irfen, Nexium, Sevredol+3 réserves.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;"><b>Alternative PCA morph+kétamine :</b> Flex 100 mL (morph 1 mg/mL) + 2,5 mg DHBP + 100 mg kétamine. Bolus 1 mL, réfractaire 5 min, max 40 mg/4h.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;"><b>Suivi :</b> Traitement habituel. Sirdalud si hypertonie. Transit. Physio. Douleur régulière.</div>
+            </div>
+
+            <div id="g2-pb-debulk" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Laparotomie débulking</div>
+                <span style="background:#FFDAD6;color:#B3261E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">AGT</span> <span style="background:#CCFBF1;color:#0F766E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Péri</span> <span id="g2-pa-debulk" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-debulk" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Consultation :</b> État général, ascite, chimio néoadj, ECG/ETT. ATCD MTEV → relais HNF, H J-1, hémostase. Hypnose.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Bilan :</b> Groupe/RAI 96h, FNS, chimie, crase, albumine, BHC, ECG.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Péridurale :</b> KT péri thoracique au SAS réveillée. T9-T11, dose test 3 mL lido 2% adré.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Anesthésie :</b> AGT (ISR si ascite). KTA après induction. BIS, NMT, T°. 2 VVP 18G, SOG, réchauffeur. Kefzol 2g + métronidazole si digestif. Albumine 20%. Tarabox si anémie.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Analgésie :</b> PCEA Ropi 2 mg/mL + fentanyl 2 µg/mL. PSE 5-12 mL/h. Bolus si pic HTA/tachy.</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;margin-bottom:6px;border-radius:0 12px 12px 0;"><b>Risques :</b> Instabilité HD, lésions organes, PNTX.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Post-op :</b> Glucolytes 1L/24h. Clexane dès 6h. Nexium. Paracétamol, AINS. Reprise ttt habituel. Physio.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">PCEA :</b> Ropi 0,1% + sufenta 0,2 µg/mL, 5-12 mL/h, bolus 5 mL/30 min.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;"><b>Suivi :</b> Hosp 48-72h 5GOM. J3 relais PO. Clexane/ablation KT min 12h.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;"><b>Relais PO :</b> Sevredol 0,3 mg/kg/4h + 3 réserves, Paracétamol 1g 4x/j, Irfen 400mg 3x/j.</div>
+            </div>
+
+            <div id="g2-pb-chemoper" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Chimio IP par laparoscopie</div>
+                <span style="background:#FFDAD6;color:#B3261E;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">AGT</span> <span id="g2-pa-chemoper" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-chemoper" style="display:none;padding:10px;background:#F7F2FA;font-size:11.5px;">
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Consultation :</b> État général, ascite, atteinte organe. Risque élevé. Hypnose.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Bilan :</b> Groupe/RAI 96h, FNS, chimie, crase, ECG.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Anesthésie :</b> Idem laps. Kefzol 2g. Salle 3 (caméra + scope). Vérif fonctionnels.</div>
+                <div style="background:#FFDAD6;border-left:4px solid #B3261E;padding:8px 12px;color:#7F1D1D;margin-bottom:6px;font-weight:600;border-radius:0 12px 12px 0;"><b>Temps critique :</b> Chimio 30-45 min, tout le monde sort. Anesthésiste ne peut pas rentrer. Curariser avant sortie. Seringue AIVOC pleine. Après : blouse+lunettes+FFP2.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Post-op :</b> Clexane, orderset standard.</div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;"><b>Suivi :</b> 2-3 fois à quelques semaines (pas de nouvelle consult si pas de problème).</div>
+            </div>
+        </div>
+    </div>
+    <!-- SECTION 6 : ANTALGIE -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Antalgie</div>
+
+    <div id="g2-anti" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div id="g2-ob-anti" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;border-left:4px solid #6750A4;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">💉</div>
+            <div style="flex:1;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Techniques antalgiques</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">Péridurale · PCA · TAP · Blocs</div>
+            </div>
+            <span id="g2-oa-anti" style=
+            "font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;">▾</span>
+        </div>
+        <div id="g2-ol-anti" style="display:none;border-top:1px solid #E7E0EB;padding:10px 14px 14px;background:#FEF7FF;">
+            <div id="g2-pb-perid" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Péridurale / PCEA</div>
+                <span id="g2-pa-perid" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-perid" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;"><b>Indications :</b> Chirurgies oncologiques pelviennes/abdominales avec laparotomie médiane.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Technique :</b> Ponction T8-T10 (T6-L2). Dose test 3-5 mL lido 2% adré.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Per-op :</b> Ropi 0,2% + fentanyl 2 µg/mL, 6-10 mL/h.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Post-op :</b> Ropi 0,1% + sufenta 0,2 µg/mL, 6-10 mL/h, bolus 5 mL/30 min. 5GOM.</div>
+            </div>
+
+            <div id="g2-pb-pca" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">PCA (morphine, + kétamine)</div>
+                <span id="g2-pa-pca" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-pca" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;"><b>Indications :</b> Endométriose sévère, embolisation artères utérines.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Morphine seule :</b> Flex 100 mL (1 mg/mL). Compatible 4GM.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">+ Kétamine :</b> Flex 100 mL + 2,5 mg DHBP + 100 mg kétamine. Bolus 1 mL, réfractaire 5 min, max 40 mg/4h.</div>
+            </div>
+
+            <div id="g2-pb-tap" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">TAP bloc</div>
+                <span id="g2-pa-tap" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-tap" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;"><b>Indications :</b> Laparotomie médiane sous-ombilicale ou Pfannenstiel.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Technique :</b> Échoguidée : 15 mL Ropi 0,5% + 5 mL clonidine 15 µg/mL (75 µg) de chaque côté → 20 mL/côté, ropi 0,375%.</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;border-radius:0 12px 12px 0;">Dose max ropi 3 mg/kg. Ne pas injecter clonidine IV si utilisée pour TAP.</div>
+            </div>
+
+            <div id="g2-pb-infil" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Infiltration cicatrice</div>
+                <span id="g2-pa-infil" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-infil" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;"><b>Indications :</b> Laparotomie médiane sous-ombilicale, Pfannenstiel, trous trocarts. Ropi 0,5%, max 3 mg/kg.</div>
+            </div>
+
+            <div id="g2-pb-painbuster" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Pain buster</div>
+                <span id="g2-pa-painbuster" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-painbuster" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;"><b>Indications :</b> Rescue-thérapie conversion laps, laparotomie sous-ombilicale, alternative TAP.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Technique :</b> Cathéter multi-perforé posé en fermeture. Ropi 0,2% (2 flex 200 mL) + bolus initial 10 mL Ropi 0,5%.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Position :</b> Pfannenstiel au-dessus fascia superficiel. Médiane au-dessous fascia.</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;border-radius:0 12px 12px 0;">Risque intoxication aux anesthésiques locaux.</div>
+            </div>
+
+            <div id="g2-pb-pec" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">PEC bloc</div>
+                <span id="g2-pa-pec" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-pec" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;"><b>Indications :</b> Prothèses sous-pectorales (très rares).</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Technique :</b> Entre grand et petit pectoral, 3ème côte. 20 mL Ropi 0,375% (15 mL Ropi 0,5% + 5 mL NaCl). Bilatéral possible.</div>
+            </div>
+
+            <div id="g2-pb-pudendal" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Bloc pudendal</div>
+                <span id="g2-pa-pudendal" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-pudendal" style="display:none;padding:10px;background:#F7F2FA;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;"><b>Indications :</b> Chirurgie périnéo-vulvaire, hystérectomie vaginale, prolapsus, incontinence, proctologie, 2ᵉ stade travail.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Technique :</b> Nerf pudendal S2-4. Transpérinéale + neurostimulation. Chirurgien en fin d'intervention sous AG. Anesthésiste neurostim (0,3 mA). 15-20 mL Ropi 0,375% chaque côté.</div>
+            </div>
+        </div>
+    </div>
+    <!-- SECTION 7 : URGENCES -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Urgences</div>
+
+    <div id="g2-urg" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div id="g2-ob-urg" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;border-left:4px solid #6750A4;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🚨</div>
+            <div style="flex:1;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Chirurgies urgentes &amp; ISR</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">U0/U2/U6/U24 · GEU · ISR</div>
+            </div>
+            <span id="g2-oa-urg" style=
+            "font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;">▾</span>
+        </div>
+        <div id="g2-ol-urg" style="display:none;border-top:1px solid #E7E0EB;padding:10px 14px 14px;background:#FEF7FF;">
+            <div id="g2-pb-urgdeg" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Degrés d'urgence</div>
+                <span id="g2-pa-urgdeg" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-urgdeg" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;margin-bottom:6px;border-radius:0 12px 12px 0;">Porte 32731. Bloc 5ème étage jusqu'à 16h. Décision : gynéco, anesth 32731, instrumentiste.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">U0 :</b> Immédiat (torsion ovarienne, FC hémorragique, GEU hémorragique, choc post-op).</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">U2 :</b> Pas de jeûne, intercalé (GEU hyperalgique, saignement bas bruit).</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">U6 :</b> Jeûne respecté, après électif (abcès, PID, cerclage, bartholinite, rétention, GNE).</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">U24 :</b> Programme du lendemain.</div>
+            </div>
+
+            <div id="g2-pb-fchemo" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Fausse couche hémorragique (U0)</div>
+                <span id="g2-pa-fchemo" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-fchemo" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;margin-bottom:6px;border-radius:0 12px 12px 0;">Bilan ne doit pas retarder.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Bilan :</b> FNS, crase, groupe/RAI double.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">PEC :</b> Curetage. Instabilité HD → gazo SAS. 2 VVP gros calibre. AG avec maintien HD. Cyklocapron 1g dès 500 mL, +1g à 30 min. O- si besoin.</div>
+            </div>
+
+            <div id="g2-pb-geuhemo" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">GEU hémorragique (U0)</div>
+                <span id="g2-pa-geuhemo" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-geuhemo" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;margin-bottom:6px;border-radius:0 12px 12px 0;">Bilan ne doit pas retarder.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Bilan :</b> Hémopéritoine écho, FNS, crase, groupe/RAI double.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Anesthésie :</b> 2 VVP gros calibre + rallonges (laps). AGT ISR, induction adaptée + volémie + amines. Conversion si instabilité majeure. Risque CIVD.</div>
+            </div>
+
+            <div id="g2-pb-geuhyper" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">GEU hyperalgique (U2)</div>
+                <span id="g2-pa-geuhyper" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-geuhyper" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;">Évaluation préop : hémopéritoine, signes vitaux. Laps, AGT ISR.</div>
+            </div>
+
+            <div id="g2-pb-pid" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-bottom:1px solid #E7E0EB;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Problème infectieux / PID</div>
+                <span id="g2-pa-pid" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-pid" style="display:none;padding:10px;background:#F7F2FA;border-bottom:1px solid #E7E0EB;font-size:11.5px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:8px 12px;color:#14532D;border-radius:0 12px 12px 0;">Laps, 2 VVP + rallonges. Vérif ATB large spectre avant/après prélèvement. Possible choc septique → amines.</div>
+            </div>
+
+            <div id="g2-pb-isr" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">ISR (recommandations 2016)</div>
+                <span id="g2-pa-isr" style="font-size:10px;color:#79747E;">▶</span>
+            </div>
+            <div id="g2-pc-isr" style="display:none;padding:10px;background:#F7F2FA;font-size:11.5px;">
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:8px 12px;color:#78350F;margin-bottom:6px;border-radius:0 12px 12px 0;">Sellick plus recommandée.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Érythromycine :</b> 3 mg/kg IVL ≥5 min, ≥15 min avant induction (1h si trauma). U0-U2.</div>
+                <div style="background:#FFDAD6;border-left:4px solid #B3261E;padding:8px 12px;color:#7F1D1D;margin-bottom:6px;font-weight:600;border-radius:0 12px 12px 0;"><b>CI absolues :</b> Iléus mécanique (→ SNG Salem 16-18), allergie, décompensation resp/card, QT long, polytrauma majeur, grossesse.</div>
+                <div style="background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #E7E0EB;color:#49454F;"><b style="color:#1D1B20;">Curarisation :</b> Bilan hydro-électro. Kali OK → succinylcholine 1,5 mg/kg. Sinon rocuronium 1 mg/kg (jusqu'à 1,2).</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="height:24px;">
+    </div>
+</div>
+<!-- end #gyn1 (combined gyn1 + gyn2) -->
+<script>
+/* <![CDATA[ */
+(function(){
+function init(){
+  function el(id){return document.getElementById(id);}
+
+  /* ===== Sex toggle (gyn1) ===== */
+  var sex = null;
+  function updateSex(){
+    var m = el('g1-sm'), f = el('g1-sf');
+    if(m){ m.style.background = sex==='m' ? '#6750A4' : 'transparent'; m.style.color = sex==='m' ? '#FFF' : '#79747E'; }
+    if(f){ f.style.background = sex==='f' ? '#6750A4' : 'transparent'; f.style.color = sex==='f' ? '#FFF' : '#79747E'; }
+  }
+  if(el('g1-sm')) el('g1-sm').addEventListener('click', function(){ sex='m'; updateSex(); debouncedSave(); });
+  if(el('g1-sf')) el('g1-sf').addEventListener('click', function(){ sex='f'; updateSex(); debouncedSave(); });
+
+  /* ===== Accordion lists ===== */
+  var SPECS_G1 = ['general','seno','vag'];
+  var SPECS_G2 = ['laps','onco','anti','urg'];
+  var PROCS_G1 = ['grades','recap','tech','abx','abrev','senorecap','tum','reconstr','curet','ponct','court','conis','hyst','tot','vn'];
+  var PROCS_G2 = ['lapsgen','lapscomp','robot','endomet','debulk','chemoper','perid','pca','tap','infil','painbuster','pec','pudendal','urgdeg','fchemo','geuhemo','geuhyper','pid','isr'];
+
+  function bindSpec(prefix, id){
+    var b = el(prefix + '-ob-' + id);
+    if(b) b.addEventListener('click', function(){
+      var l = el(prefix + '-ol-' + id), a = el(prefix + '-oa-' + id);
+      if(!l) return;
+      var o = l.style.display === 'block';
+      l.style.display = o ? 'none' : 'block';
+      if(a) a.textContent = o ? '▾' : '▴';
+      debouncedSave();
+    });
+  }
+  function bindProc(prefix, id){
+    var b = el(prefix + '-pb-' + id);
+    if(b) b.addEventListener('click', function(){
+      var l = el(prefix + '-pc-' + id), a = el(prefix + '-pa-' + id);
+      if(!l) return;
+      var o = l.style.display === 'block';
+      l.style.display = o ? 'none' : 'block';
+      if(a) a.textContent = o ? '▶' : '▼';
+      debouncedSave();
+    });
+  }
+  SPECS_G1.forEach(function(id){ bindSpec('g1', id); });
+  SPECS_G2.forEach(function(id){ bindSpec('g2', id); });
+  PROCS_G1.forEach(function(id){ bindProc('g1', id); });
+  PROCS_G2.forEach(function(id){ bindProc('g2', id); });
+
+  /* ===== Search (gyn1) ===== */
+  var q = el('g1-q');
+  function runSearch(){
+    if(!q) return;
+    var v = q.value.toLowerCase().trim(), i, j, card, list, arr, sn, any;
+    for(i=0; i<SPECS_G1.length; i++){
+      card = el('g1-' + SPECS_G1[i]);
+      list = el('g1-ol-' + SPECS_G1[i]);
+      arr  = el('g1-oa-' + SPECS_G1[i]);
+      if(!card) continue;
+      sn = el('g1-ob-' + SPECS_G1[i]) ? el('g1-ob-' + SPECS_G1[i]).textContent.toLowerCase() : '';
+      if(!v){ card.style.display='block'; if(list) list.style.display='none'; if(arr) arr.textContent='▾'; continue; }
+      any = false;
+      for(j=0; j<PROCS_G1.length; j++){
+        var pb = el('g1-pb-' + PROCS_G1[j]);
+        if(!pb || !list || !list.contains(pb)) continue;
+        var txt = pb.textContent.toLowerCase();
+        var body = el('g1-pc-' + PROCS_G1[j]);
+        var bt = body ? body.textContent.toLowerCase() : '';
+        var m = txt.indexOf(v)>=0 || bt.indexOf(v)>=0 || sn.indexOf(v)>=0;
+        pb.style.display = m ? '' : 'none';
+        if(m){
+          any = true;
+          if(body) body.style.display = 'block';
+          var pa = el('g1-pa-' + PROCS_G1[j]); if(pa) pa.textContent = '▼';
+        } else {
+          if(body) body.style.display = 'none';
+          var pa2 = el('g1-pa-' + PROCS_G1[j]); if(pa2) pa2.textContent = '▶';
+        }
+      }
+      if(any || sn.indexOf(v)>=0){ card.style.display='block'; if(list) list.style.display='block'; if(arr) arr.textContent='▴'; }
+      else { card.style.display='none'; }
+    }
+  }
+  if(q) q.addEventListener('input', function(){ runSearch(); debouncedSave(); });
+
+  /* ===== Persistence ===== */
+  var STATE_KEY = 'gyn_combined_state_v1';
+  var STATE_TTL = 12*60*60*1000;
+  var saveTimer = null;
+  var currentProfile = null;
+
+  function collectOpenStates(){
+    var specs = [], procs = [];
+    SPECS_G1.forEach(function(id){ var l = el('g1-ol-' + id); if(l && l.style.display === 'block') specs.push('g1-' + id); });
+    SPECS_G2.forEach(function(id){ var l = el('g2-ol-' + id); if(l && l.style.display === 'block') specs.push('g2-' + id); });
+    PROCS_G1.forEach(function(id){ var l = el('g1-pc-' + id); if(l && l.style.display === 'block') procs.push('g1-' + id); });
+    PROCS_G2.forEach(function(id){ var l = el('g2-pc-' + id); if(l && l.style.display === 'block') procs.push('g2-' + id); });
+    return { specs: specs, procs: procs };
+  }
+  function applyOpenStates(data){
+    if(!data) return;
+    var specs = data.specs || [], procs = data.procs || [];
+    SPECS_G1.forEach(function(id){ var l = el('g1-ol-' + id), a = el('g1-oa-' + id); if(l) l.style.display='none'; if(a) a.textContent='▾'; });
+    SPECS_G2.forEach(function(id){ var l = el('g2-ol-' + id), a = el('g2-oa-' + id); if(l) l.style.display='none'; if(a) a.textContent='▾'; });
+    PROCS_G1.forEach(function(id){ var l = el('g1-pc-' + id), a = el('g1-pa-' + id); if(l) l.style.display='none'; if(a) a.textContent='▶'; });
+    PROCS_G2.forEach(function(id){ var l = el('g2-pc-' + id), a = el('g2-pa-' + id); if(l) l.style.display='none'; if(a) a.textContent='▶'; });
+    specs.forEach(function(full){
+      var parts = full.split('-'); var p = parts[0], id = parts.slice(1).join('-');
+      var l = el(p + '-ol-' + id), a = el(p + '-oa-' + id);
+      if(l) l.style.display='block'; if(a) a.textContent='▴';
+    });
+    procs.forEach(function(full){
+      var parts = full.split('-'); var p = parts[0], id = parts.slice(1).join('-');
+      var l = el(p + '-pc-' + id), a = el(p + '-pa-' + id);
+      if(l) l.style.display='block'; if(a) a.textContent='▼';
+    });
+  }
+  function saveState(){
+    try {
+      var open = collectOpenStates();
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({
+        ts: Date.now(),
+        sex: sex,
+        query: q ? q.value : '',
+        openSpecs: open.specs,
+        openProcs: open.procs
+      }));
+    } catch(e){}
+  }
+  function debouncedSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 250); }
+  function loadState(){
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if(!raw) return null;
+      var st = JSON.parse(raw);
+      if(!st || !st.ts || (Date.now() - st.ts) > STATE_TTL){ sessionStorage.removeItem(STATE_KEY); return null; }
+      return st;
+    } catch(e){ return null; }
+  }
+
+  /* ===== Minor warning ===== */
+  function updateMinorWarning(){
+    var w = el('gyn-minor-warning');
+    if(!w) return;
+    if(!currentProfile){ w.style.display = 'none'; return; }
+    var y = parseInt(currentProfile.ageYears, 10) || 0;
+    var m = parseInt(currentProfile.ageMonths, 10) || 0;
+    if(y === 0 && m === 0){ w.style.display = 'none'; return; }
+    if(y + m/12 < 18){
+      w.textContent = '⚠️ Patient mineur (< 18 ans) — vérifier le contexte clinique, l\'indication et le consentement avant toute prise en charge gynéco-obstétricale.';
+      w.style.display = 'block';
+    } else { w.style.display = 'none'; }
+  }
+
+  /* ===== Shared patient profile ===== */
+  var HK = 'hug_patient_v1';
+  function gp(){ try{ return JSON.parse(sessionStorage.getItem(HK)) || null; }catch(e){ return null; } }
+  function ap(p){
+    if(!p){ currentProfile = null; updateMinorWarning(); return; }
+    currentProfile = p;
+    if(p.sex === 'm' || p.sex === 'f' || p.sex === null){ sex = p.sex; updateSex(); }
+    updateMinorWarning();
+  }
+  addEventListener('hug-patient', function(e){ if(e && e.detail) ap(e.detail); });
+  addEventListener('storage', function(e){ if(e.key === HK) ap(gp()); });
+  globalThis.setPatientData = function(d){ if(!d) return false; ap(d); return true; };
+
+  /* ===== Restore BEFORE profile ===== */
+  var st = loadState();
+  if(st){
+    if(st.sex === 'm' || st.sex === 'f') sex = st.sex;
+    if(q && st.query) q.value = st.query;
+    applyOpenStates({ specs: st.openSpecs, procs: st.openProcs });
+    if(q && q.value) runSearch();
+  }
+  updateSex();
+  ap(gp());
+
+  /* ===== Persistence listeners ===== */
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', debouncedSave);
+  document.addEventListener('click', debouncedSave);
+  addEventListener('pagehide', saveState);
+
+  /* ===== Enter on search ===== */
+  if(q) q.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); runSearch(); }
+  });
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
