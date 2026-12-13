@@ -1,1 +1,703 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Consultation gynéco — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Consultations Anesthésie — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) + mise en conformité Jimdo-safe :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0) + recherche 16px anti-zoom iOS, touch-action manipulation, compactage ≤380
+  (header, en-têtes de section, lignes), theme-color, pilule assets/floating-nav.js.
+  Correctif sticky : la barre top était position:sticky dans #app overflow:hidden (ne collait pas)
+  → overflow:hidden;overflow:clip (clip ne crée pas de conteneur de scroll → sticky fonctionne).
+  Jimdo-safe : suppression des onclick=/oninput= inline → délégation addEventListener par
+  data-spec / data-proc ; suppression de class="spec-card" + querySelectorAll → liste d'ids ;
+  fonctions globales (window.) → IIFE + init readyState ; fonctions mortes ts/tp supprimées.
+  Fonctionnel : persistance sessionStorage cons_state_v1 (recherche + sections ouvertes +
+  lignes ouvertes), v:1 + horodatage / 12h / try/catch / debounce 250ms / délégation
+  ['input','change','click'] / pagehide + visibilitychange, restoreState au chargement,
+  scroll doux à l'ouverture explicite d'une section / ligne, Enter → ferme le clavier de recherche.
+  Non applicables (pas de poids / âge) : profil patient partagé, setPatientData.
+  Contenu : recommandations, tableaux, croisements grade/ASA, CAVE : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #EFE9F5; }
+#app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#app [data-spec], #app [data-proc], #app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #app { border-radius: 0 !important; }
+  #app input, #app select, #app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #app [data-spec] { padding: 12px 14px !important; }
+  #app [data-proc] { padding: 10px 14px !important; }
+  #app [data-proc] > div:nth-child(2) { font-size: 12.5px !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="app" style=
+"max-width:640px;margin:0 auto;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1D1B20;background:#F7F2FA;line-height:1.5;min-height:100vh;border-radius:16px;overflow:hidden;overflow:clip;box-sizing:border-box;">
+    <!-- TOP BAR -->
+    <div style="background:#6750A4;color:#FFFFFF;padding:16px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:30;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🩺</div>
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">Consultations · Anesthésie</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">HUG · Gynécologie · Recommandations</div>
+        </div>
+    </div>
+    <!-- SEARCH -->
+    <div style="padding:12px 16px 0;position:relative;">
+        <span style="position:absolute;left:30px;top:50%;transform:translateY(-50%);font-size:15px;opacity:0.6;pointer-events:none;">🔍</span> <input id="search-inp" type="text" placeholder="Rechercher une recommandation..." style="width:100%;background:#FFFFFF;border:2px solid #CAC4D0;border-radius:50px;padding:12px 16px 12px 42px;font-family:'Google Sans',Roboto,sans-serif;font-size:13.5px;color:#6750A4;font-weight:600;outline:none;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,0.06);" />
+    </div>
+    <!-- SECTION 1 -->
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Grades &amp; examens préopératoires</div>
+
+    <div id="sp-grades" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div data-spec="sp-grades" style="width:100%;border:none;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px;border-left:4px solid #6750A4;box-sizing:border-box;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📋</div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Grades de risques &amp; bilans</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">Grades chirurgicaux · Examens biologiques · ECG · Croisement ASA</div>
+            </div>
+            <div id="arr-sp-grades" style="font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;transition:transform 0.22s;">▾</div>
+        </div>
+
+        <div id="list-sp-grades" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <!-- Grades chir -->
+            <div data-proc="grades-chir" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Grades de risques chirurgical</div>
+                <span style="background:#DCFCE7;color:#14532D;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Tableau</span>
+                <div id="arr-grades-chir" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-grades-chir" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="overflow-x:auto;margin:10px 0;border-radius:12px;border:1px solid #E7E0EB;">
+                    <table style="width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;min-width:480px;">
+                        <thead>
+                            <tr>
+                                <th style="padding:8px 10px;border-bottom:1px solid #E7E0EB;text-align:left;background:#EADDFF;font-weight:700;color:#21005D;">Grade I — Risque faible</th>
+                                <th style="padding:8px 10px;border-bottom:1px solid #E7E0EB;text-align:left;background:#EADDFF;font-weight:700;color:#21005D;">Grade II — Risque intermédiaire</th>
+                                <th style="padding:8px 10px;border-bottom:1px solid #E7E0EB;text-align:left;background:#EADDFF;font-weight:700;color:#21005D;">Grade III — Risque élevé</th>
+                                <th style="padding:8px 10px;border-bottom:1px solid #E7E0EB;text-align:left;background:#EADDFF;font-weight:700;color:#21005D;">Grade IV — Risque très élevé</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;vertical-align:top;color:#49454F;">
+                                    Chirurgie vulvaire superficielle<br />
+                                    Curetage évacuateur<br />
+                                    Conisation<br />
+                                    Cerclage utérin<br />
+                                    Chirurgie simple du sein : tumorectomie +/‑ curage
+                                </td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;vertical-align:top;color:#49454F;">
+                                    Toute chirurgie du sein en position demi‑assise ou assise<br />
+                                    Cure de prolapsus par voie gynécologique : TOT, TVT, Colporraphie, Hystéroscopie, Hystérectomie par voie vaginale<br />
+                                    Assistance à l'accouchement
+                                </td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;vertical-align:top;color:#49454F;">
+                                    Toute chirurgie gynécologique par laparotomie ou laparoscopie<br />
+                                    Césarienne
+                                </td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;vertical-align:top;color:#49454F;">
+                                    Césarienne à haut risque avec hystérectomie (placenta accreta/increta/percreta)
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Bio -->
+            <div data-proc="bio" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Recommandations examens biologiques</div>
+                <span style="background:#DCFCE7;color:#14532D;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Référence</span>
+                <div id="arr-bio" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-bio" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#FFDAD6;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;margin-top:8px;font-weight:600;line-height:1.45;">
+                    Pas de prise de sang systématique sans indication médicale.
+                </div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#14532D;margin-top:8px;line-height:1.45;">
+                    Prescription à adapter selon le contexte clinique : saignement gynécologique motivant l'intervention sans contrôle récent → FNS. Prise de médicaments à risque de troubles
+                    électrolytiques, insuffisance rénale aiguë ou non suivie → urée, créatinine, Na, K. Problèmes de coagulation / traitement anticoagulant / insuffisance hépatocellulaire → crase +
+                    fibrinogène. Obstétrique standard → FNS au 3ème trimestre. Pour les cas particuliers de laparotomie médiane nécessitant une péridurale thoracique, il est judicieux d'avoir FNS,
+                    chimie et crase. Si état médical stable, récupérer les examens réalisés chez le médecin traitant datant de moins d'un an.
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Grade I</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        <strong>ASA 1‑2</strong> : pas de FNS, pas de chimie.<br />
+                        <strong>ASA 3‑4</strong> : pas de FNS ; chimie à envisager si insuffisance rénale aiguë ou non suivie.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Grade II</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        <strong>ASA 1</strong> : pas de FNS, pas de chimie.<br />
+                        <strong>ASA 2‑3‑4</strong> : pas de FNS ; chimie à envisager si insuffisance rénale aiguë ou non suivie, ou situation à risque de troubles électrolytiques.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Grade III‑IV</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        <strong>ASA 1‑2</strong> : FNS + ; pas de chimie ni de crase.<br />
+                        <strong>ASA 3‑4</strong> : FNS +, chimie +, crase +.
+                    </div>
+                </div>
+            </div>
+            <!-- Groupe -->
+            <div data-proc="groupe" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Détermination du groupe sanguin</div>
+                <span style="background:#FFDAD6;color:#BA1A1A;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">RAI</span>
+                <div id="arr-groupe" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-groupe" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#FFDAD6;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;margin-top:8px;font-weight:600;line-height:1.45;">
+                    Double détermination + RAI &lt;96h pour toutes les interventions, sauf exceptions listées ci‑dessous.
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Chir. risque hémorragique</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        Curetages avec grossesse molaire. GEU. Myomectomies. Hystérectomies avec volumineux utérus myomateux. Status adhérentiels. Chirurgie reconstructrice du sein → saignement diffus.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Indication à entreposage</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        RAI positive. Anémie. Chirurgie à risque hémorragique.
+                    </div>
+                </div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#14532D;margin-top:8px;line-height:1.45;">
+                    <strong>Exceptions à la double détermination — aucun groupe sanguin n'est nécessaire :</strong> IVG, curetage évacuateur, conisation, vaporisation laser, bartholinite, TVT/TOT,
+                    hystéroscopie diagnostique ou opératoire, vulvectomie simple, vaginoplastie, réduction mammaire, tumorectomie simple +/‑ ganglion sentinelle, ablation de fibroadénome du sein.
+                </div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#14532D;margin-top:8px;line-height:1.45;">
+                    <strong>Carte de groupe ou détermination ancienne suffit :</strong> curetage évacuateur pour GNE, indication à administration de Rophylac si Rh négatif.
+                </div>
+            </div>
+            <!-- ECG -->
+            <div data-proc="ecg" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Prescription d'un ECG</div>
+                <span style="background:#DCFCE7;color:#14532D;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Référence</span>
+                <div id="arr-ecg" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-ecg" style="display:none;background:#F7F2FA;padding:14px 16px;">
+                <div style="background:#FFDAD6;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;margin-top:8px;font-weight:600;line-height:1.45;">
+                    Tout symptôme cardiaque aigu non investigué doit inciter la prescription d'un ECG.
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Grade I</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        Examen ECG préopératoire &lt;12 mois si patiente ASA 3‑4.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Grade II‑IV</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        Examen ECG préopératoire &lt;12 mois si : patiente ASA 1 et &gt;65 ans ; ou patiente ASA 2 avec comorbidités (maladie cardiovasculaire, insuffisance rénale, diabète, obésité,
+                        SAOS, usage récurrent de substance, ATCD de chimiothérapie) ; ou patiente ASA 3‑4.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- SECTION 2 : ANTALGIE -->
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Antalgie préopératoire</div>
+
+    <div id="sp-antalg" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div data-spec="sp-antalg" style="width:100%;border:none;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px;border-left:4px solid #6750A4;box-sizing:border-box;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">💊</div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Prémédication analgésique</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">Paracétamol préop · Indications · N.B. ponctions et curetages</div>
+            </div>
+            <div id="arr-sp-antalg" style="font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;">▾</div>
+        </div>
+
+        <div id="list-sp-antalg" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div data-proc="antalg-preop" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Adaptation préopératoire des prescriptions analgésiques</div>
+                <div id="arr-antalg-preop" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-antalg-preop" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#14532D;margin-top:8px;line-height:1.45;">
+                    Prescription de paracétamol per os en prémédication sur la feuille de consultation d'anesthésie, pour toutes les chirurgies qui durent moins de 2h : ponction d'ovocytes ; curetage
+                    évacuateur (IVG, GNE) ; conisation du col de l'utérus ; hystéroscopie diagnostique/opératoire ; tumorectomie simple du sein +/‑ curage axillaire.
+                </div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-top:8px;line-height:1.45;">
+                    <strong>N.B.</strong> Afin d'éviter une double administration, s'assurer à l'arrivée au bloc que le médicament a bien été pris.
+                </div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-top:8px;line-height:1.45;">
+                    <strong>N.B.</strong> Les ponctions d'ovocytes et les curetages évacuateurs ne sont pas vus en consultation, l'attitude recommandée est la suivante : vérifier l'absence de
+                    contre‑indication sur dossier ; lors de la préparation du programme opératoire la veille, prescrire le paracétamol en prémédication sur DPI.
+                </div>
+            </div>
+
+            <div data-proc="sevredol" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Sevredol — prescription post‑op</div>
+                <div id="arr-sevredol" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-sevredol" style="display:none;background:#F7F2FA;padding:14px 16px;">
+                <div style="overflow-x:auto;margin:10px 0;border-radius:12px;border:1px solid #E7E0EB;">
+                    <table style="width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;">
+                        <thead>
+                            <tr>
+                                <th style="padding:8px 10px;border-bottom:1px solid #E7E0EB;text-align:left;background:#EADDFF;font-weight:700;color:#21005D;">Médicament</th>
+                                <th style="padding:8px 10px;border-bottom:1px solid #E7E0EB;text-align:left;background:#EADDFF;font-weight:700;color:#21005D;">Éviter</th>
+                                <th style="padding:8px 10px;border-bottom:1px solid #E7E0EB;text-align:left;background:#EADDFF;font-weight:700;color:#21005D;">Recommander</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">Sevredol</td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">Prescription systématique pour les chirurgies laparoscopiques simples</td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">Évaluer au cas par cas le besoin d'une antalgie morphinique en systématique</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- SECTION 3 : TRAITEMENTS -->
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Gestion préopératoire des traitements</div>
+
+    <div id="sp-ttt" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div data-spec="sp-ttt" style="width:100%;border:none;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px;border-left:4px solid #6750A4;box-sizing:border-box;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">💉</div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Traitements chroniques</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">Anti‑HTA · Cardio · Neuro · Diabète · Anticoagulants</div>
+            </div>
+            <div id="arr-sp-ttt" style="font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;">▾</div>
+        </div>
+
+        <div id="list-sp-ttt" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <!-- Anti-HTA -->
+            <div data-proc="antihta" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Anti‑HTA</div>
+                <div id="arr-antihta" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-antihta" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-top:8px;line-height:1.45;">
+                    <strong>Stopper</strong> les IEC (sauf si prescrits dans le cadre d'une insuffisance cardiaque) et les sartans. Au besoin les remplacer par un inhibiteur calcique ou de la
+                    clonidine 0,150 mg PO en prémédication (effet sédatif ajouté).
+                </div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#14532D;margin-top:8px;line-height:1.45;">
+                    <strong>Poursuivre</strong> les anticalciques.
+                </div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-top:8px;line-height:1.45;">
+                    <strong>Stopper</strong> les diurétiques.
+                </div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#14532D;margin-top:8px;line-height:1.45;">
+                    Pour les chirurgies de grade I sous sédation ou standby, ne rien changer au traitement anti‑HTA.
+                </div>
+            </div>
+            <!-- BB / Statines -->
+            <div data-proc="bbstat" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">β‑bloquants &amp; Statines</div>
+                <div id="arr-bbstat" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-bbstat" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">β‑bloquants</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">À poursuivre absolument.</div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Statines</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">À poursuivre absolument (effet stabilisant de la plaque ATS → protection coronarienne).</div>
+                </div>
+            </div>
+            <!-- Asthme -->
+            <div data-proc="asthme" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Asthme</div>
+                <div id="arr-asthme" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-asthme" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#14532D;margin-top:8px;line-height:1.45;">
+                    À poursuivre absolument et reprise post‑op immédiate. Si pas de traitement chronique, prémédication par salbutamol J0.
+                </div>
+            </div>
+            <!-- Neuro -->
+            <div data-proc="neuro" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Antiépileptiques &amp; Antiparkinsoniens</div>
+                <div id="arr-neuro" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-neuro" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Antiépileptiques</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        À poursuivre J0 et reprise post‑op rapide ; si per os pas possible → consulter neuro pour les alternatives parentérales.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Antiparkinsoniens</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        À poursuivre J0 et aux horaires précis. Si chirurgie de longue durée, poser une SNG pour administration aux horaires habituels. Si post‑op impossible par voie orale →
+                        consulter neuro pour les alternatives parentérales.
+                    </div>
+                </div>
+            </div>
+            <!-- ADO -->
+            <div data-proc="ado" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Antidiabétiques oraux</div>
+                <div id="arr-ado" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-ado" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Risque mineur</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        Chirurgie à risque mineur, courte, ambulatoire : prise en charge en fonction du nombre de repas sautés. Chirurgie avant 12h : pas d'arrêt, petit déjeuner juste après
+                        l'intervention. Chirurgie après 12h : pas d'arrêt et petit déjeuner le matin à 6h.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Risque intermédiaire/élevé</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        Metformine : pas de prise la veille au soir et le matin. Autres ADO : pas de prise le matin.
+                    </div>
+                </div>
+            </div>
+            <!-- GLP1 -->
+            <div data-proc="glp1" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Analogues GLP1</div>
+                <span style="background:#FEF3C7;color:#B45309;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Vidange gastrique</span>
+                <div id="arr-glp1" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-glp1" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-top:8px;line-height:1.45;">
+                    Risque de régurgitation par augmentation de la stase gastrique et ralentissement de la vidange.
+                </div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#14532D;margin-top:8px;line-height:1.45;">
+                    Dose journalière : ne pas donner J0. Dose hebdomadaire : ne pas donner la semaine d'avant si possible. Si doses données malgré tout : envisager ISR. Si arrêt prolongé ou diabète
+                    déséquilibré → consulter diabéto pour alternatives. Cf. protocole institutionnel.
+                </div>
+            </div>
+            <!-- Insuline -->
+            <div data-proc="insuline" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Insuline</div>
+                <div id="arr-insuline" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-insuline" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#FFDAD6;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;margin-top:8px;font-weight:600;line-height:1.45;">
+                    Pas d'insuline rapide le matin.
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">DT1</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        L'insuline ne doit jamais être arrêtée (risque acidocétose lié à un manque d'insuline). Surveillance HGT et au besoin supplémentation en glucose J0.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">DT2</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        Insuline lente la veille au soir à dose habituelle. Si dose prise le matin : demi‑dose. Surveillance HGT/2h. Au mieux patiente en première position, sinon déjeuner 6h préop à
+                        privilégier.
+                    </div>
+                </div>
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#14532D;margin-top:8px;line-height:1.45;">
+                    Cf. Fiches pratiques SFAR 2018 pour plus de détail.
+                </div>
+            </div>
+            <!-- Antiagrégants -->
+            <div data-proc="antiagreg" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Antiagrégants plaquettaires</div>
+                <div id="arr-antiagreg" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-antiagreg" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Aspirine</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        À poursuivre absolument en prévention secondaire pour haut risque coronarien ou neurologique.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Clopidogrel / Ticagrelor</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        (Plavix® / Brilique®) : stop 5 jours pré‑op.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">Prasugrel</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        (Efient®) : stop 7 jours pré‑op.
+                    </div>
+                </div>
+                <div style="background:#FFDAD6;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;margin-top:8px;font-weight:600;line-height:1.45;">
+                    Cet arrêt doit être validé par une consultation spécialisée (si non autorisé, la chirurgie peut être repoussée ou un switch vers l'aspirine envisagé).
+                </div>
+            </div>
+            <!-- Anticoagulation -->
+            <div data-proc="anticoag" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Anticoagulation</div>
+                <span style="background:#FFDAD6;color:#BA1A1A;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">HNF / HBPM / AVK / NACO</span>
+                <div id="arr-anticoag" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-anticoag" style="display:none;background:#F7F2FA;padding:14px 16px;">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;margin-top:8px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">HNF</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        Délai d'arrêt avant chirurgie : IV thérapeutique → arrêt 4h avant chirurgie ; sous‑cut prophylactique ou Calciparine® 2x/j → 12h.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">HBPM</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        (Enoxaparine = Clexane®) : dose thérapeutique 2 inj/j → arrêt 24h ; dose prophylactique 1x/j → arrêt 12h. → Si dosage anti‑Xa : &lt;0,1 pour chirurgie hémorragique et ALR.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">AVK</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        Dernière prise J‑4, évaluation de l'indication à un relais.
+                    </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;margin-bottom:6px;border:1px solid #E7E0EB;flex-wrap:wrap;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#6750A4;min-width:90px;">NACO</div>
+                    <div style="font-size:12.5px;flex:1;min-width:140px;color:#49454F;line-height:1.5;">
+                        Nouveaux anticoagulants oraux : protocole d'arrêt et de reprise (à dose thérapeutique) pour une chirurgie à faible risque hémorragique ou à risque hémorragique modéré ou élevé
+                        (recommandations HUG 2015).
+                    </div>
+                </div>
+                <div style="background:#FFDAD6;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;margin-top:8px;font-weight:600;line-height:1.45;">
+                    CAVE : relais HNF ou HBPM indiqué si MTEV &lt;3 mois, FA avec AIT ou AVC &lt;3 mois, valves mécaniques, et procédure à haut risque hémorragique.
+                </div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-top:8px;line-height:1.45;">
+                    CAVE : délai à revoir à la hausse en cas d'insuffisance rénale ou en cas d'association avec d'autres pathologies ou traitements affectant la crase ou les plaquettes.
+                </div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-top:8px;line-height:1.45;">
+                    CAVE : pour les cas complexes, ou avec évènements récents thrombotiques, demander un avis auprès des consultants d'hémostase. Transmettre ces cas à un médecin cadre de l'unité.
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- SECTION 4 : POST-OP -->
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">Prise en charge post‑opératoire</div>
+
+    <div id="sp-postop" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div data-spec="sp-postop" style="width:100%;border:none;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px;border-left:4px solid #6750A4;box-sizing:border-box;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EADDFF;color:#21005D;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🧾</div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:700;color:#1D1B20;">Médicaments post‑op</div>
+                <div style="font-size:11px;color:#79747E;margin-top:2px;">Voie d'administration · Solutés · IPP</div>
+            </div>
+            <div id="arr-sp-postop" style="font-size:12px;color:#6750A4;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;display:flex;align-items:center;justify-content:center;">▾</div>
+        </div>
+
+        <div id="list-sp-postop" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+            <div data-proc="voie-admin" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E7E0EB;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Voie d'administration</div>
+                <div id="arr-voie-admin" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-voie-admin" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#14532D;margin-top:8px;line-height:1.45;">
+                    Privilégier un passage rapide à la forme per os des médicaments. Si la patiente a reçu les antalgiques IV à la fin de l'intervention et qu'elle reprend une alimentation entérale
+                    post‑opératoire, l'administration des médicaments doit se faire par voie orale.
+                </div>
+            </div>
+
+            <div data-proc="solutes-ipp" style="width:100%;border:none;background:transparent;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;box-sizing:border-box;">
+                <div style="width:8px;height:8px;border-radius:50px;background:#6750A4;flex-shrink:0;"></div>
+                <div style="flex:1;font-size:13px;font-weight:600;text-align:left;color:#1D1B20;">Solutés de remplissage &amp; IPP</div>
+                <span style="background:#DCFCE7;color:#14532D;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;">Tableau</span>
+                <div id="arr-solutes-ipp" style="font-size:10px;color:#79747E;">▶</div>
+            </div>
+            <div id="body-solutes-ipp" style="display:none;background:#F7F2FA;padding:14px 16px;">
+                <div style="overflow-x:auto;margin:10px 0;border-radius:12px;border:1px solid #E7E0EB;">
+                    <table style="width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;">
+                        <thead>
+                            <tr>
+                                <th style="padding:8px 10px;border-bottom:1px solid #E7E0EB;text-align:left;background:#EADDFF;font-weight:700;color:#21005D;">Choix des médicaments</th>
+                                <th style="padding:8px 10px;border-bottom:1px solid #E7E0EB;text-align:left;background:#EADDFF;font-weight:700;color:#21005D;">Éviter</th>
+                                <th style="padding:8px 10px;border-bottom:1px solid #E7E0EB;text-align:left;background:#EADDFF;font-weight:700;color:#21005D;">Recommander</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">Solutés de remplissage</td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">Le maintien d'une perfusion pour les chirurgies grade I</td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">Chirurgie grade II‑III‑IV : 500ml glucolytes jusqu'à réalimentation à J0</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">Les IPP</td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">La prescription systématique chez tous les patients qui sont sous AINS</td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">&gt;65 ans ; ATCD ulcère gastroduodénal ; association à antiagrégant ou à un glucocorticoïde</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">Sevredol</td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">Prescription systématique pour les chirurgies laparoscopiques simples</td>
+                                <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">Évaluer au cas par cas le besoin d'une antalgie morphinique en systématique</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="height:24px;"></div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+    function el(id) { return document.getElementById(id); }
+    var root = el('app');
+    if (!root) return;
+
+    var SPEC_IDS = ['sp-grades', 'sp-antalg', 'sp-ttt', 'sp-postop'];
+    var PROC_IDS = ['grades-chir','bio','groupe','ecg','antalg-preop','sevredol',
+                    'antihta','bbstat','asthme','neuro','ado','glp1','insuline','antiagreg','anticoag',
+                    'voie-admin','solutes-ipp'];
+
+    // --- setters purs (utilisés aussi par le restore, sans scroll) ---
+    function setSpec(id, open) {
+      var list = el('list-' + id), arr = el('arr-' + id);
+      if (list) list.style.display = open ? 'block' : 'none';
+      if (arr) arr.textContent = open ? '▴' : '▾';
+    }
+    function setProc(id, open) {
+      var body = el('body-' + id), arr = el('arr-' + id);
+      if (body) body.style.display = open ? 'block' : 'none';
+      if (arr) arr.textContent = open ? '▼' : '▶';
+    }
+    // --- toggles (comportement d'origine) : retournent le nouvel état ouvert ---
+    function toggleSpec(id) {
+      var list = el('list-' + id);
+      if (!list) return false;
+      var open = list.style.display === 'block';
+      setSpec(id, !open);
+      return !open;
+    }
+    function toggleProc(id) {
+      var body = el('body-' + id);
+      if (!body) return false;
+      var open = body.style.display === 'block';
+      setProc(id, !open);
+      return !open;
+    }
+    // --- filtre (comportement d'origine, sans querySelectorAll) ---
+    function filterProcs() {
+      var q = (el('search-inp').value || '').trim().toLowerCase();
+      for (var i = 0; i < SPEC_IDS.length; i++) {
+        var card = el(SPEC_IDS[i]);
+        if (!card) continue;
+        var txt = card.textContent.toLowerCase();
+        card.style.display = (!q || txt.indexOf(q) !== -1) ? 'block' : 'none';
+      }
+    }
+
+    // [Template AL] showResult : scroll doux à l'ouverture explicite
+    function showResult(r) {
+      if (!r) return;
+      try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+
+    // --- délégation : data-spec / data-proc (remplace les onclick inline) ---
+    root.addEventListener('click', function(e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var hs = t.closest('[data-spec]');
+      if (hs && root.contains(hs)) {
+        var sid = hs.getAttribute('data-spec');
+        if (toggleSpec(sid)) showResult(el('list-' + sid));
+        return;
+      }
+      var hp = t.closest('[data-proc]');
+      if (hp && root.contains(hp)) {
+        var pid = hp.getAttribute('data-proc');
+        if (toggleProc(pid)) showResult(el('body-' + pid));
+      }
+    });
+
+    // --- recherche (remplace oninput inline) ---
+    el('search-inp').addEventListener('input', filterProcs);
+
+    // ---- [Template AL] persistance (sessionStorage) : recherche + sections + lignes ouvertes ----
+    var STORE_KEY = 'cons_state_v1', saveT = null;
+    function collectOpen() {
+      var specs = [], procs = [];
+      for (var i = 0; i < SPEC_IDS.length; i++) {
+        var l = el('list-' + SPEC_IDS[i]);
+        if (l && l.style.display === 'block') specs.push(SPEC_IDS[i]);
+      }
+      for (var j = 0; j < PROC_IDS.length; j++) {
+        var b = el('body-' + PROC_IDS[j]);
+        if (b && b.style.display === 'block') procs.push(PROC_IDS[j]);
+      }
+      return { specs: specs, procs: procs };
+    }
+    function saveState() {
+      try {
+        var o = collectOpen();
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({
+          v: 1, t: Date.now(), q: el('search-inp').value, specs: o.specs, procs: o.procs
+        }));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      var specs = Array.isArray(s.specs) ? s.specs : [];
+      var procs = Array.isArray(s.procs) ? s.procs : [];
+      for (var i = 0; i < specs.length; i++) setSpec(specs[i], true);
+      for (var j = 0; j < procs.length; j++) setProc(procs[j], true);
+      var q = (typeof s.q === 'string') ? s.q : '';
+      el('search-inp').value = q;
+      if (q !== '') filterProcs();
+    }
+    restoreState();
+
+    // ── [Template AL] sauvegarde à chaque changement + flush + Enter ──
+    root.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && e.target && e.target.id === 'search-inp') { e.preventDefault(); e.target.blur(); }
+    });
+    ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+  }
+
+  // [Template urg] init robuste
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
