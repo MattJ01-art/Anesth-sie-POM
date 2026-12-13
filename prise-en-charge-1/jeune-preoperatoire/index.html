@@ -1,1 +1,318 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,1,initial-scale=1"><title>Jeûne préopératoire — à compléter</title><body><h1>Jeûne préopératoire</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<title>Jeûne préopératoire — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (radius 0 / shadow none) + inputs/select 16px anti-zoom iOS, touch-action manipulation,
+  compactage ≤380 (header, accordéon, chiffres du calculateur, reset), theme-color,
+  pilule assets/floating-nav.js.
+  Fonctionnel : init readyState (urg) en conservant le garde data-jn anti-double-init ;
+  persistance sessionStorage jeune_state_v1 (heure anesthésie + heure/type prise + volume tasse +
+  recherche + section ouverte), v:1 + horodatage / 12h / try/catch / debounce 250ms /
+  délégation ['input','change','click'] / pagehide + visibilitychange ; restoreState rejoue
+  update()/milk()/filtre liquides ; scroll doux à l'ouverture explicite d'une section ;
+  Enter → recalcul / ferme le clavier.
+  Non applicables (pas de poids / âge) : profil patient partagé, setPatientData.
+  Contenu : délais, listes autorisés/non autorisés, règle 1/5 lait, références : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FFFFFF; }
+#jeune-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#jeune-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #jeune-app { border-radius: 0 !important; box-shadow: none !important; }
+  #jeune-app input, #jeune-app select, #jeune-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #jeune-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 14px !important; line-height: 1.3 !important; }
+  #jeune-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #jeune-app [id^="jn-b"] { padding: 12px 14px !important; font-size: 13px !important; }
+  #jeune-app #jn-r6, #jeune-app #jn-r2 { font-size: 22px !important; }
+  #jeune-app #jn-reset { padding: 9px 12px !important; font-size: 12px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Jeûne préopératoire adulte — widget Jimdo (HTML/Widget). Styles inline, aucun fichier externe. -->
+
+<div id="jeune-app" style=
+"font-family:Arial,sans-serif;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+    <div style="padding:12px 14px;background:#FEF3C7;border-left:4px solid #B45309;color:#78350F;font:600 12px/1.5 sans-serif">
+        ⚠️ Le script du widget ne s’est pas exécuté (JavaScript bloqué ou erreur de chargement).
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function () {
+
+function init() {
+  var root = document.getElementById('jeune-app');
+  if (!root || root.getAttribute('data-jn')) return;
+  root.setAttribute('data-jn', '1');
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- helpers ---------- */
+  function el(tag, style, inner, attrs) {
+    return '<' + tag + ' style="' + style + '"' + (attrs || '') + '>' + inner + '</' + tag + '>';
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function parseT(v) {
+    if (!v) return null;
+    var p = v.split(':'); var h = +p[0], m = +p[1];
+    return (isNaN(h) || isNaN(m)) ? null : h * 60 + m;
+  }
+  function fmt(m) {
+    var d = Math.floor(m / 1440), r = m - d * 1440;
+    var s = pad(Math.floor(r / 60)) + ':' + pad(r % 60);
+    return s + (d < 0 ? ' <span style="font-size:12px;font-weight:600;">(veille)<\/span>' : d > 0 ? ' <span style="font-size:12px;font-weight:600;">(lendemain)<\/span>' : '');
+  }
+  function dur(m) { return Math.floor(m / 60) + ' h ' + pad(m % 60) + ' min'; }
+
+  /* ---------- styles ---------- */
+  var BLUE = '#0d6efd';
+  var LBL = 'display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:4px;';
+  var INP = 'width:100%;padding:9px 10px;border:2px solid #ddd;border-radius:6px;font-size:16px;color:#333;background:white;box-sizing:border-box;';
+  var BTN_ACC = 'width:100%;background:white;color:' + BLUE + ';border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;border-radius:8px;';
+  var PANEL = 'display:none;padding:14px 16px;border-top:2px solid #e0e8ff;';
+  var P13 = 'font-size:13px;color:#444;margin:8px 0;';
+  var NAVY = '#1F4E79', GREEN = '#2E7D32', RED = '#8E2A24';
+
+  /* ---------- data ---------- */
+  var OK = ['Eau, eau minérale (plate ou gazeuse)', 'Thé, tisane, café (voir point 4)', 'Sucre, miel ou sirop ajoutés',
+            'Jus de fruit sans pulpe', 'Limonade, sirop dilué, boissons sucrées non lactées', 'Boissons glucidiques claires (type PreOp)'];
+  var NO = ['Lait, boissons végétales, yaourts à boire, milkshakes', 'Smoothies, jus avec pulpe',
+            'Boissons protéinées, substituts de repas', 'Soupes', 'Alcool'];
+  var DELAYS = [
+    ['Aliments solides', '6 h', NAVY],
+    ['Liquides non clairs : voir ci-dessous', '6 h', NAVY],
+    ['Liquides clairs : voir ci-dessous', '2 h', GREEN],
+    ['Chewing-gum, bonbons durs <span style="font-size:12px;color:#666;">(ne justifie pas un report)<\/span>', 'Départ au bloc', '#5C6B7A'],
+    ['<b>Médicaments per os<\/b>, à l’heure prescrite, avec une gorgée d’eau', 'À tout moment', '#00796B']
+  ];
+
+  /* ---------- sections ---------- */
+  function listBox(title, color, bg, items, off) {
+    return el('div', 'border-radius:8px;overflow:hidden;margin-bottom:10px;border:1px solid ' + color + ';',
+      el('div', 'background:' + color + ';color:white;font-size:13px;font-weight:bold;padding:8px 12px;', title) +
+      el('div', 'background:' + bg + ';padding:6px 12px;',
+        items.map(function (t, i) {
+          return el('div', 'font-size:13px;padding:5px 0;color:#333;', '– ' + t, ' id="jn-i' + off + i + '" data-t="' + norm(t) + '"');
+        }).join('')));
+  }
+
+  var SEC = [
+    ['1 · Principe',
+      el('p', P13, 'Le jeûne prolongé, en particulier des liquides clairs, est délétère : soif, anxiété, hypotension à l’induction, hyperglycémie de stress ; et cela sans bénéfice sur le risque d’inhalation.') +
+      el('div', 'background:#e7f1ff;border-left:4px solid ' + BLUE + ';border-radius:6px;padding:10px 12px;font-size:14px;font-weight:bold;color:#0a3d91;',
+        'Le message à donner au patient n’est pas « ne buvez plus », mais « buvez jusqu’à 2 heures avant ».')],
+    ['2 · Délais minimaux avant l’anesthésie',
+      el('div', 'font-size:12px;color:#666;margin-bottom:8px;', 'Anesthésie générale, sédation, stand-by, loco-régionale.') +
+      DELAYS.map(function (d) {
+        return el('div', 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:#f0f4ff;margin-bottom:6px;font-size:13px;',
+          el('span', 'flex:1;', d[0]) + el('span', 'flex-shrink:0;background:' + d[2] + ';color:white;font-weight:bold;font-size:13px;padding:5px 12px;border-radius:99px;white-space:nowrap;', d[1]));
+      }).join(''), true],
+    ['3 · Définition d’un liquide clair',
+      el('p', P13 + 'margin-top:0;', 'Un liquide <b>transparent, sans pulpe, sans particules et sans matière grasse<\/b>, à travers lequel on peut lire un texte.') +
+      '<input id="jn-q" type="search" placeholder="Rechercher une boisson…" style="' + INP + 'margin-bottom:10px;">' +
+      listBox('✓ Autorisés jusqu’à 2 h avant anesthésie', GREEN, '#E8F5E9', OK, 'a') +
+      listBox('✗ Non autorisés — délai de 6 h', RED, '#FBE9E7', NO, 'n') +
+      el('div', 'display:none;background:#fff3cd;border-left:4px solid #ffc107;border-radius:6px;padding:9px 12px;font-size:13px;color:#7a4800;margin-bottom:10px;',
+        'Aucune correspondance dans les listes : appliquer la définition ci-dessus.', ' id="jn-none"') +
+      el('div', 'font-size:13px;font-weight:bold;color:#333;', 'Aucune limite de volume n’est à imposer aux liquides clairs.') +
+      el('div', 'font-size:13px;color:#444;margin-top:4px;', 'Ces délais s’appliquent aussi aux patients obèses, diabétiques, porteurs d’un RGO, et aux femmes enceintes hors travail.')],
+    ['4 · Café et thé au lait — précision importante',
+      el('div', 'background:#e7f1ff;border-left:4px solid ' + BLUE + ';border-radius:6px;padding:10px 12px;font-size:14px;font-weight:bold;color:#0a3d91;margin-bottom:6px;',
+        'Un café ou un thé contenant jusqu’à 1/5 du volume total en lait reste un liquide clair et est autorisé jusqu’à 2 h avant la prise en charge anesthésique.') +
+      el('div', 'font-size:12px;color:#555;margin-bottom:10px;', 'Repère pratique : tasse de 200 ml → maximum 40 ml de lait (≈ 2 cuillères à soupe).') +
+      el('label', LBL, 'Volume total de la tasse (ml)', ' for="jn-cup"') +
+      '<input id="jn-cup" type="number" min="0" step="10" value="200" style="' + INP + 'margin-bottom:10px;">' +
+      el('div', 'font-size:14px;font-weight:bold;color:#0a3d91;background:#f0f4ff;border-radius:8px;padding:10px 12px;', '', ' id="jn-milk"')],
+    ['5 · Tabac / Vapotage',
+      el('p', P13 + 'margin-top:0;', 'Les patients sont instruits de ne pas fumer le jour de l’intervention pour des raisons d’oxygénation de l’hémoglobine. Mais le fait d’avoir fumé n’augmente pas le risque d’inhalation et ne contre-indique pas la prise en charge anesthésique.')],
+    ['Références',
+      el('div', 'font-size:12px;color:#555;line-height:1.6;',
+        'Smith I, et al. EJA 2011 ; 28 : 556-569. <a href="https://doi.org/10.1097/EJA.0b013e3283495ba1" target="_blank" rel="noopener" style="color:' + BLUE + ';">doi<\/a><br>' +
+        'Lazaar S, et al. British Journal of Anaesthesia, 115(4), 590–594. <a href="https://doi.org/10.1093/bja/aev264" target="_blank" rel="noopener" style="color:' + BLUE + ';">doi<\/a><br>' +
+        'Rüggeberg A, et al. Anaesthesia 2026 ; 81 : 840–51. <a href="https://doi.org/10.1111/anae.70130" target="_blank" rel="noopener" style="color:' + BLUE + ';">doi<\/a>')]
+  ];
+
+  /* ---------- page ---------- */
+  var html =
+    el('div', 'background:' + BLUE + ';color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;',
+      el('div', 'font-size:26px;flex-shrink:0;', '🥤') +
+      el('div', '', el('div', 'font-size:16px;font-weight:bold;color:white;', 'Jeûne préopératoire — Adulte') +
+        el('div', 'font-size:11px;opacity:0.9;color:white;margin-top:2px;', 'Service d’Anesthésiologie · patients ≥ 16 ans · chirurgie/acte électif<br>Version 1 · Rédaction : JUMA · Validé par : GESA et l’ensemble des MA d’anesthésiologie · 25.09.2026'))) +
+
+    /* calculator */
+    el('div', 'background:#f8f9fa;border-radius:10px;padding:14px 16px;font-size:14px;border-left:4px solid ' + BLUE + ';margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);',
+      el('div', 'font-size:13px;font-weight:bold;color:' + BLUE + ';text-transform:uppercase;margin-bottom:10px;', '⏱ Calculateur de délais') +
+      el('label', LBL, 'Début prévu de l’anesthésie', ' for="jn-a"') +
+      '<input id="jn-a" type="time" style="' + INP + 'margin-bottom:10px;">' +
+      el('div', 'display:flex;gap:8px;flex-wrap:wrap;',
+        el('div', 'flex:1;min-width:140px;background:white;border:2px solid #dde6ff;border-radius:10px;padding:10px 12px;',
+          el('div', 'font-size:11px;font-weight:bold;color:#666;text-transform:uppercase;', 'Solides &amp; liquides non clairs<br>dernière prise avant') +
+          el('div', 'font-size:26px;font-weight:bold;color:' + NAVY + ';margin-top:4px;', '--:--', ' id="jn-r6"') +
+          el('div', 'font-size:12px;color:#666;', 'délai minimal 6 h')) +
+        el('div', 'flex:1;min-width:140px;background:white;border:2px solid #cfe8d1;border-radius:10px;padding:10px 12px;',
+          el('div', 'font-size:11px;font-weight:bold;color:#666;text-transform:uppercase;', 'Liquides clairs<br>dernière prise avant') +
+          el('div', 'font-size:26px;font-weight:bold;color:' + GREEN + ';margin-top:4px;', '--:--', ' id="jn-r2"') +
+          el('div', 'font-size:12px;color:#666;', 'délai minimal 2 h'))) +
+      el('div', 'font-size:13px;font-weight:bold;color:' + BLUE + ';text-transform:uppercase;margin:16px 0 8px;', '✔ Vérifier une dernière prise') +
+      el('div', 'display:flex;gap:8px;flex-wrap:wrap;',
+        el('div', 'flex:2;min-width:170px;', el('label', LBL, 'Type de prise', ' for="jn-t"') +
+          '<select id="jn-t" style="' + INP + '"><option value="360">Aliments solides (6 h)<\/option><option value="360">Liquide non clair (6 h)<\/option><option value="120">Liquide clair (2 h)<\/option><\/select>') +
+        el('div', 'flex:1;min-width:110px;', el('label', LBL, 'Heure de la prise', ' for="jn-i"') + '<input id="jn-i" type="time" style="' + INP + '">')) +
+      el('div', 'margin-top:10px;font-size:13px;line-height:1.5;', '', ' id="jn-chk"') +
+      el('div', 'font-size:11px;color:#777;margin-top:6px;', 'La prise est supposée dans les 24 h précédant l’anesthésie.') +
+      '<button id="jn-reset" type="button" style="margin-top:10px;padding:10px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:white;background:#6c757d;">↺ Réinitialiser<\/button>') +
+
+    /* accordion */
+    el('div', 'background:white;border-radius:10px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,0.06);',
+      el('div', 'font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;', 'Protocole détaillé') +
+      SEC.map(function (s, i) {
+        return el('div', 'margin-bottom:6px;overflow:hidden;',
+          '<button type="button" id="jn-b' + i + '" style="' + BTN_ACC + '">' + s[0] + '<\/button>' + el('div', PANEL, s[1], ' id="jn-p' + i + '"'));
+      }).join('')) +
+    el('div', 'font-size:11px;color:#888;text-align:center;margin-top:12px;', 'Protocole — Jeûne préopératoire de l’adulte · Version 1 · Aide-mémoire : en cas de doute, se référer au document complet.');
+
+  root.innerHTML = html;
+
+  /* ---------- accordion ---------- */
+  var cur = -1;
+  function openSec(i) {
+    for (var j = 0; j < SEC.length; j++) {
+      var on = (j === i);
+      $('jn-p' + j).style.display = on ? 'block' : 'none';
+      $('jn-b' + j).style.background = on ? BLUE : 'white';
+      $('jn-b' + j).style.color = on ? 'white' : BLUE;
+    }
+    cur = i;
+  }
+  // [Template AL] showResult : scroll doux à l'ouverture explicite
+  function showResult(r) {
+    if (!r) return;
+    try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+  SEC.forEach(function (s, i) {
+    $('jn-b' + i).addEventListener('click', function () {
+      openSec(cur === i ? -1 : i);
+      if (cur === i) showResult($('jn-p' + i));
+    });
+  });
+  openSec(1);
+
+  /* ---------- calculator ---------- */
+  function update() {
+    var A = parseT($('jn-a').value), I = parseT($('jn-i').value), chk = $('jn-chk');
+    $('jn-r6').innerHTML = A == null ? '--:--' : fmt(A - 360);
+    $('jn-r2').innerHTML = A == null ? '--:--' : fmt(A - 120);
+    if (A == null || I == null) {
+      chk.style.cssText = 'margin-top:10px;font-size:13px;line-height:1.5;color:#666;';
+      chk.innerHTML = A == null ? 'Renseignez le début prévu de l’anesthésie.' : 'Renseignez l’heure de la dernière prise.';
+      return;
+    }
+    var need = +$('jn-t').value, diff = ((A - I) % 1440 + 1440) % 1440, ok = diff >= need;
+    chk.style.cssText = 'margin-top:10px;font-size:13px;line-height:1.5;padding:10px 12px;border-radius:8px;border-left:4px solid ' + (ok ? GREEN : RED) +
+      ';background:' + (ok ? '#E8F5E9' : '#FBE9E7') + ';color:' + (ok ? '#1B5E20' : '#5D1A16') + ';';
+    chk.innerHTML = ok
+      ? '<b>✓ Délai respecté<\/b> : ' + dur(diff) + ' depuis la dernière prise (minimum ' + (need / 60) + ' h).'
+      : '<b>✗ Délai insuffisant<\/b> : ' + dur(diff) + ' seulement (minimum ' + (need / 60) + ' h), il manque ' + dur(need - diff) + '.<br>Début possible dès <b>' + fmt(I + need) + '<\/b>.';
+  }
+  ['jn-a', 'jn-i'].forEach(function (id) {
+    $(id).addEventListener('input', update);
+    $(id).addEventListener('change', update);
+  });
+  $('jn-t').addEventListener('change', update);
+  $('jn-reset').addEventListener('click', function () {
+    $('jn-a').value = ''; $('jn-i').value = ''; $('jn-t').selectedIndex = 0; update();
+  });
+
+  /* ---------- clear-liquid search ---------- */
+  function filterLiquids() {
+    var q = norm($('jn-q').value).trim(), shown = 0, all = [];
+    OK.forEach(function (t, i) { all.push('jn-ia' + i); });
+    NO.forEach(function (t, i) { all.push('jn-in' + i); });
+    all.forEach(function (id) {
+      var e = $(id), hit = !q || e.getAttribute('data-t').indexOf(q) > -1;
+      e.style.display = hit ? 'block' : 'none';
+      e.style.background = (q && hit) ? '#fff3cd' : 'transparent';
+      if (hit) shown++;
+    });
+    $('jn-none').style.display = (q && !shown) ? 'block' : 'none';
+  }
+  $('jn-q').addEventListener('input', filterLiquids);
+
+  /* ---------- milk in coffee/tea ---------- */
+  function milk() {
+    var v = parseFloat($('jn-cup').value), o = $('jn-milk');
+    if (!(v > 0)) { o.innerHTML = 'Entrez un volume.'; return; }
+    var m = v / 5, sp = Math.round(m / 20 * 2) / 2;
+    o.innerHTML = 'Lait maximum : ' + (Math.round(m * 10) / 10) + ' ml <span style="font-weight:normal;font-size:12px;">(≈ ' + sp + ' cuillère' + (sp > 1 ? 's' : '') + ' à soupe)<\/span><br>' +
+      '<span style="font-weight:normal;font-size:12px;">Au-delà de 1/5 du volume total : lait = non autorisé (délai 6 h).<\/span>';
+  }
+  $('jn-cup').addEventListener('input', milk);
+  milk();
+  update();
+
+  /* ---- [Template AL] persistance (sessionStorage) : calculateur + recherche + section ---- */
+  var STORE_KEY = 'jeune_state_v1', saveT = null;
+  function saveState() {
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({
+        v: 1, t: Date.now(),
+        a: $('jn-a').value, i: $('jn-i').value, t: $('jn-t').value,
+        cup: $('jn-cup').value, q: $('jn-q').value, sec: cur
+      }));
+    } catch (e) {}
+  }
+  function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+  function restoreState() {
+    var raw = null, s;
+    try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+    function setv(id, val) { var e = $(id); if (e && val !== undefined && val !== null) e.value = val; }
+    setv('jn-a', s.a); setv('jn-i', s.i); setv('jn-t', s.t); setv('jn-cup', s.cup); setv('jn-q', s.q);
+    if (typeof s.sec === 'number') openSec(s.sec);
+    update(); milk(); filterLiquids();
+  }
+  restoreState();
+
+  /* ── [Template AL] sauvegarde à chaque changement + flush + Enter ── */
+  root.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !e.target) return;
+    var id = e.target.id;
+    if (id === 'jn-a' || id === 'jn-i') { e.preventDefault(); e.target.blur(); update(); }
+    else if (id === 'jn-cup') { e.preventDefault(); e.target.blur(); milk(); }
+    else if (id === 'jn-q') { e.preventDefault(); e.target.blur(); }
+  });
+  ['input', 'change', 'click'].forEach(function (ev) { root.addEventListener(ev, scheduleSave); });
+  addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) saveState(); });
+}
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
