@@ -1,1 +1,676 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nalador — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B0003A">
+<title>Nalador® (sulprostone) — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0) + recherche 16px anti-zoom iOS, touch-action manipulation, compactage ≤380
+  (header, cartes spec, lignes proc, chiffres « en bref », boutons checklist), theme-color,
+  pilule assets/floating-nav.js.
+  Fonctionnel : persistance sessionStorage nala_state_v1 de la NAVIGATION uniquement
+  (recherche + sections ouvertes + lignes ouvertes) — conformément à la note d'origine
+  « coches non enregistrées », les coches des deux checklists NE sont PAS persistées ;
+  v:1 + horodatage / 12h / try/catch / debounce 250ms / délégation ['input','change','click'] /
+  pagehide + visibilitychange ; restoreState rejoue le filtre si recherche non vide, sinon
+  restaure les ouvertures manuelles ; scroll doux à l'ouverture explicite d'une section/ligne ;
+  Enter → ferme le clavier de recherche.
+  Déjà présents (conservés verbatim) : init readyState, listeners par id, checklists mémoire,
+  0 class/onclick/window/classList/querySelectorAll/localStorage.
+  Non applicables (pas de poids / âge) : profil patient partagé, setPatientData.
+  Contenu : doses, débits 375/188/50/21 mL/h, durées, CI, checklist 10 points : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #F5F6FA; }
+#nala-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; width: 100%; }
+#nala-app button, #nala-app [role="checkbox"] { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #nala-app { border-radius: 0 !important; }
+  #nala-app input, #nala-app select, #nala-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #nala-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #nala-app > div:first-child > div:nth-child(2) > span { font-size: 10px !important; }
+  #nala-app [id^="nala-btn-sp-"] { padding: 12px 14px !important; }
+  #nala-app [id^="nala-sname-"] { font-size: 14px !important; }
+  #nala-app [id^="nala-pbtn-"] { padding: 9px 14px 9px 18px !important; }
+  #nala-app [id^="nala-pname-"] { font-size: 13px !important; }
+  #nala-app div[style*="font-size:18px"] { font-size: 16px !important; }
+  #nala-app #nala-check-all, #nala-app #nala-reset-all { padding: 5px 10px !important; font-size: 11px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Nalador® (sulprostone) — style Pabal® — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles en ligne ; événements par addEventListener sur des id ; coches non enregistrées -->
+
+<div id="nala-app" style=
+"max-width:640px;margin:0 auto;background:#F5F6FA;border-radius:16px;overflow:hidden;padding-bottom:24px;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif;color:#1E2130;line-height:1.5;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+    <!-- ── TOP BAR ── -->
+    <div style="background:linear-gradient(135deg,#B0003A,#8C0032);padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div aria-hidden="true" style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;color:#fff;">💉</div>
+        <div style="flex:1;min-width:0;">
+            <div style="font-family:inherit;font-size:20px;font-weight:500;line-height:28px;color:#FFFFFF;letter-spacing:0.15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                Nalador® (sulprostone)<span style="font-family:inherit;font-size:11px;font-weight:700;line-height:14px;background:#FFEDEE;color:#8C0032;padding:2px 10px;border-radius:9999px;letter-spacing:0.3px;margin-left:auto;">HUG</span>
+            </div>
+            <span style="font-family:inherit;font-size:12px;font-weight:400;line-height:16px;color:rgba(255,255,255,0.8);display:block;margin-top:2px;">Protocole de perfusion · Obstétrique</span>
+        </div>
+    </div>
+
+    <div id="nala-scroll">
+        <!-- ── SEARCH ── -->
+        <div style="background:#FFFFFF;margin:12px 12px 8px;border-radius:16px;padding:12px 18px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <input id="nala-search-inp" type="text" placeholder="Rechercher (ex : dose, ampoule, débit, frigo…)" aria-label="Rechercher" autocomplete="off" style="width:100%;background:#F8F9FC;border:1.5px solid #E2E4EC;border-radius:16px;padding:11px 16px 11px 44px;font-family:inherit;font-size:14px;font-weight:400;line-height:20px;color:#1E2130;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;" />
+            <span id="nala-search-icon" aria-hidden="true" style="position:absolute;left:34px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;color:#6B7185;opacity:0.6;">🔍</span>
+        </div>
+
+        <div id="nala-empty-state" style="display:none;text-align:center;padding:32px 16px;color:#6B7185;font-family:inherit;font-size:14px;font-weight:400;line-height:20px;">
+            <span style="font-size:40px;margin-bottom:8px;display:block;">🔎</span> Aucun contenu ne correspond à votre recherche.
+        </div>
+        <!-- ── BANDEAU FRIGO ── -->
+        <div style="margin:0 12px 8px;background:#FFEDEE;border-radius:16px;padding:12px 18px;border:1px solid #FFD8DF;display:flex;align-items:center;gap:10px;box-sizing:border-box;">
+            <span style="font-size:20px;">🧊</span> <span style="font-family:inherit;font-size:13px;font-weight:600;color:#8C0032;line-height:1.3;">Conservation au réfrigérateur (FRIGO)</span>
+        </div>
+        <!-- ── EN BREF ── -->
+        <div style="display:flex;gap:8px;padding:0 12px;margin-bottom:2px;">
+            <div style="flex:1;background:#FFFFFF;border-radius:16px;padding:12px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                <div style="font-family:inherit;font-size:18px;font-weight:700;color:#B0003A;line-height:1.2;">500 µg</div>
+                <div style="font-family:inherit;font-size:11px;color:#6B7185;margin-top:2px;line-height:1.3;">1 ampoule · 250 mL NaCl</div>
+            </div>
+            <div style="flex:1;background:#FFFFFF;border-radius:16px;padding:12px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                <div style="font-family:inherit;font-size:18px;font-weight:700;color:#B0003A;line-height:1.2;">IV</div>
+                <div style="font-family:inherit;font-size:11px;color:#6B7185;margin-top:2px;line-height:1.3;">sur Infusomat</div>
+            </div>
+            <div style="flex:1;background:#FFFFFF;border-radius:16px;padding:12px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                <div style="font-family:inherit;font-size:18px;font-weight:700;color:#E11D48;line-height:1.2;">3 amp.</div>
+                <div style="font-family:inherit;font-size:11px;color:#6B7185;margin-top:2px;line-height:1.3;">débits progressifs</div>
+            </div>
+        </div>
+        <!-- ── SECTION LABEL ── -->
+        <div style="font-family:inherit;font-size:11px;font-weight:700;line-height:14px;letter-spacing:0.8px;text-transform:uppercase;color:#B0003A;padding:14px 20px 6px;">Protocole de perfusion</div>
+        <!-- ══════════════ CATÉGORIE 1 : PRÉPARATION & ADMINISTRATION ══════════════ -->
+        <div id="nala-sp-prepa" style="background:#FFFFFF;border-radius:16px;margin:0 12px 8px;border:1px solid #E2E4EC;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <button id="nala-btn-sp-prepa" type="button" aria-expanded="false" style="width:100%;border:none;border-left:4px solid #B0003A;background:transparent;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:14px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FFEDEE;">⚙️</span> <span style="flex:1;min-width:0;display:block;"><span id="nala-sname-prepa" style="display:block;font-family:inherit;font-size:16px;font-weight:600;line-height:24px;color:#1E2130;letter-spacing:-0.2px;">Préparation &amp; administration</span><span id="nala-smeta-prepa" style="display:-webkit-box;font-family:inherit;font-size:12px;font-weight:400;line-height:16px;color:#6B7185;margin-top:2px;opacity:0.8;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">1 ampoule = 500 µg dans 250 mL NaCl 0,9%</span></span> <span id="nala-arr-sp-prepa" aria-hidden="true" style="font-size:12px;color:#6B7185;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F0F2F7;border-radius:50%;border:1px solid #E2E4EC;font-weight:300;">▾</span></button>
+            <div id="nala-list-sp-prepa" style="display:none;border-top:1px solid #E2E4EC;overflow:hidden;">
+                <button id="nala-pbtn-prepa-dilution" type="button" style="width:100%;border:none;border-bottom:1px solid #E2E4EC;background:transparent;cursor:pointer;padding:11px 18px 11px 24px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+                <span id="nala-pname-prepa-dilution" style="flex:1;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;color:#1E2130;">Dilution</span><span style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;"><span style="padding:2px 9px;border-radius:9999px;font-family:inherit;font-size:11px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.4px;background:rgba(176,0,58,0.12);color:#8C0032;">Dose</span></span><span id="nala-arr-prepa-dilution" style="font-size:9px;color:#6B7185;flex-shrink:0;width:22px;text-align:center;font-weight:300;">▶</span></button>
+                <div id="nala-body-prepa-dilution" style="display:none;background:#FAFBFD;padding:12px 18px 16px;border-bottom:1px solid #E2E4EC;">
+                    <div style="background:#FFFFFF;border:1px solid #E2E4EC;border-left:4px solid #B0003A;border-radius:12px;padding:8px 12px;margin:6px 0;">
+                        <div style="font-family:inherit;font-size:12px;font-weight:600;color:#6B7185;line-height:1.4;">Nalador® (sulprostone)</div>
+                        <div style="font-family:inherit;font-size:16px;font-weight:700;color:#B0003A;line-height:1.35;margin-top:2px;">1 ampoule · 500 µg</div>
+                    </div>
+                    <div style="background:#FFFFFF;border:1px solid #E2E4EC;border-left:4px solid #B0003A;border-radius:12px;padding:8px 12px;margin:6px 0;">
+                        <div style="font-family:inherit;font-size:12px;font-weight:600;color:#6B7185;line-height:1.4;">Dilution</div>
+                        <div style="font-family:inherit;font-size:16px;font-weight:700;color:#B0003A;line-height:1.35;margin-top:2px;">dans 250 mL NaCl 0,9%</div>
+                    </div>
+                </div>
+                <button id="nala-pbtn-prepa-voie" type="button" style="width:100%;border:none;border-bottom:1px solid #E2E4EC;background:transparent;cursor:pointer;padding:11px 18px 11px 24px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;"><span id="nala-pname-prepa-voie" style="flex:1;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;color:#1E2130;">Voie d’administration</span><span style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;"><span style="padding:2px 9px;border-radius:9999px;font-family:inherit;font-size:11px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.4px;background:rgba(176,0,58,0.12);color:#8C0032;">Voie</span></span><span id="nala-arr-prepa-voie" style="font-size:9px;color:#6B7185;flex-shrink:0;width:22px;text-align:center;font-weight:300;">▶</span></button>
+                <div id="nala-body-prepa-voie" style="display:none;background:#FAFBFD;padding:12px 18px 16px;border-bottom:1px solid #E2E4EC;">
+                    <div style="font-family:inherit;font-size:14px;line-height:1.55;color:#1E2130;margin:8px 0;">
+                        Administration <strong>IV sur Infusomat</strong> (pousse-seringue électrique).
+                    </div>
+                </div>
+                <button id="nala-pbtn-prepa-debits" type="button" style="width:100%;border:none;border-bottom:none;background:transparent;cursor:pointer;padding:11px 18px 11px 24px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;"><span id="nala-pname-prepa-debits" style="flex:1;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;color:#1E2130;">Débits progressifs</span><span style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;"><span style="padding:2px 9px;border-radius:9999px;font-family:inherit;font-size:11px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.4px;background:rgba(13,148,136,0.12);color:#0F766E;">Info</span></span><span id="nala-arr-prepa-debits" style="font-size:9px;color:#6B7185;flex-shrink:0;width:22px;text-align:center;font-weight:300;">▶</span></button>
+                <div id="nala-body-prepa-debits" style="display:none;background:#FAFBFD;padding:12px 18px 16px;">
+                    <div style="font-family:inherit;margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #0369A1;background:#E0F2FE;color:#0C4A6E;font-size:13px;line-height:1.5;">
+                        Respecter les débits progressifs selon le protocole ci-dessous.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ══════════════ CATÉGORIE 2 : PROTOCOLE DE PERFUSION ══════════════ -->
+        <div id="nala-sp-proto" style="background:#FFFFFF;border-radius:16px;margin:0 12px 8px;border:1px solid #E2E4EC;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <button id="nala-btn-sp-proto" type="button" aria-expanded="false" style="width:100%;border:none;border-left:4px solid #B0003A;background:transparent;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:14px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#F9F0F3;">📊</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="nala-sname-proto" style="display:block;font-family:inherit;font-size:16px;font-weight:600;line-height:24px;color:#1E2130;letter-spacing:-0.2px;">Protocole de perfusion (débits)</span><span id="nala-smeta-proto" style="display:-webkit-box;font-family:inherit;font-size:12px;font-weight:400;line-height:16px;color:#6B7185;margin-top:2px;opacity:0.8;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">1ʳᵉ, 2ᵉ et 3ᵉ ampoule · arrêt du Syntocinon</span></span> <span id="nala-arr-sp-proto" aria-hidden="true" style="font-size:12px;color:#6B7185;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F0F2F7;border-radius:50%;border:1px solid #E2E4EC;font-weight:300;">▾</span></button>
+            <div id="nala-list-sp-proto" style="display:none;border-top:1px solid #E2E4EC;overflow:hidden;">
+                <!-- 1ère ampoule -->
+                <button id="nala-pbtn-proto-a1" type="button" style="width:100%;border:none;border-bottom:1px solid #E2E4EC;background:transparent;cursor:pointer;padding:11px 18px 11px 24px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;"><span id="nala-pname-proto-a1" style="flex:1;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;color:#1E2130;">1ʳᵉ ampoule</span><span style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;"><span style="padding:2px 9px;border-radius:9999px;font-family:inherit;font-size:11px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.4px;background:rgba(176,0,58,0.12);color:#8C0032;">1 heure</span></span><span id="nala-arr-proto-a1" style="font-size:9px;color:#6B7185;flex-shrink:0;width:22px;text-align:center;font-weight:300;">▶</span></button>
+                <div id="nala-body-proto-a1" style="display:none;background:#FAFBFD;padding:12px 18px 16px;border-bottom:1px solid #E2E4EC;">
+                    <div style="background:#FFFFFF;border:1px solid #E2E4EC;border-left:4px solid #B0003A;border-radius:12px;padding:8px 12px;margin:6px 0;">
+                        <div style="font-family:inherit;font-size:12px;font-weight:600;color:#6B7185;line-height:1.4;">⏱️ Phase 1</div>
+                        <div style="font-family:inherit;font-size:16px;font-weight:700;color:#1C1B1F;line-height:1.35;margin-top:2px;">20 min</div>
+                        <div style="font-family:inherit;font-size:13px;color:#B0003A;font-weight:600;margin-top:2px;">375 mL/h</div>
+                    </div>
+                    <div style="background:#FFFFFF;border:1px solid #E2E4EC;border-left:4px solid #B0003A;border-radius:12px;padding:8px 12px;margin:6px 0;">
+                        <div style="font-family:inherit;font-size:12px;font-weight:600;color:#6B7185;line-height:1.4;">⏱️ Phase 2</div>
+                        <div style="font-family:inherit;font-size:16px;font-weight:700;color:#1C1B1F;line-height:1.35;margin-top:2px;">40 min</div>
+                        <div style="font-family:inherit;font-size:13px;color:#B0003A;font-weight:600;margin-top:2px;">188 mL/h</div>
+                    </div>
+                    <div style="font-family:inherit;margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #0369A1;background:#E0F2FE;color:#0C4A6E;font-size:13px;line-height:1.5;">
+                        <strong>Durée totale : 1 heure</strong>
+                    </div>
+                </div>
+                <!-- 2ème ampoule -->
+                <button id="nala-pbtn-proto-a2" type="button" style="width:100%;border:none;border-bottom:1px solid #E2E4EC;background:transparent;cursor:pointer;padding:11px 18px 11px 24px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;"><span id="nala-pname-proto-a2" style="flex:1;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;color:#1E2130;">2ᵉ ampoule</span><span style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;"><span style="padding:2px 9px;border-radius:9999px;font-family:inherit;font-size:11px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.4px;background:rgba(176,0,58,0.12);color:#8C0032;">5 heures</span></span><span id="nala-arr-proto-a2" style="font-size:9px;color:#6B7185;flex-shrink:0;width:22px;text-align:center;font-weight:300;">▶</span></button>
+                <div id="nala-body-proto-a2" style="display:none;background:#FAFBFD;padding:12px 18px 16px;border-bottom:1px solid #E2E4EC;">
+                    <div style="background:#FFFFFF;border:1px solid #E2E4EC;border-left:4px solid #B0003A;border-radius:12px;padding:8px 12px;margin:6px 0;">
+                        <div style="font-family:inherit;font-size:12px;font-weight:600;color:#6B7185;line-height:1.4;">⏱️ Durée</div>
+                        <div style="font-family:inherit;font-size:16px;font-weight:700;color:#1C1B1F;line-height:1.35;margin-top:2px;">5 heures</div>
+                    </div>
+                    <div style="background:#FFFFFF;border:1px solid #E2E4EC;border-left:4px solid #B0003A;border-radius:12px;padding:8px 12px;margin:6px 0;">
+                        <div style="font-family:inherit;font-size:12px;font-weight:600;color:#6B7185;line-height:1.4;">💧 Débit</div>
+                        <div style="font-family:inherit;font-size:16px;font-weight:700;color:#B0003A;line-height:1.35;margin-top:2px;">50 mL/h</div>
+                    </div>
+                </div>
+                <!-- 3ème ampoule -->
+                <button id="nala-pbtn-proto-a3" type="button" style="width:100%;border:none;border-bottom:1px solid #E2E4EC;background:transparent;cursor:pointer;padding:11px 18px 11px 24px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;"><span id="nala-pname-proto-a3" style="flex:1;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;color:#1E2130;">3ᵉ ampoule</span><span style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;"><span style="padding:2px 9px;border-radius:9999px;font-family:inherit;font-size:11px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.4px;background:rgba(194,65,12,0.12);color:#C2410C;">Sur OM obstétricien</span></span><span id="nala-arr-proto-a3" style="font-size:9px;color:#6B7185;flex-shrink:0;width:22px;text-align:center;font-weight:300;">▶</span></button>
+                <div id="nala-body-proto-a3" style="display:none;background:#FAFBFD;padding:12px 18px 16px;border-bottom:1px solid #E2E4EC;">
+                    <div style="background:#FFFFFF;border:1px solid #E2E4EC;border-left:4px solid #B0003A;border-radius:12px;padding:8px 12px;margin:6px 0;">
+                        <div style="font-family:inherit;font-size:12px;font-weight:600;color:#6B7185;line-height:1.4;">⏱️ Durée</div>
+                        <div style="font-family:inherit;font-size:16px;font-weight:700;color:#1C1B1F;line-height:1.35;margin-top:2px;">12 heures</div>
+                    </div>
+                    <div style="background:#FFFFFF;border:1px solid #E2E4EC;border-left:4px solid #B0003A;border-radius:12px;padding:8px 12px;margin:6px 0;">
+                        <div style="font-family:inherit;font-size:12px;font-weight:600;color:#6B7185;line-height:1.4;">💧 Débit</div>
+                        <div style="font-family:inherit;font-size:16px;font-weight:700;color:#B0003A;line-height:1.35;margin-top:2px;">21 mL/h</div>
+                    </div>
+                    <div style="font-family:inherit;margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #B45309;background:#FEF3C7;color:#78350F;font-size:13px;line-height:1.5;">
+                        <strong>Sur ordonnance de l’obstétricien.</strong>
+                    </div>
+                </div>
+                <!-- Alerte Syntocinon -->
+                <button id="nala-pbtn-proto-synto" type="button" style="width:100%;border:none;border-bottom:none;background:transparent;cursor:pointer;padding:11px 18px 11px 24px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;"><span id="nala-pname-proto-synto" style="flex:1;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;color:#1E2130;">Arrêt du Syntocinon</span><span style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;"><span style="padding:2px 9px;border-radius:9999px;font-family:inherit;font-size:11px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.4px;background:rgba(180,83,9,0.12);color:#B45309;">Attention</span></span><span id="nala-arr-proto-synto" style="font-size:9px;color:#6B7185;flex-shrink:0;width:22px;text-align:center;font-weight:300;">▶</span></button>
+                <div id="nala-body-proto-synto" style="display:none;background:#FAFBFD;padding:12px 18px 16px;">
+                    <div style="font-family:inherit;margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #B45309;background:#FEF3C7;color:#78350F;font-size:13px;line-height:1.5;">
+                        ⚠️ <strong>Arrêter la perfusion de Syntocinon</strong> lors de la mise en route du Nalador®.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ══════════════ CATÉGORIE 3 : CONTRE-INDICATIONS ══════════════ -->
+        <div id="nala-sp-ci" style="background:#FFFFFF;border-radius:16px;margin:0 12px 8px;border:1px solid #E2E4EC;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <button id="nala-btn-sp-ci" type="button" aria-expanded="false" style="width:100%;border:none;border-left:4px solid #B91C1C;background:transparent;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:14px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FEF2F2;">🚫</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="nala-sname-ci" style="display:block;font-family:inherit;font-size:16px;font-weight:600;line-height:24px;color:#1E2130;letter-spacing:-0.2px;">Contre-indications absolues</span><span id="nala-smeta-ci" style="display:-webkit-box;font-family:inherit;font-size:12px;font-weight:400;line-height:16px;color:#6B7185;margin-top:2px;opacity:0.8;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Asthme sévère · HTA sévère · glaucome · etc.</span></span> <span id="nala-arr-sp-ci" aria-hidden="true" style="font-size:12px;color:#6B7185;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F0F2F7;border-radius:50%;border:1px solid #E2E4EC;font-weight:300;">▾</span></button>
+            <div id="nala-list-sp-ci" style="display:none;border-top:1px solid #E2E4EC;overflow:hidden;">
+                <button id="nala-pbtn-ci-liste" type="button" style="width:100%;border:none;border-bottom:none;background:transparent;cursor:pointer;padding:11px 18px 11px 24px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+                <span id="nala-pname-ci-liste" style="flex:1;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;color:#1E2130;">Liste des contre-indications</span><span style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;"><span style="padding:2px 9px;border-radius:9999px;font-family:inherit;font-size:11px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.4px;background:rgba(37,99,235,0.12);color:#1D4ED8;">Checklist</span></span><span id="nala-arr-ci-liste" style="font-size:9px;color:#6B7185;flex-shrink:0;width:22px;text-align:center;font-weight:300;">▶</span></button>
+                <div id="nala-body-ci-liste" style="display:none;background:#FAFBFD;padding:12px 18px 16px;">
+                    <div style="font-family:inherit;font-size:14px;line-height:1.55;color:#1E2130;margin:8px 0;">
+                        Contre-indications absolues à vérifier :
+                    </div>
+                    <div id="nala-ciban" style="margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #0369A1;background:#E0F2FE;color:#0C4A6E;font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;">
+                        Aucune contre-indication cochée.
+                    </div>
+                    <div style="margin:10px 0;border:1px solid #E2E4EC;border-radius:12px;overflow:hidden;background:#fff;">
+                        <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#FFEDEE;">
+                            <div style="flex:1;font-family:inherit;font-size:12.5px;font-weight:700;color:#8C0032;line-height:1.35;">☑ Contre-indications (cocher si présente)</div>
+                            <div id="nala-ck1-n" style="font-family:inherit;font-size:11px;font-weight:700;color:#8C0032;white-space:nowrap;">0 / 6</div>
+                            <button id="nala-ck1-r" type="button" style="border:none;background:rgba(255,255,255,0.75);color:#8C0032;border-radius:50px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">↺</button>
+                        </div>
+                        <div id="nala-ck1-i0" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E2E4EC;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+                            <span id="nala-ck1-b0" style="width:20px;height:20px;border:2px solid #9AA0B4;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="nala-ck1-t0" style="flex:1;min-width:0;font-family:inherit;font-size:14px;line-height:1.45;color:#1E2130;">Asthme sévère</span>
+                        </div>
+                        <div id="nala-ck1-i1" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E2E4EC;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+                            <span id="nala-ck1-b1" style="width:20px;height:20px;border:2px solid #9AA0B4;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="nala-ck1-t1" style="flex:1;min-width:0;font-family:inherit;font-size:14px;line-height:1.45;color:#1E2130;">HTA sévère (hypertension artérielle)</span>
+                        </div>
+                        <div id="nala-ck1-i2" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E2E4EC;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+                            <span id="nala-ck1-b2" style="width:20px;height:20px;border:2px solid #9AA0B4;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="nala-ck1-t2" style="flex:1;min-width:0;font-family:inherit;font-size:14px;line-height:1.45;color:#1E2130;">Coronaropathie / cardiopathies sévères</span>
+                        </div>
+                        <div id="nala-ck1-i3" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E2E4EC;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+                            <span id="nala-ck1-b3" style="width:20px;height:20px;border:2px solid #9AA0B4;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="nala-ck1-t3" style="flex:1;min-width:0;font-family:inherit;font-size:14px;line-height:1.45;color:#1E2130;">Glaucome</span>
+                        </div>
+                        <div id="nala-ck1-i4" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E2E4EC;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+                            <span id="nala-ck1-b4" style="width:20px;height:20px;border:2px solid #9AA0B4;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="nala-ck1-t4" style="flex:1;min-width:0;font-family:inherit;font-size:14px;line-height:1.45;color:#1E2130;">Troubles graves de la fonction hépatique ou rénale</span>
+                        </div>
+                        <div id="nala-ck1-i5" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E2E4EC;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+                            <span id="nala-ck1-b5" style="width:20px;height:20px;border:2px solid #9AA0B4;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"></span> <span id="nala-ck1-t5" style="flex:1;min-width:0;font-family:inherit;font-size:14px;line-height:1.45;color:#1E2130;">Diabète décompensé</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ══════════════ CATÉGORIE 4 : RECOMMANDATION CLINIQUE ══════════════ -->
+        <div id="nala-sp-rec" style="background:#FFFFFF;border-radius:16px;margin:0 12px 8px;border:1px solid #E2E4EC;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <button id="nala-btn-sp-rec" type="button" aria-expanded="false" style="width:100%;border:none;border-left:4px solid #B45309;background:transparent;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:14px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FEF3C7;">⚠️</span> <span style="flex:1;min-width:0;display:block;"><span id="nala-sname-rec" style="display:block;font-family:inherit;font-size:16px;font-weight:600;line-height:24px;color:#1E2130;letter-spacing:-0.2px;">Recommandation clinique</span><span id="nala-smeta-rec" style="display:-webkit-box;font-family:inherit;font-size:12px;font-weight:400;line-height:16px;color:#6B7185;margin-top:2px;opacity:0.8;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Anticiper les accès vasculaires (VVP, KT artériel)</span></span> <span id="nala-arr-sp-rec" aria-hidden="true" style="font-size:12px;color:#6B7185;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F0F2F7;border-radius:50%;border:1px solid #E2E4EC;font-weight:300;">▾</span></button>
+            <div id="nala-list-sp-rec" style="display:none;border-top:1px solid #E2E4EC;overflow:hidden;">
+                <button id="nala-pbtn-rec-vvp" type="button" style="width:100%;border:none;border-bottom:none;background:transparent;cursor:pointer;padding:11px 18px 11px 24px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+                <span id="nala-pname-rec-vvp" style="flex:1;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;color:#1E2130;">Accès vasculaires</span><span style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;"><span style="padding:2px 9px;border-radius:9999px;font-family:inherit;font-size:11px;font-weight:700;line-height:14px;text-transform:uppercase;letter-spacing:0.4px;background:rgba(180,83,9,0.12);color:#B45309;">Urgent</span></span><span id="nala-arr-rec-vvp" style="font-size:9px;color:#6B7185;flex-shrink:0;width:22px;text-align:center;font-weight:300;">▶</span></button>
+                <div id="nala-body-rec-vvp" style="display:none;background:#FAFBFD;padding:12px 18px 16px;">
+                    <div style="font-family:inherit;margin:10px 0;padding:10px 12px;border-radius:0 12px 12px 0;border-left:4px solid #B45309;background:#FEF3C7;color:#78350F;font-size:13px;line-height:1.5;">
+                        <strong>Si à ce stade vous n’avez toujours pas mis d’autres VVP et de KT artériel, c’est la dernière minute :</strong> avec le shivering et la vasoconstriction, l’accès vasculaire va se compliquer sérieusement.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ══════════════ CATÉGORIE 5 : VÉRIFICATION DES POINTS CLÉS (accordéon) ══════════════ -->
+        <div id="nala-sp-check" style="background:#FFFFFF;border-radius:16px;margin:0 12px 8px;border:1px solid #E2E4EC;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);box-sizing:border-box;">
+            <button id="nala-btn-sp-check" type="button" aria-expanded="false" style="width:100%;border:none;border-left:4px solid #B0003A;background:transparent;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:14px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FEF7FF;">📋</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="nala-sname-check" style="display:block;font-family:inherit;font-size:16px;font-weight:600;line-height:24px;color:#1E2130;letter-spacing:-0.2px;">Vérification des points clés</span><span id="nala-smeta-check" style="display:-webkit-box;font-family:inherit;font-size:12px;font-weight:400;line-height:16px;color:#6B7185;margin-top:2px;opacity:0.8;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">10 points à confirmer avant administration</span></span> <span id="nala-arr-sp-check" aria-hidden="true" style="font-size:12px;color:#6B7185;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F0F2F7;border-radius:50%;border:1px solid #E2E4EC;font-weight:300;">▾</span></button>
+            <div id="nala-list-sp-check" style="display:none;border-top:1px solid #E2E4EC;overflow:hidden;">
+                <div style="display:flex;gap:8px;justify-content:flex-end;padding:10px 18px;background:#FEF7FF;border-bottom:1px solid #E2E4EC;">
+                    <button id="nala-check-all" type="button" style="background:#FFEDEE;border:none;border-radius:40px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;color:#8C0032;">✓ Tout cocher</button> <button id="nala-reset-all" type="button" style="background:#FFEDEE;border:none;border-radius:40px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;color:#8C0032;">⟳ Réinitialiser</button>
+                </div>
+                <div id="nala-checklist" style="max-height:360px;overflow-y:auto;"></div>
+                <div id="nala-counter" style="font-family:inherit;font-size:11px;font-weight:700;color:#8C0032;padding:10px 18px;text-align:right;border-top:1px solid #E2E4EC;background:#FEF7FF;">0 / 10 éléments confirmés</div>
+            </div>
+        </div>
+
+        <div style="margin:12px 12px 0;background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;font-family:inherit;font-size:12px;color:#78350F;line-height:1.5;">
+            ⚠️ Fiche HUG Obstétrique – Nalador® (sulprostone) – Conservation au frigo. Ne remplace pas le document source ni le jugement clinique.
+        </div>
+        <div style="text-align:center;font-family:inherit;font-size:11px;color:#6B7185;padding:14px;">
+            HUG Obstétrique · Usage clinique uniquement
+        </div>
+    </div>
+</div>
+<!-- end #nala-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+    var P = 'nala-';
+    function el(id) { return document.getElementById(id); }
+
+    // ── Détection des deux conventions d'ID ──
+    function getSpecList(key) { return el(P + 'list-sp-' + key) || el(P + 'pan-' + key); }
+    function getSpecArr(key)  { return el(P + 'arr-sp-' + key)  || el(P + 'arr-' + key); }
+    function getSpecBtn(key)  { return el(P + 'btn-sp-' + key)  || el(P + 'btn-' + key); }
+
+    var SPEC_KEYS = ['prepa', 'proto', 'ci', 'rec', 'check'];
+    var PROCS_BY_SPEC = {
+      prepa: ['prepa-dilution', 'prepa-voie', 'prepa-debits'],
+      proto: ['proto-a1', 'proto-a2', 'proto-a3', 'proto-synto'],
+      ci: ['ci-liste'],
+      rec: ['rec-vvp'],
+      check: []
+    };
+
+    var SPEC_ARR_CLOSED_BG = '#F0F2F7';
+    var SPEC_ARR_CLOSED_BORDER = '#E2E4EC';
+    var SPEC_ARR_CLOSED_COLOR = '#6B7185';
+    var SPEC_ARR_OPEN_BG = '#FFEDEE';
+    var SPEC_ARR_OPEN_BORDER = '#B0003A';
+    var SPEC_ARR_OPEN_COLOR = '#B0003A';
+    var PROC_ARR_OPEN_COLOR = '#B0003A';
+    var PROC_ARR_CLOSED_COLOR = '#6B7185';
+    var CARD_BORDER_CLOSED = '#E2E4EC';
+    var CARD_BORDER_OPEN = '#B0003A';
+    var CARD_SHADOW_CLOSED = '0 1px 3px rgba(0,0,0,0.1)';
+    var CARD_SHADOW_OPEN = '0 2px 6px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05)';
+
+    // ── Visuels ──
+    function setSpecVisual(specKey, isOpen) {
+      var arr = getSpecArr(specKey);
+      var card = el(P + 'sp-' + specKey);
+      if (arr) {
+        arr.textContent = isOpen ? '▴' : '▾';
+        arr.style.background = isOpen ? SPEC_ARR_OPEN_BG : SPEC_ARR_CLOSED_BG;
+        arr.style.borderColor = isOpen ? SPEC_ARR_OPEN_BORDER : SPEC_ARR_CLOSED_BORDER;
+        arr.style.color = isOpen ? SPEC_ARR_OPEN_COLOR : SPEC_ARR_CLOSED_COLOR;
+      }
+      if (card) {
+        card.style.borderColor = isOpen ? CARD_BORDER_OPEN : CARD_BORDER_CLOSED;
+        card.style.boxShadow = isOpen ? CARD_SHADOW_OPEN : CARD_SHADOW_CLOSED;
+      }
+    }
+    function setProcVisual(procId, isOpen) {
+      var body = el(P + 'body-' + procId);
+      var arr = el(P + 'arr-' + procId);
+      if (body) body.style.display = isOpen ? 'block' : 'none';
+      if (arr) {
+        arr.textContent = isOpen ? '▼' : '▶';
+        arr.style.color = isOpen ? PROC_ARR_OPEN_COLOR : PROC_ARR_CLOSED_COLOR;
+      }
+    }
+    function toggleSpec(specKey) {
+      var list = getSpecList(specKey);
+      var btn = getSpecBtn(specKey);
+      if (!list) return;
+      var isOpen = list.style.display === 'block';
+      list.style.display = isOpen ? 'none' : 'block';
+      setSpecVisual(specKey, !isOpen);
+      if (btn) btn.setAttribute('aria-expanded', String(!isOpen));
+    }
+    function toggleProc(procId) {
+      var body = el(P + 'body-' + procId);
+      if (!body) return;
+      setProcVisual(procId, body.style.display !== 'block');
+    }
+
+    // [Template AL] showResult : scroll doux à l'ouverture explicite
+    function showResult(r) {
+      if (!r) return;
+      try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+
+    function wireSpec(key) {
+      var btn = getSpecBtn(key);
+      if (btn) btn.addEventListener('click', function() {
+        toggleSpec(key);
+        var l = getSpecList(key);
+        if (l && l.style.display === 'block') showResult(l);
+      });
+    }
+    function wireProc(procId) {
+      var btn = el(P + 'pbtn-' + procId);
+      if (btn) btn.addEventListener('click', function() {
+        toggleProc(procId);
+        var b = el(P + 'body-' + procId);
+        if (b && b.style.display === 'block') showResult(b);
+      });
+    }
+
+    // ── Init accordéons ──
+    var si, pi, kk, pp;
+    for (si = 0; si < SPEC_KEYS.length; si++) {
+      kk = SPEC_KEYS[si];
+      wireSpec(kk);
+      pp = PROCS_BY_SPEC[kk] || [];
+      for (pi = 0; pi < pp.length; pi++) { wireProc(pp[pi]); }
+      setSpecVisual(kk, false);
+      var lst = getSpecList(kk);
+      if (lst) lst.style.display = 'none';
+      for (pi = 0; pi < pp.length; pi++) { setProcVisual(pp[pi], false); }
+      if (pp.length > 0) {
+        var lastPbtn = el(P + 'pbtn-' + pp[pp.length - 1]);
+        if (lastPbtn) lastPbtn.style.borderBottom = 'none';
+      }
+    }
+
+    // ── Search : filtre les procédures et ouvre les matchs ──
+    function filterProcs() {
+      var q = el(P + 'search-inp').value.replace(/^\s+|\s+$/g, '').toLowerCase();
+      var empty = el(P + 'empty-state');
+      var anyVisible = false;
+      var s, p, k, list, procIds, matchFound, pid, pbtn, b, pn, specName, specMeta, fullText, match;
+
+      for (s = 0; s < SPEC_KEYS.length; s++) {
+        k = SPEC_KEYS[s];
+        list = getSpecList(k);
+        if (!list) continue;
+        specName = (el(P + 'sname-' + k) || { textContent: '' }).textContent.toLowerCase();
+        specMeta = (el(P + 'smeta-' + k) || { textContent: '' }).textContent.toLowerCase();
+        procIds = PROCS_BY_SPEC[k] || [];
+        matchFound = false;
+
+        if (!q) {
+          list.style.display = 'none';
+          setSpecVisual(k, false);
+          var specBtn = getSpecBtn(k);
+          if (specBtn) specBtn.setAttribute('aria-expanded', 'false');
+          for (p = 0; p < procIds.length; p++) {
+            pbtn = el(P + 'pbtn-' + procIds[p]);
+            if (pbtn) pbtn.style.display = '';
+            setProcVisual(procIds[p], false);
+          }
+          anyVisible = true;
+          continue;
+        }
+
+        for (p = 0; p < procIds.length; p++) {
+          pid = procIds[p];
+          pbtn = el(P + 'pbtn-' + pid);
+          b = el(P + 'body-' + pid);
+          pn = (el(P + 'pname-' + pid) || { textContent: '' }).textContent.toLowerCase();
+          fullText = pn + ' ' + (b ? b.textContent.toLowerCase() : '') + ' ' + specName + ' ' + specMeta;
+          match = fullText.indexOf(q) !== -1;
+          if (pbtn) pbtn.style.display = match ? '' : 'none';
+          if (match) matchFound = true;
+          setProcVisual(pid, match);
+        }
+
+        if (specName.indexOf(q) !== -1 || specMeta.indexOf(q) !== -1) {
+          matchFound = true;
+          for (p = 0; p < procIds.length; p++) {
+            pbtn = el(P + 'pbtn-' + procIds[p]);
+            if (pbtn) pbtn.style.display = '';
+          }
+        }
+
+        if (k === 'check') {
+          var checkText = el(P + 'checklist');
+          if (checkText && checkText.textContent.toLowerCase().indexOf(q) !== -1) {
+            matchFound = true;
+          }
+        }
+
+        if (matchFound) {
+          list.style.display = 'block';
+          setSpecVisual(k, true);
+          anyVisible = true;
+        }
+      }
+      if (empty) empty.style.display = (!anyVisible && q.length > 0) ? 'block' : 'none';
+    }
+
+    var searchInp = el(P + 'search-inp');
+    if (searchInp) {
+      searchInp.addEventListener('input', filterProcs);
+      searchInp.addEventListener('focus', function() {
+        var ico = el(P + 'search-icon');
+        if (ico) { ico.style.opacity = '1'; ico.style.color = '#B0003A'; }
+      });
+      searchInp.addEventListener('blur', function() {
+        var ico = el(P + 'search-icon');
+        if (ico) { ico.style.opacity = '0.6'; ico.style.color = '#6B7185'; }
+      });
+    }
+
+    // ── Contre-indications checklist (mémoire uniquement) ──
+    function setItem(cid, i, on) {
+      var bx = el(P + cid + '-b' + i), tx = el(P + cid + '-t' + i), rw = el(P + cid + '-i' + i);
+      bx.style.background = on ? '#16A34A' : '#fff';
+      bx.style.borderColor = on ? '#16A34A' : '#9AA0B4';
+      bx.textContent = on ? '✓' : '';
+      tx.style.opacity = on ? '0.55' : '1';
+      tx.style.textDecoration = on ? 'line-through' : 'none';
+      rw.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    function bindCheck(c) {
+      var state = [], i;
+      for (i = 0; i < c.n; i++) { state.push(false); }
+      function refresh() {
+        var cnt = 0, k;
+        for (k = 0; k < c.n; k++) { if (state[k]) cnt++; }
+        el(P + c.id + '-n').textContent = cnt + ' / ' + c.n;
+        if (c.id === 'ck1') { updateCI(cnt); }
+      }
+      function wire(idx) {
+        var row = el(P + c.id + '-i' + idx);
+        function tog() { state[idx] = !state[idx]; setItem(c.id, idx, state[idx]); refresh(); }
+        row.addEventListener('click', tog);
+        row.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); }
+        });
+      }
+      for (i = 0; i < c.n; i++) { wire(i); }
+      el(P + c.id + '-r').addEventListener('click', function() {
+        var k;
+        for (k = 0; k < c.n; k++) { state[k] = false; setItem(c.id, k, false); }
+        refresh();
+      });
+    }
+    function updateCI(cnt) {
+      var b = el(P + 'ciban');
+      if (!b) return;
+      if (cnt > 0) {
+        b.style.background = '#F9DEDC'; b.style.color = '#410E0B'; b.style.borderLeftColor = '#B3261E';
+        b.textContent = '⛔ ' + cnt + (cnt > 1 ? ' contre-indications cochées' : ' contre-indication cochée') + ' : le Nalador® ne doit pas être utilisé.';
+      } else {
+        b.style.background = '#E0F2FE'; b.style.color = '#0C4A6E'; b.style.borderLeftColor = '#0369A1';
+        b.textContent = 'Aucune contre-indication cochée.';
+      }
+    }
+    bindCheck({ id: 'ck1', n: 6 });
+
+    // ── Checklist globale (dans l'accordéon "check") ──
+    var CHECK_ITEMS = [
+      "Conservation au réfrigérateur (FRIGO)",
+      "1 ampoule de 500 µg dans 250 mL NaCl 0,9%",
+      "Administration IV sur Infusomat (pousse-seringue)",
+      "1ʳᵉ ampoule : 20 min à 375 mL/h puis 40 min à 188 mL/h (durée 1h)",
+      "2ᵉ ampoule : 5 heures à 50 mL/h",
+      "3ᵉ ampoule : 12 heures à 21 mL/h (sur ordonnance obstétricien)",
+      "Arrêter la perfusion de Syntocinon avant de démarrer Nalador",
+      "Contre-indications : asthme sévère, HTA sévère, coronaropathie, cardiopathie, glaucome",
+      "Contre-indications : insuffisance hépatique/rénale sévère, diabète décompensé",
+      "Anticiper les accès vasculaires (VVP, KT artériel) avant aggravation"
+    ];
+
+    function buildChecklist() {
+      var container = el(P + 'checklist');
+      if (!container) return;
+      var html = '';
+      for (var i = 0; i < CHECK_ITEMS.length; i++) {
+        html += '<div id="nala-ckall-i' + i + '" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:10px 18px;border-bottom:' + (i === CHECK_ITEMS.length - 1 ? 'none' : '1px solid #E2E4EC') + ';cursor:pointer;-webkit-tap-highlight-color:transparent;">' +
+                  '<span id="nala-ckall-b' + i + '" style="width:20px;height:20px;border:2px solid #9AA0B4;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box;"><\/span>' +
+                  '<span id="nala-ckall-t' + i + '" style="flex:1;min-width:0;font-family:inherit;font-size:14px;line-height:1.45;color:#1E2130;">' + CHECK_ITEMS[i] + '<\/span>' +
+                '<\/div>';
+      }
+      container.innerHTML = html;
+
+      for (var k = 0; k < CHECK_ITEMS.length; k++) {
+        (function(idx) {
+          var row = el(P + 'ckall-i' + idx);
+          function tog() {
+            var bx = el(P + 'ckall-b' + idx);
+            var tx = el(P + 'ckall-t' + idx);
+            var on = row.getAttribute('aria-checked') !== 'true';
+            row.setAttribute('aria-checked', on ? 'true' : 'false');
+            bx.style.background = on ? '#16A34A' : '#fff';
+            bx.style.borderColor = on ? '#16A34A' : '#9AA0B4';
+            bx.textContent = on ? '✓' : '';
+            tx.style.opacity = on ? '0.55' : '1';
+            tx.style.textDecoration = on ? 'line-through' : 'none';
+            updateCounter();
+          }
+          row.addEventListener('click', tog);
+          row.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); }
+          });
+        })(k);
+      }
+      updateCounter();
+    }
+
+    function updateCounter() {
+      var total = CHECK_ITEMS.length;
+      var checked = 0;
+      for (var i = 0; i < total; i++) {
+        var row = el(P + 'ckall-i' + i);
+        if (row && row.getAttribute('aria-checked') === 'true') checked++;
+      }
+      var counter = el(P + 'counter');
+      if (counter) counter.textContent = checked + ' / ' + total + ' éléments confirmés';
+      var badge = el(P + 'smeta-check');
+      if (badge && checked > 0) {
+        badge.textContent = checked + ' / ' + total + ' points confirmés';
+      } else if (badge) {
+        badge.textContent = total + ' points à confirmer avant administration';
+      }
+    }
+
+    function setAll(value) {
+      for (var i = 0; i < CHECK_ITEMS.length; i++) {
+        var row = el(P + 'ckall-i' + i);
+        var bx = el(P + 'ckall-b' + i);
+        var tx = el(P + 'ckall-t' + i);
+        if (!row) continue;
+        row.setAttribute('aria-checked', value ? 'true' : 'false');
+        bx.style.background = value ? '#16A34A' : '#fff';
+        bx.style.borderColor = value ? '#16A34A' : '#9AA0B4';
+        bx.textContent = value ? '✓' : '';
+        tx.style.opacity = value ? '0.55' : '1';
+        tx.style.textDecoration = value ? 'line-through' : 'none';
+      }
+      updateCounter();
+    }
+
+    if (el(P + 'check-all')) el(P + 'check-all').addEventListener('click', function() { setAll(true); });
+    if (el(P + 'reset-all')) el(P + 'reset-all').addEventListener('click', function() { setAll(false); });
+
+    buildChecklist();
+
+    if (el(P + 'empty-state')) el(P + 'empty-state').style.display = 'none';
+
+    // ---- [Template AL] persistance (sessionStorage) : NAVIGATION uniquement ----
+    // (conformément à « coches non enregistrées », les coches NE sont PAS persistées)
+    var STORE_KEY = 'nala_state_v1', saveT = null;
+    function allProcIds() {
+      var a = [];
+      for (var s = 0; s < SPEC_KEYS.length; s++) {
+        var pp = PROCS_BY_SPEC[SPEC_KEYS[s]] || [];
+        for (var i = 0; i < pp.length; i++) a.push(pp[i]);
+      }
+      return a;
+    }
+    function collectOpen() {
+      var specs = [], procs = [];
+      for (var s = 0; s < SPEC_KEYS.length; s++) {
+        var l = getSpecList(SPEC_KEYS[s]);
+        if (l && l.style.display === 'block') specs.push(SPEC_KEYS[s]);
+      }
+      var ap = allProcIds();
+      for (var p = 0; p < ap.length; p++) {
+        var b = el(P + 'body-' + ap[p]);
+        if (b && b.style.display === 'block') procs.push(ap[p]);
+      }
+      return { specs: specs, procs: procs };
+    }
+    function saveState() {
+      try {
+        var o = collectOpen();
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({
+          v: 1, t: Date.now(), q: el(P + 'search-inp').value, specs: o.specs, procs: o.procs
+        }));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      var q = (typeof s.q === 'string') ? s.q : '';
+      el(P + 'search-inp').value = q;
+      if (q !== '') { filterProcs(); return; } // ouvertures pilotées par les matchs
+      var specs = Array.isArray(s.specs) ? s.specs : [];
+      for (var i = 0; i < specs.length; i++) {
+        var l = getSpecList(specs[i]);
+        if (l) { l.style.display = 'block'; setSpecVisual(specs[i], true); var b = getSpecBtn(specs[i]); if (b) b.setAttribute('aria-expanded', 'true'); }
+      }
+      var procs = Array.isArray(s.procs) ? s.procs : [];
+      for (var j = 0; j < procs.length; j++) setProcVisual(procs[j], true);
+    }
+    restoreState();
+
+    // ── [Template AL] sauvegarde à chaque changement + flush + Enter ──
+    var root = el('nala-app');
+    if (root) {
+      root.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.target && e.target.id === P + 'search-inp') { e.preventDefault(); e.target.blur(); }
+      });
+      ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+    }
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
