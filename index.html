@@ -163,49 +163,118 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#6750A4;mar
     function debug(term){var t=norm(term).trim(),lines=[],k,c,f;lines.push('Pages lues : '+(done-FAIL.length)+' / '+PAGES.length+(FAIL.length?' · échecs : '+FAIL.map(function(x){return PAGES[x][0];}).join(', '):''));lines.push(sitemapInfo);lines.push(cacheInfo+' · tape ?refresh pour tout relire');if(!t){lines.push('Tape ?nom (ex : ?ponthus) pour voir dans quelles pages il se trouve.');}var any=false;for(k=0;k!==PAGES.length;k++){if(!t){break;}c=TXT[k].n.indexOf(t)!==-1;f=FUL[k].n.indexOf(t)!==-1;if(c||f){any=true;lines.push('• '+PAGES[k][0]+' : texte '+(c?'oui':'non')+' · code '+(f?'oui':'non'));}}if(t?!any:false){lines.push('« '+t+' » est absent de toutes les pages lues : il n’est pas écrit dans le HTML (donnée chargée d’ailleurs, image, ou page non lue).');}list.innerHTML='';list.appendChild(el('div','background:#fff;border-radius:16px;margin:0 4px 8px;padding:12px 14px;font-size:12px;color:#49454F;line-height:1.5;white-space:pre-wrap;box-shadow:0 1px 3px rgba(0,0,0,0.1)',lines.join('\n')));cnt.textContent='Mode diagnostic';}
     function forceRefresh(){try{if(typeof caches!=='undefined'){caches.delete(CACHE_NAME);}}catch(e){}started=true;cacheInfo='mémoire du navigateur : actualisation demandée';list.innerHTML='';list.appendChild(el('div','background:#fff;border-radius:16px;margin:0 4px 8px;padding:12px 14px;font-size:12px;color:#49454F','Actualisation de toutes les pages en cours… (suivi dans la ligne ci-dessus)'));indexAll(false);}
     function run(){var raw=q.value.trim();if(raw==='?refresh'){forceRefresh();return;}if(raw.charAt(0)==='?'){debug(raw.substring(1));return;}var terms=parse(raw);list.innerHTML='';var busy=started?(done!==PAGES.length):false;if(terms.join('').length===0){cnt.textContent='Prêt : mot, nom ou numéro (?nom = diagnostic).';return;}if(terms.join('').length===1){cnt.textContent='Tape au moins 2 caractères.';return;}var digits=raw.replace(/\D/g,'');var isNum=/^[\d\s.+\-()\/]+$/.test(raw)?Math.max(digits.length,3)===digits.length:false;var numRe=isNum?new RegExp(digits.split('').join('[\\s.\\-]*'),'g'):null;var ALT=terms.map(expand),allAlts=[];ALT.forEach(function(a){a.forEach(function(x){allAlts.push(x);});});var N=0,tot=0;PAGES.forEach(function(p,k){if(TXT[k].n.length!==0){N++;tot+=TXT[k].n.length;}});AVG=N?tot/N:1;var out=[],df=ALT.map(function(){return 0;});PAGES.forEach(function(p,k){var tier=0,tf=[];if(isNum){numRe.lastIndex=0;if(numRe.test(TXT[k].o)){tier=1;tf=[1];}else{numRe.lastIndex=0;if(numRe.test(FUL[k].o)){tier=2;}}}else{var needCode=false,ok=true;ALT.forEach(function(alts,ti){var inClean=has(TXT[k].n,alts);if(has(HAY[k].all,alts)?true:inClean){tf.push(inClean?count(TXT[k].n,alts):0);return;}tf.push(0);if(has(FUL[k].n,alts)){needCode=true;}else{ok=false;}});if(ok){tier=needCode?2:1;}}if(tier!==0){tf.forEach(function(c,ti){if(c!==0){df[ti]++;}});out.push({k:k,tier:tier,tf:tf,s:0});}});var NN=Math.max(N,1);out.forEach(function(o){var sc=0,dl=Math.max(TXT[o.k].n.length,1);if(isNum){sc=3;}else if(o.tier===2){sc=0.5;}else{ALT.forEach(function(alts,ti){var t0=-1;alts.forEach(function(a){var p=find(HAY[o.k].t,a,0);if(p!==-1){t0=t0===-1?p:Math.min(t0,p);}});if(t0===0){sc+=25;}else if(t0!==-1){sc+=15;}else if(has(HAY[o.k].all,alts)){sc+=8;}var c=o.tf[ti];if(c!==0){var idf=Math.log(1+(NN-df[ti]+0.5)/(df[ti]+0.5));sc+=4*idf*(c*2.2)/(c+1.2*(0.25+0.75*dl/AVG));}});}o.s=sc;});out.sort(function(a,b){return (b.s-a.s)||(a.k-b.k);});if(out.length!==0){out.slice(0,15).forEach(function(o){var inTitle=isNum?false:ALT.every(function(alts){return has(HAY[o.k].all,alts);});var sn=inTitle?[]:snippets(o.tier===1?TXT[o.k]:FUL[o.k],allAlts,numRe);list.appendChild(card(o.k,raw,sn,isNum?[]:allAlts,isNum?digits:'',o.tier===2?'trouvé dans le code de la page':''));});cnt.textContent=out.length+' page'+(out.length===1?'':'s')+(busy?' · lecture du contenu '+done+' / '+PAGES.length:'');return;}var fz=isNum?[]:fuzzy(terms);if(fz.length!==0){list.appendChild(el('div','margin:0 8px 8px;font-size:12px;font-weight:700;color:#6750A4','Aucun résultat exact — orthographe proche :'));fz.slice(0,10).forEach(function(f){list.appendChild(card(f.k,raw,snippets(FUL[f.k],f.hit,null),f.hit,'','proche de « '+f.hit.join(' ')+' »'));});cnt.textContent=fz.length+' page'+(fz.length===1?'':'s')+' approchante'+(fz.length===1?'':'s');return;}list.appendChild(el('div','background:#fff;border-radius:16px;margin:0 4px 8px;padding:14px;text-align:center;font-size:13px;color:#49454F;box-shadow:0 1px 3px rgba(0,0,0,0.1)',busy?'Aucune page pour l’instant…':'Aucune page trouvée.'));cnt.textContent=busy?'Lecture du contenu : '+done+' / '+PAGES.length:'0 page';}
-    function applyHash(){
-      var m=/sq=([^#]*)/.exec(location.hash),val='';
-      if(!m)return;
-      try{val=decodeURIComponent(m[1]);}catch(e){val=m[1];}
-      if(!val||val.length<2)return;
-      var attempts=0;
-      function tryFind(){
-        attempts++;
-        if(typeof window.find!=='function'){fallbackScroll();return;}
-        try{
-          if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-          var ok=window.find(val,false,false,true,false,false,false);
-          if(!ok&&val.indexOf(' ')!==-1){
-            var w=val.split(/\s+/)[0];
-            if(w.length>=2)ok=window.find(w,false,false,true,false,false,false);
+
+    /* ============ NEW applyHash — scroll + highlight ============ */
+    function applyHash() {
+      var m = /sq=([^#]*)/.exec(location.hash), val = '';
+      if (!m) return;
+      try { val = decodeURIComponent(m[1]); } catch (e) { val = m[1]; }
+      if (!val || val.length < 2) return;
+
+      // 1) Fill any other search inputs on the page (original behaviour)
+      var tries = 0;
+      function fillOtherInputs() {
+        var ins = d.getElementsByTagName('input'), x, hit = false;
+        for (x = 0; x !== ins.length; x++) {
+          if (ins[x].id !== 'sp-q' && ins[x].type === 'search') {
+            ins[x].value = val;
+            ins[x].dispatchEvent(new Event('input', { bubbles: true }));
+            hit = true;
           }
-          if(!ok&&attempts<8){setTimeout(tryFind,300);}
-        }catch(e){if(attempts<8){setTimeout(tryFind,300);}}
-      }
-      function fallbackScroll(){
-        var nq=norm(val);
-        if(!nq)return;
-        var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-        var node;
-        while((node=walker.nextNode())){
-          var t=node.nodeValue;
-          if(!t)continue;
-          if(norm(t).indexOf(nq)===-1)continue;
-          var p=node.parentElement;
-          if(!p)continue;
-          var tag=p.tagName;
-          if(tag==='SCRIPT'||tag==='STYLE'||tag==='INPUT'||tag==='TEXTAREA')continue;
-          try{p.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){p.scrollIntoView();}
-          return;
         }
+        tries++;
+        if (!hit && tries !== 20) setTimeout(fillOtherInputs, 300);
       }
-      setTimeout(tryFind,500);
+      fillOtherInputs();
+
+      // 2) Scroll to the match, highlight it briefly
+      function normStr(s) {
+        var t = String(s || '').toLowerCase();
+        if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return t.replace(/\u0153/g, 'oe').replace(/[\u2019']/g, ' ');
+      }
+      var nq = normStr(val).trim();
+      if (!nq) return;
+
+      var candidates = [nq];
+      var parts = nq.split(/\s+/).filter(function (w) { return w.length >= 3; });
+      if (parts.length > 1) {
+        candidates.push(parts[0]);
+        candidates.push(parts[parts.length - 1]);
+      }
+
+      function isIgnored(el) {
+        if (!el) return true;
+        var tag = el.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' ||
+            tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'HEAD') return true;
+        if (el.closest && (
+          el.closest('#sp-app') || el.closest('.bar') ||
+          el.closest('.tabs') || el.closest('.sheet') ||
+          el.closest('#searchbox')
+        )) return true;
+        return false;
+      }
+
+      function ensureStyle() {
+        if (document.getElementById('sq-hl-style')) return;
+        var st = document.createElement('style');
+        st.id = 'sq-hl-style';
+        st.textContent =
+          '@keyframes sq-pulse{0%,25%{background-color:rgba(255,224,138,.9)}100%{background-color:rgba(255,224,138,0)}}' +
+          '.sq-hl{animation:sq-pulse 3.5s ease-out;border-radius:4px}';
+        document.head.appendChild(st);
+      }
+
+      function scrollToMatch() {
+        for (var ci = 0; ci < candidates.length; ci++) {
+          var term = candidates[ci];
+          if (term.length < 2) continue;
+
+          var all = document.body.getElementsByTagName('*');
+          var best = null, bestSize = Infinity;
+          for (var i = 0; i < all.length; i++) {
+            var el2 = all[i];
+            if (isIgnored(el2)) continue;
+            var txt = normStr(el2.textContent || '');
+            if (txt.indexOf(term) === -1) continue;
+            var size = txt.length;
+            if (size < bestSize) { bestSize = size; best = el2; }
+          }
+
+          if (best) {
+            ensureStyle();
+            setTimeout(function () {
+              try { best.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+              catch (e) { best.scrollIntoView(); }
+              try {
+                best.classList.add('sq-hl');
+                setTimeout(function () {
+                  try { best.classList.remove('sq-hl'); } catch (e) {}
+                }, 4000);
+              } catch (e) {}
+            }, 80);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      var attempts = 0;
+      function tryAttempt() {
+        attempts++;
+        if (scrollToMatch()) return;
+        if (attempts < 15) setTimeout(tryAttempt, 400);
+      }
+      setTimeout(tryAttempt, 600);
     }
+    /* ============ END applyHash ============ */
+
     loadCache(function(){});
     var searchDelay;
     q.addEventListener('input', function () {
       clearTimeout(searchDelay);
-      searchDelay = setTimeout(function() {
+      searchDelay = setTimeout(function () {
         startIndex();
         run();
       }, 250);
