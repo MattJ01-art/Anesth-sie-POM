@@ -1,1 +1,560 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agonistes antithrombotiques — à compléter</title><body><h1>Agonistes antithrombotiques</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#92400E">
+<title>Antagonistes antithrombotiques — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0), champs Quick 15→16px anti-zoom iOS, touch-action manipulation,
+  compactage ≤380 (header, onglets, cartes médicaments, chiffres calculateurs), theme-color,
+  pilule assets/floating-nav.js.
+  Correctifs structurels d'affichage : la racine n'avait AUCUN max-width (pleine largeur sur
+  tout écran) → cap repo 640px + margin:0 auto ; la barre top était position:sticky dans
+  overflow:hidden (ne collait pas) → overflow:hidden;overflow:clip.
+  Le champ poids est déjà 20px (≥16px anti-zoom) : PAS dégradé par la règle mobile (pattern urg).
+  Fonctionnel : persistance sessionStorage athr_state_v1 (onglet + médicament ouvert + poids +
+  Quick visé + Quick mesuré), v:1 + horodatage / 12h / try/catch / debounce 250ms / délégation
+  ['input','change','click'] / pagehide + visibilitychange ; restoreState AVANT applyProfile
+  (le profil partagé garde la priorité sur le poids) ; restore sans scroll ; scroll doux à
+  l'ouverture explicite d'une carte médicament ; Enter → recalcule / ferme le clavier.
+  Déjà présents (conservés verbatim) : init readyState, listeners par id, accordéon médicaments
+  JS, calculateurs CCP/rVIIa/Feiba, sync profil + globalThis.setPatientData,
+  0 class/onclick/window/classList/querySelectorAll/localStorage.
+  Contenu : 11 présentations/posologies, rVIIa 90 µg/kg, CCP poids×40×ΔQuick/100 (plafond 2400),
+  Feiba 30–50 UI/kg (max 2 UI/kg/min), protamine 5000–10 000 UI, idarucizumab 5 g,
+  andexanet (formulaire dédié) : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #FEF3E8; }
+#athr-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+#athr-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #athr-app { border-radius: 0 !important; }
+  /* le poids (20px) est volontairement exclu : déjà ≥16px anti-zoom */
+  #athr-app #athr-quick-target, #athr-app #athr-quick-meas { font-size: 16px !important; }
+  #athr-app select, #athr-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #athr-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #athr-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #athr-app [id^="athr-tab-"] { padding: 10px 4px !important; font-size: 11px !important; }
+  #athr-app [id^="dcard-btn-"] { padding: 12px 14px !important; }
+  #athr-app #athr-weight { padding: 10px 12px !important; font-size: 18px !important; }
+  #athr-app #athr-quick-target, #athr-app #athr-quick-meas { padding: 9px 10px !important; }
+  #athr-app div[style*="font-size:26px"] { font-size: 22px !important; }
+  #athr-app div[style*="font-size:22px"] { font-size: 20px !important; }
+  #athr-app div[style*="font-size:20px"] { font-size: 18px !important; }
+  #athr-app div[style*="font-size:17px"] { font-size: 16px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Antagonistes antithrombotiques — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+<!-- Profil patient partagé : sessionStorage 'hug_patient_v1' + 'hug-patient' + 'storage' -->
+
+<div id="athr-app" style=
+"width:100%;max-width:640px;margin:0 auto;padding:0 0 24px;background:#FEF3E8;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1C1207;min-height:100vh;box-sizing:border-box;border-radius:16px;overflow:hidden;overflow:clip;">
+    <!-- TOP APP BAR -->
+    <div style="background:#92400E;padding:16px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 4px rgba(146,64,14,0.3);margin-bottom:12px;box-sizing:border-box;">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">💊</div>
+        <div style="flex:1;">
+            <div style="font-size:20px;font-weight:500;color:#fff;letter-spacing:0.15px;line-height:1.2;">Antagonistes antithrombotiques</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">Posologies adulte · Présentations · Antagonisation</div>
+        </div>
+    </div>
+    <!-- TAB BAR -->
+    <div style="display:flex;gap:8px;margin:0 16px 12px;">
+        <button id="athr-tab-1" type="button" style="flex:1;padding:12px 8px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:700;cursor:pointer;line-height:1.3;text-align:center;background:#B45309;color:#fff;box-shadow:0 2px 6px rgba(180,83,9,0.3);box-sizing:border-box;">💊 Traitements<br /><span style="font-size:10px;font-weight:400;opacity:0.9;">11 médicaments</span></button> <button id="athr-tab-2" type="button" style="flex:1;padding:12px 8px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:700;cursor:pointer;line-height:1.3;text-align:center;background:#F5E6D3;color:#534030;box-sizing:border-box;">🚫 Antagonistes<br /><span style="font-size:10px;font-weight:400;opacity:0.9;">Par antithrombotique</span></button> <button id="athr-tab-3" type="button" style="flex:1;padding:12px 8px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:700;cursor:pointer;line-height:1.3;text-align:center;background:#F5E6D3;color:#534030;box-sizing:border-box;">🧮 Calculateurs<br /><span style="font-size:10px;font-weight:400;opacity:0.9;">CCP · rVIIa · Protamine</span></button>
+    </div>
+    <!-- ═══ TAB 1: TRAITEMENTS ═══ -->
+    <div id="athr-panel-1">
+        <div id="athr-drug-list"></div>
+    </div>
+    <!-- ═══ TAB 2: ANTAGONISTES ═══ -->
+    <div id="athr-panel-2" style="display:none;">
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#B45309;">Antiagrégants plaquettaires</div>
+            <div style="padding:14px 16px;font-size:12px;">
+                <div style="background:#FFF7ED;border-radius:12px;padding:12px 14px;border:1px solid #FED7AA;">
+                    <strong>Concentrés plaquettaires</strong> — besoins croissants :
+                    <div style="display:flex;gap:4px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+                        <span style="border-radius:50px;padding:4px 12px;font-size:11px;font-weight:700;background:#DCFCE7;color:#14532D;">Aspirine</span> <span style="color:#92400E;font-weight:700;">&lt;</span> <span style="border-radius:50px;padding:4px 12px;font-size:11px;font-weight:700;background:#FEF9C3;color:#78350F;">Clopidogrel</span> <span style="color:#92400E;font-weight:700;">&lt;</span> <span style="border-radius:50px;padding:4px 12px;font-size:11px;font-weight:700;background:#FED7AA;color:#7C2D12;">Prasugrel</span> <span style="color:#92400E;font-weight:700;">&lt;</span> <span style="border-radius:50px;padding:4px 12px;font-size:11px;font-weight:700;background:#FECACA;color:#7F1D1D;">Ticagrelor</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#78350F;">Héparine non fractionnée (HNF)</div>
+            <div style="padding:14px 16px;font-size:12px;">
+                <span style="background:#DCFCE7;border:1.5px solid #16A34A;border-radius:50px;padding:8px 16px;font-weight:700;color:#14532D;display:inline-block;">→ Protamine</span>
+            </div>
+        </div>
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#78350F;">Héparine de bas poids moléculaire (HBPM)</div>
+            <div style="padding:14px 16px;font-size:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <span style="background:#FEF9C3;border:1.5px solid #F59E0B;border-radius:50px;padding:8px 16px;font-weight:700;color:#78350F;">→ Protamine (effet partiel)</span> <span style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:50px;padding:8px 14px;font-size:11px;color:#7F1D1D;">Si critique → <strong>Facteur rVIIa</strong></span>
+            </div>
+        </div>
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#78350F;">Fondaparinux (Arixtra®)</div>
+            <div style="padding:14px 16px;font-size:12px;">
+                <div style="background:#FEF2F2;border-radius:12px;padding:12px 14px;border:1px solid #FCA5A5;">
+                    <span style="color:#DC2626;font-weight:700;">Pas d'antagoniste</span><br />
+                    <span style="font-size:11px;color:#7F1D1D;">Si critique → <strong>Facteur rVIIa</strong></span>
+                </div>
+            </div>
+        </div>
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#92400E;">Anticoagulants oraux anti-vitamine K</div>
+            <div style="padding:14px 16px;font-size:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span style="background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:50px;padding:8px 16px;font-weight:700;color:#1E3A5F;">CCP + vitamine K</span> <span style="font-size:12px;color:#8C6A50;">ou</span> <span style="background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:50px;padding:8px 16px;font-weight:700;color:#1E3A5F;">PFC + vitamine K</span>
+            </div>
+        </div>
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#DC2626;">
+                <div>Inhibiteur direct facteur IIa</div>
+                <div style="font-size:11px;opacity:0.9;margin-top:2px;font-weight:400;">Dabigatran (Pradaxa®)</div>
+            </div>
+            <div style="padding:14px 16px;font-size:12px;">
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="border-radius:50px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white;background:#DC2626;">1</div>
+                        <div style="border-radius:12px;padding:8px 14px;flex:1;font-size:12px;background:#FEF2F2;font-weight:700;color:#7F1D1D;">Idarucizumab (Praxbind®)</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="border-radius:50px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white;background:#EA580C;">2</div>
+                        <div style="border-radius:12px;padding:8px 14px;flex:1;font-size:12px;background:#FFF7ED;color:#7C2D12;">CCP</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="border-radius:50px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white;background:#F59E0B;">3</div>
+                        <div style="border-radius:12px;padding:8px 14px;flex:1;font-size:12px;background:#FEF9C3;color:#78350F;">CCP activé</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#DC2626;">
+                <div>Inhibiteurs directs facteur Xa</div>
+                <div style="font-size:11px;opacity:0.9;margin-top:2px;font-weight:400;">Rivaroxaban (Xarelto®) · Apixaban (Eliquis®) · Edoxaban (Lixiana®) · Betrixaban</div>
+            </div>
+            <div style="padding:14px 16px;font-size:12px;">
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="border-radius:50px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white;background:#DC2626;">1</div>
+                        <div style="border-radius:12px;padding:8px 14px;flex:1;font-size:12px;background:#FEF2F2;font-weight:700;color:#7F1D1D;">CCP</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="border-radius:50px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white;background:#EA580C;">2</div>
+                        <div style="border-radius:12px;padding:8px 14px;flex:1;font-size:12px;background:#FFF7ED;color:#7C2D12;">CCP activé</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="border-radius:50px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white;background:#F59E0B;">3</div>
+                        <div style="border-radius:12px;padding:8px 14px;flex:1;font-size:12px;background:#FEF9C3;color:#78350F;">Andexanet alfa — si disponible</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ═══ TAB 3: CALCULATEURS ═══ -->
+    <div id="athr-panel-3" style="display:none;">
+        <!-- Weight -->
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 10px;padding:16px 18px;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="font-size:11px;font-weight:800;color:#92400E;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">⚖️ Poids du patient (kg)</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <input id="athr-weight" type="number" min="30" max="200" step="1" placeholder="ex: 70" style="flex:1;padding:12px 16px;border:2px solid #FED7AA;border-radius:12px;background:#FEF3E8;font-family:'Google Sans',Roboto,sans-serif;font-size:20px;font-weight:700;color:#92400E;outline:none;-webkit-appearance:none;appearance:none;box-sizing:border-box;text-align:center;" />
+                <span style="font-size:13px;color:#534030;font-weight:600;">kg</span>
+            </div>
+        </div>
+        <!-- CCP -->
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 10px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#B45309;">CCP — Anti-vitamine K</div>
+            <div style="padding:14px 16px;">
+                <div style="font-size:11px;color:#78350F;margin-bottom:12px;line-height:1.5;">Dose (UI) = poids × 40 × ([Quick visé − Quick mesuré] / 100)</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                    <div>
+                        <div style="font-size:11px;font-weight:700;color:#92400E;margin-bottom:4px;">Quick visé (%)</div>
+                        <input id="athr-quick-target" type="number" min="0" max="100" placeholder="ex: 70" style="width:100%;padding:10px 12px;border:2px solid #FED7AA;border-radius:12px;background:#FEF3E8;font-family:'Google Sans',Roboto,sans-serif;font-size:15px;font-weight:700;color:#1C1207;outline:none;-webkit-appearance:none;appearance:none;box-sizing:border-box;text-align:center;" />
+                    </div>
+                    <div>
+                        <div style="font-size:11px;font-weight:700;color:#92400E;margin-bottom:4px;">Quick mesuré (%)</div>
+                        <input id="athr-quick-meas" type="number" min="0" max="100" placeholder="ex: 20" style="width:100%;padding:10px 12px;border:2px solid #FED7AA;border-radius:12px;background:#FEF3E8;font-family:'Google Sans',Roboto,sans-serif;font-size:15px;font-weight:700;color:#1C1207;outline:none;-webkit-appearance:none;appearance:none;box-sizing:border-box;text-align:center;" />
+                    </div>
+                </div>
+                <div id="athr-ccp-result" style="display:none;margin-bottom:10px;"></div>
+                <div style="background:#FEF9C3;border-left:4px solid #F59E0B;border-radius:0 12px 12px 0;padding:9px 12px;font-size:11px;line-height:1.55;color:#78350F;">
+                    Si inhibiteur direct FIIa ou FXa : <strong>25–50 UI/kg</strong> iv
+                </div>
+            </div>
+        </div>
+        <!-- rVIIa -->
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 10px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#7C3AED;">Facteur rVIIa (Novoseven®) — 90 µg/kg</div>
+            <div style="padding:14px 16px;">
+                <div id="athr-rvii-result" style="display:none;margin-bottom:10px;"></div>
+                <div style="background:#FEF9C3;border-left:4px solid #F59E0B;border-radius:0 12px 12px 0;padding:9px 12px;font-size:11px;line-height:1.55;color:#78350F;">
+                    ⚠️ Conditions : pH &gt;7,2 · T° &gt;35°C · Hte &gt;25% · IV en 5 min<br />
+                    2ème et 3ème injection à intervalles de 2 heures si besoin
+                </div>
+            </div>
+        </div>
+        <!-- Protamine -->
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 10px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#0369A1;">Protamine — Neutralisation HNF</div>
+            <div style="padding:14px 16px;">
+                <div style="background:#EFF6FF;border-radius:12px;padding:10px 14px;font-size:12px;color:#1E3A5F;margin-bottom:12px;border:1px solid #93C5FD;">
+                    Dose fixe : <strong>5000–10 000 UI</strong> iv en 2–5 min<br />
+                    <span style="font-size:11px;color:#3B82F6;">1 UI Protamine neutralise 1 UI Héparine NF</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div style="border-radius:12px;padding:12px;text-align:center;background:#DBEAFE;border:1px solid #93C5FD;">
+                        <div style="font-size:10px;color:#1E3A5F;font-weight:700;margin-bottom:3px;">Dose minimale</div>
+                        <div style="font-size:22px;font-weight:800;color:#1E40AF;">5 000 UI</div>
+                        <div style="font-size:10px;color:#3B82F6;margin-top:2px;">= 5 ml</div>
+                    </div>
+                    <div style="border-radius:12px;padding:12px;text-align:center;background:#1E40AF;">
+                        <div style="font-size:10px;color:#93C5FD;font-weight:700;margin-bottom:3px;">Dose maximale</div>
+                        <div style="font-size:22px;font-weight:800;color:white;">10 000 UI</div>
+                        <div style="font-size:10px;color:#93C5FD;margin-top:2px;">= 10 ml</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Feiba -->
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 10px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#0891B2;">CCP activé (Feiba® NF 1000) — 30–50 UI/kg</div>
+            <div style="padding:14px 16px;">
+                <div id="athr-feiba-result" style="display:none;margin-bottom:10px;"></div>
+                <div style="font-size:11px;color:#0C4A6E;">Max : 2 UI/kg/min · Conc. 50 UI/ml</div>
+            </div>
+        </div>
+        <!-- Idarucizumab -->
+        <div style="background:#FFFBF7;border-radius:16px;margin:0 16px 10px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">
+            <div style="padding:12px 16px;font-size:13px;font-weight:700;color:white;background:#DC2626;">Idarucizumab (Praxbind®) — Dose fixe</div>
+            <div style="padding:14px 16px;">
+                <div style="display:flex;gap:8px;">
+                    <div style="background:#FEE2E2;border-radius:12px;padding:14px;flex:1;text-align:center;border:1px solid #FCA5A5;">
+                        <div style="font-size:10px;color:#DC2626;font-weight:700;margin-bottom:3px;">DOSE TOTALE</div>
+                        <div style="font-size:26px;font-weight:800;color:#7F1D1D;">5 g</div>
+                    </div>
+                    <div style="background:#FEF2F2;border-radius:12px;padding:14px;flex:1;font-size:11px;color:#7F1D1D;line-height:1.6;border:1px solid #FCA5A5;">
+                        2 × 2,5 g en perfusions consécutives de 5 à 10 min<br />
+                        (Conc. 0,05 g/ml = 50 ml/flacon)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div style="text-align:center;font-size:10px;color:#8C6A50;margin-top:16px;padding:0 16px;">
+        Usage clinique uniquement · Vérifier disponibilité produits onéreux
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+'use strict';
+
+function init() {
+
+function el(id) { return document.getElementById(id); }
+
+var activeTab = 1;
+
+var DRUGS = [
+{ name:'Acide tranexamique', brand:'Tranexam®', pres:'500 mg = 5 ml · Conc. : <strong>100 mg/ml<\/strong>', dose:'<strong>1000 mg<\/strong> iv en 10 min (max : 100 mg/min)<br>puis <strong>1000 mg en 8 heures<\/strong> iv', color:'#0369A1', colorLight:'#EFF6FF', colorBorder:'#93C5FD', colorText:'#1E3A5F', expensive:false },
+{ name:'Fibrinogène', brand:'Haemocomplettan® P', pres:'1 g + eau inj, 50 ml · Conc. : <strong>20 mg/ml<\/strong>', dose:'<strong>2–4 g<\/strong> iv (30–60 mg/kg) (max : 100 mg/min)', color:'#0891B2', colorLight:'#E0F2FE', colorBorder:'#7DD3FC', colorText:'#0C4A6E', expensive:true },
+{ name:'Calcium gluconate', brand:'', pres:'2,25 mmol = 1 g = 10 ml · Conc. : <strong>0,225 mmol (100 mg)/ml<\/strong>', dose:'<strong>2,25 mmol<\/strong> iv en 3 min', color:'#16A34A', colorLight:'#F0FDF4', colorBorder:'#86EFAC', colorText:'#14532D', expensive:false },
+{ name:'Calcium chlorure', brand:'', pres:'10 mmol = 1,5 g = 20 ml · Conc. : <strong>0,5 mmol (75 mg)/ml<\/strong>', dose:'<strong>10 mmol<\/strong> iv en 10 min', color:'#15803D', colorLight:'#DCFCE7', colorBorder:'#4ADE80', colorText:'#14532D', expensive:false },
+{ name:'CCP — Beriplex® P/N / Octaplex®', brand:'Concentré de complexe prothrombinique', pres:'500 UI + eau inj, 20 ml / 1000 UI + eau inj, 40 ml · Conc. : <strong>25 UI/ml<\/strong>', dose:'Si anti-vitamine K : <strong>1200–2400 UI<\/strong> iv<br>Dose (UI) = poids × 40 × ([Quick visé − Quick mesuré] / 100)<br>Si inhibiteur direct FIIa ou FXa : <strong>25–50 UI/kg<\/strong> iv<br><span style="font-size:10px;color:#64748B;">Prothromplex® NF : 600 UI + eau inj, 20 ml · Conc. 30 UI/ml<\/span>', color:'#B45309', colorLight:'#FFF7ED', colorBorder:'#FED7AA', colorText:'#7C2D12', expensive:true },
+{ name:'Protamine', brand:'Protamin® 1000', pres:'5000 UI = 5 ml · Conc. : <strong>1000 UI/ml<\/strong>', dose:'<strong>5000–10 000 UI<\/strong> iv en 2–5 min<br>1 UI neutralise 1 UI d\'héparine NF', color:'#0369A1', colorLight:'#EFF6FF', colorBorder:'#93C5FD', colorText:'#1E3A5F', expensive:false },
+{ name:'Facteur rVIIa (Eptacog)', brand:'Novoseven®', pres:'1, 2, ou 5 mg + (histidine, eau inj) · Conc. : <strong>1000 µg/ml<\/strong>', dose:'<strong>90 µg/kg<\/strong> iv en 5 min<br>Éventuellement 2ème et 3ème injection à intervalles de 2 heures', color:'#7C3AED', colorLight:'#F5F3FF', colorBorder:'#DDD6FE', colorText:'#4C1D95', expensive:true },
+{ name:'Facteur XIII', brand:'Fibrogammin® P', pres:'1250 UI + eau inj, 20 ml · Conc. : <strong>62,5 UI/ml<\/strong>', dose:'<strong>1250 U (15–20 U/kg)<\/strong> iv (max : 4 ml/min)', color:'#7C3AED', colorLight:'#F5F3FF', colorBorder:'#DDD6FE', colorText:'#4C1D95', expensive:true },
+{ name:'CCP activé', brand:'Feiba® NF 1000', pres:'1000 UI + eau inj, 20 ml · Conc. : <strong>50 UI/ml<\/strong>', dose:'<strong>30–50 UI/kg<\/strong> iv (max : 2 UI/kg/min)', color:'#0891B2', colorLight:'#E0F2FE', colorBorder:'#7DD3FC', colorText:'#0C4A6E', expensive:true },
+{ name:'Idarucizumab', brand:'Praxbind®', pres:'2,5 g = 50 ml · Conc. : <strong>0,05 g/ml<\/strong>', dose:'<strong>5 g<\/strong> iv (2 × 2,5 g en perfusions consécutives de 5 à 10 min)', color:'#DC2626', colorLight:'#FEF2F2', colorBorder:'#FCA5A5', colorText:'#7F1D1D', expensive:true },
+{ name:'Andexanet alfa', brand:'Ondexxya®', pres:'100 ou 200 mg + eau inj, 10 ou 20 ml · Conc. : <strong>10 mg/ml<\/strong>', dose:'Selon délai depuis dernière dose<br>→ voir formulaire institutionnel dédié', color:'#DC2626', colorLight:'#FEF2F2', colorBorder:'#FCA5A5', colorText:'#7F1D1D', expensive:true }
+];
+
+// [Template AL] showResult : scroll doux à l'ouverture explicite
+function showResult(r) {
+if (!r) return;
+try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+function renderDrugs() {
+var list = el('athr-drug-list');
+if (!list) return;
+var html = '';
+for (var i = 0; i < DRUGS.length; i++) {
+var d = DRUGS[i];
+var expensiveBadge = d.expensive ? '<span style="background:#F59E0B;color:white;border-radius:50px;padding:1px 7px;font-size:9px;font-weight:700;vertical-align:middle;margin-left:6px;">Onéreux<\/span>' : '';
+var brandLine = d.brand ? '<div style="font-size:10.5px;color:#534030;margin-top:2px;font-weight:400;">' + d.brand + '<\/div>' : '';
+html += '<div style="background:#FFFBF7;border-radius:16px;margin:0 16px 8px;overflow:hidden;box-shadow:0 1px 3px rgba(146,64,14,0.1);box-sizing:border-box;border:1px solid #F5E6D3;">';
+html += '<button id="dcard-btn-' + i + '" type="button" style="width:100%;padding:14px 16px;border:none;border-left:4px solid ' + d.color + ';background:' + d.colorLight + ';text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:\'Google Sans\',Roboto,sans-serif;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">';
+html += '<div style="flex:1;">';
+html += '<div style="font-size:13.5px;font-weight:700;color:' + d.color + ';">' + d.name + expensiveBadge + '<\/div>';
+html += brandLine;
+html += '<\/div>';
+html += '<span id="dcard-arr-' + i + '" style="font-size:11px;flex-shrink:0;color:' + d.color + ';">▼<\/span>';
+html += '<\/button>';
+html += '<div id="dcard-pan-' + i + '" style="display:none;padding:14px 16px;border-top:1px solid ' + d.colorBorder + ';">';
+html += '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:flex-start;">';
+html += '<span style="border-radius:50px;padding:3px 9px;font-size:10px;font-weight:700;white-space:nowrap;margin-top:1px;flex-shrink:0;background:' + d.colorLight + ';border:1px solid ' + d.colorBorder + ';color:' + d.color + ';">Présentation<\/span>';
+html += '<span style="font-size:11.5px;color:#534030;line-height:1.55;">' + d.pres + '<\/span>';
+html += '<\/div>';
+html += '<div style="border-left:4px solid ' + d.color + ';border-radius:0 12px 12px 0;padding:10px 14px;font-size:12px;line-height:1.6;background:' + d.colorLight + ';color:' + d.colorText + ';">';
+html += '<div style="font-size:9.5px;font-weight:800;text-transform:uppercase;opacity:0.7;margin-bottom:5px;letter-spacing:0.5px;">Posologie adulte<\/div>';
+html += d.dose;
+html += '<\/div>';
+html += '<\/div>';
+html += '<\/div>';
+}
+list.innerHTML = html;
+
+for (var k = 0; k < DRUGS.length; k++) {
+(function(idx) {
+var btn = el('dcard-btn-' + idx);
+if (!btn) return;
+btn.addEventListener('click', function() {
+toggleDrug(idx);
+var p = el('dcard-pan-' + idx);
+if (p && p.style.display === 'block') showResult(p);
+});
+})(k);
+}
+}
+
+function toggleDrug(idx) {
+var pan = el('dcard-pan-' + idx);
+var arr = el('dcard-arr-' + idx);
+if (!pan) return;
+var wasOpen = pan.style.display === 'block';
+for (var i = 0; i < DRUGS.length; i++) {
+var p = el('dcard-pan-' + i);
+var a = el('dcard-arr-' + i);
+if (p) p.style.display = 'none';
+if (a) a.textContent = '▼';
+}
+if (!wasOpen) {
+pan.style.display = 'block';
+if (arr) arr.textContent = '▲';
+}
+}
+
+// Ouverture directe (restore) — même rendu que toggleDrug, sans scroll
+function openDrugDirect(idx) {
+for (var i = 0; i < DRUGS.length; i++) {
+var p = el('dcard-pan-' + i);
+var a = el('dcard-arr-' + i);
+var on = (i === idx);
+if (p) p.style.display = on ? 'block' : 'none';
+if (a) a.textContent = on ? '▲' : '▼';
+}
+}
+
+function calcAll() {
+var w = parseFloat(el('athr-weight') ? el('athr-weight').value : '') || 0;
+var qt = parseFloat(el('athr-quick-target') ? el('athr-quick-target').value : '') || 0;
+var qm = parseFloat(el('athr-quick-meas') ? el('athr-quick-meas').value : '') || 0;
+
+var rviiEl = el('athr-rvii-result');
+if (rviiEl) {
+if (w > 0) {
+var rviiMcg = Math.round(w * 90);
+var rviiMg = Math.round(rviiMcg / 100) / 10;
+rviiEl.style.display = 'block';
+rviiEl.innerHTML =
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+'<div style="border-radius:12px;padding:12px;text-align:center;background:#EDE9FE;border:1px solid #DDD6FE;">' +
+'<div style="font-size:10px;font-weight:700;margin-bottom:3px;color:#6D28D9;">DOSE<\/div>' +
+'<div style="font-size:20px;font-weight:800;line-height:1.1;color:#4C1D95;">' + rviiMcg + ' µg<\/div>' +
+'<div style="font-size:11px;margin-top:2px;color:#7C3AED;">= ' + rviiMg + ' mg<\/div>' +
+'<\/div>' +
+'<div style="border-radius:12px;padding:12px;text-align:center;background:#F5F3FF;border:1px solid #DDD6FE;">' +
+'<div style="font-size:10px;font-weight:700;margin-bottom:3px;color:#6D28D9;">Volume (1000 µg/ml)<\/div>' +
+'<div style="font-size:20px;font-weight:800;line-height:1.1;color:#4C1D95;">' + rviiMg + ' ml<\/div>' +
+'<\/div>' +
+'<\/div>';
+} else { rviiEl.style.display = 'none'; }
+}
+
+var ccpEl = el('athr-ccp-result');
+if (ccpEl) {
+if (w > 0 && qt > 0 && qm >= 0 && qt > qm) {
+var ccpRaw = Math.round(w * 40 * (qt - qm) / 100);
+var ccpCapped = Math.min(ccpRaw, 2400);
+var vol25 = Math.round(ccpCapped / 25);
+var capBadge = ccpRaw > 2400 ? '<div style="font-size:10px;color:#BA1A1A;font-weight:700;margin-top:2px;">plafonné 2400<\/div>' : '';
+ccpEl.style.display = 'block';
+ccpEl.innerHTML =
+'<div style="background:#FFF7ED;border-radius:12px;padding:10px 12px;border:1px solid #FED7AA;">' +
+'<div style="font-size:11px;color:#92400E;margin-bottom:8px;">' + w + ' kg × 40 × (' + qt + ' − ' + qm + ') / 100<\/div>' +
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+'<div style="border-radius:12px;padding:12px;text-align:center;background:#FEF3C7;border:1px solid #FDE68A;">' +
+'<div style="font-size:10px;font-weight:700;margin-bottom:3px;color:#92400E;">DOSE (UI)<\/div>' +
+'<div style="font-size:20px;font-weight:800;line-height:1.1;color:#78350F;">' + ccpCapped + ' UI<\/div>' +
+capBadge +
+'<\/div>' +
+'<div style="border-radius:12px;padding:12px;text-align:center;background:#FEF3C7;border:1px solid #FDE68A;">' +
+'<div style="font-size:10px;font-weight:700;margin-bottom:3px;color:#92400E;">Volume (25 UI/ml)<\/div>' +
+'<div style="font-size:20px;font-weight:800;line-height:1.1;color:#78350F;">' + vol25 + ' ml<\/div>' +
+'<\/div>' +
+'<\/div>' +
+'<\/div>';
+} else { ccpEl.style.display = 'none'; }
+}
+
+var feibaEl = el('athr-feiba-result');
+if (feibaEl) {
+if (w > 0) {
+var fLo = Math.round(w * 30), fHi = Math.round(w * 50);
+var vLo = Math.round(fLo / 50), vHi = Math.round(fHi / 50);
+feibaEl.style.display = 'block';
+feibaEl.innerHTML =
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+'<div style="border-radius:12px;padding:12px;text-align:center;background:#E0F2FE;border:1px solid #7DD3FC;">' +
+'<div style="font-size:10px;font-weight:700;margin-bottom:3px;color:#0891B2;">Dose min (30 UI/kg)<\/div>' +
+'<div style="font-size:17px;font-weight:800;line-height:1.1;color:#0C4A6E;">' + fLo + ' UI<\/div>' +
+'<div style="font-size:11px;margin-top:2px;color:#0C4A6E;">= ' + vLo + ' ml<\/div>' +
+'<\/div>' +
+'<div style="border-radius:12px;padding:12px;text-align:center;background:#BAE6FD;border:1px solid #7DD3FC;">' +
+'<div style="font-size:10px;font-weight:700;margin-bottom:3px;color:#0891B2;">Dose max (50 UI/kg)<\/div>' +
+'<div style="font-size:17px;font-weight:800;line-height:1.1;color:#0C4A6E;">' + fHi + ' UI<\/div>' +
+'<div style="font-size:11px;margin-top:2px;color:#0C4A6E;">= ' + vHi + ' ml<\/div>' +
+'<\/div>' +
+'<\/div>';
+} else { feibaEl.style.display = 'none'; }
+}
+}
+
+function showTab(n) {
+activeTab = n;
+var activeBg = { 1:'#B45309', 2:'#92400E', 3:'#1E3A5F' };
+var activeShadow = { 1:'0 2px 6px rgba(180,83,9,0.3)', 2:'0 2px 6px rgba(146,64,14,0.3)', 3:'0 2px 6px rgba(30,58,95,0.3)' };
+for (var i = 1; i <= 3; i++) {
+var btn = el('athr-tab-' + i);
+var pan = el('athr-panel-' + i);
+if (!btn || !pan) continue;
+if (i === n) {
+btn.style.background = activeBg[i];
+btn.style.color = '#ffffff';
+btn.style.boxShadow = activeShadow[i];
+pan.style.display = 'block';
+} else {
+btn.style.background = '#F5E6D3';
+btn.style.color = '#534030';
+btn.style.boxShadow = 'none';
+pan.style.display = 'none';
+}
+}
+}
+
+el('athr-tab-1').addEventListener('click', function() { showTab(1); });
+el('athr-tab-2').addEventListener('click', function() { showTab(2); });
+el('athr-tab-3').addEventListener('click', function() { showTab(3); });
+
+var calcIds = ['athr-weight','athr-quick-target','athr-quick-meas'];
+for (var c = 0; c < calcIds.length; c++) {
+var ce = el(calcIds[c]);
+if (ce) ce.addEventListener('input', calcAll);
+}
+
+var HUG_KEY = 'hug_patient_v1';
+function hugGet() {
+try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+catch (e) { return null; }
+}
+function applyProfile(p) {
+if (!p) return;
+var weight = (p.weight !== undefined) ? p.weight : p.weightKg;
+var inp = el('athr-weight');
+if (weight !== undefined && inp) {
+var w = parseFloat(weight);
+inp.value = (!isNaN(w) && w > 0) ? Math.round(w) : '';
+calcAll();
+}
+}
+
+addEventListener('hug-patient', function(e) {
+if (e && e.detail) applyProfile(e.detail);
+});
+addEventListener('storage', function(e) {
+if (e.key === HUG_KEY) applyProfile(hugGet());
+});
+globalThis.setPatientData = function(data) {
+if (!data) return false;
+applyProfile(data);
+scheduleSave();
+return true;
+};
+
+// ---- [Template AL] persistance (sessionStorage) : onglet + carte + calculateurs ----
+var STORE_KEY = 'athr_state_v1', saveT = null;
+function openDrugIdx() {
+for (var i = 0; i < DRUGS.length; i++) {
+var p = el('dcard-pan-' + i);
+if (p && p.style.display === 'block') return i;
+}
+return -1;
+}
+function saveState() {
+try {
+var w = el('athr-weight'), qt = el('athr-quick-target'), qm = el('athr-quick-meas');
+sessionStorage.setItem(STORE_KEY, JSON.stringify({
+v: 1, t: Date.now(), tab: activeTab, drug: openDrugIdx(),
+w: w ? w.value : '', qt: qt ? qt.value : '', qm: qm ? qm.value : ''
+}));
+} catch (e) {}
+}
+function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+function restoreState() {
+var raw = null, s;
+try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+if (!raw) return;
+try { s = JSON.parse(raw); } catch (e) { return; }
+if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+if (s.tab >= 1 && s.tab <= 3) showTab(s.tab);
+function setv(id, val) { var e = el(id); if (e && val !== undefined && val !== null) e.value = val; }
+setv('athr-weight', s.w); setv('athr-quick-target', s.qt); setv('athr-quick-meas', s.qm);
+if (typeof s.drug === 'number' && s.drug >= 0 && s.drug < DRUGS.length) openDrugDirect(s.drug);
+calcAll();
+}
+
+renderDrugs();
+showTab(1);
+restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+applyProfile(hugGet());
+
+// ── [Template AL] confort : Enter recalcule, sauvegarde à chaque changement + flush ──
+var root = el('athr-app');
+if (root) {
+root.addEventListener('keydown', function(e) {
+if (e.key !== 'Enter' || !e.target || e.target.tagName !== 'INPUT') return;
+e.preventDefault(); e.target.blur(); calcAll();
+});
+['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+}
+addEventListener('pagehide', saveState);
+document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+}
+
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', init);
+} else {
+init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
