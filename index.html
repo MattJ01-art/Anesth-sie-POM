@@ -29,6 +29,14 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#6750A4;mar
 .sb a{display:block;background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:8px;color:#1D1B20;text-decoration:none;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .sb a:active{background:#EADDFF}
 .note{font-size:12px;color:#79747E;text-align:center;margin:20px 0}
+/* Visionneuse : ouvre la page trouvée et déplie la section */
+#vw{position:fixed;inset:0;z-index:40;background:#F7F2FA;display:none;flex-direction:column}
+#vw .vb{background:#6750A4;color:#fff;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#vw .vb button,#vw .vb a{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:20px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+#vw .vm{flex:1;min-width:0}
+#vw .vm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vw .vm small{display:block;font-size:11px;opacity:.85;min-height:13px}
+#vw iframe{flex:1;width:100%;border:0;background:#fff}
 </style></head><body>
 <div class="bar"><h1>Anesthésie POM</h1><button class="chip" id="chip" data-open="pat">🧒 <span id="psum">Patient : non renseigné</span></button></div>
 <main>
@@ -45,247 +53,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#6750A4;mar
     </div>
     <div id="sp-list" style="padding:0 12px;"></div>
 </div>
-<script>
-/* <![CDATA[ */
-(function () {
-  function init() {
-    var B = './';
-    var PED = 'Pédiatrie / général', OBS = 'Gynéco-Obstétrique';
-    var PAGES = [
-      ['Anesthésie POM', '', PED],
-      ['Anesthésie pédiatrique', 'anesthesie-pediatrique/', PED],
-      ['Annuaire Pédiatrie', 'anesthesie-pediatrique/annuaire-pediatrie-new/', 'Anesthésie pédiatrique', 'telephone bip contacts'],
-      ['Consultation et Prémédication', 'anesthesie-pediatrique/consultation-premedication/', 'Anesthésie pédiatrique'],
-      ['Prise En Charge', 'prise-en-charge/', PED],
-      ['Narcotrend aide interprétation', 'prise-en-charge/narcotrend-v2-new/', 'Neuromonitoring'],
-      ['Examen Neuro', 'prise-en-charge/examen-neuro-new/', 'Neuromonitoring'],
-      ['Protocoles Pédiatriques', 'prise-en-charge/protocoles-pediatriques/', 'Prise En Charge'],
-      ['Induction', 'prise-en-charge/induction/', 'Prise En Charge'],['Equipement et Constantes', 'prise-en-charge/equipement-constantes/', 'Prise En Charge'],
-      ['Antibiotiques', 'prise-en-charge/antibiotiques/', 'Prise En Charge'],['Préparation Bébé moins de 5 kg', 'prise-en-charge/preparation-bebe-5kg/', 'Prise En Charge', 'nourrisson'],
-      ['Compensation Hydrique Périopératoire', 'prise-en-charge/compensation-hydrique-perioperatoire-new/', 'Prise En Charge'],
-      ['Antalgie Post op', 'prise-en-charge/antalgie-post-op-new/', 'Prise En Charge', 'douleur'],
-      ['PAED', 'prise-en-charge/paed/', 'Prise En Charge'],['Antalgie', 'prise-en-charge/antalgie/', 'Prise En Charge', 'douleur'],
-      ['ISA de Garde', 'prise-en-charge/isa-de-garde-new/', 'Prise En Charge'],['IRM', 'prise-en-charge/irm-new/', 'Prise En Charge'],
-      ['Urgences', 'urgences/', PED],['Med Urgence', 'urgences/med-urgence/', 'Urgences'],
-      ['Laryngospasme', 'urgences/laryngospasme/', 'Urgences'],['Intubation difficile', 'urgences/intubation-difficile-new/', 'Urgences'],
-      ['Protocole Aérosol SSPI', 'urgences/protocol-aerosol-sspi-new/', 'Urgences'],
-      ['Hyperthermie maligne / Agilus', 'urgences/hyperthermie-maligne-agilus/', 'Urgences'],
-      ['Pertes Sanguines et Transfusion', 'urgences/pertes-sanguines-transfusion-new/', 'Urgences'],
-      ['Score de Glasgow Pédiatrique', 'urgences/score-de-glasgow-pediatrique-new/', 'Urgences'],
-      ['Anesthésie Locale', 'anesthesie-locale/', PED],['Anesthésie Caudale', 'anesthesie-locale/anesthesie-caudale/', 'Anesthésie Locale'],
-      ['PCEA / PCNA', 'anesthesie-locale/pcea-pcna/', 'Anesthésie Locale'],['Anesthésiques locaux', 'anesthesie-locale/anesthesiques-locaux/', 'Anesthésie Locale', 'AL'],
-      ['Techniques d’ALR — Carte Corporelle', 'anesthesie-locale/techniques-d-alr-carte-corporelle/', 'Anesthésie Locale', 'bloc'],
-      ['Chir Cardiaque', 'chir-cardiaque/', PED],['Médicaments Cœur', 'chir-cardiaque/medicaments-coeur/', 'Chir Cardiaque'],
-      ['CHD', 'chir-cardiaque/chd/', 'Chir Cardiaque'],['PAC 6', 'chir-cardiaque/pac-6/', 'Chir Cardiaque'],
-      ['Sédation', 'sedation/', PED],['Kétamine intranasal', 'sedation/ketamine-intranasal/', 'Sédation'],
-      ['Fentanyl intranasale', 'sedation/fentanyl-intranasale/', 'Sédation'],
-      ['Dexmédétomidine Intranasal', 'sedation/dexmedetomidine-intranasal/', 'Sédation', 'dexdor'],
-      ['Médicaments (Dexdor IV, Rocuronium)', 'medicaments-dexdor-iv-rocuronium/', PED],
-      ['Dexmédétomidine IV', 'medicaments-dexdor-iv-rocuronium/dexmedetomidine-iv/', 'Médicaments', 'dexdor'],
-      ['Rocuronium', 'medicaments-dexdor-iv-rocuronium/rocuronium/', 'Médicaments'],
-      ['Convertisseur / Calculateur', 'convertisseur-calculateur/', PED],['DrugDose', 'convertisseur-calculateur/drugdose/', 'Convertisseur / Calculateur'],
-      ['Conversion Morphine / Hydromorphone', 'convertisseur-calculateur/conversion-morphine-hydromorphone/', 'Convertisseur / Calculateur'],
-      ['OpioCalc', 'convertisseur-calculateur/opiocalc/', 'Convertisseur / Calculateur'],
-      ['Labo', 'labo/', PED],['TEG', 'labo/teg/', 'Labo'],['TEG Waveform', 'labo/teg-waveform-new/', 'Labo'],
-      ['Calculateur NO', 'labo/calculateur-no/', 'Labo'],['Blood Gas', 'labo/blood-gas/', 'Labo', 'gaz du sang'],
-      ['NIRS', 'labo/nirs/', 'Labo'],['Massimo O3', 'labo/massimo-o3/', 'Labo'],
-      ['Gyneco-Obst', 'gyneco-obst/', OBS],['Annuaire Gyneco', 'gyneco-obst/annuaire-gyneco/', 'Gyneco-Obst', 'telephone bip contacts'],
-      ['Consultation', 'gyneco-obst/consultation/', 'Gyneco-Obst'],['Prise en charge (Gynéco)', 'prise-en-charge-1/', OBS],
-      ['Protocoles Gyneco', 'prise-en-charge-1/protocoles-gyneco/', 'Prise en charge (Gynéco)'],
-      ['Anesthésie Obstétricale', 'prise-en-charge-1/anesthesie-obstetricale/', 'Prise en charge (Gynéco)', 'AVB accouchement'],
-      ['Césarienne', 'prise-en-charge-1/cesarienne/', 'Prise en charge (Gynéco)'],
-      ['Curarisation', 'prise-en-charge-1/curarisation/', 'Prise en charge (Gynéco)'],
-      ['Antibioprophylaxie Gyneco', 'prise-en-charge-1/antibioprophylaxie-gyneco/', 'Prise en charge (Gynéco)'],
-      ['ITG, IVG tardives, Fœticide', 'prise-en-charge-1/itg-ivg-tardives-foeticide/', 'Prise en charge (Gynéco)', 'interruption grossesse'],
-      ['Compensation Hydrique', 'prise-en-charge-1/compensation-hydrique/', 'Prise en charge (Gynéco)'],
-      ['Rachi et Péridurale', 'rachi-et-peridural/', OBS, 'rachianesthesie epidurale'],
-      ['Rachi adjuvants', 'rachi-et-peridural/rachi-adjuvants/', 'Rachi et Péridurale'],
-      ['Péridurale et alternatives', 'rachi-et-peridural/peridural-alternatives/', 'Rachi et Péridurale', 'epidurale'],
-      ['CI et Risques — ALR', 'rachi-et-peridural/ci-risques-alr/', 'Rachi et Péridurale', 'contre-indications'],
-      ['Péridurale Déambulatoire', 'rachi-et-peridural/peridurale-deambulatoire/', 'Rachi et Péridurale', 'epidurale'],
-      ['Péridurale Thoracique', 'rachi-et-peridural/peridurale-thoracique/', 'Rachi et Péridurale', 'epidurale'],
-      ['Céphalées Post-Partum', 'rachi-et-peridural/cephalees-post-partum/', 'Rachi et Péridurale', 'blood patch'],
-      ['Brèche', 'rachi-et-peridural/breche/', 'Rachi et Péridurale', 'blood patch'],
-      ['Urgences (Obstétrique)', 'urgences-1/', OBS],['Césarienne Urgence', 'urgences-1/cesarienne-urgence/', 'Urgences (Obstétrique)'],
-      ['Anaphylaxie en Obstétrique', 'urgences-1/anaphylaxie-en-obstetrique/', 'Urgences (Obstétrique)'],
-      ['Pré-Éclampsie', 'urgences-1/pre-eclampsie/', 'Urgences (Obstétrique)', 'preeclampsie'],
-      ['Agonistes antithrombotiques', 'urgences-1/agonistes-antithrombotiques/', 'Urgences (Obstétrique)', 'anticoagulants'],
-      ['Hémorragie Massive', 'urgences-1/hemorragie-massive/', 'Urgences (Obstétrique)', 'HPP'],
-      ['Pertes Sanguines et Transfusion (Obstétrique)', 'urgences-1/pertes-sanguines-transfusion/', 'Urgences (Obstétrique)'],
-      ['Réanimation Néonatale', 'urgences-1/reanimation-neonatale/', 'Urgences (Obstétrique)'],
-      ['RCP — Femme Enceinte', 'urgences-1/rcp-femme-enceinte/', 'Urgences (Obstétrique)'],
-      ['RCP adulte', 'urgences-1/rcp-adulte/', 'Urgences (Obstétrique)'],
-      ['Médicaments (Noradrénaline, Nalador, Pabal)', 'medicamemts-noradrenaline-nalador-pabal/', OBS],
-      ['Protocole Noradrénaline', 'medicamemts-noradrenaline-nalador-pabal/protocole-noradrenaline/', 'Médicaments (Obstétrique)'],
-      ['Nalador', 'medicamemts-noradrenaline-nalador-pabal/nalador/', 'Médicaments (Obstétrique)'],
-      ['Pabal', 'medicamemts-noradrenaline-nalador-pabal/pabal/', 'Médicaments (Obstétrique)'],
-      ['Autre', 'autre/', OBS],['Livret de l’Interne', 'autre/livret-de-l-intern-new/', 'Autre'],['Hypnose', 'autre/hypnose/', 'Autre'],
-      ['TCI simulator', 'tci-simmulator/', OBS]
-    ];
-    var MARK='SP_SELF_MARKER',d=document,q=d.getElementById('sp-q'),list=d.getElementById('sp-list'),cnt=d.getElementById('sp-n');
-    var LT=String.fromCharCode(60),GT=String.fromCharCode(62),AMP=String.fromCharCode(38);
-    var TAGRE=new RegExp(LT+'[^'+GT+']*'+GT,'g');
-    var HAY=[],RAW=[],TXT=[],FUL=[],TOK=[],FAIL=[],done=0,started=false,sitemapInfo='plan du site (sitemap) : pas encore lu';
-    var CACHE_NAME='sp-index-v6',CACHE_KEY=B+'sp-index.json',MAXAGE=6*3600*1000,cacheInfo='mémoire du navigateur : vide',AVG=1;
-    var SYN=[['cesarienne','caesarean','cesarean','c-section'],['peridurale','epidurale','epidural','apd'],['rachianesthesie','rachi','spinal'],['hemorragie','hemorrhage','haemorrhage','bleeding'],['foetus','fetus','foetal','fetal'],['foeticide','feticide'],['pre-eclampsie','preeclampsie','pre eclampsie'],['laryngospasme','laryngospasm'],['anaphylaxie','anaphylaxis'],['intubation difficile','difficult airway','vad'],['hyperthermie maligne','malignant hyperthermia'],['hpp','hemorragie du post-partum','post-partum haemorrhage'],['avb','accouchement par voie basse','vaginal delivery']];
-    function norm(s){var t=String(s||'').toLowerCase();if(t.normalize){t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}return t.replace(/\u0153/g,'oe').replace(/[\u2019']/g,' ');}
-    function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,function(c){return '\\'+c;});}
-    var SYNN=SYN.map(function(g){return g.map(norm);});
-    function stem(w){if(w.indexOf(' ')!==-1){return w;}if(Math.max(w.length,4)!==w.length){return w;}w=w.replace(/eaux$/,'eau').replace(/aux$/,'al').replace(/ies$/,'y');if(Math.max(w.length,5)===w.length){w=w.replace(/(s|x)$/,'');}if(Math.max(w.length,6)===w.length){w=w.replace(/(ing|ed)$/,'');}if(Math.max(w.length,6)===w.length){w=w.replace(/e$/,'');}return w;}
-    function expand(term){var out=[],st=stem(term);function add(x){if(x){if(out.indexOf(x)===-1){out.push(x);}}}add(st);SYNN.forEach(function(g){var hit=g.some(function(x){return x===term?true:stem(x)===st;});if(hit){g.forEach(function(x){add(stem(x));});}});return out;}
-    function find(n,alt,from){var L=alt.length,m,re;if(Math.max(L,4)===L){return n.indexOf(alt,from);}re=new RegExp('(^|[^a-z0-9])('+escRe(alt)+')'+(L===3?'':'([^a-z0-9]|$)'),'g');re.lastIndex=from;m=re.exec(n);return m?m.index+m[1].length:-1;}
-    function has(n,alts){return alts.some(function(a){return find(n,a,0)!==-1;});}
-    function count(n,alts){var c=0;alts.forEach(function(a){var p=find(n,a,0),g=0;while(p!==-1?g!==200:false){c++;g++;p=find(n,a,p+Math.max(a.length,1));}});return c;}
-    function reg(k){var p=PAGES[k];HAY[k]={t:norm(p[0]),all:norm(p[0]+' '+p[2]+' '+(p[3]||''))};RAW[k]={b:'',l:'',s:''};TXT[k]={o:'',n:''};FUL[k]={o:'',n:''};TOK[k]=null;}
-    PAGES.forEach(function(p,k){reg(k);});
-    function el(tag,css,text){var e=d.createElement(tag);if(css){e.setAttribute('style',css);}if(text){e.textContent=text;}return e;}
-    function isObs(g){return ['Gyneco','Obst','Rachi','Autre','Gyn'].some(function(w){return g.indexOf(w)!==-1;});}
-    function decode(s){return s.replace(/\\u([0-9a-fA-F]{4})/g,function(m,h){return String.fromCharCode(parseInt(h,16));}).replace(/\\x([0-9a-fA-F]{2})/g,function(m,h){return String.fromCharCode(parseInt(h,16));}).replace(/\\[nrt]/g,' ').replace(new RegExp(AMP+'#(\\d+);','g'),function(m,n){return String.fromCharCode(parseInt(n,10));}).replace(new RegExp(AMP+'nbsp;','g'),' ').replace(new RegExp(AMP+'amp;','g'),AMP);}
-    function clean(s){return s.replace(TAGRE,' ').replace(/\s+/g,' ');}
-    function keep(v){v=clean(decode(v).replace(/\\(.)/g,'$1')).trim();if(v.length===0){return '';}if(!/[A-Za-z0-9\u00C0-\u024F]/.test(v)){return '';}if(v.length===1){return '';}if(v.indexOf(';')!==-1?v.indexOf(':')!==-1:false){if(/[a-z-]+:[^;]*;/.test(v)?/(px|em|rgb|#[0-9a-f]{3,6}|flex|solid|none|auto|bold)/i.test(v):false){return '';}}if(/^[a-z][a-z0-9_]*[-_][a-z0-9_-]*$/.test(v)){return '';}if(/^(https?:|\/\/|#|\.)/.test(v)){return '';}if(/^(function|var|return|if|for)\b/.test(v)){return '';}return v;}
-    function literals(code){var re=/'((?:[^'\\]|\\[\s\S])*)'|"((?:[^"\\]|\\[\s\S])*)"|`((?:[^`\\]|\\[\s\S])*)`/g,m,out=[],v,raw;while((m=re.exec(code))!==null){raw=m[1]!==undefined?m[1]:(m[2]!==undefined?m[2]:m[3]);v=keep(raw);if(v){out.push(v);}}return out;}
-    function extract(html){var doc=new DOMParser().parseFromString(html,'text/html');var self=doc.getElementById('sp-app');if(self){self.parentNode.removeChild(self);}var root=doc.getElementById('content_area')||doc.body;var sc=root.getElementsByTagName('script'),x,js=[],lits=[];for(x=0;x!==sc.length;x++){if(sc[x].textContent.indexOf(MARK)===-1){js.push(sc[x].textContent);}}while(sc.length){sc[0].parentNode.removeChild(sc[0]);}var st=root.getElementsByTagName('style');while(st.length){st[0].parentNode.removeChild(st[0]);}js.forEach(function(code){literals(code).forEach(function(v){lits.push(v);});});return {b:clean(root.textContent),l:lits.join(' | '),s:clean(decode(js.join(' | '))),t:doc.title||''};}
-    function build(k,bb){var o=(bb+' | '+RAW[k].l).substring(0,300000);var f=(bb+' | '+RAW[k].s).substring(0,400000);TXT[k]={o:o,n:norm(o)};FUL[k]={o:f,n:norm(f)};TOK[k]=null;}
-    function finish(){var ks=[],k,pre=0,suf=0;for(k=0;k!==PAGES.length;k++){if(RAW[k].b){ks.push(k);}}if(ks.length!==0?ks.length!==1:false){var ref=RAW[ks[0]].b,pl=ref.length,sl=ref.length,i,b;ks.forEach(function(kk){b=RAW[kk].b;i=0;while(i!==pl){if(ref.charAt(i)!==b.charAt(i)){break;}i++;}pl=i;i=0;while(i!==sl){if(ref.charAt(ref.length-1-i)!==b.charAt(b.length-1-i)){break;}i++;}sl=i;});pre=pl;suf=sl;}for(k=0;k!==PAGES.length;k++){var bb=RAW[k].b;if(bb){build(k,bb.substring(pre,Math.max(pre,bb.length-suf)));}}}
-    function save(){try{var data={v:6,t:Date.now(),p:PAGES.map(function(p,k){return [p[1],p[0],p.isNew?1:0,TXT[k].o,FUL[k].o];})};caches.open(CACHE_NAME).then(function(c){return c.put(CACHE_KEY,new Response(JSON.stringify(data)));}).catch(function(){});}catch(e){}}
-    function loadCache(cb){if(typeof caches==='undefined'){cb(false);return;}caches.open(CACHE_NAME).then(function(c){return c.match(CACHE_KEY);}).then(function(r){return r?r.json():null;}).then(function(data){if(!data){cb(false);return;}if(data.v!==6){cb(false);return;}var byPath={};PAGES.forEach(function(p,k){byPath[p[1]]=k;});data.p.forEach(function(e){var k=byPath[e[0]];if(k===undefined){PAGES.push([e[1],e[0],'Autre page','']);k=PAGES.length-1;PAGES[k].isNew=true;reg(k);}else if(e[2]){PAGES[k][0]=e[1];}HAY[k]={t:norm(PAGES[k][0]),all:norm(PAGES[k][0]+' '+PAGES[k][2]+' '+(PAGES[k][3]||''))};TXT[k]={o:e[3],n:''};FUL[k]={o:e[4],n:''};});var i=0;(function chunk(){var stop=Math.min(i+8,PAGES.length);for(;i!==stop;i++){TXT[i].n=norm(TXT[i].o);FUL[i].n=norm(FUL[i].o);TOK[i]=null;}if(i!==PAGES.length){setTimeout(chunk,0);return;}var age=Date.now()-data.t;cacheInfo='mémoire du navigateur : utilisée (âge '+Math.round(age/60000)+' min)';started=true;done=PAGES.length;run();var missing=PAGES.some(function(p,k){return TXT[k].o==='';});if(Math.max(age,MAXAGE)!==MAXAGE?true:missing){indexAll(false);}cb(true);})();}).catch(function(){cb(false);});}
-    function discover(){return fetch(B+'sitemap.xml').then(function(r){return r.text();}).then(function(xml){var doc=new DOMParser().parseFromString(xml,'text/xml');var locs=doc.getElementsByTagName('loc'),x,added=0,known={},u,path;PAGES.forEach(function(p){known[decodeURI(p[1]).replace(/\/$/,'')]=true;});for(x=0;x!==locs.length;x++){u=locs[x].textContent.trim();if(u.indexOf(B)!==0){continue;}try{path=decodeURI(u.substring(B.length));}catch(e){path=u.substring(B.length);}if(known[path.replace(/\/$/,'')]){continue;}known[path.replace(/\/$/,'')]=true;PAGES.push(['(page '+path+')',u.substring(B.length),'Autre page','']);PAGES[PAGES.length-1].isNew=true;reg(PAGES.length-1);added++;}sitemapInfo='plan du site : '+locs.length+' adresses, '+added+' page(s) ajoutée(s) automatiquement';}).catch(function(){sitemapInfo='plan du site : illisible (liste intégrée utilisée)';});}
-    function startIndex(){if(started){return;}started=true;indexAll(true);}
-    function indexAll(progressive){FAIL=[];done=0;discover().then(function(){var next=0,w;function work(){if(next===PAGES.length){return;}var k=next++;fetch(B+PAGES[k][1]).then(function(r){if(!r.ok){throw new Error('http');}return r.text();}).then(function(h){RAW[k]=extract(h);if(PAGES[k].isNew?RAW[k].t:false){PAGES[k][0]=RAW[k].t.split(' - ')[0];reg2(k);}if(progressive){build(k,RAW[k].b);}}).catch(function(){FAIL.push(k);}).then(function(){done++;if(done===PAGES.length){finish();save();cacheInfo='mémoire du navigateur : mise à jour à l’instant';run();return;}if(progressive?done%8===0:false){run();}work();});}for(w=0;w!==4;w++){work();}});}
-    function reg2(k){var p=PAGES[k],keepRaw=RAW[k],keepTxt=TXT[k];HAY[k]={t:norm(p[0]),all:norm(p[0]+' '+p[2]+' '+(p[3]||''))};}
-    function parse(raw){var terms=[];var rest=raw.replace(/"([^"]*)"/g,function(all,p){var t=norm(p).trim();if(t){terms.push(t);}return ' ';});norm(rest).trim().split(/\s+/).forEach(function(w){if(w){terms.push(w);}});return terms;}
-    function highlight(parent,orig,terms){var n=norm(orig),m,pos=0;var useful=terms.filter(function(t){return Math.max(t.length,3)===t.length;});if(useful.length===0){parent.appendChild(d.createTextNode(orig));return;}var re=new RegExp(useful.map(escRe).join('|'),'g');while((m=re.exec(n))!==null){if(m[0].length===0){re.lastIndex++;continue;}if(m.index!==pos){parent.appendChild(d.createTextNode(orig.substring(pos,m.index)));}parent.appendChild(el('span','background:#FFE08A;color:#1D1B20;border-radius:3px;padding:0 1px',orig.substring(m.index,m.index+m[0].length)));pos=m.index+m[0].length;}parent.appendChild(d.createTextNode(orig.substring(pos)));}
-    function snippets(obj,alts,numRe){var out=[],from=0,p=-1,guard=0,anchor=null;if(!numRe){alts.forEach(function(a){if(anchor===null?find(obj.n,a,0)!==-1:false){anchor=a;}});if(anchor===null){return out;}}while(out.length!==2?guard!==6:false){guard++;if(numRe){numRe.lastIndex=from;var mm=numRe.exec(obj.o);p=mm?mm.index:-1;}else{p=find(obj.n,anchor,from);}if(p===-1){break;}var st=Math.max(0,p-45);out.push({text:obj.o.substring(st,p+90),pre:st!==0});from=p+160;}return out;}
-    function card(k,raw,sn,terms,digits,note){var p=PAGES[k];var a=el('a','display:block;text-decoration:none;color:inherit;background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);border-left:4px solid '+(isObs(p[2])?'#B3261E':'#6750A4')+';padding:11px 14px;');a.setAttribute('href',B+p[1]+'#sq='+encodeURIComponent(raw));a.appendChild(el('div','font-size:14px;font-weight:700;color:#21005D;line-height:1.3',p[0]));a.appendChild(el('div','font-size:11px;color:#79747E;margin-top:2px',p[2]+(note?' · '+note:'')));sn.forEach(function(s){var box=el('div','font-size:12px;color:#49454F;margin-top:5px;line-height:1.45;word-break:break-word');if(s.pre){box.appendChild(d.createTextNode('…'));}if(digits){var mr=new RegExp(digits.split('').join('[\\s.\\-]*'),'g'),mm=mr.exec(s.text);if(mm){box.appendChild(d.createTextNode(s.text.substring(0,mm.index)));box.appendChild(el('span','background:#FFE08A;color:#1D1B20;border-radius:3px;padding:0 1px',mm[0]));box.appendChild(d.createTextNode(s.text.substring(mm.index+mm[0].length)));}else{box.appendChild(d.createTextNode(s.text));}}else{highlight(box,s.text,terms);}box.appendChild(d.createTextNode('…'));a.appendChild(box);});return a;}
-    function dist(a,b,mx){var diff=Math.abs(a.length-b.length);if(Math.min(diff,mx)!==diff){return mx+1;}var prev=[],cur,i,j,c;for(j=0;j!==b.length+1;j++){prev.push(j);}for(i=1;i!==a.length+1;i++){cur=[i];for(j=1;j!==b.length+1;j++){c=a.charAt(i-1)===b.charAt(j-1)?0:1;cur.push(Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+c));}prev=cur;}return prev[b.length];}
-    function tokens(k){if(TOK[k]===null){var seen={},arr=[];FUL[k].n.split(/[^a-z0-9]+/).forEach(function(w){if(w.length!==0?Math.max(w.length,4)===w.length:false){if(!seen[w]){seen[w]=true;arr.push(w);}}});TOK[k]=arr;}return TOK[k];}
-    function fuzzy(terms){var res=[];if(!terms.every(function(w){return Math.max(w.length,4)===w.length;})){return res;}PAGES.forEach(function(p,k){var hit=[],ok=terms.every(function(w){var mx=Math.max(w.length,8)===w.length?2:1,found=null;tokens(k).forEach(function(t){if(found===null?Math.min(dist(w,t,mx),mx)===dist(w,t,mx):false){found=t;}});if(found===null){return false;}hit.push(found);return true;});if(ok){res.push({k:k,hit:hit});}});return res;}
-    function debug(term){var t=norm(term).trim(),lines=[],k,c,f;lines.push('Pages lues : '+(done-FAIL.length)+' / '+PAGES.length+(FAIL.length?' · échecs : '+FAIL.map(function(x){return PAGES[x][0];}).join(', '):''));lines.push(sitemapInfo);lines.push(cacheInfo+' · tape ?refresh pour tout relire');if(!t){lines.push('Tape ?nom (ex : ?ponthus) pour voir dans quelles pages il se trouve.');}var any=false;for(k=0;k!==PAGES.length;k++){if(!t){break;}c=TXT[k].n.indexOf(t)!==-1;f=FUL[k].n.indexOf(t)!==-1;if(c||f){any=true;lines.push('• '+PAGES[k][0]+' : texte '+(c?'oui':'non')+' · code '+(f?'oui':'non'));}}if(t?!any:false){lines.push('« '+t+' » est absent de toutes les pages lues : il n’est pas écrit dans le HTML (donnée chargée d’ailleurs, image, ou page non lue).');}list.innerHTML='';list.appendChild(el('div','background:#fff;border-radius:16px;margin:0 4px 8px;padding:12px 14px;font-size:12px;color:#49454F;line-height:1.5;white-space:pre-wrap;box-shadow:0 1px 3px rgba(0,0,0,0.1)',lines.join('\n')));cnt.textContent='Mode diagnostic';}
-    function forceRefresh(){try{if(typeof caches!=='undefined'){caches.delete(CACHE_NAME);}}catch(e){}started=true;cacheInfo='mémoire du navigateur : actualisation demandée';list.innerHTML='';list.appendChild(el('div','background:#fff;border-radius:16px;margin:0 4px 8px;padding:12px 14px;font-size:12px;color:#49454F','Actualisation de toutes les pages en cours… (suivi dans la ligne ci-dessus)'));indexAll(false);}
-    function run(){var raw=q.value.trim();if(raw==='?refresh'){forceRefresh();return;}if(raw.charAt(0)==='?'){debug(raw.substring(1));return;}var terms=parse(raw);list.innerHTML='';var busy=started?(done!==PAGES.length):false;if(terms.join('').length===0){cnt.textContent='Prêt : mot, nom ou numéro (?nom = diagnostic).';return;}if(terms.join('').length===1){cnt.textContent='Tape au moins 2 caractères.';return;}var digits=raw.replace(/\D/g,'');var isNum=/^[\d\s.+\-()\/]+$/.test(raw)?Math.max(digits.length,3)===digits.length:false;var numRe=isNum?new RegExp(digits.split('').join('[\\s.\\-]*'),'g'):null;var ALT=terms.map(expand),allAlts=[];ALT.forEach(function(a){a.forEach(function(x){allAlts.push(x);});});var N=0,tot=0;PAGES.forEach(function(p,k){if(TXT[k].n.length!==0){N++;tot+=TXT[k].n.length;}});AVG=N?tot/N:1;var out=[],df=ALT.map(function(){return 0;});PAGES.forEach(function(p,k){var tier=0,tf=[];if(isNum){numRe.lastIndex=0;if(numRe.test(TXT[k].o)){tier=1;tf=[1];}else{numRe.lastIndex=0;if(numRe.test(FUL[k].o)){tier=2;}}}else{var needCode=false,ok=true;ALT.forEach(function(alts,ti){var inClean=has(TXT[k].n,alts);if(has(HAY[k].all,alts)?true:inClean){tf.push(inClean?count(TXT[k].n,alts):0);return;}tf.push(0);if(has(FUL[k].n,alts)){needCode=true;}else{ok=false;}});if(ok){tier=needCode?2:1;}}if(tier!==0){tf.forEach(function(c,ti){if(c!==0){df[ti]++;}});out.push({k:k,tier:tier,tf:tf,s:0});}});var NN=Math.max(N,1);out.forEach(function(o){var sc=0,dl=Math.max(TXT[o.k].n.length,1);if(isNum){sc=3;}else if(o.tier===2){sc=0.5;}else{ALT.forEach(function(alts,ti){var t0=-1;alts.forEach(function(a){var p=find(HAY[o.k].t,a,0);if(p!==-1){t0=t0===-1?p:Math.min(t0,p);}});if(t0===0){sc+=25;}else if(t0!==-1){sc+=15;}else if(has(HAY[o.k].all,alts)){sc+=8;}var c=o.tf[ti];if(c!==0){var idf=Math.log(1+(NN-df[ti]+0.5)/(df[ti]+0.5));sc+=4*idf*(c*2.2)/(c+1.2*(0.25+0.75*dl/AVG));}});}o.s=sc;});out.sort(function(a,b){return (b.s-a.s)||(a.k-b.k);});if(out.length!==0){out.slice(0,15).forEach(function(o){var inTitle=isNum?false:ALT.every(function(alts){return has(HAY[o.k].all,alts);});var sn=inTitle?[]:snippets(o.tier===1?TXT[o.k]:FUL[o.k],allAlts,numRe);list.appendChild(card(o.k,raw,sn,isNum?[]:allAlts,isNum?digits:'',o.tier===2?'trouvé dans le code de la page':''));});cnt.textContent=out.length+' page'+(out.length===1?'':'s')+(busy?' · lecture du contenu '+done+' / '+PAGES.length:'');return;}var fz=isNum?[]:fuzzy(terms);if(fz.length!==0){list.appendChild(el('div','margin:0 8px 8px;font-size:12px;font-weight:700;color:#6750A4','Aucun résultat exact — orthographe proche :'));fz.slice(0,10).forEach(function(f){list.appendChild(card(f.k,raw,snippets(FUL[f.k],f.hit,null),f.hit,'','proche de « '+f.hit.join(' ')+' »'));});cnt.textContent=fz.length+' page'+(fz.length===1?'':'s')+' approchante'+(fz.length===1?'':'s');return;}list.appendChild(el('div','background:#fff;border-radius:16px;margin:0 4px 8px;padding:14px;text-align:center;font-size:13px;color:#49454F;box-shadow:0 1px 3px rgba(0,0,0,0.1)',busy?'Aucune page pour l’instant…':'Aucune page trouvée.'));cnt.textContent=busy?'Lecture du contenu : '+done+' / '+PAGES.length:'0 page';}
-
-    /* ============ NEW applyHash — scroll + highlight ============ */
-    function applyHash() {
-      var m = /sq=([^#]*)/.exec(location.hash), val = '';
-      if (!m) return;
-      try { val = decodeURIComponent(m[1]); } catch (e) { val = m[1]; }
-      if (!val || val.length < 2) return;
-
-      // 1) Fill any other search inputs on the page (original behaviour)
-      var tries = 0;
-      function fillOtherInputs() {
-        var ins = d.getElementsByTagName('input'), x, hit = false;
-        for (x = 0; x !== ins.length; x++) {
-          if (ins[x].id !== 'sp-q' && ins[x].type === 'search') {
-            ins[x].value = val;
-            ins[x].dispatchEvent(new Event('input', { bubbles: true }));
-            hit = true;
-          }
-        }
-        tries++;
-        if (!hit && tries !== 20) setTimeout(fillOtherInputs, 300);
-      }
-      fillOtherInputs();
-
-      // 2) Scroll to the match, highlight it briefly
-      function normStr(s) {
-        var t = String(s || '').toLowerCase();
-        if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        return t.replace(/\u0153/g, 'oe').replace(/[\u2019']/g, ' ');
-      }
-      var nq = normStr(val).trim();
-      if (!nq) return;
-
-      var candidates = [nq];
-      var parts = nq.split(/\s+/).filter(function (w) { return w.length >= 3; });
-      if (parts.length > 1) {
-        candidates.push(parts[0]);
-        candidates.push(parts[parts.length - 1]);
-      }
-
-      function isIgnored(el) {
-        if (!el) return true;
-        var tag = el.tagName;
-        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' ||
-            tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'HEAD') return true;
-        if (el.closest && (
-          el.closest('#sp-app') || el.closest('.bar') ||
-          el.closest('.tabs') || el.closest('.sheet') ||
-          el.closest('#searchbox')
-        )) return true;
-        return false;
-      }
-
-      function ensureStyle() {
-        if (document.getElementById('sq-hl-style')) return;
-        var st = document.createElement('style');
-        st.id = 'sq-hl-style';
-        st.textContent =
-          '@keyframes sq-pulse{0%,25%{background-color:rgba(255,224,138,.9)}100%{background-color:rgba(255,224,138,0)}}' +
-          '.sq-hl{animation:sq-pulse 3.5s ease-out;border-radius:4px}';
-        document.head.appendChild(st);
-      }
-
-      function scrollToMatch() {
-        for (var ci = 0; ci < candidates.length; ci++) {
-          var term = candidates[ci];
-          if (term.length < 2) continue;
-
-          var all = document.body.getElementsByTagName('*');
-          var best = null, bestSize = Infinity;
-          for (var i = 0; i < all.length; i++) {
-            var el2 = all[i];
-            if (isIgnored(el2)) continue;
-            var txt = normStr(el2.textContent || '');
-            if (txt.indexOf(term) === -1) continue;
-            var size = txt.length;
-            if (size < bestSize) { bestSize = size; best = el2; }
-          }
-
-          if (best) {
-            ensureStyle();
-            setTimeout(function () {
-              try { best.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-              catch (e) { best.scrollIntoView(); }
-              try {
-                best.classList.add('sq-hl');
-                setTimeout(function () {
-                  try { best.classList.remove('sq-hl'); } catch (e) {}
-                }, 4000);
-              } catch (e) {}
-            }, 80);
-            return true;
-          }
-        }
-        return false;
-      }
-
-      var attempts = 0;
-      function tryAttempt() {
-        attempts++;
-        if (scrollToMatch()) return;
-        if (attempts < 15) setTimeout(tryAttempt, 400);
-      }
-      setTimeout(tryAttempt, 600);
-    }
-    /* ============ END applyHash ============ */
-
-    loadCache(function(){});
-    var searchDelay;
-    q.addEventListener('input', function () {
-      clearTimeout(searchDelay);
-      searchDelay = setTimeout(function () {
-        startIndex();
-        run();
-      }, 250);
-    });
-    cnt.textContent='Prêt : mot, nom ou numéro (?nom = diagnostic).';
-    applyHash();
-  }
-  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
-})();
-/*]]>*/
-</script></div>
+</div>
 <h2>Général & Pédiatrie</h2><div class="grid"><button class="tile" data-k="0-0"><span class="ic">🧒</span><span>Anesthésie pédiatrique</span><small>Annuaire · Consultation</small></button><button class="tile" data-k="0-1"><span class="ic">🧠</span><span>Neuromonitoring (Narcotrend,Examen clinique)</span></button><button class="tile" data-k="0-2"><span class="ic">📋</span><span>Prise En Charge</span></button><button class="tile" data-k="0-3"><span class="ic">🗂️</span><span>Organisation</span></button><a class="tile" href="antalgie-pca-iv/"><span class="ic">💊</span><span>Antalgie PCA IV</span></a><button class="tile" data-k="0-4"><span class="ic">🚨</span><span>Urgences</span></button><button class="tile" data-k="0-5"><span class="ic">💉</span><span>Anesthésie Locale</span></button><button class="tile" data-k="0-6"><span class="ic">🫀</span><span>Chir Cardiaque</span></button><button class="tile" data-k="0-7"><span class="ic">😴</span><span>Sédation (Dex,Kéta,Fenta- intranasal)</span></button><button class="tile" data-k="0-8"><span class="ic">💊</span><span>Medicaments (Dexdor IV, Rocuronium)</span></button><button class="tile" data-k="0-9"><span class="ic">🧮</span><span>Convertisseur/Calculateur</span></button><button class="tile" data-k="0-11"><span class="ic">🧪</span><span>Labo (TEG ...)</span></button></div><h2>Gynéco-Obstétrique</h2><div class="grid"><button class="tile" data-k="1-12"><span class="ic">🤰</span><span>Gyneco-Obst</span><small>Annuaire · Consultation</small></button><button class="tile" data-k="1-13"><span class="ic">📋</span><span>Prise en charge</span></button><a class="tile" href="swift/"><span class="ic">⚡</span><span>SWIFT</span></a><button class="tile" data-k="1-14"><span class="ic"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#6750A4" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="10" height="4" rx="2"/><rect x="8" y="8" width="12" height="4.5" rx="2"/><rect x="7" y="14.5" width="14" height="5" rx="2"/><rect x="6" y="21.5" width="16" height="5" rx="2"/><path d="M14 6v2M14 12.5v2M14 19.5v2" stroke-width="1.5"/></svg></span><span>Rachi et Peridural</span></button><button class="tile" data-k="1-15"><span class="ic">🚨</span><span>Urgences</span></button><button class="tile" data-k="1-16"><span class="ic">💊</span><span>Medicamemts (Noradrénaline, Nalador, Pabal)</span></button><button class="tile" data-k="1-17"><span class="ic">📚</span><span>Autre</span></button><a class="tile" href="tci-simmulator/"><span class="ic"><svg width="30" height="28" viewBox="0 0 30 28" fill="none" stroke-linecap="round"><path d="M3 3v22h24" stroke="#79747E" stroke-width="1.5"/><path d="M4 24C8 24 9 5 14 5s6 16 12 18" stroke="#6750A4" stroke-width="2.2"/><path d="M4 24c6 0 8-8 13-8s6 5 9 6" stroke="#B3261E" stroke-width="2" stroke-dasharray="3 3"/></svg></span><span>TCI simmulator</span></a></div>
 <p class="note">Aperçu : les boutons de pages mènent aux pages à migrer. Recherche et profil patient sont ceux de votre site Jimdo.</p>
 </main>
@@ -565,7 +333,19 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#6750A4;mar
   fillForm(state.patients[state.active]); renderAll(); broadcast(state.patients[state.active]);
 })();
 </script></div></div>
+
+<!-- Visionneuse : affiche la page trouvée et déplie la section contenant le mot -->
+<div id="vw">
+  <div class="vb">
+    <button id="vw-back" type="button">← Retour</button>
+    <div class="vm"><b id="vw-t"></b><small id="vw-s"></small></div>
+    <a id="vw-o" href="#" target="_top">↗ Page</a>
+  </div>
+  <iframe id="vw-f" title="Page" src="about:blank"></iframe>
+</div>
+
 <script>
+/* ===== Navigation : tuiles, feuilles, onglets ===== */
 (function(){
 var D={"0-0":{"t":"Anesthésie pédiatrique","l":[["Annuaire Pédiatrie","anesthesie-pediatrique/annuaire-pediatrie-new/"],["Consultation & Prémédication","anesthesie-pediatrique/consultation-premedication/"]]},"0-1":{"t":"Neuromonitoring (Narcotrend,Examen clinique)","l":[["Narcotrend aide interprétation","prise-en-charge/narcotrend-v2-new/"],["Examen Neuro","prise-en-charge/examen-neuro-new/"]]},"0-2":{"t":"Prise En Charge","l":[["Protocoles Pédiatriques","prise-en-charge/protocoles-pediatriques/"],["Induction","prise-en-charge/induction/"],["Equipement & Constantes","prise-en-charge/equipement-constantes/"],["Antibiotiques","prise-en-charge/antibiotiques/"],["Préparation Bebe < 5kg","prise-en-charge/preparation-bebe-5kg/"],["Compensation Hydrique Périopératoire (New)","prise-en-charge/compensation-hydrique-perioperatoire-new/"],["Antalgie Post op","prise-en-charge/antalgie-post-op-new/"],["PAED","prise-en-charge/paed/"]]},"0-3":{"t":"Organisation","l":[["ISA de Garde","organisation/isa-de-garde/"],["IRM","organisation/irm/"]]},"0-4":{"t":"Urgences","l":[["Med Urgence","urgences/med-urgence/"],["Laryngospasme","urgences/laryngospasme/"],["Intubation difficile","urgences/intubation-difficile-new/"],["Protocol Aérosol SSPI","urgences/protocol-aerosol-sspi-new/"],["Hyperthermie maligne/Agilus","urgences/hyperthermie-maligne-agilus/"],["Pertes Sanguines & Transfusion (New)","urgences/pertes-sanguines-transfusion-new/"],["Score de Glasgow Pédiatrique (New)","urgences/score-de-glasgow-pediatrique-new/"]]},"0-5":{"t":"Anesthésie Locale","l":[["Anesthésie Caudale","anesthesie-locale/anesthesie-caudale/"],["PCEA/PCNA","anesthesie-locale/pcea-pcna/"],["Anesthésiques locaux","anesthesie-locale/anesthesiques-locaux/"],["Techniques d'ALR — Carte Corporelle","anesthesie-locale/techniques-d-alr-carte-corporelle/"]]},"0-6":{"t":"Chir Cardiaque","l":[["Medicaments Coeur","chir-cardiaque/medicaments-coeur/"],["CHD","chir-cardiaque/chd/"],["PAC 6","chir-cardiaque/pac-6/"]]},"0-7":{"t":"Sédation (Dex,Kéta,Fenta- intranasal)","l":[["Kétamine intranasal","sedation/ketamine-intranasal/"],["Fentanyl intranasale","sedation/fentanyl-intranasale/"],["Dexmédétomidine Intranasal","sedation/dexmedetomidine-intranasal/"]]},"0-8":{"t":"Medicaments (Dexdor IV, Rocuronium)","l":[["Dexmédétomidine IV","medicaments-dexdor-iv-rocuronium/dexmedetomidine-iv/"],["Rocuronium","medicaments-dexdor-iv-rocuronium/rocuronium/"]]},"0-9":{"t":"Convertisseur/Calculateur","l":[["DrugDose","convertisseur-calculateur/drugdose/"],["Conversion Morphine/Hydromo.","convertisseur-calculateur/conversion-morphine-hydromorphone/"],["OpioCalc","convertisseur-calculateur/opiocalc/"]]},"0-11":{"t":"Labo (TEG ...)","l":[["TEG","labo/teg/"],["TEG Waveform","labo/teg-waveform-new/"],["Calculateur NO","labo/calculateur-no/"],["Blood Gas","labo/blood-gas/"],["NIRS","labo/nirs/"],["Massimo O3","labo/massimo-o3/"]]},"1-12":{"t":"Gyneco-Obst","l":[["Annuaire Gyneco","gyneco-obst/annuaire-gyneco/"],["Consultation","gyneco-obst/consultation/"]]},"1-13":{"t":"Prise en charge","l":[["Jeûne préopératoire","prise-en-charge-1/jeune-preoperatoire/"],["Protocoles Gyneco","prise-en-charge-1/protocoles-gyneco/"],["Anesthésie Obstétricale","prise-en-charge-1/anesthesie-obstetricale/"],["Césarienne","prise-en-charge-1/cesarienne/"],["Curarisation","prise-en-charge-1/curarisation/"],["Antibioprophylaxie Gyneco","prise-en-charge-1/antibioprophylaxie-gyneco/"],["ITG, IVG tardives, Fœticide","prise-en-charge-1/itg-ivg-tardives-foeticide/"],["Compensation Hydrique","prise-en-charge-1/compensation-hydrique/"]]},"1-14":{"t":"Rachi et Peridural","l":[["Rachi adjuvants","rachi-et-peridural/rachi-adjuvants/"],["Péridural & alternatives","rachi-et-peridural/peridural-alternatives/"],["CI & Risques — ALR","rachi-et-peridural/ci-risques-alr/"],["Péridurale Déambulatoire","rachi-et-peridural/peridurale-deambulatoire/"],["Péridurale Thoracique","rachi-et-peridural/peridurale-thoracique/"],["Céphalées Post-Partum","rachi-et-peridural/cephalees-post-partum/"],["Brèche","rachi-et-peridural/breche/"]]},"1-15":{"t":"Urgences","l":[["Césarienne Urgence","urgences-1/cesarienne-urgence/"],["Anaphylaxie en Obstétrique","urgences-1/anaphylaxie-en-obstetrique/"],["Pré-Éclampsie","urgences-1/pre-eclampsie/"],["Agonistes antithrombotiques","urgences-1/agonistes-antithrombotiques/"],["Hémorragie Massive","urgences-1/hemorragie-massive/"],["Pertes Sanguines & Transfusion","urgences-1/pertes-sanguines-transfusion/"],["Réanimation Néonatale","urgences-1/reanimation-neonatale/"],["RCP — Femme Enceinte","urgences-1/rcp-femme-enceinte/"],["RCP adulte","urgences-1/rcp-adulte/"]]},"1-16":{"t":"Medicamemts (Noradrénaline, Nalador, Pabal)","l":[["Protocole Noradrénaline","medicamemts-noradrenaline-nalador-pabal/protocole-noradrenaline/"],["Nalador","medicamemts-noradrenaline-nalador-pabal/nalador/"],["Pabal","medicamemts-noradrenaline-nalador-pabal/pabal/"]]},"1-17":{"t":"Autre","l":[["Livret de L'intern","autre/livret-de-l-intern-new/"],["Hypnose","autre/hypnose/"]]}};
 var scrim=document.getElementById('scrim'),open=null;
@@ -605,4 +385,726 @@ function up(p){
 window.addEventListener('hug-patient',function(e){up(e.detail)});
 try{var r=JSON.parse(sessionStorage.getItem('hug_patient_v1')||'null');if(r)up(r.patients?r.patients[r.active]:r)}catch(x){}
 })();
-</script></body></html>
+</script>
+
+<script>
+/* ===== Recherche dans toutes les pages + ouverture de la section trouvée ===== */
+(function () {
+  'use strict';
+  var d = document;
+  function $(i) { return d.getElementById(i); }
+  var B = './';
+  var PED = 'Pédiatrie / général', OBS = 'Gynéco-Obstétrique';
+
+  /* [titre, chemin, rubrique, mots-clés optionnels] — les pages absentes du site sont ignorées automatiquement */
+  var PAGES = [
+    ['Anesthésie POM', '', PED],
+    ['Anesthésie pédiatrique', 'anesthesie-pediatrique/', PED],
+    ['Annuaire Pédiatrie', 'anesthesie-pediatrique/annuaire-pediatrie-new/', 'Anesthésie pédiatrique', 'telephone bip contacts'],
+    ['Consultation et Prémédication', 'anesthesie-pediatrique/consultation-premedication/', 'Anesthésie pédiatrique'],
+    ['Prise En Charge', 'prise-en-charge/', PED],
+    ['Narcotrend aide interprétation', 'prise-en-charge/narcotrend-v2-new/', 'Neuromonitoring'],
+    ['Examen Neuro', 'prise-en-charge/examen-neuro-new/', 'Neuromonitoring'],
+    ['Protocoles Pédiatriques', 'prise-en-charge/protocoles-pediatriques/', 'Prise En Charge'],
+    ['Induction', 'prise-en-charge/induction/', 'Prise En Charge'],
+    ['Equipement et Constantes', 'prise-en-charge/equipement-constantes/', 'Prise En Charge'],
+    ['Antibiotiques', 'prise-en-charge/antibiotiques/', 'Prise En Charge'],
+    ['Préparation Bébé moins de 5 kg', 'prise-en-charge/preparation-bebe-5kg/', 'Prise En Charge', 'nourrisson'],
+    ['Compensation Hydrique Périopératoire', 'prise-en-charge/compensation-hydrique-perioperatoire-new/', 'Prise En Charge'],
+    ['Antalgie Post op', 'prise-en-charge/antalgie-post-op-new/', 'Prise En Charge', 'douleur'],
+    ['PAED', 'prise-en-charge/paed/', 'Prise En Charge'],
+    ['Antalgie', 'prise-en-charge/antalgie/', 'Prise En Charge', 'douleur'],
+    ['Antalgie PCA IV', 'antalgie-pca-iv/', PED, 'douleur'],
+    ['ISA de Garde', 'prise-en-charge/isa-de-garde-new/', 'Prise En Charge'],
+    ['IRM', 'prise-en-charge/irm-new/', 'Prise En Charge'],
+    ['ISA de Garde (Organisation)', 'organisation/isa-de-garde/', 'Organisation'],
+    ['IRM (Organisation)', 'organisation/irm/', 'Organisation'],
+    ['Urgences', 'urgences/', PED],
+    ['Med Urgence', 'urgences/med-urgence/', 'Urgences'],
+    ['Laryngospasme', 'urgences/laryngospasme/', 'Urgences'],
+    ['Intubation difficile', 'urgences/intubation-difficile-new/', 'Urgences'],
+    ['Protocole Aérosol SSPI', 'urgences/protocol-aerosol-sspi-new/', 'Urgences'],
+    ['Hyperthermie maligne / Agilus', 'urgences/hyperthermie-maligne-agilus/', 'Urgences'],
+    ['Pertes Sanguines et Transfusion', 'urgences/pertes-sanguines-transfusion-new/', 'Urgences'],
+    ['Score de Glasgow Pédiatrique', 'urgences/score-de-glasgow-pediatrique-new/', 'Urgences'],
+    ['Anesthésie Locale', 'anesthesie-locale/', PED],
+    ['Anesthésie Caudale', 'anesthesie-locale/anesthesie-caudale/', 'Anesthésie Locale'],
+    ['PCEA / PCNA', 'anesthesie-locale/pcea-pcna/', 'Anesthésie Locale'],
+    ['Anesthésiques locaux', 'anesthesie-locale/anesthesiques-locaux/', 'Anesthésie Locale', 'AL'],
+    ['Techniques d’ALR — Carte Corporelle', 'anesthesie-locale/techniques-d-alr-carte-corporelle/', 'Anesthésie Locale', 'bloc'],
+    ['Chir Cardiaque', 'chir-cardiaque/', PED],
+    ['Médicaments Cœur', 'chir-cardiaque/medicaments-coeur/', 'Chir Cardiaque'],
+    ['CHD', 'chir-cardiaque/chd/', 'Chir Cardiaque'],
+    ['PAC 6', 'chir-cardiaque/pac-6/', 'Chir Cardiaque'],
+    ['Sédation', 'sedation/', PED],
+    ['Kétamine intranasal', 'sedation/ketamine-intranasal/', 'Sédation'],
+    ['Fentanyl intranasale', 'sedation/fentanyl-intranasale/', 'Sédation'],
+    ['Dexmédétomidine Intranasal', 'sedation/dexmedetomidine-intranasal/', 'Sédation', 'dexdor'],
+    ['Médicaments (Dexdor IV, Rocuronium)', 'medicaments-dexdor-iv-rocuronium/', PED],
+    ['Dexmédétomidine IV', 'medicaments-dexdor-iv-rocuronium/dexmedetomidine-iv/', 'Médicaments', 'dexdor'],
+    ['Rocuronium', 'medicaments-dexdor-iv-rocuronium/rocuronium/', 'Médicaments'],
+    ['Convertisseur / Calculateur', 'convertisseur-calculateur/', PED],
+    ['DrugDose', 'convertisseur-calculateur/drugdose/', 'Convertisseur / Calculateur'],
+    ['Conversion Morphine / Hydromorphone', 'convertisseur-calculateur/conversion-morphine-hydromorphone/', 'Convertisseur / Calculateur'],
+    ['OpioCalc', 'convertisseur-calculateur/opiocalc/', 'Convertisseur / Calculateur'],
+    ['Labo', 'labo/', PED],
+    ['TEG', 'labo/teg/', 'Labo'],
+    ['TEG Waveform', 'labo/teg-waveform-new/', 'Labo'],
+    ['Calculateur NO', 'labo/calculateur-no/', 'Labo'],
+    ['Blood Gas', 'labo/blood-gas/', 'Labo', 'gaz du sang'],
+    ['NIRS', 'labo/nirs/', 'Labo'],
+    ['Massimo O3', 'labo/massimo-o3/', 'Labo'],
+    ['Gyneco-Obst', 'gyneco-obst/', OBS],
+    ['Annuaire Gyneco', 'gyneco-obst/annuaire-gyneco/', 'Gyneco-Obst', 'telephone bip contacts'],
+    ['Consultation', 'gyneco-obst/consultation/', 'Gyneco-Obst'],
+    ['SWIFT', 'swift/', OBS],
+    ['Prise en charge (Gynéco)', 'prise-en-charge-1/', OBS],
+    ['Jeûne préopératoire', 'prise-en-charge-1/jeune-preoperatoire/', 'Prise en charge (Gynéco)', 'jeune npo'],
+    ['Protocoles Gyneco', 'prise-en-charge-1/protocoles-gyneco/', 'Prise en charge (Gynéco)'],
+    ['Anesthésie Obstétricale', 'prise-en-charge-1/anesthesie-obstetricale/', 'Prise en charge (Gynéco)', 'AVB accouchement'],
+    ['Césarienne', 'prise-en-charge-1/cesarienne/', 'Prise en charge (Gynéco)'],
+    ['Curarisation', 'prise-en-charge-1/curarisation/', 'Prise en charge (Gynéco)'],
+    ['Antibioprophylaxie Gyneco', 'prise-en-charge-1/antibioprophylaxie-gyneco/', 'Prise en charge (Gynéco)'],
+    ['ITG, IVG tardives, Fœticide', 'prise-en-charge-1/itg-ivg-tardives-foeticide/', 'Prise en charge (Gynéco)', 'interruption grossesse'],
+    ['Compensation Hydrique', 'prise-en-charge-1/compensation-hydrique/', 'Prise en charge (Gynéco)'],
+    ['Rachi et Péridurale', 'rachi-et-peridural/', OBS, 'rachianesthesie epidurale'],
+    ['Rachi adjuvants', 'rachi-et-peridural/rachi-adjuvants/', 'Rachi et Péridurale'],
+    ['Péridurale et alternatives', 'rachi-et-peridural/peridural-alternatives/', 'Rachi et Péridurale', 'epidurale'],
+    ['CI et Risques — ALR', 'rachi-et-peridural/ci-risques-alr/', 'Rachi et Péridurale', 'contre-indications'],
+    ['Péridurale Déambulatoire', 'rachi-et-peridural/peridurale-deambulatoire/', 'Rachi et Péridurale', 'epidurale'],
+    ['Péridurale Thoracique', 'rachi-et-peridural/peridurale-thoracique/', 'Rachi et Péridurale', 'epidurale'],
+    ['Céphalées Post-Partum', 'rachi-et-peridural/cephalees-post-partum/', 'Rachi et Péridurale', 'blood patch'],
+    ['Brèche', 'rachi-et-peridural/breche/', 'Rachi et Péridurale', 'blood patch'],
+    ['Urgences (Obstétrique)', 'urgences-1/', OBS],
+    ['Césarienne Urgence', 'urgences-1/cesarienne-urgence/', 'Urgences (Obstétrique)'],
+    ['Anaphylaxie en Obstétrique', 'urgences-1/anaphylaxie-en-obstetrique/', 'Urgences (Obstétrique)'],
+    ['Pré-Éclampsie', 'urgences-1/pre-eclampsie/', 'Urgences (Obstétrique)', 'preeclampsie'],
+    ['Agonistes antithrombotiques', 'urgences-1/agonistes-antithrombotiques/', 'Urgences (Obstétrique)', 'anticoagulants'],
+    ['Hémorragie Massive', 'urgences-1/hemorragie-massive/', 'Urgences (Obstétrique)', 'HPP'],
+    ['Pertes Sanguines et Transfusion (Obstétrique)', 'urgences-1/pertes-sanguines-transfusion/', 'Urgences (Obstétrique)'],
+    ['Réanimation Néonatale', 'urgences-1/reanimation-neonatale/', 'Urgences (Obstétrique)'],
+    ['RCP — Femme Enceinte', 'urgences-1/rcp-femme-enceinte/', 'Urgences (Obstétrique)'],
+    ['RCP adulte', 'urgences-1/rcp-adulte/', 'Urgences (Obstétrique)'],
+    ['Médicaments (Noradrénaline, Nalador, Pabal)', 'medicamemts-noradrenaline-nalador-pabal/', OBS],
+    ['Protocole Noradrénaline', 'medicamemts-noradrenaline-nalador-pabal/protocole-noradrenaline/', 'Médicaments (Obstétrique)'],
+    ['Nalador', 'medicamemts-noradrenaline-nalador-pabal/nalador/', 'Médicaments (Obstétrique)'],
+    ['Pabal', 'medicamemts-noradrenaline-nalador-pabal/pabal/', 'Médicaments (Obstétrique)'],
+    ['Autre', 'autre/', OBS],
+    ['Livret de l’Interne', 'autre/livret-de-l-intern-new/', 'Autre'],
+    ['Hypnose', 'autre/hypnose/', 'Autre'],
+    ['TCI simulator', 'tci-simmulator/', OBS]
+  ];
+
+  /* chaque ligne = mots équivalents */
+  var SYN = [
+    ['cesarienne', 'caesarean', 'cesarean', 'c-section'],
+    ['peridurale', 'epidurale', 'epidural', 'apd'],
+    ['rachianesthesie', 'rachi', 'spinal'],
+    ['hemorragie', 'hemorrhage', 'haemorrhage', 'bleeding'],
+    ['foetus', 'fetus', 'foetal', 'fetal'],
+    ['foeticide', 'feticide'],
+    ['pre-eclampsie', 'preeclampsie', 'pre eclampsie'],
+    ['laryngospasme', 'laryngospasm'],
+    ['anaphylaxie', 'anaphylaxis'],
+    ['intubation difficile', 'difficult airway', 'vad'],
+    ['hyperthermie maligne', 'malignant hyperthermia'],
+    ['hpp', 'hemorragie du post-partum', 'post-partum haemorrhage'],
+    ['avb', 'accouchement par voie basse', 'vaginal delivery']
+  ];
+
+  var q = $('sp-q'), list = $('sp-list'), cnt = $('sp-n');
+  var CACHE_NAME = 'sp-index-v7', CACHE_KEY = B + 'sp-index.json', MAXAGE = 6 * 3600 * 1000;
+  var HAY = [], RAW = [], TXT = [], FUL = [], TOK = [], BAD = {};
+  var done = 0, started = false, sitemapInfo = 'plan du site : pas encore lu', cacheInfo = 'mémoire du navigateur : vide', AVG = 1, nFail = 0;
+
+  /* ---------- outils de texte ---------- */
+  function norm(s) {
+    var t = String(s || '').toLowerCase();
+    if (t.normalize) { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    return t.replace(/\u0153/g, 'oe').replace(/[\u2019']/g, ' ');
+  }
+  function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  var SYNN = SYN.map(function (g) { return g.map(norm); });
+  function stem(w) {
+    if (w.indexOf(' ') !== -1 || w.length < 4) { return w; }
+    w = w.replace(/eaux$/, 'eau').replace(/aux$/, 'al').replace(/ies$/, 'y');
+    if (w.length >= 5) { w = w.replace(/(s|x)$/, ''); }
+    if (w.length >= 6) { w = w.replace(/(ing|ed)$/, ''); }
+    if (w.length >= 6) { w = w.replace(/e$/, ''); }
+    return w;
+  }
+  function expand(term) {
+    var out = [], st = stem(term);
+    function add(x) { if (x && out.indexOf(x) === -1) { out.push(x); } }
+    add(st);
+    SYNN.forEach(function (g) {
+      if (g.some(function (x) { return x === term || stem(x) === st; })) { g.forEach(function (x) { add(stem(x)); }); }
+    });
+    return out;
+  }
+  /* mots de 1-3 lettres : mot entier (3 lettres : début de mot) ; sinon texte contenu */
+  function find(n, alt, from) {
+    var L = alt.length, m, re;
+    if (L >= 4) { return n.indexOf(alt, from); }
+    re = new RegExp('(^|[^a-z0-9])(' + escRe(alt) + ')' + (L === 3 ? '' : '([^a-z0-9]|$)'), 'g');
+    re.lastIndex = from;
+    m = re.exec(n);
+    return m ? m.index + m[1].length : -1;
+  }
+  function has(n, alts) { return alts.some(function (a) { return find(n, a, 0) !== -1; }); }
+  function count(n, alts) {
+    var c = 0;
+    alts.forEach(function (a) {
+      var p = find(n, a, 0), g = 0;
+      while (p !== -1 && g < 200) { c++; g++; p = find(n, a, p + Math.max(a.length, 1)); }
+    });
+    return c;
+  }
+  function reg(k) {
+    var p = PAGES[k];
+    HAY[k] = { t: norm(p[0]), all: norm(p[0] + ' ' + p[2] + ' ' + (p[3] || '')) };
+    RAW[k] = { b: '', l: '', s: '' };
+    TXT[k] = { o: '', n: '' };
+    FUL[k] = { o: '', n: '' };
+    TOK[k] = null;
+  }
+  PAGES.forEach(function (p, k) { reg(k); });
+  function el(tag, css, text) {
+    var e = d.createElement(tag);
+    if (css) { e.setAttribute('style', css); }
+    if (text) { e.textContent = text; }
+    return e;
+  }
+  function isObs(g) { return ['Gyneco', 'Obst', 'Rachi', 'Autre', 'Gyn'].some(function (w) { return g.indexOf(w) !== -1; }); }
+
+  /* ---------- extraction du texte des pages ---------- */
+  var TAGRE = /<[^>]*>/g;
+  function decode(s) {
+    return s
+      .replace(/\\u([0-9a-fA-F]{4})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/\\x([0-9a-fA-F]{2})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/\\[nrt]/g, ' ')
+      .replace(/&#(\d+);/g, function (m, n) { return String.fromCharCode(parseInt(n, 10)); })
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+  }
+  function clean(s) { return s.replace(TAGRE, ' ').replace(/\s+/g, ' '); }
+  function keep(v) {
+    v = clean(decode(v).replace(/\\(.)/g, '$1')).trim();
+    if (v.length < 2) { return ''; }
+    if (!/[A-Za-z0-9\u00C0-\u024F]/.test(v)) { return ''; }
+    if (v.indexOf(';') !== -1 && v.indexOf(':') !== -1 && /[a-z-]+:[^;]*;/.test(v) && /(px|em|rgb|#[0-9a-f]{3,6}|flex|solid|none|auto|bold)/i.test(v)) { return ''; }
+    if (/^[a-z][a-z0-9_]*[-_][a-z0-9_-]*$/.test(v)) { return ''; }
+    if (/^(https?:|\/\/|#|\.)/.test(v)) { return ''; }
+    if (/^(function|var|return|if|for)\b/.test(v)) { return ''; }
+    return v;
+  }
+  function literals(code) {
+    var re = /'((?:[^'\\]|\\[\s\S])*)'|"((?:[^"\\]|\\[\s\S])*)"|`((?:[^`\\]|\\[\s\S])*)`/g, m, out = [], v, raw;
+    while ((m = re.exec(code)) !== null) {
+      raw = m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : m[3]);
+      v = keep(raw);
+      if (v) { out.push(v); }
+    }
+    return out;
+  }
+  function extract(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var root = doc.getElementById('content_area') || doc.body;
+    var sc = root.getElementsByTagName('script'), x, js = [], lits = [];
+    for (x = 0; x < sc.length; x++) { js.push(sc[x].textContent); }
+    while (sc.length) { sc[0].parentNode.removeChild(sc[0]); }
+    var st = root.getElementsByTagName('style');
+    while (st.length) { st[0].parentNode.removeChild(st[0]); }
+    js.forEach(function (code) { literals(code).forEach(function (v) { lits.push(v); }); });
+    return { b: clean(root.textContent), l: lits.join(' | '), s: clean(decode(js.join(' | '))), t: doc.title || '' };
+  }
+  function build(k, bb) {
+    var o = (bb + ' | ' + RAW[k].l).substring(0, 300000);
+    var f = (bb + ' | ' + RAW[k].s).substring(0, 400000);
+    TXT[k] = { o: o, n: norm(o) };
+    FUL[k] = { o: f, n: norm(f) };
+    TOK[k] = null;
+  }
+  /* retire le texte commun à toutes les pages (menu, pied de page) */
+  function finish() {
+    var ks = [], k, pre = 0, suf = 0;
+    for (k = 0; k < PAGES.length; k++) { if (RAW[k].b) { ks.push(k); } }
+    if (ks.length > 1) {
+      var ref = RAW[ks[0]].b, pl = ref.length, sl = ref.length, i, b;
+      ks.forEach(function (kk) {
+        b = RAW[kk].b;
+        i = 0; while (i < pl && ref.charAt(i) === b.charAt(i)) { i++; } pl = i;
+        i = 0; while (i < sl && ref.charAt(ref.length - 1 - i) === b.charAt(b.length - 1 - i)) { i++; } sl = i;
+      });
+      pre = pl; suf = sl;
+    }
+    for (k = 0; k < PAGES.length; k++) {
+      var bb = RAW[k].b;
+      if (bb) { build(k, bb.substring(pre, Math.max(pre, bb.length - suf))); }
+    }
+  }
+
+  /* ---------- mémoire du navigateur ---------- */
+  function save() {
+    try {
+      var data = { v: 7, t: Date.now(), p: PAGES.map(function (p, k) { return [p[1], p[0], p.isNew ? 1 : 0, TXT[k].o, FUL[k].o, BAD[k] ? 1 : 0]; }) };
+      caches.open(CACHE_NAME).then(function (c) { return c.put(CACHE_KEY, new Response(JSON.stringify(data))); }).catch(function () {});
+    } catch (e) {}
+  }
+  function loadCache(cb) {
+    if (typeof caches === 'undefined') { cb(false); return; }
+    caches.open(CACHE_NAME)
+      .then(function (c) { return c.match(CACHE_KEY); })
+      .then(function (r) { return r ? r.json() : null; })
+      .then(function (data) {
+        if (!data || data.v !== 7) { cb(false); return; }
+        var byPath = {};
+        PAGES.forEach(function (p, k) { byPath[p[1]] = k; });
+        data.p.forEach(function (e) {
+          var k = byPath[e[0]];
+          if (k === undefined) { PAGES.push([e[1], e[0], 'Autre page', '']); k = PAGES.length - 1; PAGES[k].isNew = true; reg(k); }
+          else if (e[2]) { PAGES[k][0] = e[1]; }
+          HAY[k] = { t: norm(PAGES[k][0]), all: norm(PAGES[k][0] + ' ' + PAGES[k][2] + ' ' + (PAGES[k][3] || '')) };
+          TXT[k] = { o: e[3], n: '' };
+          FUL[k] = { o: e[4], n: '' };
+          if (e[5]) { BAD[k] = true; }
+        });
+        var i = 0;
+        (function chunk() {
+          var stop = Math.min(i + 8, PAGES.length);
+          for (; i < stop; i++) { TXT[i].n = norm(TXT[i].o); FUL[i].n = norm(FUL[i].o); TOK[i] = null; }
+          if (i < PAGES.length) { setTimeout(chunk, 0); return; }
+          var age = Date.now() - data.t;
+          cacheInfo = 'mémoire du navigateur : utilisée (âge ' + Math.round(age / 60000) + ' min)';
+          started = true; done = PAGES.length;
+          run();
+          var missing = PAGES.some(function (p, k) { return TXT[k].o === '' && !BAD[k]; });
+          if (age > MAXAGE || missing) { indexAll(false); }
+          cb(true);
+        })();
+      })
+      .catch(function () { cb(false); });
+  }
+
+  /* ---------- découverte et lecture des pages ---------- */
+  function discover() {
+    return fetch(B + 'sitemap.xml')
+      .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.text(); })
+      .then(function (xml) {
+        var doc = new DOMParser().parseFromString(xml, 'text/xml');
+        var locs = doc.getElementsByTagName('loc'), x, added = 0, known = {}, u, path, base = new URL(B, location.href).href;
+        PAGES.forEach(function (p) { known[p[1].replace(/\/$/, '')] = true; });
+        for (x = 0; x < locs.length; x++) {
+          u = locs[x].textContent.trim();
+          if (u.indexOf(base) !== 0) { continue; }
+          try { path = decodeURI(u.substring(base.length)); } catch (e) { path = u.substring(base.length); }
+          if (known[path.replace(/\/$/, '')]) { continue; }
+          known[path.replace(/\/$/, '')] = true;
+          PAGES.push(['(page ' + path + ')', path, 'Autre page', '']);
+          PAGES[PAGES.length - 1].isNew = true;
+          reg(PAGES.length - 1);
+          added++;
+        }
+        sitemapInfo = 'plan du site : ' + locs.length + ' adresses, ' + added + ' page(s) ajoutée(s)';
+      })
+      .catch(function () { sitemapInfo = 'plan du site : absent (liste intégrée utilisée)'; });
+  }
+  function startIndex() { if (started) { return; } started = true; indexAll(true); }
+  function indexAll(progressive) {
+    BAD = {}; nFail = 0; done = 0;
+    discover().then(function () {
+      var next = 0, w;
+      function work() {
+        if (next >= PAGES.length) { return; }
+        var k = next++;
+        fetch(B + PAGES[k][1])
+          .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.text(); })
+          .then(function (h) {
+            RAW[k] = extract(h);
+            if (PAGES[k].isNew && RAW[k].t) { PAGES[k][0] = RAW[k].t.split(' - ')[0]; HAY[k] = { t: norm(PAGES[k][0]), all: norm(PAGES[k][0] + ' ' + PAGES[k][2]) }; }
+            if (progressive) { build(k, RAW[k].b); }
+          })
+          .catch(function () { BAD[k] = true; nFail++; })
+          .then(function () {
+            done++;
+            if (done === PAGES.length) { finish(); save(); cacheInfo = 'mémoire du navigateur : mise à jour à l’instant'; run(); return; }
+            if (progressive && done % 8 === 0) { run(); }
+            work();
+          });
+      }
+      for (w = 0; w < 4; w++) { work(); }
+    });
+  }
+
+  /* ---------- recherche ---------- */
+  function parse(raw) {
+    var terms = [];
+    var rest = raw.replace(/"([^"]*)"/g, function (all, p) { var t = norm(p).trim(); if (t) { terms.push(t); } return ' '; });
+    norm(rest).trim().split(/\s+/).forEach(function (w) { if (w) { terms.push(w); } });
+    return terms;
+  }
+  function highlight(parent, orig, terms) {
+    var n = norm(orig), m, pos = 0;
+    var useful = terms.filter(function (t) { return t.length >= 3; });
+    if (!useful.length) { parent.appendChild(d.createTextNode(orig)); return; }
+    var re = new RegExp(useful.map(escRe).join('|'), 'g');
+    while ((m = re.exec(n)) !== null) {
+      if (!m[0].length) { re.lastIndex++; continue; }
+      if (m.index > pos) { parent.appendChild(d.createTextNode(orig.substring(pos, m.index))); }
+      parent.appendChild(el('span', 'background:#FFE08A;color:#1D1B20;border-radius:3px;padding:0 1px', orig.substring(m.index, m.index + m[0].length)));
+      pos = m.index + m[0].length;
+    }
+    parent.appendChild(d.createTextNode(orig.substring(pos)));
+  }
+  function snippets(obj, alts, numRe) {
+    var out = [], from = 0, p = -1, guard = 0, anchor = null;
+    if (!numRe) {
+      alts.forEach(function (a) { if (anchor === null && find(obj.n, a, 0) !== -1) { anchor = a; } });
+      if (anchor === null) { return out; }
+    }
+    while (out.length < 2 && guard < 6) {
+      guard++;
+      if (numRe) { numRe.lastIndex = from; var mm = numRe.exec(obj.o); p = mm ? mm.index : -1; }
+      else { p = find(obj.n, anchor, from); }
+      if (p === -1) { break; }
+      var st = Math.max(0, p - 45);
+      out.push({ text: obj.o.substring(st, p + 90), pre: st > 0 });
+      from = p + 160;
+    }
+    return out;
+  }
+  function card(k, raw, sn, terms, digits, note) {
+    var p = PAGES[k];
+    var a = el('a', 'display:block;text-decoration:none;color:inherit;background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);border-left:4px solid ' + (isObs(p[2]) ? '#B3261E' : '#6750A4') + ';padding:11px 14px;');
+    a.setAttribute('href', B + p[1] + '#sq=' + encodeURIComponent(raw));
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) { return; }
+      e.preventDefault();
+      openViewer(k, raw);
+    });
+    a.appendChild(el('div', 'font-size:14px;font-weight:700;color:#21005D;line-height:1.3', p[0]));
+    a.appendChild(el('div', 'font-size:11px;color:#79747E;margin-top:2px', p[2] + (note ? ' · ' + note : '')));
+    sn.forEach(function (s) {
+      var box = el('div', 'font-size:12px;color:#49454F;margin-top:5px;line-height:1.45;word-break:break-word');
+      if (s.pre) { box.appendChild(d.createTextNode('…')); }
+      if (digits) {
+        var mr = new RegExp(digits.split('').join('[\\s.\\-]*'), 'g'), mm = mr.exec(s.text);
+        if (mm) {
+          box.appendChild(d.createTextNode(s.text.substring(0, mm.index)));
+          box.appendChild(el('span', 'background:#FFE08A;color:#1D1B20;border-radius:3px;padding:0 1px', mm[0]));
+          box.appendChild(d.createTextNode(s.text.substring(mm.index + mm[0].length)));
+        } else { box.appendChild(d.createTextNode(s.text)); }
+      } else { highlight(box, s.text, terms); }
+      box.appendChild(d.createTextNode('…'));
+      a.appendChild(box);
+    });
+    return a;
+  }
+
+  /* orthographe approchante (Ponthus ~ Ponthu, Pontus…) */
+  function dist(a, b, mx) {
+    if (Math.abs(a.length - b.length) > mx) { return mx + 1; }
+    var prev = [], cur, i, j, c;
+    for (j = 0; j <= b.length; j++) { prev.push(j); }
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) {
+        c = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur.push(Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + c));
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function tokens(k) {
+    if (TOK[k] === null) {
+      var seen = {}, arr = [];
+      FUL[k].n.split(/[^a-z0-9]+/).forEach(function (w) { if (w.length >= 4 && !seen[w]) { seen[w] = true; arr.push(w); } });
+      TOK[k] = arr;
+    }
+    return TOK[k];
+  }
+  function fuzzy(terms) {
+    var res = [];
+    if (!terms.every(function (w) { return w.length >= 4; })) { return res; }
+    PAGES.forEach(function (p, k) {
+      if (BAD[k]) { return; }
+      var hit = [], ok = terms.every(function (w) {
+        var mx = w.length >= 8 ? 2 : 1, found = null;
+        tokens(k).forEach(function (t) { if (found === null && dist(w, t, mx) <= mx) { found = t; } });
+        if (found === null) { return false; }
+        hit.push(found); return true;
+      });
+      if (ok) { res.push({ k: k, hit: hit }); }
+    });
+    return res;
+  }
+
+  function debug(term) {
+    var t = norm(term).trim(), lines = [], k, c, f, any = false;
+    lines.push('Pages lues : ' + (done - nFail) + ' / ' + PAGES.length + (nFail ? ' · introuvables : ' + Object.keys(BAD).map(function (x) { return PAGES[x][1]; }).join(', ') : ''));
+    lines.push(sitemapInfo);
+    lines.push(cacheInfo + ' · tape ?refresh pour tout relire');
+    if (!t) { lines.push('Tape ?nom (ex : ?ponthus) pour voir dans quelles pages il se trouve.'); }
+    for (k = 0; k < PAGES.length && t; k++) {
+      c = TXT[k].n.indexOf(t) !== -1; f = FUL[k].n.indexOf(t) !== -1;
+      if (c || f) { any = true; lines.push('• ' + PAGES[k][0] + ' : texte ' + (c ? 'oui' : 'non') + ' · code ' + (f ? 'oui' : 'non')); }
+    }
+    if (t && !any) { lines.push('« ' + t + ' » est absent de toutes les pages lues : il n’est pas écrit dans le HTML (donnée chargée d’ailleurs, image, ou page non lue).'); }
+    list.innerHTML = '';
+    list.appendChild(el('div', 'background:#fff;border-radius:16px;margin:0 4px 8px;padding:12px 14px;font-size:12px;color:#49454F;line-height:1.5;white-space:pre-wrap;box-shadow:0 1px 3px rgba(0,0,0,0.1)', lines.join('\n')));
+    cnt.textContent = 'Mode diagnostic';
+  }
+  function forceRefresh() {
+    try { if (typeof caches !== 'undefined') { caches.delete(CACHE_NAME); } } catch (e) {}
+    started = true;
+    cacheInfo = 'mémoire du navigateur : actualisation demandée';
+    list.innerHTML = '';
+    list.appendChild(el('div', 'background:#fff;border-radius:16px;margin:0 4px 8px;padding:12px 14px;font-size:12px;color:#49454F', 'Actualisation de toutes les pages en cours…'));
+    indexAll(false);
+  }
+
+  function run() {
+    var raw = q.value.trim();
+    if (raw === '?refresh') { forceRefresh(); return; }
+    if (raw.charAt(0) === '?') { debug(raw.substring(1)); return; }
+    var terms = parse(raw);
+    list.innerHTML = '';
+    var busy = started && done !== PAGES.length;
+    var joined = terms.join('');
+    if (!joined.length) { cnt.textContent = 'Prêt : mot, nom ou numéro (?nom = diagnostic).'; return; }
+    if (joined.length === 1) { cnt.textContent = 'Tape au moins 2 caractères.'; return; }
+    var digits = raw.replace(/\D/g, '');
+    var isNum = /^[\d\s.+\-()\/]+$/.test(raw) && digits.length >= 3;
+    var numRe = isNum ? new RegExp(digits.split('').join('[\\s.\\-]*'), 'g') : null;
+    var ALT = terms.map(expand), allAlts = [];
+    ALT.forEach(function (a) { a.forEach(function (x) { allAlts.push(x); }); });
+    var N = 0, tot = 0;
+    PAGES.forEach(function (p, k) { if (TXT[k].n.length) { N++; tot += TXT[k].n.length; } });
+    AVG = N ? tot / N : 1;
+    var out = [], df = ALT.map(function () { return 0; });
+    PAGES.forEach(function (p, k) {
+      if (BAD[k]) { return; }
+      var tier = 0, tf = [];
+      if (isNum) {
+        numRe.lastIndex = 0;
+        if (numRe.test(TXT[k].o)) { tier = 1; tf = [1]; }
+        else { numRe.lastIndex = 0; if (numRe.test(FUL[k].o)) { tier = 2; } }
+      } else {
+        var needCode = false, ok = true;
+        ALT.forEach(function (alts) {
+          var inClean = has(TXT[k].n, alts);
+          if (has(HAY[k].all, alts) || inClean) { tf.push(inClean ? count(TXT[k].n, alts) : 0); return; }
+          tf.push(0);
+          if (has(FUL[k].n, alts)) { needCode = true; } else { ok = false; }
+        });
+        if (ok) { tier = needCode ? 2 : 1; }
+      }
+      if (tier) {
+        tf.forEach(function (c, ti) { if (c) { df[ti]++; } });
+        out.push({ k: k, tier: tier, tf: tf, s: 0 });
+      }
+    });
+    /* classement : titre d'abord, puis pertinence BM25 sur le contenu */
+    var NN = Math.max(N, 1);
+    out.forEach(function (o) {
+      var sc = 0, dl = Math.max(TXT[o.k].n.length, 1);
+      if (isNum) { sc = 3; }
+      else if (o.tier === 2) { sc = 0.5; }
+      else {
+        ALT.forEach(function (alts, ti) {
+          var t0 = -1;
+          alts.forEach(function (a) { var p = find(HAY[o.k].t, a, 0); if (p !== -1) { t0 = t0 === -1 ? p : Math.min(t0, p); } });
+          if (t0 === 0) { sc += 25; } else if (t0 !== -1) { sc += 15; } else if (has(HAY[o.k].all, alts)) { sc += 8; }
+          var c = o.tf[ti];
+          if (c) {
+            var idf = Math.log(1 + (NN - df[ti] + 0.5) / (df[ti] + 0.5));
+            sc += 4 * idf * (c * 2.2) / (c + 1.2 * (0.25 + 0.75 * dl / AVG));
+          }
+        });
+        /* bonus : la phrase exacte tapée apparaît telle quelle dans la page */
+        var whole = norm(raw).trim();
+        if (terms.length > 1 && whole.length > 3 && TXT[o.k].n.indexOf(whole) !== -1) { sc += 12; }
+      }
+      o.s = sc;
+    });
+    out.sort(function (a, b) { return (b.s - a.s) || (a.k - b.k); });
+    if (out.length) {
+      out.slice(0, 15).forEach(function (o) {
+        var inTitle = !isNum && ALT.every(function (alts) { return has(HAY[o.k].all, alts); });
+        var sn = inTitle ? [] : snippets(o.tier === 1 ? TXT[o.k] : FUL[o.k], allAlts, numRe);
+        list.appendChild(card(o.k, raw, sn, isNum ? [] : allAlts, isNum ? digits : '', o.tier === 2 ? 'trouvé dans le code de la page' : ''));
+      });
+      cnt.textContent = out.length + ' page' + (out.length === 1 ? '' : 's') + (busy ? ' · lecture du contenu ' + done + ' / ' + PAGES.length : '');
+      return;
+    }
+    var fz = isNum ? [] : fuzzy(terms);
+    if (fz.length) {
+      list.appendChild(el('div', 'margin:0 8px 8px;font-size:12px;font-weight:700;color:#6750A4', 'Aucun résultat exact — orthographe proche :'));
+      fz.slice(0, 10).forEach(function (f) {
+        list.appendChild(card(f.k, f.hit.join(' '), snippets(FUL[f.k], f.hit, null), f.hit, '', 'proche de « ' + f.hit.join(' ') + ' »'));
+      });
+      cnt.textContent = fz.length + ' page' + (fz.length === 1 ? '' : 's') + ' approchante' + (fz.length === 1 ? '' : 's');
+      return;
+    }
+    list.appendChild(el('div', 'background:#fff;border-radius:16px;margin:0 4px 8px;padding:14px;text-align:center;font-size:13px;color:#49454F;box-shadow:0 1px 3px rgba(0,0,0,0.1)', busy ? 'Aucune page pour l’instant…' : 'Aucune page trouvée.'));
+    cnt.textContent = busy ? 'Lecture du contenu : ' + done + ' / ' + PAGES.length : '0 page';
+  }
+
+  /* ================== Ouverture de la section dans la page ==================
+     La page s'affiche dans une visionneuse (même site, donc accessible) et
+     ce code déplie les sections repliées qui contiennent le mot, puis fait
+     défiler et surligne. Aucun widget n'est modifié. */
+  function reveal(win, val, cb) {
+    var doc, nq = norm(val).trim(), terms = [nq];
+    try { doc = win.document; if (!doc || !doc.body) { cb(false); return; } } catch (e) { cb(false); return; }
+    var parts = nq.split(/\s+/).filter(function (w) { return w.length >= 3; });
+    if (parts.length > 1) { terms.push(parts[0], parts[parts.length - 1]); }
+
+    /* remplit aussi les barres de recherche propres à la page (comportement d'origine) */
+    var ftries = 0;
+    (function fill() {
+      var ins = doc.getElementsByTagName('input'), hit = false, i;
+      for (i = 0; i < ins.length; i++) {
+        if (ins[i].type === 'search') {
+          ins[i].value = val;
+          ins[i].dispatchEvent(new win.Event('input', { bubbles: true }));
+          hit = true;
+        }
+      }
+      if (!hit && ++ftries < 15) { setTimeout(fill, 300); }
+    })();
+
+    function ignored(e) {
+      return !e || /^(SCRIPT|STYLE|NOSCRIPT|INPUT|TEXTAREA|HEAD|OPTION)$/.test(e.tagName);
+    }
+    function findTarget() {
+      for (var t = 0; t < terms.length; t++) {
+        if (terms[t].length < 2) { continue; }
+        var w = doc.createTreeWalker(doc.body, 4, null, false), n;
+        while ((n = w.nextNode())) {
+          if (norm(n.nodeValue).indexOf(terms[t]) !== -1 && !ignored(n.parentElement)) { return n.parentElement; }
+        }
+      }
+      return null;
+    }
+    function hiddenNow(a) {
+      var cs = win.getComputedStyle(a);
+      return a.hasAttribute('hidden') || cs.display === 'none' || cs.visibility === 'hidden' ||
+             (a.offsetHeight < 2 && a.scrollHeight > 2);
+    }
+    function btnsIn(c) { return c.querySelectorAll('button,summary,[role=button],[role=tab],[aria-expanded]'); }
+    function clickable(e) {
+      if (!e) { return null; }
+      if (/^(BUTTON|SUMMARY)$/.test(e.tagName) || /^(button|tab)$/.test(e.getAttribute('role') || '') || e.hasAttribute('aria-expanded')) { return e; }
+      var b = btnsIn(e);
+      if (b.length === 1) { return b[0]; }
+      if (!b.length && (e.onclick || win.getComputedStyle(e).cursor === 'pointer')) { return e; }
+      return null;
+    }
+    /* onglets : le panneau n°i s'ouvre avec le bouton n°i de la barre d'onglets voisine */
+    function tabFor(a) {
+      var par = a.parentElement, i, lvl, prev, bs;
+      if (!par) { return null; }
+      var sibs = [].filter.call(par.children, function (c) { return c.tagName === a.tagName; });
+      var idx = sibs.indexOf(a);
+      if (idx < 0) { return null; }
+      for (lvl = a, i = 0; lvl && i < 3; lvl = lvl.parentElement, i++) {
+        prev = lvl.previousElementSibling;
+        if (prev) {
+          bs = prev.querySelectorAll('button,[role=tab]');
+          if (bs.length >= 2 && bs.length > idx && sibs.length === bs.length) { return bs[idx]; }
+        }
+      }
+      return null;
+    }
+    function toggleFor(a) {
+      var c = null, esc = (win.CSS && win.CSS.escape) ? win.CSS.escape(a.id) : a.id;
+      if (a.id) { c = doc.querySelector('[aria-controls="' + esc + '"],[data-target="#' + esc + '"],[data-bs-target="#' + esc + '"]'); }
+      if (!c) { c = clickable(a.previousElementSibling); }
+      if (!c) { c = tabFor(a); }
+      if (!c && a.parentElement) {
+        var kids = a.parentElement.children, i;
+        for (i = 0; i < kids.length && !c; i++) { if (kids[i] !== a && !hiddenNow(kids[i])) { c = clickable(kids[i]); } }
+      }
+      return c;
+    }
+    function force(a) {
+      a.style.display = 'block'; a.style.visibility = 'visible';
+      a.style.maxHeight = 'none'; a.style.height = 'auto'; a.style.overflow = 'visible';
+      a.removeAttribute('hidden');
+    }
+    function openAll(target, done) {
+      var chain = [], p, i = 0, tried = [], guard = 0;
+      for (p = target; p && p !== doc.body; p = p.parentElement) { chain.unshift(p); }
+      (function step() {
+        if (guard++ > 60) { done(); return; }
+        for (; i < chain.length; i++) {
+          var a = chain[i];
+          if (a.tagName === 'DETAILS' && !a.open) { a.open = true; }
+          if (hiddenNow(a)) {
+            if (tried.indexOf(a) !== -1) { force(a); continue; }
+            tried.push(a);
+            var t = toggleFor(a);
+            if (t) { t.click(); } else { force(a); }
+            setTimeout(step, 350);
+            return;
+          }
+        }
+        done();
+      })();
+    }
+    function mark(e) {
+      if (!doc.getElementById('sq-hl-style')) {
+        var st = doc.createElement('style'); st.id = 'sq-hl-style';
+        st.textContent = '@keyframes sq-pulse{0%,25%{background-color:rgba(255,224,138,.95)}100%{background-color:rgba(255,224,138,0)}}.sq-hl{animation:sq-pulse 4s ease-out;border-radius:4px}';
+        doc.head.appendChild(st);
+      }
+      try { e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) { e.scrollIntoView(); }
+      e.classList.add('sq-hl');
+      setTimeout(function () { try { e.classList.remove('sq-hl'); } catch (x) {} }, 4500);
+    }
+    var attempts = 0;
+    (function go() {
+      var t = findTarget();
+      if (t) { openAll(t, function () { mark(t); cb(true); }); return; }
+      if (++attempts < 25) { setTimeout(go, 400); } else { cb(false); }   /* widgets qui s'affichent tard */
+    })();
+  }
+
+  /* ---------- visionneuse ---------- */
+  var vw = $('vw'), fr = $('vw-f'), vt = $('vw-t'), vs = $('vw-s'), vo = $('vw-o');
+  function openViewer(k, raw) {
+    var p = PAGES[k], first = true;
+    vt.textContent = p[0];
+    vs.textContent = 'Ouverture…';
+    vo.href = B + p[1] + '#sq=' + encodeURIComponent(raw);
+    vw.style.display = 'flex';
+    fr.onload = function () {
+      if (!first) { return; }
+      first = false;
+      reveal(fr.contentWindow, raw, function (ok) { vs.textContent = ok ? 'Section ouverte' : 'Mot non visible dans la page'; });
+    };
+    fr.src = B + p[1];
+    try { history.pushState({ vw: 1 }, ''); } catch (e) {}
+  }
+  function closeViewer(fromPop) {
+    vw.style.display = 'none';
+    fr.onload = null;
+    fr.src = 'about:blank';
+    if (!fromPop && history.state && history.state.vw) { history.back(); }
+  }
+  $('vw-back').addEventListener('click', function () { closeViewer(false); });
+  window.addEventListener('popstate', function () { if (vw.style.display !== 'none') { closeViewer(true); } });
+
+  /* ---------- démarrage ---------- */
+  loadCache(function () {});
+  q.addEventListener('focus', startIndex);
+  var delay;
+  q.addEventListener('input', function () {
+    clearTimeout(delay);
+    delay = setTimeout(function () { startIndex(); run(); }, 200);
+  });
+})();
+</script>
+</body></html>
