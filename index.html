@@ -31,11 +31,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#6750A4;mar
 .note{font-size:12px;color:#79747E;text-align:center;margin:20px 0}
 /* Visionneuse : ouvre la page trouvée et déplie la section */
 #vw{position:fixed;inset:0;z-index:40;background:#F7F2FA;display:none;flex-direction:column}
-#vw .vb{background:#6750A4;color:#fff;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-#vw .vb button,#vw .vb a{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:20px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
-#vw .vm{flex:1;min-width:0}
-#vw .vm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vw .vm small{display:block;font-size:11px;opacity:.85;min-height:13px}
+#vw .vs{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(29,27,32,.88);color:#fff;font-size:12px;padding:6px 14px;border-radius:20px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#vw .vs.on{opacity:1}
 #vw iframe{flex:1;width:100%;border:0;background:#fff}
 </style></head><body>
 <div class="bar"><h1>Anesthésie POM</h1><button class="chip" id="chip" data-open="pat">🧒 <span id="psum">Patient : non renseigné</span></button></div>
@@ -336,11 +333,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#6750A4;mar
 
 <!-- Visionneuse : affiche la page trouvée et déplie la section contenant le mot -->
 <div id="vw">
-  <div class="vb">
-    <button id="vw-back" type="button">← Retour</button>
-    <div class="vm"><b id="vw-t"></b><small id="vw-s"></small></div>
-    <a id="vw-o" href="#" target="_top">↗ Page</a>
-  </div>
+  <div class="vs" id="vw-s"></div>
   <iframe id="vw-f" title="Page" src="about:blank"></iframe>
 </div>
 
@@ -1073,17 +1066,30 @@ try{var r=JSON.parse(sessionStorage.getItem('hug_patient_v1')||'null');if(r)up(r
   }
 
   /* ---------- visionneuse ---------- */
-  var vw = $('vw'), fr = $('vw-f'), vt = $('vw-t'), vs = $('vw-s'), vo = $('vw-o');
+  var vw = $('vw'), fr = $('vw-f'), vs = $('vw-s'), vtimer;
+  function say(t) {
+    vs.textContent = t; vs.classList.add('on');
+    clearTimeout(vtimer);
+    vtimer = setTimeout(function () { vs.classList.remove('on'); }, 2500);
+  }
+  function isHome(w) {
+    try {
+      var p = w.location.pathname.replace(/index\.html$/, '');
+      var h = new URL(B, location.href).pathname.replace(/index\.html$/, '');
+      return p === h;
+    } catch (e) { return false; }
+  }
   function openViewer(k, raw) {
     var p = PAGES[k], first = true;
-    vt.textContent = p[0];
-    vs.textContent = 'Ouverture…';
-    vo.href = B + p[1] + '#sq=' + encodeURIComponent(raw);
+    vs.classList.remove('on');
     vw.style.display = 'flex';
     fr.onload = function () {
+      if (fr.src === 'about:blank' || !fr.contentWindow) { return; }
+      /* bouton Accueil de la pastille : on referme la visionneuse au lieu d'afficher l'index dedans */
+      if (!first && isHome(fr.contentWindow)) { closeViewer(true); return; }
       if (!first) { return; }
       first = false;
-      reveal(fr.contentWindow, raw, function (ok) { vs.textContent = ok ? 'Section ouverte' : 'Mot non visible dans la page'; });
+      reveal(fr.contentWindow, raw, function (ok) { say(ok ? 'Section ouverte' : 'Mot non visible dans la page'); });
     };
     fr.src = B + p[1];
     try { history.pushState({ vw: 1 }, ''); } catch (e) {}
@@ -1094,7 +1100,6 @@ try{var r=JSON.parse(sessionStorage.getItem('hug_patient_v1')||'null');if(r)up(r
     fr.src = 'about:blank';
     if (!fromPop && history.state && history.state.vw) { history.back(); }
   }
-  $('vw-back').addEventListener('click', function () { closeViewer(false); });
   window.addEventListener('popstate', function () { if (vw.style.display !== 'none') { closeViewer(true); } });
 
   /* ---------- démarrage ---------- */
