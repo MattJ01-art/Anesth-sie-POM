@@ -1,1 +1,1431 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Césarienne — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Césarienne — Anesthésie Obstétricale HUG</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Google Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #cs-app1 { max-width: 100% !important; border-radius: 0 !important; }
+    #cs-app1 input[type="text"],
+    #cs-app1 input[type="number"],
+    #cs-app1 input[type="search"],
+    #cs-app1 select,
+    #cs-app1 textarea { font-size: 16px !important; }
+    #cs-app1 button { touch-action: manipulation; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cs-app1" style=
+"max-width:560px;margin:0 auto;background:#F7F2FA;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1D1B20;-webkit-tap-highlight-color:transparent;box-sizing:border-box;border-radius:16px;overflow:hidden;">
+    <!-- TOP BAR -->
+
+    <div style=
+    "background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;flex-shrink:0;position:sticky;top:0;z-index:30;box-shadow:0 2px 4px rgba(0,0,0,0.1);box-sizing:border-box;height:64px;">
+        <div aria-hidden="true" style=
+        "width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;color:#FFFFFF;">
+            🤰
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;line-height:28px;color:#FFFFFF;letter-spacing:0.15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                Césarienne<span style=
+                "font-size:11px;font-weight:700;line-height:14px;background:rgba(255,255,255,0.2);color:#FFFFFF;padding:2px 10px;border-radius:50px;letter-spacing:0.3px;margin-left:auto;">HUG</span>
+            </div>
+            <span style="font-size:12px;font-weight:400;line-height:16px;color:rgba(255,255,255,0.8);display:block;margin-top:1px;">Anesthésie Obstétricale · Protocole complet</span>
+        </div>
+    </div>
+    <!-- MINOR WARNING -->
+
+    <div id="cs-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:8px;padding:10px 14px;margin:10px 12px 0;font-size:13px;color:#842029;line-height:1.5;"></div>
+
+    <div id="cs-scroll">
+        <!-- SEARCH -->
+
+        <div style="padding:12px 16px 0;position:relative;">
+            <input id="c1-search" type="text" placeholder="Rechercher : urgence, rachianesthésie, syntocinon…" autocomplete="off" aria-label="Rechercher" style=
+            "width:100%;background:#fff;border:2px solid #CAC4D0;border-radius:50px;padding:11px 16px 11px 44px;font-family:'Google Sans',Roboto,sans-serif;font-size:13.5px;font-weight:600;line-height:20px;color:#6750A4;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;" />
+            <span id="c1-search-icon" aria-hidden="true" style="position:absolute;left:28px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;color:#79747E;opacity:0.6;">🔍</span>
+        </div>
+
+        <div id="c1-empty-state" style="display:none;text-align:center;padding:32px 16px;color:#79747E;font-size:14px;font-weight:400;line-height:20px;">
+            <span style="font-size:40px;margin-bottom:8px;display:block;">🔎</span> Aucun contenu ne correspond à votre recherche.
+        </div>
+        <!-- SEX ROW -->
+
+        <div style=
+        "background:#fff;margin:12px 12px 8px;border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #E7E0EB;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+            <span id="c1-sex-label" style="font-size:10px;font-weight:800;color:#6750A4;text-transform:uppercase;letter-spacing:0.8px;">Sexe du patient</span>
+            <div style="display:flex;background:#F7F2FA;border-radius:50px;padding:3px;border:1px solid #E7E0EB;">
+                <button id="c1-sm" type="button" style=
+                "border:none;background:transparent;color:#79747E;padding:6px 14px;font-size:12px;font-weight:700;border-radius:50px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">♂
+                M</button> <button id="c1-sf" type="button" style=
+                "border:none;background:transparent;color:#79747E;padding:6px 14px;font-size:12px;font-weight:700;border-radius:50px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">♀
+                F</button>
+            </div>
+        </div>
+        <!-- POIDS / TAILLE -->
+
+        <div style="background:#fff;margin:0 12px 8px;border-radius:16px;padding:16px 18px;border:1px solid #E7E0EB;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:#6750A4;margin-bottom:10px;">
+                ⚖️ Poids patient (calculateurs)
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:flex-end;">
+                <div style="flex:1;">
+                    <div style="font-size:11px;color:#79747E;margin-bottom:4px;font-weight:600;">
+                        Poids réel (kg)
+                    </div>
+                    <input id="c1-weight" type="number" min="30" max="200" step="0.5" placeholder="ex : 70" style=
+                    "width:100%;padding:10px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:16px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;text-align:center;" />
+                </div>
+
+                <div style="flex:1;">
+                    <div style="font-size:11px;color:#79747E;margin-bottom:4px;font-weight:600;">
+                        Taille (cm)
+                    </div>
+                    <input id="c1-height" type="number" min="140" max="200" step="1" placeholder="ex : 165" style=
+                    "width:100%;padding:10px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:16px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;text-align:center;" />
+                </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+                <button id="c1-q55" type="button" style=
+                "padding:6px 16px;border-radius:50px;border:none;background:#EADDFF;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;">55
+                kg</button> <button id="c1-q65" type="button" style=
+                "padding:6px 16px;border-radius:50px;border:none;background:#EADDFF;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;">65
+                kg</button> <button id="c1-q75" type="button" style=
+                "padding:6px 16px;border-radius:50px;border:none;background:#EADDFF;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;">75
+                kg</button> <button id="c1-q90" type="button" style=
+                "padding:6px 16px;border-radius:50px;border:none;background:#EADDFF;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;">90
+                kg</button> <button id="c1-q110" type="button" style=
+                "padding:6px 16px;border-radius:50px;border:none;background:#EADDFF;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;">110
+                kg</button>
+            </div>
+
+            <div id="c1-poids-ajuste" style="margin-top:8px;font-size:12px;color:#79747E;display:none;">
+                Poids idéal : <strong id="c1-pi" style="color:#6750A4;">—</strong> kg · Poids ajusté : <strong id="c1-pa" style="color:#6750A4;">—</strong> kg
+            </div>
+        </div>
+        <!-- SECTION I -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            I. Déroulement d'une césarienne
+        </div>
+
+        <div id="c1-sp-1" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c1-hd-1" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #6750A4;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#EADDFF;">📋</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c1-sname-1" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Checklist
+            opératoire</span> <span id="c1-smeta-1" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">22 étapes · sas →
+            transfert</span></span> <span id="c1-ar-1" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c1-pn-1" style="display:none;border-top:1px solid #E7E0EB;padding:12px 16px 16px;background:#FEF7FF;">
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">1</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Accueil et sign in dans le sas</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">2</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Installation sur table et passage en salle de césarienne</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">3</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Pose de monitoring et VVP</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">4</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Pose de la rachianesthésie</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">5</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Pose de la sonde urinaire par la sage-femme</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">6</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Test de l'anesthésie au cold pack (objectif niveau T4 en 15 min)</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">7</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Si ok niveau anesthésique → désinfection</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">8</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Test à la pince : vérifier l'absence de douleur</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">9</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Incision autorisée</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">10</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Utérotomie : risque de saignement rapide sur varices utérines</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">11</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Surveillance saignement + quantité liquide amniotique (2 personnes)</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">12</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Extraction fœtale : TNT 100mcg + phényléphrine 100mcg ou bolus baby noradrénaline si extraction difficile liée à contraction utérine</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">13</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Clampage tardif du cordon</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">14</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Utérotonique après clampage du cordon</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">15</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Délivrance placentaire</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">16</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Surveillance saignements et tonicité utérine</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">17</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Équipe anesthésique : 2 personnes jusqu'à naissance et vérification de stabilité</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">18</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Début de fermeture de l'utérus</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">19</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Suture des couches abdominales et de la peau</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">20</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Transfert dans le lit</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">21</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Passage pour voir bébé</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin:5px 0;align-items:flex-start;">
+                        <div style="background:#6750A4;color:#fff;width:22px;height:22px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;">22</div>
+                        <div style="font-size:12.5px;line-height:1.55;flex:1;color:#49454F;">Appel 5GOM et transfert</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- SECTION II-III -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            II–III. Consultation &amp; Généralités
+        </div>
+
+        <div id="c1-sp-2" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c1-hd-2" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #6750A4;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#EADDFF;">🩺</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c1-sname-2" style=
+            "display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Consultation anesthésique pré-CS</span> <span id="c1-smeta-2" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Informations ·
+            Examens · Prémédication</span></span> <span id="c1-ar-2" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c1-pn-2" style="display:none;border-top:1px solid #E7E0EB;padding:12px 16px 16px;background:#FEF7FF;">
+                <button id="c1-pbtn-2-info" type="button" style=
+                "width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+                <span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Informations importantes</span> <span style=
+                "padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#EADDFF;color:#6750A4;">Info</span> <span id=
+                "c1-arr-2-info" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="c1-body-2-info" style="display:none;background:#FEF7FF;padding:10px 4px 14px;">
+                    <ul style="padding-left:0;list-style:none;margin:6px 0;">
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Indication de la CS · Insertion placentaire · ATCD obstétricaux</li>
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>ASA, gestité, parité, SA · Poids, taille · FNS 3ème trimestre</li>
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Evaluation clinique : rachis + voies aériennes</li>
+                    </ul>
+                </div>
+                <button id="c1-pbtn-2-exam" type="button" style=
+                "width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Examens
+                sanguins</span> <span style=
+                "padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#CCFBF1;color:#0F766E;">Info</span> <span id=
+                "c1-arr-2-exam" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="c1-body-2-exam" style="display:none;background:#FEF7FF;padding:10px 4px 14px;">
+                    <ul style="padding-left:0;list-style:none;margin:6px 0;">
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>FNS + Groupe + rai 2 déterminations (prescrits par obstétricien)</li>
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Labo prélevé à J-1 ou vendredi pour lundi</li>
+                    </ul>
+                </div>
+                <button id="c1-pbtn-2-prem" type="button" style=
+                "width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Prémédication</span>
+                <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#FFDAD6;color:#B3261E;">Dose</span> <span id=
+                "c1-arr-2-prem" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="c1-body-2-prem" style="display:none;background:#FEF7FF;padding:10px 4px 14px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                        <div style="padding:12px;border-radius:12px;text-align:center;background:#EADDFF;border:1px solid #6750A4;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Citrate Na+</div>
+                            <div style="font-size:16px;font-weight:800;color:#21005D;">30 mL</div>
+                            <div style="font-size:10px;color:#79747E;margin-top:2px;">Oral · le matin</div>
+                        </div>
+                        <div style="padding:12px;border-radius:12px;text-align:center;background:#EADDFF;border:1px solid #6750A4;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Nexium</div>
+                            <div style="font-size:16px;font-weight:800;color:#21005D;">40 mg</div>
+                            <div style="font-size:10px;color:#79747E;margin-top:2px;">Per os · veille élective</div>
+                        </div>
+                    </div>
+                </div>
+                <button id="c1-pbtn-2-infos" type="button" style=
+                "width:100%;border:none;border-bottom:none;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Infos
+                patiente</span> <span style=
+                "padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#CCFBF1;color:#0F766E;">Info</span> <span id=
+                "c1-arr-2-infos" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="c1-body-2-infos" style="display:none;background:#FEF7FF;padding:10px 4px 14px;">
+                    <ul style="padding-left:0;list-style:none;margin:6px 0;">
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Rachi/Péri : hypotension, prurit, latéralisation, échec</li>
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Repose de péridurale, brèche post-ponction durale (1/100)</li>
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Blood patch, anesthésie haute, troubles neurologiques</li>
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Hématome périmédullaire · Risque de conversion en AG</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="c1-sp-3" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c1-hd-3" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #6750A4;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#EADDFF;">💉</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c1-sname-3" style=
+            "display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Généralités intra-opératoires</span> <span id="c1-smeta-3" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Sign in ·
+            Antibioprophylaxie · Dexaméthasone</span></span> <span id="c1-ar-3" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c1-pn-3" style="display:none;border-top:1px solid #E7E0EB;padding:12px 16px 16px;background:#FEF7FF;">
+                <button id="c1-pbtn-3-signin" type="button" style=
+                "width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+                <span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Sign in</span> <span style=
+                "padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#EADDFF;color:#6750A4;">Info</span> <span id=
+                "c1-arr-3-signin" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="c1-body-3-signin" style="display:none;background:#FEF7FF;padding:10px 4px 14px;">
+                    <ul style="padding-left:0;list-style:none;margin:6px 0;">
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Confirmer CS · Identité · Allergies · Dernier repas/liquide</li>
+                        <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Matériel étranger · Evaluation voies aériennes</li>
+                    </ul>
+                </div>
+                <button id="c1-pbtn-3-ab" type="button" style=
+                "width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Antibioprophylaxie</span>
+                <span style="padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#FFDAD6;color:#B3261E;">Dose</span> <span id=
+                "c1-arr-3-ab" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="c1-body-3-ab" style="display:none;background:#FEF7FF;padding:10px 4px 14px;">
+                    <div style="background:#FFDAD6;border-left:4px solid #B3261E;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;font-weight:600;color:#B3261E;">
+                        Si BMI &gt;35 ou poids &gt;100 kg : Kefzol 3g / Dalacin 900 mg
+                    </div>
+                    <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:11.5px;border-radius:12px;overflow:hidden;">
+                        <tr>
+                            <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:left;font-weight:700;font-size:10.5px;">Situation</th>
+                            <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:center;font-weight:700;font-size:10.5px;">Antibio</th>
+                        </tr>
+                        <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Standard</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#6750A4;font-weight:700;">Kefzol 2g IVL</td></tr>
+                        <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Allergie</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">Clindamycine 600mg IVL</td></tr>
+                        <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Chirurgien</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">+/- Garamycine 5mg/kg</td></tr>
+                    </table>
+                </div>
+                <button id="c1-pbtn-3-dexa" type="button" style=
+                "width:100%;border:none;border-bottom:none;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Après
+                clampage cordon</span> <span style=
+                "padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#FEF3C7;color:#B45309;">Dose</span> <span id=
+                "c1-arr-3-dexa" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="c1-body-3-dexa" style="display:none;background:#FEF7FF;padding:10px 4px 14px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                        <div style="padding:12px;border-radius:12px;text-align:center;background:#EADDFF;border:1px solid #6750A4;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Utérotonique</div>
+                            <div style="font-size:15px;font-weight:800;color:#21005D;">Syntocinon</div>
+                            <div style="font-size:10px;color:#79747E;margin-top:2px;">Selon protocole</div>
+                        </div>
+                        <div style="padding:12px;border-radius:12px;text-align:center;background:#FEF3C7;border:1px solid #B45309;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#B45309;">Dexaméthasone</div>
+                            <div id="c1-dexa-val" style="font-size:15px;font-weight:800;color:#78350F;">0,1 mg/kg</div>
+                            <div style="font-size:10px;color:#79747E;margin-top:2px;">IVD · max 8 mg</div>
+                        </div>
+                    </div>
+                    <div id="c1-dexa-result" style="display:none;background:#DCFCE7;border-left:4px solid #16A34A;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;line-height:1.5;color:#14532D;"></div>
+                    <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;line-height:1.5;color:#78350F;">
+                        Sauf patiente diabétique mal équilibrée sous insuline
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- SECTION IV -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            IV. Entreposage (TARABOX)
+        </div>
+
+        <div id="c1-sp-4" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c1-hd-4" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #6750A4;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FFDAD6;">🩸</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c1-sname-4" style=
+            "display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Indications TARABOX</span> <span id="c1-smeta-4" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">RAI · Placenta
+            prævia · HPP · Groupes rares</span></span> <span id="c1-ar-4" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c1-pn-4" style="display:none;border-top:1px solid #E7E0EB;padding:12px 16px 16px;background:#FEF7FF;">
+                <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:11px;border-radius:12px;overflow:hidden;">
+                    <tr>
+                        <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:left;font-weight:700;width:45%;">Situation</th>
+                        <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:center;font-weight:700;">Action</th>
+                    </tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Aucun facteur de risque (RAI valables &lt;96h)</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#15803D;font-weight:700;">Pas de commande</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">RAI positives (anti-D)</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;font-size:11px;color:#49454F;">Entreposage 2 CE au LIHT</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Groupe sanguin rare</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;font-size:11px;color:#49454F;">Contact LIHT/CTS (tél. 24979)</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Placenta prævia hospitalisé prénatal</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#B45309;font-weight:700;">3 CE si hémorragie inattendue</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Placenta prævia CS élective</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#B45309;font-weight:700;">Commande 3 CE</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Placenta accreta/increta/percreta + risque hystérectomie</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#B3261E;font-weight:700;">Commande 6 CE</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">ATCD HPP (atonie) AVB</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#B3261E;font-weight:700;">Commande 3 CE dès mise en travail</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">ATCD HPP (atonie) CS élective</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#B45309;font-weight:700;">Commande 3 CE</td></tr>
+                </table>
+            </div>
+        </div>
+        <!-- SECTION V -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            V. Rachianesthésie
+        </div>
+
+        <div id="c1-sp-5" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c1-hd-5" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #6750A4;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#EADDFF;">🧠</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c1-sname-5" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Sécurité
+            &amp; Bupivacaïne hyperbare</span> <span id="c1-smeta-5" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Tc seuil · Doses ·
+            Adjuvants IT</span></span> <span id="c1-ar-5" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c1-pn-5" style="display:none;border-top:1px solid #E7E0EB;padding:12px 16px 16px;background:#FEF7FF;">
+                <button id="c1-pbtn-5-seuil" type="button" style=
+                "width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+                <span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Seuils Tc</span> <span style=
+                "padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#CCFBF1;color:#0F766E;">Info</span> <span id=
+                "c1-arr-5-seuil" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="c1-body-5-seuil" style="display:none;background:#FEF7FF;padding:10px 4px 14px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                        <div style="padding:12px;border-radius:12px;text-align:center;background:#DCFCE7;border:1px solid #16A34A;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#15803D;">Rachi simple — Tc</div>
+                            <div style="font-size:16px;font-weight:800;color:#14532D;">&gt; 50</div>
+                        </div>
+                        <div style="padding:12px;border-radius:12px;text-align:center;background:#DBEAFE;border:1px solid #1D4ED8;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#1D4ED8;">Péridurale — Tc</div>
+                            <div style="font-size:16px;font-weight:800;color:#1E3A5F;">&gt; 65</div>
+                            <div style="font-size:10px;color:#79747E;margin-top:2px;">Anesthésiste expérimenté</div>
+                        </div>
+                    </div>
+                </div>
+                <button id="c1-pbtn-5-bupi" type="button" style=
+                "width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Bupivacaïne
+                hyperbare 0,5%</span> <span style=
+                "padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#FFDAD6;color:#B3261E;">Dose</span> <span id=
+                "c1-arr-5-bupi" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="c1-body-5-bupi" style="display:none;background:#FEF7FF;padding:10px 4px 14px;">
+                    <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;line-height:1.5;color:#78350F;">
+                        Mélange standard minimal — durée d'intervention prévue &lt; 2h
+                    </div>
+                    <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:11.5px;border-radius:12px;overflow:hidden;">
+                        <tr>
+                            <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:center;font-weight:700;">Taille</th>
+                            <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:center;font-weight:700;">Dose</th>
+                            <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:center;font-weight:700;">Volume</th>
+                        </tr>
+                        <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">Standard</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#6750A4;font-weight:700;">10 mg</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#6750A4;font-weight:700;">2 mL</td></tr>
+                        <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">&gt; 180 cm</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#6750A4;font-weight:700;">12,5 mg</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#6750A4;font-weight:700;">2,5 mL</td></tr>
+                        <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">&lt; 150 cm</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#6750A4;font-weight:700;">8 mg</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#6750A4;font-weight:700;">1,6 mL</td></tr>
+                    </table>
+                </div>
+                <button id="c1-pbtn-5-adj" type="button" style=
+                "width:100%;border:none;border-bottom:none;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;"><span style="flex:1;font-size:13.5px;font-weight:600;line-height:20px;color:#1D1B20;">Adjuvants
+                intrathécaux</span> <span style=
+                "padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;background:#CCFBF1;color:#0F766E;">Info</span> <span id=
+                "c1-arr-5-adj" style="font-size:10px;color:#79747E;flex-shrink:0;width:22px;text-align:center;">▶</span></button>
+                <div id="c1-body-5-adj" style="display:none;background:#FEF7FF;padding:10px 4px 14px;">
+                    <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:11px;border-radius:12px;overflow:hidden;">
+                        <tr>
+                            <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:left;font-weight:700;">Médicament</th>
+                            <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:center;font-weight:700;">Conc.</th>
+                            <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:center;font-weight:700;">Dose</th>
+                            <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:center;font-weight:700;">Volume</th>
+                        </tr>
+                        <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Morphine</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;font-size:10px;color:#49454F;">400mcg/mL</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#6750A4;font-weight:700;">100 mcg</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">0,25 mL → 108 mcg</td></tr>
+                        <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Fentanyl</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;font-size:10px;color:#49454F;">50mcg/mL</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#6750A4;font-weight:700;">20 mcg</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">0,4 mL</td></tr>
+                        <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Clonidine</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;font-size:10px;color:#49454F;">150mcg/mL</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">30 mcg</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">0,2 mL</td></tr>
+                        <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Adrénaline</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;font-size:10px;color:#49454F;">1mg/mL</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">100 mcg</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:center;color:#49454F;">0,1 mL</td></tr>
+                    </table>
+                    <div style="background:#F7F2FA;border-left:4px solid #79747E;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;line-height:1.5;color:#49454F;">
+                        💡 Filtre NRFit 0,12mL — aspirer complètement pour récupérer tout le contenu
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- SECTION VI -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            VI. Gestion hémodynamique
+        </div>
+
+        <div id="c1-sp-6" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c1-hd-6" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #B45309;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FEF3C7;">💓</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c1-sname-6" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Baby
+            Noradrénaline — Protocole</span> <span id="c1-smeta-6" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Prévention
+            vasoplégie · Objectif TAM 70 mmHg</span></span> <span id="c1-ar-6" aria-hidden="true" style=
+            "font-size:12px;color:#B45309;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c1-pn-6" style="display:none;border-top:1px solid #E7E0EB;padding:12px 16px 16px;background:#FEF7FF;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;line-height:1.5;color:#14532D;">
+                    Ringer acétate 500 mL sous pression — remplissage concomitant 500 mL minimum dès la ponction de rachi
+                </div>
+                <ul style="padding-left:0;list-style:none;margin:6px 0;">
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Ampoules prêtes : <strong>10 mcg/mL</strong> · Seringue 50 mL</li>
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Débuter à <strong>20 mL/h</strong> dès la ponction de la rachi</li>
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Objectif : <strong>TAM 70 mmHg</strong> (variation &lt; 20%)</li>
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Sevrage après début fermeture si situation stable</li>
+                </ul>
+            </div>
+        </div>
+        <!-- ============================================================
+             cs-app2 SECTIONS INSERTED HERE (VII → XV + calculateurs)
+             ============================================================ -->
+        <!-- SECTION VII -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            VII. Échec rachianesthésie
+        </div>
+
+        <div id="c2-sp-7" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c2-hd-7" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #B3261E;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style=
+            "width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FFDAD6;">⚠️</span> <span style=
+            "flex:1;min-width:0;display:block;"><span id="c2-sname-7" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Principe
+            général</span> <span id="c2-smeta-7" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Ne jamais laisser
+            une patiente avec anesthésie insuffisante</span></span> <span id="c2-arr-sp-7" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c2-pn-7" style="display:none;border-top:1px solid #E7E0EB;padding:14px 16px;background:#FEF7FF;">
+                <div style="background:#FFDAD6;border-left:4px solid #B3261E;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;font-weight:600;color:#B3261E;">
+                    ❗ Ne pas laisser une patiente avec anesthésie insuffisante — Agir + appel senior (32 727)
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#F7F2FA;border:1px solid #E7E0EB;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Définition</div>
+                        <div style="font-size:12px;font-weight:600;color:#1D1B20;">Absence bloc neuraxial 15–20 min</div>
+                    </div>
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#F7F2FA;border:1px solid #E7E0EB;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Prévalence</div>
+                        <div style="font-size:15px;font-weight:800;color:#1D1B20;">1–20%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- SECTION VIII -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            VIII. Gestion selon degré d'urgence
+        </div>
+
+        <div id="c2-sp-8" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c2-hd-8" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #B45309;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FEF3C7;">⚡</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c2-sname-8" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Gestion
+            selon degré d'urgence</span> <span id="c2-smeta-8" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Absence ·
+            Insuffisance · Durée</span></span> <span id="c2-arr-sp-8" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c2-pn-8" style="display:none;border-top:1px solid #E7E0EB;padding:14px 16px;background:#FEF7FF;">
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;line-height:1.5;color:#78350F;">
+                    ⚠️ Si U 0.5 et urgence obstétricale → AG d'emblée
+                </div>
+                <div style="background:#F7F2FA;border-left:4px solid #6750A4;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;line-height:1.5;color:#49454F;">
+                    Si U 2, U 6 ou CS élective → 2ème tentative péri-médullaire par anesthésiste le plus expérimenté
+                </div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Absence complète de bloc (30 min)
+                </div>
+                <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:11px;border-radius:12px;overflow:hidden;">
+                    <tr>
+                        <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:left;font-weight:700;">Technique</th>
+                        <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:center;font-weight:700;">Action</th>
+                    </tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Rachi simple</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;"><span style="color:#B3261E;font-weight:700;">Délai min 30 min</span> — Répéter bupi, ne pas répéter adjuvants déjà utilisés</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">RPC</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Bupi 8mg IT + titration prudente AL concentré (bolus 3mL) péridurale (lidocaïne 2% CO2 ou chloroprocaïne 3%) pour T4</td></tr>
+                </table>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Niveau sensitif &lt; T12
+                </div>
+                <div style="padding:10px;border-radius:12px;text-align:left;background:#F7F2FA;border:1px solid #E7E0EB;margin:6px 0;font-size:11px;color:#49454F;">
+                    RPC : Bupi 5mg IT + titration AL concentré bolus 3mL péridurale pour T4
+                </div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Niveau T8–12 insuffisant
+                </div>
+                <div style="padding:10px;border-radius:12px;text-align:left;background:#F7F2FA;border:1px solid #E7E0EB;margin:6px 0;font-size:11px;color:#49454F;">
+                    Péri simple — technique la plus prudente. Titration AL concentré bolus 3mL pour T4
+                </div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Durée insuffisante
+                </div>
+                <div style="padding:10px;border-radius:12px;text-align:left;background:#F7F2FA;border:1px solid #E7E0EB;margin:6px 0;font-size:11px;color:#49454F;">
+                    <strong>Bloc unilatéral</strong> — Modifications posturales dans 20 min → si échec : AG
+                </div>
+                <div style="padding:10px;border-radius:12px;text-align:left;background:#F7F2FA;border:1px solid #E7E0EB;margin:6px 0;font-size:11px;color:#49454F;">
+                    <strong>Supplémentation IV</strong> — Analgo-sédation ou AG selon intensité
+                </div>
+            </div>
+        </div>
+        <!-- SECTION IX -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            IX. Utérotoniques
+        </div>
+
+        <div id="c2-sp-9" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c2-hd-9" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #16A34A;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#DCFCE7;">💊</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c2-sname-9" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Syntocinon
+            + PABAL</span> <span id="c2-smeta-9" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Post-césarienne ·
+            Bolus + IVSE · Carbétocine</span></span> <span id="c2-arr-sp-9" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c2-pn-9" style="display:none;border-top:1px solid #E7E0EB;padding:14px 16px;background:#FEF7FF;">
+                <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:11px;border-radius:12px;overflow:hidden;">
+                    <tr>
+                        <th style="background:#DCFCE7;color:#14532D;padding:8px 6px;text-align:left;font-weight:700;width:30%;">Agent</th>
+                        <th style="background:#DCFCE7;color:#14532D;padding:8px 6px;text-align:center;font-weight:700;">Préparation</th>
+                    </tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;"><strong>SYNTOCINON</strong><br /><span style="font-size:10px;">Bolus</span></td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;"><strong>5 UI = 1 amp dans 100 mL NaCl 0,9%</strong><br />En bolus dès clampage</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;"><strong>SYNTOCINON IVSE</strong></td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;"><strong>20 UI = 4 amp dans 500 mL NaCl</strong><br />Débit libre sur 6h</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;"><strong>PABAL</strong></td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;"><strong>1 amp 100 mcg dans 100 mL NaCl</strong><br />IV sur 1 min dès clampage</td></tr>
+                </table>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    ⚠️ Situations à risque hémorragique
+                </div>
+                <ul style="padding-left:0;list-style:none;margin:6px 0;">
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#16A34A;font-weight:700;">•</span>CS itérative · Macrosomie · Grossesse multiple</li>
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#16A34A;font-weight:700;">•</span>Myomes ou malformation utérine (bicorne)</li>
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#16A34A;font-weight:700;">•</span>ATCD hémorragie de la délivrance</li>
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#16A34A;font-weight:700;">•</span>Placenta prævia : atonie du segment inférieur</li>
+                </ul>
+            </div>
+        </div>
+        <!-- SECTION X -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            X. Césarienne participative
+        </div>
+
+        <div id="c2-sp-10" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c2-hd-10" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #6750A4;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#EADDFF;">💜</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c2-sname-10" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">CS douce
+            / participative</span> <span id="c2-smeta-10" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Discussion ·
+            Installation · Naissance · Surveillance</span></span> <span id="c2-arr-sp-10" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c2-pn-10" style="display:none;border-top:1px solid #E7E0EB;padding:14px 16px;background:#FEF7FF;">
+                <div style="background:#F7F2FA;border-left:4px solid #6750A4;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;line-height:1.5;color:#49454F;">
+                    Favorise l'implication du couple, améliore le vécu et le lien mère-enfant. Nécessite l'implication de toute l'équipe.
+                </div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Critères d'exclusion
+                </div>
+                <ul style="padding-left:0;list-style:none;margin:6px 0;">
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Extraction difficile · Souffrance fœtale nécessitant transfert rapide</li>
+                </ul>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Discussion prénatale
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;">
+                    <span style="padding:4px 12px;border-radius:50px;font-size:11px;font-weight:600;background:#EADDFF;color:#6750A4;">Lumières tamisées ?</span> <span style=
+                    "padding:4px 12px;border-radius:50px;font-size:11px;font-weight:600;background:#EADDFF;color:#6750A4;">Musique personnelle ?</span> <span style=
+                    "padding:4px 12px;border-radius:50px;font-size:11px;font-weight:600;background:#EADDFF;color:#6750A4;">Poussées actives ?</span> <span style=
+                    "padding:4px 12px;border-radius:50px;font-size:11px;font-weight:600;background:#EADDFF;color:#6750A4;">Champ transparent ?</span> <span style=
+                    "padding:4px 12px;border-radius:50px;font-size:11px;font-weight:600;background:#EADDFF;color:#6750A4;">Peau à peau direct ?</span>
+                </div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Installation salle
+                </div>
+                <ul style="padding-left:0;list-style:none;margin:6px 0;">
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Température 25–26°C · Lumière tamisée · Atténuation sonore</li>
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Champ opératoire double et transparent</li>
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>RS en présence de l'accompagnateur face à la patiente</li>
+                </ul>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Naissance
+                </div>
+                <ul style="padding-left:0;list-style:none;margin:6px 0;">
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Annoncer imminence · Clampage tardif : <strong>1–2 min</strong></li>
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Attendre accord obstétricien pour utérotonique</li>
+                    <li style="padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5;color:#49454F;"><span style="position:absolute;left:0;color:#6750A4;font-weight:700;">•</span>Bébé sur maman : penser bair hugger</li>
+                </ul>
+            </div>
+        </div>
+        <!-- SECTION XI -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            XI. Degrés d'urgence
+        </div>
+
+        <div id="c2-sp-11" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c2-hd-11" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #B3261E;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FFDAD6;">🚨</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c2-sname-11" style=
+            "display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Classification U0 → U24</span> <span id="c2-smeta-11" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Chiffre après U =
+            heure max de naissance</span></span> <span id="c2-arr-sp-11" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c2-pn-11" style="display:none;border-top:1px solid #E7E0EB;padding:14px 16px;background:#FEF7FF;">
+                <div style="display:flex;flex-direction:column;gap:7px;">
+                    <div style="background:#B3261E;color:#fff;border-radius:12px;padding:12px;">
+                        <div style="font-size:11px;font-weight:800;display:inline-block;padding:2px 8px;border-radius:50px;background:rgba(0,0,0,0.25);color:#fff;letter-spacing:0.3px;margin-right:4px;margin-bottom:4px;">URGENCE 0</div>
+                        <div style="font-size:13px;font-weight:800;">Chaque minute compte</div>
+                        <div style="font-size:11px;opacity:0.85;margin-top:4px;">GSM alarme réa · Risque vital immédiat · Extraction dans les minutes</div>
+                    </div>
+                    <div style="background:#FEF3C7;border:2px solid #B45309;border-radius:12px;padding:12px;">
+                        <span style="display:inline-block;padding:2px 8px;border-radius:50px;background:#B45309;color:#fff;font-size:10px;font-weight:800;letter-spacing:0.3px;margin-right:4px;">URGENCE 0.5</span> <span style="font-size:13px;font-weight:700;color:#78350F;">Naissance max 30 min</span>
+                    </div>
+                    <div style="background:#FEF9C3;border:1px solid #CA8A04;border-radius:12px;padding:12px;">
+                        <span style="display:inline-block;padding:2px 8px;border-radius:50px;background:#CA8A04;color:#fff;font-size:10px;font-weight:800;letter-spacing:0.3px;margin-right:4px;">URGENCE 2</span>
+                        <span style="font-size:13px;font-weight:700;color:#78350F;">Naissance max 2 heures</span>
+                    </div>
+                    <div style="background:#DCFCE7;border:1px solid #16A34A;border-radius:12px;padding:12px;">
+                        <span style="display:inline-block;padding:2px 8px;border-radius:50px;background:#15803D;color:#fff;font-size:10px;font-weight:800;letter-spacing:0.3px;margin-right:4px;">URGENCE 6</span>
+                        <span style="font-size:13px;font-weight:700;color:#14532D;">Naissance max 6 heures (jeûne)</span>
+                    </div>
+                    <div style="background:#DBEAFE;border:1px solid #1D4ED8;border-radius:12px;padding:12px;">
+                        <span style="display:inline-block;padding:2px 8px;border-radius:50px;background:#1D4ED8;color:#fff;font-size:10px;font-weight:800;letter-spacing:0.3px;margin-right:4px;">URGENCE 24</span>
+                        <span style="font-size:13px;font-weight:700;color:#1E3A5F;">CS programmée au lendemain</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- SECTION XII -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            XII. Anesthésie CS en urgence (sans péri)
+        </div>
+
+        <div id="c2-sp-12" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c2-hd-12" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #B3261E;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style=
+            "width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FFDAD6;">⚠️</span> <span style=
+            "flex:1;min-width:0;display:block;"><span id="c2-sname-12" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Sans péridurale —
+            urgence</span> <span id="c2-smeta-12" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">U0 → AGT ISR · U0.5+
+            → Rachi</span></span> <span id="c2-arr-sp-12" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c2-pn-12" style="display:none;border-top:1px solid #E7E0EB;padding:14px 16px;background:#FEF7FF;">
+                <div style="background:#F7F2FA;border-radius:12px;padding:10px;margin:7px 0;border:1px solid #E7E0EB;">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;margin-bottom:7px;color:#1D1B20;">
+                        <span style="display:inline-block;padding:2px 8px;border-radius:50px;background:#B3261E;color:#fff;font-size:10px;font-weight:800;letter-spacing:0.3px;margin-right:4px;">U0</span>Évaluer
+                        urgence
+                    </div>
+                    <div style="font-size:12px;margin:3px 0;display:flex;gap:6px;">
+                        <div style="font-weight:600;min-width:80px;flex-shrink:0;color:#6750A4;">Technique</div>
+                        <div style="color:#49454F;"><strong>AGT ISR</strong></div>
+                    </div>
+                    <div style="font-size:12px;margin:3px 0;display:flex;gap:6px;">
+                        <div style="font-weight:600;min-width:80px;flex-shrink:0;color:#6750A4;">Sécurité</div>
+                        <div style="color:#49454F;">Appel senior (32727 jour · 33501 nuit)<br /><strong>Pas d'opiacés avant clampage</strong> (ok rémifentanil)</div>
+                    </div>
+                </div>
+                <div style="background:#F7F2FA;border-radius:12px;padding:10px;margin:7px 0;border:1px solid #E7E0EB;">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;margin-bottom:7px;color:#1D1B20;">
+                        <span style="display:inline-block;padding:2px 8px;border-radius:50px;background:#B45309;color:#fff;font-size:10px;font-weight:800;letter-spacing:0.3px;margin-right:4px;">U0.5+</span>Rachi
+                        à privilégier
+                    </div>
+                    <div style="font-size:12px;margin:3px 0;display:flex;gap:6px;">
+                        <div style="font-weight:600;min-width:80px;flex-shrink:0;color:#6750A4;">Technique</div>
+                        <div style="color:#49454F;">Rachianesthésie · En attendant (10–15 min) : contrôle RCF</div>
+                    </div>
+                    <div style="font-size:12px;margin:3px 0;display:flex;gap:6px;">
+                        <div style="font-weight:600;min-width:80px;flex-shrink:0;color:#6750A4;">Sécurité</div>
+                        <div style="color:#49454F;">Protocole baby noradrénaline + co-remplissage</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- SECTION XIII -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            XIII. Anesthésie CS en urgence (avec péri fonctionnelle)
+        </div>
+
+        <div id="c2-sp-13" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c2-hd-13" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #B3261E;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FFDAD6;">💉</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c2-sname-13" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Avec
+            péridurale fonctionnelle</span> <span id="c2-smeta-13" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Top up · Doses
+            toxiques · Injection selon urgence</span></span> <span id="c2-arr-sp-13" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c2-pn-13" style="display:none;border-top:1px solid #E7E0EB;padding:14px 16px;background:#FEF7FF;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;line-height:1.5;color:#14532D;">
+                    Objectif : transformer l'analgésie en anesthésie → niveau T4
+                </div>
+                <div style="background:#FFDAD6;border-left:4px solid #B3261E;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;font-weight:600;color:#B3261E;">
+                    Poids ajusté = poids idéal (taille – 110) + 0,4 × (poids réel – poids idéal)
+                </div>
+                <div id="c2-al-calc-result" style=
+                "display:none;background:#DCFCE7;border-left:4px solid #16A34A;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;line-height:1.5;color:#14532D;">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#FFDAD6;border:1px solid #B3261E;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#B3261E;">Lidocaïne</div>
+                        <div style="font-size:15px;font-weight:800;color:#B3261E;">5 mg/kg</div>
+                        <div id="c2-lido-val" style="font-size:10px;color:#79747E;margin-top:2px;">Poids ajusté</div>
+                    </div>
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#FFDAD6;border:1px solid #B3261E;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#B3261E;">Chloroprocaïne</div>
+                        <div style="font-size:15px;font-weight:800;color:#B3261E;">11 mg/kg</div>
+                        <div id="c2-chloro-val" style="font-size:10px;color:#79747E;margin-top:2px;">Poids ajusté</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- SECTION XIV -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            XIV. Anesthésie générale
+        </div>
+
+        <div id="c2-sp-16" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c2-hd-16" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #6750A4;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#EADDFF;">😴</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c2-sname-16" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">AG pour
+            césarienne — ISR</span> <span id="c2-smeta-16" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Induction ·
+            Entretien · Réveil · Antalgie</span></span> <span id="c2-arr-sp-16" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c2-pn-16" style="display:none;border-top:1px solid #E7E0EB;padding:14px 16px;background:#FEF7FF;">
+                <div style="background:#FFDAD6;border-left:4px solid #B3261E;padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0;font-size:12px;font-weight:600;color:#B3261E;">
+                    Appel senior : 32727 (jour) · 33501 (nuit)
+                </div>
+                <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:11px;border-radius:12px;overflow:hidden;">
+                    <tr>
+                        <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:left;font-weight:700;width:28%;">Étape</th>
+                        <th style="background:#EADDFF;color:#21005D;padding:8px 6px;text-align:center;font-weight:700;">Action</th>
+                    </tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Installation</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Tilt G · Coussin épaules · Sniffing position · Désinfection avec patiente éveillée</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Préparation</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Canule Yankauer · Matériel IOT difficile · Optiflow Thrive</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Préoxygénation</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Masque + CPAP 5–7 cmH2O et/ou Optiflow · ETO2 ≥ 80%</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Induction ISR</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;"><strong>Standard :</strong> Propofol 2–3 mg/kg + Succinylcholine 1,5 mg/kg<br /><strong>HD instable :</strong> Kétamine 2 mg/kg ou Étomidate 0,2 mg/kg<br /><strong>IOT difficile :</strong> Rocuronium 1,2 mg/kg<br />Pas d'opiacés avant clampage (ok rémifentanil 1–1,5 mcg/kg)</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Intubation</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Vidéolaryngoscopie 1ère intention · <strong>IOT difficile → autoriser incision</strong></td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Entretien</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;"><em>Avant clampage :</em> Pas BZD/opiacés · Propofol TIVA + BIS<br /><em>Après clampage :</em> BZD · Morphiniques</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Réveil</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Vider estomac · Vérifier décurarisation · Extubation réveillée</td></tr>
+                </table>
+            </div>
+        </div>
+        <!-- SECTION XV -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            XV. Ordres postopératoires
+        </div>
+
+        <div id="c2-sp-17" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c2-hd-17" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #16A34A;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#DCFCE7;">📋</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c2-sname-17" style="display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Ordres
+            standard post-CS</span> <span id="c2-smeta-17" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Antalgie · NVPO ·
+            Clexane · Anti-D · KT</span></span> <span id="c2-arr-sp-17" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c2-pn-17" style="display:none;border-top:1px solid #E7E0EB;padding:14px 16px;background:#FEF7FF;">
+                <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:11px;border-radius:12px;overflow:hidden;">
+                    <tr>
+                        <th style="background:#DCFCE7;color:#14532D;padding:8px 6px;text-align:left;font-weight:700;width:28%;">Paramètre</th>
+                        <th style="background:#DCFCE7;color:#14532D;padding:8px 6px;text-align:center;font-weight:700;">Prescription</th>
+                    </tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Perfusion</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Ringer 1L + Glucosalin 1L/24h · Réduire si PE sévère</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Antalgie</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;"><strong>Dafalgan 1g /6h po</strong> · <strong>Ibuprofène 400–600 mg /8h po</strong> (CI si trouble crase/PE sévère)<br /><strong>Morphine</strong> : titration IV bolus 2 mg → Sevredol 15–20 mg /4h réserve</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">NVPO</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Ondansétron 4 mg /8h réserve · DHBP 0,5 mg /12h réserve<br />Si induit opiacés périmédullaires → Nalbuphine 5 mg IV</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Anti-thrombose</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Dès 6h post-op + min 4h après retrait KT péri<br /><strong>Clexane 40 mg SC 1×/j</strong> · <strong>60 mg si poids &gt; 100 kg</strong></td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Utérotonique</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Ocytocine 20 UI/500 mL NaCl réserve · Nalador : n° ampoule + débit</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Rhésus négatif</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Kleihauer au bloc · <strong>Rophylac IM</strong> : &lt;5‰ 300 mcg · 5–10‰ 600 mcg · 10–15‰ 900 mcg</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Bilan</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Pas systématique · Si saignement 1L → Hb h+2 · Si &gt;1,5L → FNS + crase</td></tr>
+                    <tr><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;color:#49454F;">Retrait KT péri</td><td style="background:#fff;border:1px solid #E7E0EB;padding:8px 6px;text-align:left;font-size:11px;color:#49454F;">Après 2h surveillance tonus utérin + pertes · <strong>4h avant HBPM</strong></td></tr>
+                </table>
+            </div>
+        </div>
+        <!-- CALCULATEURS PER-OP -->
+
+        <div style="font-size:10.5px;font-weight:800;line-height:14px;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;">
+            Calculateurs per-opératoires
+        </div>
+
+        <div id="c2-sp-18" style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #E7E0EB;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);box-sizing:border-box;">
+            <button id="c2-hd-18" type="button" aria-expanded="false" style=
+            "width:100%;border:none;border-left:4px solid #6750A4;background:transparent;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:14px;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-sizing:border-box;">
+            <span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#EADDFF;">🧮</span>
+            <span style="flex:1;min-width:0;display:block;"><span id="c2-sname-18" style=
+            "display:block;font-size:15px;font-weight:700;line-height:24px;color:#1D1B20;letter-spacing:-0.2px;">Calculateur doses per-opératoires</span> <span id="c2-smeta-18" style=
+            "display:-webkit-box;font-size:11.5px;font-weight:400;line-height:16px;color:#79747E;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Fentanyl · Clonidine
+            · Dexa · Propofol · Succ · Rocuronium</span></span> <span id="c2-arr-sp-18" aria-hidden="true" style=
+            "font-size:12px;color:#6750A4;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:#F7F2FA;border-radius:50px;border:1px solid #E7E0EB;font-weight:400;">
+            ▾</span></button>
+            <div id="c2-pn-18" style="display:none;border-top:1px solid #E7E0EB;padding:14px 16px;background:#FEF7FF;">
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Fentanyl péridurale (1 mcg/kg)
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#EADDFF;border:1px solid #6750A4;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Dose</div>
+                        <div id="c2-fent-mg" style="font-size:15px;font-weight:800;color:#21005D;">—</div>
+                        <div style="font-size:10px;color:#79747E;margin-top:2px;">1 mcg/kg · max/2h</div>
+                    </div>
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#EADDFF;border:1px solid #6750A4;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Volume</div>
+                        <div id="c2-fent-vol" style="font-size:15px;font-weight:800;color:#21005D;">—</div>
+                        <div style="font-size:10px;color:#79747E;margin-top:2px;">50 mcg/mL</div>
+                    </div>
+                </div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Clonidine péridurale (1 mcg/kg · max 75)
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#EADDFF;border:1px solid #6750A4;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Dose</div>
+                        <div id="c2-cloni-mcg" style="font-size:15px;font-weight:800;color:#21005D;">—</div>
+                    </div>
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#EADDFF;border:1px solid #6750A4;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Volume</div>
+                        <div id="c2-cloni-vol" style="font-size:15px;font-weight:800;color:#21005D;">—</div>
+                        <div style="font-size:10px;color:#79747E;margin-top:2px;">150 mcg/mL</div>
+                    </div>
+                </div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Dexaméthasone (0,1 mg/kg · max 8 mg)
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#FEF3C7;border:1px solid #B45309;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#B45309;">Dose</div>
+                        <div id="c2-dexa-mg" style="font-size:15px;font-weight:800;color:#78350F;">—</div>
+                    </div>
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#FEF3C7;border:1px solid #B45309;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#B45309;">Volume</div>
+                        <div id="c2-dexa-vol" style="font-size:15px;font-weight:800;color:#78350F;">—</div>
+                        <div style="font-size:10px;color:#79747E;margin-top:2px;">4 mg/mL</div>
+                    </div>
+                </div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Propofol induction ISR (2–3 mg/kg)
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#EADDFF;border:1px solid #6750A4;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Dose Lo</div>
+                        <div id="c2-prop-lo" style="font-size:15px;font-weight:800;color:#21005D;">—</div>
+                        <div id="c2-prop-lo-vol" style="font-size:10px;color:#79747E;margin-top:2px;">10 mg/mL</div>
+                    </div>
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#EADDFF;border:1px solid #6750A4;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">Dose Hi</div>
+                        <div id="c2-prop-hi" style="font-size:15px;font-weight:800;color:#21005D;">—</div>
+                        <div id="c2-prop-hi-vol" style="font-size:10px;color:#79747E;margin-top:2px;">10 mg/mL</div>
+                    </div>
+                </div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Succinylcholine ISR (1,5 mg/kg)
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#FFDAD6;border:1px solid #B3261E;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#B3261E;">Dose</div>
+                        <div id="c2-succ-mg" style="font-size:15px;font-weight:800;color:#B3261E;">—</div>
+                    </div>
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#FFDAD6;border:1px solid #B3261E;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#B3261E;">Volume</div>
+                        <div id="c2-succ-vol" style="font-size:15px;font-weight:800;color:#B3261E;">—</div>
+                        <div style="font-size:10px;color:#79747E;margin-top:2px;">10 mg/mL</div>
+                    </div>
+                </div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6750A4;margin:12px 0 6px;">
+                    Rocuronium ISR (1,2 mg/kg · si IOT difficile)
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#FFDAD6;border:1px solid #B3261E;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#B3261E;">Dose</div>
+                        <div id="c2-roc-mg" style="font-size:15px;font-weight:800;color:#B3261E;">—</div>
+                    </div>
+                    <div style="padding:10px;border-radius:12px;text-align:center;background:#FFDAD6;border:1px solid #B3261E;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px;color:#B3261E;">Volume</div>
+                        <div id="c2-roc-vol" style="font-size:15px;font-weight:800;color:#B3261E;">—</div>
+                        <div style="font-size:10px;color:#79747E;margin-top:2px;">10 mg/mL</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style=
+        "margin:12px 12px 0;background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;color:#78350F;line-height:1.5;">
+            ⚠️ Fiche HUG Anesthésie Obstétricale — Césarienne. Calculateur et protocole indicatifs. Adapter à la clinique, au degré d'urgence et aux contre-indications. Discuter toute situation complexe avec le
+            senior (32727 / 33501 la nuit). Ne remplace pas le document source ni le jugement clinique.
+        </div>
+
+        <div style="text-align:center;font-family:'Google Sans',Roboto,sans-serif;font-size:11px;color:#79747E;padding:14px;">
+            HUG · Anesthésie Obstétricale · Usage clinique uniquement
+        </div>
+    </div>
+</div>
+<!-- end #cs-app1 (combined cs-app1 + cs-app2) -->
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+  function init() {
+    var C1_SPECS = ['1', '2', '3', '4', '5', '6'];
+    var C1_PROCS = {
+      '1': [],
+      '2': ['2-info', '2-exam', '2-prem', '2-infos'],
+      '3': ['3-signin', '3-ab', '3-dexa'],
+      '4': [],
+      '5': ['5-seuil', '5-bupi', '5-adj'],
+      '6': []
+    };
+    var C2_SPECS = ['7', '8', '9', '10', '11', '12', '13', '16', '17', '18'];
+    var C2_PROCS = { '7':[], '8':[], '9':[], '10':[], '11':[], '12':[], '13':[], '16':[], '17':[], '18':[] };
+
+    function el(id) { return document.getElementById(id); }
+    function fmt(v, d) { if (d === undefined) d = 1; var m = Math.pow(10, d), r = Math.round(v * m) / m; return String(r).replace('.', ','); }
+    function dash() { return '—'; }
+
+    /* ===== Visual setters ===== */
+    function setSpecVisual(prefix, key, isOpen) {
+      var arr = el(prefix + 'arr-sp-' + key) || el(prefix + 'ar-' + key);
+      var card = el(prefix + 'sp-' + key);
+      if (arr) {
+        arr.textContent = isOpen ? '▴' : '▾';
+        arr.style.background = isOpen ? '#EADDFF' : '#F7F2FA';
+        arr.style.borderColor = isOpen ? '#6750A4' : '#E7E0EB';
+        arr.style.color = isOpen ? '#6750A4' : '#79747E';
+      }
+      if (card) {
+        card.style.borderColor = isOpen ? '#6750A4' : '#E7E0EB';
+        card.style.boxShadow = isOpen ? '0 2px 6px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.06)' : '0 1px 3px rgba(0,0,0,0.06)';
+      }
+    }
+    function setProcVisual(prefix, key, isOpen) {
+      var body = el(prefix + 'body-' + key);
+      var arr = el(prefix + 'arr-' + key);
+      if (body) body.style.display = isOpen ? 'block' : 'none';
+      if (arr) {
+        arr.textContent = isOpen ? '▼' : '▶';
+        arr.style.color = isOpen ? '#6750A4' : '#79747E';
+      }
+    }
+
+    /* ===== Bind accordions ===== */
+    function bindSpec(prefix, key) {
+      var btn = el(prefix + 'hd-' + key);
+      if (!btn) return;
+      btn.addEventListener('click', function() {
+        var list = el(prefix + 'pn-' + key);
+        if (!list) return;
+        var isOpen = list.style.display === 'block';
+        list.style.display = isOpen ? 'none' : 'block';
+        setSpecVisual(prefix, key, !isOpen);
+        btn.setAttribute('aria-expanded', String(!isOpen));
+      });
+    }
+    function bindProc(prefix, key) {
+      var btn = el(prefix + 'pbtn-' + key);
+      if (!btn) return;
+      btn.addEventListener('click', function() {
+        var body = el(prefix + 'body-' + key);
+        if (!body) return;
+        setProcVisual(prefix, key, body.style.display !== 'block');
+      });
+    }
+
+    C1_SPECS.forEach(function(k) {
+      bindSpec('c1-', k);
+      (C1_PROCS[k] || []).forEach(function(p) { bindProc('c1-', p); });
+      setSpecVisual('c1-', k, false);
+      var list = el('c1-pn-' + k);
+      if (list) list.style.display = 'none';
+      (C1_PROCS[k] || []).forEach(function(p) { setProcVisual('c1-', p, false); });
+    });
+    C2_SPECS.forEach(function(k) {
+      bindSpec('c2-', k);
+      (C2_PROCS[k] || []).forEach(function(p) { bindProc('c2-', p); });
+      setSpecVisual('c2-', k, false);
+      var list = el('c2-pn-' + k);
+      if (list) list.style.display = 'none';
+      (C2_PROCS[k] || []).forEach(function(p) { setProcVisual('c2-', p, false); });
+    });
+
+    /* ===== Combined search filter ===== */
+    function filterGroup(prefix, specs, procsMap, q) {
+      var anyVisible = false;
+      for (var s = 0; s < specs.length; s++) {
+        var k = specs[s];
+        var list = el(prefix + 'pn-' + k);
+        if (!list) continue;
+        var specName = (el(prefix + 'sname-' + k) || { textContent: '' }).textContent.toLowerCase();
+        var specMeta = (el(prefix + 'smeta-' + k) || { textContent: '' }).textContent.toLowerCase();
+        var procIds = procsMap[k] || [];
+        var matchFound = false;
+        if (!q) {
+          list.style.display = 'none';
+          setSpecVisual(prefix, k, false);
+          var specBtn = el(prefix + 'hd-' + k);
+          if (specBtn) specBtn.setAttribute('aria-expanded', 'false');
+          for (var p = 0; p < procIds.length; p++) {
+            var pbtn = el(prefix + 'pbtn-' + procIds[p]);
+            if (pbtn) pbtn.style.display = '';
+            setProcVisual(prefix, procIds[p], false);
+          }
+          anyVisible = true;
+          continue;
+        }
+        for (var p2 = 0; p2 < procIds.length; p2++) {
+          var pid = procIds[p2];
+          var pbtn2 = el(prefix + 'pbtn-' + pid);
+          var b = el(prefix + 'body-' + pid);
+          var pn = (el(prefix + 'pname-' + pid) || { textContent: '' }).textContent.toLowerCase();
+          var fullText = pn + ' ' + (b ? b.textContent.toLowerCase() : '') + ' ' + specName + ' ' + specMeta;
+          var match = fullText.indexOf(q) !== -1;
+          if (pbtn2) pbtn2.style.display = match ? '' : 'none';
+          if (match) matchFound = true;
+          setProcVisual(prefix, pid, match);
+        }
+        if (specName.indexOf(q) !== -1 || specMeta.indexOf(q) !== -1) {
+          matchFound = true;
+          for (var p3 = 0; p3 < procIds.length; p3++) {
+            var pbtn3 = el(prefix + 'pbtn-' + procIds[p3]);
+            if (pbtn3) pbtn3.style.display = '';
+          }
+        }
+        if (!matchFound && q.length > 0 && list.textContent.toLowerCase().indexOf(q) !== -1) {
+          matchFound = true;
+        }
+        if (matchFound) {
+          list.style.display = 'block';
+          setSpecVisual(prefix, k, true);
+          anyVisible = true;
+        } else {
+          list.style.display = 'none';
+          setSpecVisual(prefix, k, false);
+          var sb = el(prefix + 'hd-' + k);
+          if (sb) sb.setAttribute('aria-expanded', 'false');
+        }
+      }
+      return anyVisible;
+    }
+
+    function filterProcs() {
+      var q = el('c1-search').value.trim().toLowerCase();
+      var empty = el('c1-empty-state');
+      var anyVisible = false;
+      anyVisible = filterGroup('c1-', C1_SPECS, C1_PROCS, q) || anyVisible;
+      anyVisible = filterGroup('c2-', C2_SPECS, C2_PROCS, q) || anyVisible;
+      if (empty) empty.style.display = (!anyVisible && q.length > 0) ? 'block' : 'none';
+    }
+
+    var searchInp = el('c1-search');
+    if (searchInp) {
+      searchInp.addEventListener('input', filterProcs);
+      searchInp.addEventListener('focus', function() {
+        var ico = el('c1-search-icon');
+        if (ico) { ico.style.opacity = '1'; ico.style.color = '#6750A4'; }
+      });
+      searchInp.addEventListener('blur', function() {
+        var ico = el('c1-search-icon');
+        if (ico) { ico.style.opacity = '0.6'; ico.style.color = '#79747E'; }
+      });
+    }
+
+    /* ===== Sex toggle ===== */
+    var sex = null;
+    function updateSex() {
+      var m = el('c1-sm'), f = el('c1-sf');
+      if (m) { m.style.background = sex === 'm' ? '#6750A4' : 'transparent'; m.style.color = sex === 'm' ? '#fff' : '#79747E'; }
+      if (f) { f.style.background = sex === 'f' ? '#6750A4' : 'transparent'; f.style.color = sex === 'f' ? '#fff' : '#79747E'; }
+    }
+    if (el('c1-sm')) el('c1-sm').addEventListener('click', function() { sex = 'm'; updateSex(); debouncedSave(); });
+    if (el('c1-sf')) el('c1-sf').addEventListener('click', function() { sex = 'f'; updateSex(); debouncedSave(); });
+
+    /* ===== Recalc (c1 + c2) ===== */
+    function recalc() {
+      var wEl = el('c1-weight'), hEl = el('c1-height');
+      if (!wEl || !hEl) return;
+      var w = parseFloat(wEl.value), h = parseFloat(hEl.value);
+      var wOk = !isNaN(w) && w > 0, hOk = !isNaN(h) && h > 0;
+
+      /* c1: PI / PA display */
+      var pa = null;
+      if (wOk && hOk) {
+        var pi = Math.max(45, h - 110);
+        pa = Math.max(pi, pi + 0.4 * (w - pi));
+        var ajust = el('c1-poids-ajuste');
+        if (ajust) ajust.style.display = 'block';
+        if (el('c1-pi')) el('c1-pi').textContent = fmt(pi) + ' kg';
+        if (el('c1-pa')) el('c1-pa').textContent = fmt(pa) + ' kg';
+      } else {
+        var ajust2 = el('c1-poids-ajuste');
+        if (ajust2) ajust2.style.display = 'none';
+      }
+
+      /* c1: dexamethasone */
+      var dR = el('c1-dexa-result');
+      if (dR) {
+        if (wOk) {
+          var d = Math.min(w * 0.1, 8), dv = d / 4;
+          dR.style.display = 'block';
+          dR.textContent = '✅ Dexaméthasone : ' + fmt(d) + ' mg → ' + fmt(dv, 2) + ' mL (4 mg/mL)';
+        } else {
+          dR.style.display = 'none';
+        }
+      }
+
+      /* c2: per-op calculators */
+      if (el('c2-fent-mg')) {
+        if (wOk) {
+          var f = w * 1;
+          el('c2-fent-mg').textContent = fmt(f) + ' mcg';
+          el('c2-fent-vol').textContent = fmt(f / 50, 2) + ' mL';
+        } else {
+          el('c2-fent-mg').textContent = dash();
+          el('c2-fent-vol').textContent = dash();
+        }
+      }
+      if (el('c2-cloni-mcg')) {
+        if (wOk) {
+          var c = Math.min(w * 1, 75);
+          el('c2-cloni-mcg').textContent = fmt(c) + ' mcg' + (c === 75 ? ' max' : '');
+          el('c2-cloni-vol').textContent = fmt(c / 150, 2) + ' mL';
+        } else {
+          el('c2-cloni-mcg').textContent = dash();
+          el('c2-cloni-vol').textContent = dash();
+        }
+      }
+      if (el('c2-dexa-mg')) {
+        if (wOk) {
+          var d2 = Math.min(w * 0.1, 8);
+          el('c2-dexa-mg').textContent = fmt(d2) + ' mg';
+          el('c2-dexa-vol').textContent = fmt(d2 / 4, 2) + ' mL';
+        } else {
+          el('c2-dexa-mg').textContent = dash();
+          el('c2-dexa-vol').textContent = dash();
+        }
+      }
+      if (el('c2-prop-lo')) {
+        if (wOk) {
+          var pLo = w * 2, pHi = w * 3;
+          el('c2-prop-lo').textContent = fmt(pLo) + ' mg';
+          el('c2-prop-hi').textContent = fmt(pHi) + ' mg';
+          el('c2-prop-lo-vol').textContent = '→ ' + fmt(pLo / 10) + ' mL';
+          el('c2-prop-hi-vol').textContent = '→ ' + fmt(pHi / 10) + ' mL';
+        } else {
+          el('c2-prop-lo').textContent = dash();
+          el('c2-prop-hi').textContent = dash();
+          el('c2-prop-lo-vol').textContent = '—';
+          el('c2-prop-hi-vol').textContent = '—';
+        }
+      }
+      if (el('c2-succ-mg')) {
+        if (wOk) {
+          var s = w * 1.5;
+          el('c2-succ-mg').textContent = fmt(s) + ' mg';
+          el('c2-succ-vol').textContent = fmt(s / 10, 2) + ' mL';
+        } else {
+          el('c2-succ-mg').textContent = dash();
+          el('c2-succ-vol').textContent = dash();
+        }
+      }
+      if (el('c2-roc-mg')) {
+        if (wOk) {
+          var r = w * 1.2;
+          el('c2-roc-mg').textContent = fmt(r) + ' mg';
+          el('c2-roc-vol').textContent = fmt(r / 10, 2) + ' mL';
+        } else {
+          el('c2-roc-mg').textContent = dash();
+          el('c2-roc-vol').textContent = dash();
+        }
+      }
+      if (pa && el('c2-al-calc-result')) {
+        var alRes = el('c2-al-calc-result');
+        alRes.style.display = 'block';
+        alRes.innerHTML = 'PA = <strong>' + fmt(pa) + ' kg<\/strong> → Lidocaïne max : <strong>' + fmt(pa * 5) + ' mg<\/strong> · Chloroprocaïne max : <strong>' + fmt(pa * 11) + ' mg<\/strong>';
+        if (el('c2-lido-val')) el('c2-lido-val').textContent = 'Max: ' + fmt(pa * 5) + ' mg (PA ' + fmt(pa) + ' kg)';
+        if (el('c2-chloro-val')) el('c2-chloro-val').textContent = 'Max: ' + fmt(pa * 11) + ' mg (PA ' + fmt(pa) + ' kg)';
+      } else if (el('c2-al-calc-result')) {
+        el('c2-al-calc-result').style.display = 'none';
+      }
+    }
+
+    if (el('c1-weight')) el('c1-weight').addEventListener('input', function() { recalc(); debouncedSave(); });
+    if (el('c1-height')) el('c1-height').addEventListener('input', function() { recalc(); debouncedSave(); });
+    var QS = [[55, 'c1-q55'], [65, 'c1-q65'], [75, 'c1-q75'], [90, 'c1-q90'], [110, 'c1-q110']];
+    QS.forEach(function(pair) {
+      var b = el(pair[1]);
+      if (b) b.addEventListener('click', function() {
+        var w = el('c1-weight');
+        if (w) w.value = pair[0];
+        recalc();
+        debouncedSave();
+      });
+    });
+
+    /* ===== Minor warning ===== */
+    var currentProfile = null;
+    function updateMinorWarning() {
+      var w = el('cs-minor-warning');
+      if (!w) return;
+      if (!currentProfile) { w.style.display = 'none'; return; }
+      var y = parseInt(currentProfile.ageYears, 10) || 0;
+      var m = parseInt(currentProfile.ageMonths, 10) || 0;
+      if (y === 0 && m === 0) { w.style.display = 'none'; return; }
+      if (y + m / 12 < 18) {
+        w.textContent = '⚠️ Patient mineur (< 18 ans) — vérifier le contexte clinique, l\'indication et le consentement avant toute prise en charge obstétricale.';
+        w.style.display = 'block';
+      } else {
+        w.style.display = 'none';
+      }
+    }
+
+    /* ===== Persistence ===== */
+    var STATE_KEY = 'cs_combined_state_v1';
+    var STATE_TTL = 12 * 60 * 60 * 1000;
+    var saveTimer = null;
+
+    function collectOpenStates() {
+      var specs = [], procs = [];
+      C1_SPECS.forEach(function(k) { var l = el('c1-pn-' + k); if (l && l.style.display === 'block') specs.push('c1-' + k); });
+      C2_SPECS.forEach(function(k) { var l = el('c2-pn-' + k); if (l && l.style.display === 'block') specs.push('c2-' + k); });
+      C1_SPECS.forEach(function(k) { (C1_PROCS[k] || []).forEach(function(p) { var b = el('c1-body-' + p); if (b && b.style.display === 'block') procs.push('c1-' + p); }); });
+      return { specs: specs, procs: procs };
+    }
+    function applyOpenStates(data) {
+      if (!data) return;
+      var specs = data.specs || [], procs = data.procs || [];
+      C1_SPECS.forEach(function(k) { var l = el('c1-pn-' + k); if (l) l.style.display = 'none'; setSpecVisual('c1-', k, false); });
+      C2_SPECS.forEach(function(k) { var l = el('c2-pn-' + k); if (l) l.style.display = 'none'; setSpecVisual('c2-', k, false); });
+      C1_SPECS.forEach(function(k) { (C1_PROCS[k] || []).forEach(function(p) { setProcVisual('c1-', p, false); }); });
+      specs.forEach(function(full) {
+        var idx = full.indexOf('-');
+        var pfx = full.slice(0, idx + 1), key = full.slice(idx + 1);
+        var l = el(pfx + 'pn-' + key);
+        if (l) l.style.display = 'block';
+        setSpecVisual(pfx, key, true);
+      });
+      procs.forEach(function(full) {
+        var idx = full.indexOf('-');
+        var pfx = full.slice(0, idx + 1), key = full.slice(idx + 1);
+        setProcVisual(pfx, key, true);
+      });
+    }
+    function saveState() {
+      try {
+        var open = collectOpenStates();
+        var wEl = el('c1-weight'), hEl = el('c1-height');
+        sessionStorage.setItem(STATE_KEY, JSON.stringify({
+          ts: Date.now(),
+          sex: sex,
+          query: el('c1-search') ? el('c1-search').value : '',
+          weight: wEl ? wEl.value : '',
+          height: hEl ? hEl.value : '',
+          openSpecs: open.specs,
+          openProcs: open.procs
+        }));
+      } catch (e) {}
+    }
+    function debouncedSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 250); }
+    function loadState() {
+      try {
+        var raw = sessionStorage.getItem(STATE_KEY);
+        if (!raw) return null;
+        var st = JSON.parse(raw);
+        if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) { sessionStorage.removeItem(STATE_KEY); return null; }
+        return st;
+      } catch (e) { return null; }
+    }
+
+    /* ===== Shared profile ===== */
+    var HK = 'hug_patient_v1';
+    function gp() { try { return JSON.parse(sessionStorage.getItem(HK)) || null; } catch (e) { return null; } }
+    function ap(p) {
+      if (!p) { currentProfile = null; updateMinorWarning(); return; }
+      currentProfile = p;
+      if (p.sex === 'm' || p.sex === 'f' || p.sex === null) { sex = p.sex; updateSex(); }
+      var wEl = el('c1-weight'), hEl = el('c1-height');
+      if (wEl) { var pw = parseFloat(p.weight); wEl.value = (pw > 0) ? pw : ''; }
+      if (hEl) { var ph = parseFloat(p.height); hEl.value = (ph > 0) ? ph : ''; }
+      recalc();
+      updateMinorWarning();
+    }
+    addEventListener('hug-patient', function(e) { if (e && e.detail) ap(e.detail); });
+    addEventListener('storage', function(e) { if (e.key === HK) ap(gp()); });
+    globalThis.setPatientData = function(d) { if (!d) return false; ap(d); return true; };
+
+    /* ===== Restore state BEFORE applying profile ===== */
+    var st = loadState();
+    if (st) {
+      if (st.sex === 'm' || st.sex === 'f') sex = st.sex;
+      if (st.weight !== undefined && el('c1-weight')) el('c1-weight').value = st.weight;
+      if (st.height !== undefined && el('c1-height')) el('c1-height').value = st.height;
+      if (el('c1-search') && st.query) el('c1-search').value = st.query;
+      applyOpenStates({ specs: st.openSpecs, procs: st.openProcs });
+      recalc();
+      if (st.query) filterProcs();
+    }
+    updateSex();
+    ap(gp());
+
+    /* ===== Persistence listeners ===== */
+    document.addEventListener('input', debouncedSave);
+    document.addEventListener('change', debouncedSave);
+    document.addEventListener('click', debouncedSave);
+    addEventListener('pagehide', saveState);
+
+    /* ===== Enter validates ===== */
+    if (el('c1-search')) el('c1-search').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); filterProcs(); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
