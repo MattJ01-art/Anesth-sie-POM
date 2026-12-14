@@ -1,1 +1,673 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Céphalées post-partum — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0057A8">
+<title>Céphalées postpartum — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0) + recherche 16px anti-zoom iOS, touch-action manipulation, compactage ≤380
+  (header, puces numéros, ouvrir/fermer, recherche, en-têtes de section, resets checklist),
+  theme-color, pilule assets/floating-nav.js.
+  Fonctionnel : persistance sessionStorage cph_state_v1 de la NAVIGATION uniquement
+  (recherche + sections ouvertes) — conformément à « coches non enregistrées », les coches
+  des checklists (dont red flags) NE sont PAS persistées ; v:1 + horodatage / 12h / try/catch /
+  debounce 250ms / délégation ['input','change','click'] / pagehide + visibilitychange ;
+  restoreState rejoue le filtre ; scroll doux à l'ouverture explicite d'une section ;
+  Enter → ferme le clavier de recherche.
+  Déjà présents (conservés verbatim) : init readyState, listeners par id, checklists mémoire
+  + callback red flags, 0 class/onclick/window/classList/querySelectorAll/localStorage.
+  Non applicables (pas de calculateur, pas de poids/sexe) : profil patient partagé,
+  setPatientData.
+  Contenu : CPPD, blood patch, GSP, Arnold, red flags, étiologies, abréviations :
+  STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #EEF4FB; }
+#cph-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#cph-app button, #cph-app [role="checkbox"] { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #cph-app { border-radius: 0 !important; }
+  #cph-app input, #cph-app select, #cph-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #cph-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #cph-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #cph-app > div:nth-child(2) > div { padding: 5px 10px !important; font-size: 10px !important; }
+  #cph-app #cph-openall, #cph-app #cph-closeall { padding: 7px 8px !important; font-size: 11px !important; }
+  #cph-app #cph-q { padding: 9px 12px !important; }
+  #cph-app [id^="cph-s-"][id$="-b"] { padding: 11px 12px !important; }
+  #cph-app [id^="cph-ck"][id$="-r"] { padding: 3px 8px !important; font-size: 10px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Céphalées postpartum — protocole HUG — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id ; coches non enregistrées -->
+
+<div id="cph-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;max-width:640px;margin:0 auto;background:#EEF4FB;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.45;">
+    <!-- TOP APP BAR -->
+    <div style="background:#0057A8;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">🧠</div>
+        <div>
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">Céphalées postpartum</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">HUG · Anesthésie obstétricale · CPPD et autres causes</div>
+        </div>
+    </div>
+    <!-- KEY NUMBERS -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px 4px;">
+        <div style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #BAE6FD;display:flex;flex-direction:column;gap:2px;background:#E0F2FE;color:#0369A1;">
+            <span>Bip de garde anesthésie</span> <strong>079 553 27 27</strong>
+        </div>
+        <div style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #BBF7D0;display:flex;flex-direction:column;gap:2px;background:#DCFCE7;color:#166534;">
+            <span>Blood patch</span> <strong>≥ 48 h · 20–30 ml max</strong>
+        </div>
+        <div style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #F2B8B5;display:flex;flex-direction:column;gap:2px;background:#F9DEDC;color:#410E0B;">
+            <span>Red flag</span> <strong>Imagerie en urgence</strong>
+        </div>
+    </div>
+    <!-- SEARCH + OPEN/CLOSE -->
+    <div style="padding:10px 16px 6px;">
+        <input id="cph-q" type="search" placeholder="Rechercher (ex : sheehan, blood patch, fentanyl…)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 14px;border:2px solid #CAC4D0;border-radius:12px;font-family:inherit;font-size:14px;color:#1D1B20;background:#FFFFFF;outline:none;" />
+        <div style="display:flex;gap:8px;margin-top:8px;">
+            <button id="cph-openall" type="button" style="flex:1;border:none;background:#D6E4FF;color:#001C41;border-radius:50px;padding:8px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">▾ Tout ouvrir</button>
+            <button id="cph-closeall" type="button" style="flex:1;border:none;background:#E7E0EB;color:#49454F;border-radius:50px;padding:8px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">▴ Tout fermer</button>
+        </div>
+    </div>
+    <!-- SECTIONS (built by JS) -->
+    <div id="cph-list" style="padding:0 12px;"></div>
+
+    <div id="cph-none" style="display:none;margin:12px 16px;padding:14px;border-radius:12px;background:#fff;text-align:center;font-size:13px;color:#49454F;">
+        Aucun résultat.
+    </div>
+
+    <div style="margin:12px 16px 0;background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;font-size:11.5px;color:#78350F;line-height:1.5;">
+        ⚠️ Transcription du protocole HUG « Céphalées postpartum ». Les schémas et images du document source ne sont pas reproduits. Ne remplace ni le document source ni le jugement clinique.
+    </div>
+    <div style="text-align:center;font-size:11px;color:#79747E;padding:14px;">
+        HUG Anesthésie · Usage clinique uniquement
+    </div>
+</div>
+<!-- end #cph-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+  function init() {
+    var P = 'cph-';
+    var K = {"pri": "#0057A8", "priC": "#D6E4FF", "onPriC": "#001C41", "bg": "#EEF4FB"};
+    var CB = {
+      rf: function (cnt) {
+        var b = document.getElementById('cph-rfban');
+        if (!b) return;
+        if (cnt > 0) {
+          b.style.background = '#F9DEDC'; b.style.color = '#410E0B';
+          b.textContent = '⚠️ ' + cnt + (cnt > 1 ? ' red flags cochés' : ' red flag coché') + ' : le protocole indique une imagerie en urgence ± bilan biologique, ponction lombaire à la recherche d’une cause secondaire.';
+        } else {
+          b.style.background = '#E0F2FE'; b.style.color = '#0C4A6E';
+          b.textContent = 'Aucun red flag coché.';
+        }
+      }
+    };
+  function etio(rows) { return { t: 'kv', rows: rows }; }
+  var DATA = [
+  { divider: '— I. Céphalées post-ponction durale (CPPD) —' },
+
+  { id: 'clin', icon: '🩺', title: 'Tableau clinique', sub: 'Physiopathologie · caractéristiques · signes associés', color: '#0057A8', tint: '#D6E4FF', blocks: [
+    { t: 'kv', rows: [
+      ['Physiopathologie', 'La fuite du LCR créée par la brèche lombaire provoque une <strong>hypotension intracrânienne<\/strong>. Ceci entraîne une vasodilatation cérébrale pour compenser la baisse de la PIC (PIC = PVC + P LCR).'],
+      ['Caractéristiques des céphalées', [
+        'Sévères, bilatérales, constrictives',
+        'Frontales et/ou occipitales et/ou en casque',
+        '<strong>Orthostatiques<\/strong> = posturo-dépendantes : aggravées dans les 15 minutes après la position assise ou debout, s’améliorant dans les 15 minutes après la position couchée',
+        '1 à 7 jours après APD (ou rachi), 90 % dans les 48 h'
+      ]],
+      ['Signes associés', [
+        'Acouphènes, vertiges, hypoacousie',
+        '<strong>Diplopie<\/strong> (red flag pour BP rapide)',
+        'Nausées, vomissements, phono-photophobie',
+        'Nucalgie, cervicalgie posturo-dépendante (peut être isolée)'
+      ]],
+      ['Caractéristiques / répercussions', [
+        'Résistant aux antalgiques palier 1 et 2',
+        'Efficacité partielle des morphiniques',
+        'Anxiété / dépression / mécontentement'
+      ]]
+    ] }
+  ] },
+
+  { id: 'diag', icon: '🔎', title: 'Diagnostic de certitude', sub: 'Tableau typique · tableau atypique', color: '#0369A1', tint: '#E0F2FE', blocks: [
+    { t: 'h', x: 'Tableau typique' },
+    { t: 'note', k: 'ok', x: 'La clinique est suffisante. <strong>Le blood patch fait office de test thérapeutique.<\/strong>' },
+    { t: 'h', x: 'Tableau atypique' },
+    { t: 'kv', rows: [
+      ['IRM cérébrale', [
+        'Rehaussement des pachyméninges',
+        'Déplacement caudal des structures cérébrales (encéphale, tronc cérébral, amygdales cérébelleuses)',
+        'Effacement des citernes prépontiques et chiasmatiques ; ventricules latéraux de petite taille',
+        'Dilatation du plexus veineux antérieur vertébral interne'
+      ]],
+      ['IRM lombaire', ['Peut mettre en évidence la brèche', 'Collection liquidienne en regard']]
+    ] }
+  ] },
+
+  { divider: '— Traitements —', color: '#15803D' },
+
+  { id: 'cons', icon: '💧', title: 'Traitement conservateur / symptomatique', sub: 'Résolution spontanée en 7–10 jours', color: '#15803D', tint: '#DCFCE7', blocks: [
+    { t: 'ul', items: [
+      'Hydratation, analgésiques (paracétamol, AINS, Sevredol® en R), caféine : <strong>efficacité limitée<\/strong>',
+      'Décubitus dorsal',
+      'Résolution spontanée en 7–10 jours sans traitement'
+    ] }
+  ] },
+
+  { id: 'bp', icon: '🩸', title: 'Blood patch', sub: 'Traitement Gold Standard', color: '#B3261E', tint: '#F9DEDC', badge: 'Gold standard', badgeBg: '#F9DEDC', badgeFg: '#410E0B', blocks: [
+    { t: 'facts', items: [
+      ['70–90 %', 'Efficacité'],
+      ['15–20 %', 'Récidive possible après 24–48 h'],
+      ['≥ 48 h', 'Meilleure efficacité si réalisé après 48 h'],
+      ['20–30 ml', 'Volume maximum à injecter']
+    ] },
+    { t: 'kv', rows: [['Mécanisme', 'Fermeture transitoire de la brèche par le caillot sanguin et augmentation de la pression lombaire basse : réaugmentent la PIC et réduisent la vasodilatation cérébrale.']] },
+    { t: 'ul', items: [
+      '<strong>Ne pas différer<\/strong> la réalisation si clinique invalidante ou en cas d’atteinte de nerfs crâniens (à discuter avec le médecin cadre).',
+      'Répéter la procédure si symptômes typiques récidivants.',
+      'Si symptômes atypiques ou si 2<sup>e<\/sup> BP non efficace : <strong>effectuer une imagerie (IRM)<\/strong>.'
+    ] },
+    { t: 'note', k: 'warn', x: '<strong>CAVE :<\/strong> informer la patiente des risques d’une brèche si elle ne désire pas de blood patch d’emblée. Complications possibles de la brèche et de l’hypotension intracrânienne : HSD et thrombophlébite, possibilité de développement de douleurs chroniques. <strong>Transmettre à la patiente les red flags<\/strong> qui doivent mener à consulter en urgence (changement des caractéristiques des céphalées, signes neuro de localisation…).' },
+    { t: 'note', k: 'warn', x: '<strong>CAVE :<\/strong> en cas de péridurale avec brèche d’emblée par anesthésiste expérimenté, ou anatomie difficile avec manque de sensations des structures, on peut référer à l’antalgie pour faire le BP sous scopie.' },
+    { t: 'check', title: 'Organisation', items: [
+      'Précautions : vérifier la dernière dose de Clexane® si patiente anticoagulée',
+      'Se fait en salle de réveil ou 5 GOM, dès 48 h de délai idéalement',
+      'Patiente scopée, VVP fonctionnelle en place',
+      '2 opérateurs : 1 anesthésiste expérimenté et 1 ISA',
+      'La patiente reste 30 minutes puis redescend à l’étage'
+    ] },
+    { t: 'check', title: 'Déroulement', items: [
+      'Position assise en 1<sup>re<\/sup> intention, en DLG (si la patiente ne tient pas assise, grosse déchirure génitale…)',
+      'Niveau de la ponction : idéalement à un espace inférieur au niveau de la brèche présumée, ou même niveau',
+      'Champage chirurgical au niveau du bras pour prélèvement stérile du sang par l’ISA',
+      'Asepsie +++ ; anesthésiste avec blouse et gants stériles',
+      'L’anesthésiste repère l’espace péridural avec la Tuohy',
+      'Prélèvement stérile du sang via Butterfly ou via Venflon posé stérilement, sur une veine du MS, dans des seringues de 10 ml (<strong>pas<\/strong> de prélèvement via une VVP déjà en place)',
+      'Injection par l’anesthésiste du sang autologue dans l’espace péridural',
+      'Volume à injecter : <strong>entre 20 et 30 ml au maximum<\/strong>',
+      '<strong>STOP injection<\/strong> dès l’apparition d’une tension lombaire ou pelvienne signalée par la patiente et/ou apparition d’une résistance à l’injection'
+    ] },
+    { t: 'check', title: 'Suites', items: [
+      'Remplir le formulaire d’acte isolé',
+      'Renseigner le blood patch sur les notes de suites'
+    ] },
+    { t: 'check', title: 'Consignes à la patiente', items: [
+      'Lit strict à plat pour 2 h',
+      'Premier lever après 2 h',
+      'La patiente peut rentrer à domicile après la réévaluation anesthésique',
+      'Éviter le port d’objets lourds durant environ 1 semaine (OK pour porter son bébé)',
+      'Rappeler l’équipe d’anesthésie en cas de récidive : numéro du bip de garde <strong>079 553 27 27<\/strong>'
+    ] }
+  ] },
+
+  { divider: '— Alternatives au blood patch —', color: '#7C3AED' },
+
+  { id: 'gsp', icon: '👃', title: 'Bloc du ganglion sphénopalatin', sub: 'Lidocaïne 2 % topique, écouvillon ou MAD', color: '#7C3AED', tint: '#EDE9FE', blocks: [
+    { t: 'ul', items: [
+      'Peut être utilisé pour <strong>temporiser<\/strong> avant éventuel BP, ou si BP refusé ou CI',
+      'Efficacité inconstante',
+      'Principe d’action : le bloc du ganglion parasympathique associé au nerf V par de l’anesthésie locale provoque une vasoconstriction cérébrale',
+      'Vertiges possibles après la procédure'
+    ] },
+    { t: 'facts', items: [
+      ['2,5–3 ml', 'Lidocaïne 2 % dans chaque narine'],
+      ['≈ 6 cm', 'Profondeur d’introduction'],
+      ['10 min', 'Tête en arrière après le geste'],
+      ['q 12 h', 'Répétable si réponse favorable']
+    ] },
+    { t: 'check', title: 'Organisation', items: ['Se fait en salle de réveil ou 5 GOM'] },
+    { t: 'check', title: 'Déroulement', items: [
+      'Position assise ou décubitus dorsal, tête en arrière',
+      'Patiente scopée, VVP fonctionnelle en place',
+      'Administrer de façon topique <strong>2,5–3 ml de lidocaïne 2 % dans chaque narine<\/strong>, à l’aide d’un écouvillon creux introduit à une profondeur d’environ 6 cm et connecté à une seringue (fig. 1), ou à l’aide d’un Mucosal Atomization Device™ (fig. 2)',
+      'Si réponse favorable, peut être répété toutes les 12 h'
+    ] },
+    { t: 'note', k: 'info', x: '<strong>Matériel (fig. 1 du protocole) :<\/strong> seringue BD Luer Lock · aiguille 18 gauge · écouvillon creux BD PPL (hollow cotton-tipped culture swab). <strong>Fig. 2 :<\/strong> dispositif MAD nasal d’atomisation pour muqueuse nasale. Les schémas ne sont pas reproduits ici : voir le document source.' },
+    { t: 'check', title: 'Suites', items: [
+      'Laisser la patiente dans la position (tête en arrière) pendant 10 minutes',
+      'Remplir le formulaire d’acte isolé',
+      'Renseigner le bloc sur les notes de suites'
+    ] }
+  ] },
+
+  { id: 'arn', icon: '💉', title: 'Bloc du nerf d’Arnold', sub: 'Grand occipital · bilatéral sous US', color: '#0D9488', tint: '#CCFBF1', blocks: [
+    { t: 'ul', items: [
+      'Peut être utilisé pour <strong>temporiser<\/strong> avant un éventuel BP, ou si BP refusé ou CI',
+      'Efficacité inconstante',
+      'Un bloc bilatéral peut soulager partiellement les céphalées',
+      'Anesthésie de la partie postéro-latérale du scalp, bloc des rameaux contribuant à l’innervation méningée'
+    ] },
+    { t: 'facts', items: [
+      ['Ropivacaïne 0,5 %', 'AL de longue durée d’action'],
+      ['3–4 ml', 'De chaque côté, bilatéral'],
+      ['Sous US', 'Base du crâne']
+    ] },
+    { t: 'check', title: 'Organisation', items: ['Se fait en salle de réveil ou au 5 GOM par un anesthésiste expérimenté (équipe d’antalgie)'] },
+    { t: 'check', title: 'Déroulement', items: [
+      'Position décubitus ventral (plus facile car infiltration bilatérale)',
+      'Patiente scopée, VVP fonctionnelle en place',
+      'Sous US, infiltration bilatérale de 3 à 4 ml de chaque côté, à la base du crâne, avec un anesthésique local de longue durée d’action (ropivacaïne 0,5 %), 2 à 3 cm en dehors de la ligne médiane, 2 cm en dessous de l’union'
+    ] },
+    { t: 'check', title: 'Suites', items: ['Remplir le formulaire d’acte isolé', 'Renseigner le bloc sur les notes de suites'] }
+  ] },
+
+  { divider: '— II. Céphalées du post-partum (autres que CPPD) —', color: '#B3261E' },
+
+  { id: 'dd', icon: '🗂️', title: 'DD de CPPD', sub: 'Primaires · vasculaires · autres', color: '#79747E', tint: '#F3EDF7', blocks: [
+    { t: 'kv', rows: [
+      ['Céphalées primaires', ['Migraine', 'Céphalées de tension non spécifiques', 'Cluster']],
+      ['Causes vasculaires', [
+        'AVC ischémique',
+        'AVC hémorragique → hémorragie méningée, anévrysme, MAV, HTA',
+        'Thrombose veineuse cérébrale',
+        'Dissection artérielle',
+        'Vascularites',
+        'Syndrome de vasoconstriction cérébrale réversible (RCVS)',
+        'Syndrome d’encéphalopathie postérieure réversible (PRESS)',
+        'Anomalies pituitaires (Sheehan)'
+      ]],
+      ['Autres', [
+        'Pré-éclampsie / éclampsie',
+        'Hypertension intracrânienne bénigne',
+        'Lésion expansive intracrânienne (tumeurs, hématomes)',
+        'Méningite, encéphalite',
+        'Sinusite',
+        'Abus de drogues illicites'
+      ]]
+    ] }
+  ] },
+
+  { id: 'rf', icon: '🚩', title: 'Red flags', sub: 'Cocher ce qui est présent', color: '#B3261E', tint: '#F9DEDC', badge: 'Danger', badgeBg: '#B3261E', badgeFg: '#fff', blocks: [
+    { t: 'note', k: 'danger', x: '<strong>Danger : non-reconnaissance des céphalées symptomatiques d’une complication neurologique.<\/strong> Indication à une imagerie en urgence ± bilan biologique, ponction lombaire à la recherche d’une cause secondaire.' },
+    { t: 'html', x: '<div id="cph-rfban" style="margin:8px 0;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:700;line-height:1.45;background:#E0F2FE;color:#0C4A6E">Aucun red flag coché.<\/div>' },
+    { t: 'check', cb: 'rf', title: 'Red flags', items: [
+      { h: 'Contexte' },
+      '2 blood patchs inefficaces',
+      'Pré-éclampsie atypique',
+      'Coagulopathie',
+      'HPP importante (DD : syndrome de Sheehan)',
+      { h: 'Caractéristiques de la céphalée' },
+      'En coup de tonnerre',
+      'Céphalée inhabituelle, fixée d’un côté',
+      'Modification de la présentation de la céphalée',
+      'Perte de la composante orthostatique',
+      { h: 'Signes associés' },
+      'Signes cliniques de pré-éclampsie',
+      'Anomalie de l’examen neurologique',
+      'Altération de l’état de conscience',
+      'Convulsions',
+      'Fièvre'
+    ] }
+  ] },
+
+  { divider: '— Différentes étiologies de céphalées —', color: '#B45309' },
+
+  { id: 'pe', icon: '🤰', title: 'Pré-éclampsie', sub: 'MgSO4, antihypertenseurs, accouchement', color: '#B45309', tint: '#FEF3C7', blocks: [
+    etio([
+      ['Contexte', 'ATCD de pré-éclampsie, HTA, > 20 SA'],
+      ['Tableau clinique', ['Céphalées progressives, liées à l’HTA', 'Bilatérales, pulsatiles, holocéphaliques ou postérieures']],
+      ['Signes associés', ['HTA > 140/90, ROT vifs, OMI, protéinurie', 'Phosphènes, acouphènes']],
+      ['Diagnostic', ['Clinique : protéinurie, ROT', 'Biologique : spot urinaire, ratio sFlt-1/PlGF']],
+      ['Traitement', 'MgSO4, antihypertenseurs, accouchement']
+    ])
+  ] },
+
+  { id: 'rcvs', icon: '🧵', title: 'RCVS', sub: 'Syndrome de vasoconstriction cérébrale réversible', color: '#B45309', tint: '#FEF3C7', blocks: [
+    etio([
+      ['Contexte', ['HTA spontanée ou induite', 'Pré-éclampsie', 'Substances vasoactives, décongestionnants nasaux']],
+      ['Tableau clinique', ['En coup de tonnerre (< 1 min)', 'En salve', 'Souvent diffuse et bilatérale']],
+      ['Signes associés', ['Confusion', 'Nausées-vomissements', 'Photo-phonophobie', 'Convulsion (10 %)', 'Signes neurologiques focaux (complication ?)']],
+      ['Diagnostic', ['Angio-IRM : vasoconstrictions focales « en collier de perles » des artères de moyen et gros calibre', 'Doppler transcrânien : accélération des vélocités intracrâniennes']],
+      ['Traitement', ['Nimodipine, contrôle HTA', 'Surveillance neurologique']]
+    ])
+  ] },
+
+  { id: 'press', icon: '⚡', title: 'PRESS', sub: 'Posterior Reversible Encephalopathy Syndrome', color: '#B45309', tint: '#FEF3C7', badge: 'Urgence obstétricale', badgeBg: '#F9DEDC', badgeFg: '#410E0B', blocks: [
+    etio([
+      ['Contexte', 'Pré-éclampsie, HTA'],
+      ['Tableau clinique', ['Céphalées modérées à sévères', 'Progressives', 'Postérieures puis diffuses']],
+      ['Signes associés', ['Signes visuels (40 %) : cécité, hémianopsie homonyme, phosphènes, vision floue', 'Convulsion', 'Confusion']],
+      ['Diagnostic', ['CT : œdème vasogénique', 'IRM T2 FLAIR : lésions postérieures hyperintenses, œdème vasogénique sous-cortical bilatéral']],
+      ['Traitement', ['<strong>Urgence obstétricale<\/strong>', 'MgSO4', 'Traitement HTA', 'Surveillance au 5 GOM']]
+    ])
+  ] },
+
+  { id: 'tvc', icon: '🩸', title: 'Thrombose veineuse cérébrale', sub: 'Anticoagulation thérapeutique', color: '#B45309', tint: '#FEF3C7', blocks: [
+    etio([
+      ['Contexte', ['Non-réponse à 1 ou 2 blood patchs', '3<sup>e<\/sup> trimestre de grossesse et post-partum', 'Thrombophilie, maladie systémique']],
+      ['Tableau clinique', ['Céphalées non orthostatiques post-brèche', 'Augmentation progressive', 'Souvent augmentées en position couchée']],
+      ['Signes associés', ['Nausées-vomissements', 'Signes neurologiques focaux', 'Troubles visuels', 'Convulsion']],
+      ['Diagnostic', 'IRM veineuse : défect intraluminal'],
+      ['Traitement', ['Anticoagulation thérapeutique', 'CS hémostase', 'Traitement HTIC et antiépileptique si besoin']]
+    ])
+  ] },
+
+  { id: 'hsd', icon: '🧠', title: 'Hématome sous-dural', sub: 'Drainage urgent si compressif', color: '#B45309', tint: '#FEF3C7', blocks: [
+    etio([
+      ['Contexte', ['Non-réponse à 1 ou 2 blood patchs', 'Délai moyen 20 jours (30 h à 5 mois)']],
+      ['Tableau clinique', ['Céphalée post-brèche perdant son caractère postural', 'Augmentation progressive']],
+      ['Signes associés', ['Troubles sensitivo-moteurs ± signes d’HTIC', 'Nausées-vomissements', 'Signes neurologiques focaux', 'Troubles visuels', 'Convulsion', 'Incontinence urinaire']],
+      ['Diagnostic', ['CT : collection sous-durale', 'IRM : signes d’hypotension intracrânienne']],
+      ['Traitement', 'CS neurochirurgie, drainage urgent si compressif']
+    ])
+  ] },
+
+  { id: 'hsa', icon: '⚡', title: 'Hémorragie sous-arachnoïdienne', sub: 'Céphalée brutale en coup de tonnerre', color: '#B45309', tint: '#FEF3C7', blocks: [
+    etio([
+      ['Contexte', ['Anévrisme cérébral', 'MAV', 'HTA']],
+      ['Tableau clinique', ['Céphalée brutale, extrêmement intense, en coup de tonnerre', 'Souvent unilatérale, pouvant être diffuse']],
+      ['Signes associés', ['Syndrome méningé', 'Nausées-vomissements', 'Signes neurologiques focaux', 'Troubles de la conscience']],
+      ['Diagnostic', ['CT sans produit de contraste', 'Ponction lombaire si CT normal', 'IRM (FLAIR, T2)']],
+      ['Traitement', ['CS neurochirurgie ± chirurgie / clippage', 'Surveillance neurologique', 'Transfert aux SI']]
+    ])
+  ] },
+
+  { id: 'men', icon: '🌡️', title: 'Méningite', sub: 'Post-anesthésie neuraxiale', color: '#B45309', tint: '#FEF3C7', blocks: [
+    etio([
+      ['Contexte', ['Post-anesthésie neuraxiale', 'Fièvre, syndrome inflammatoire']],
+      ['Tableau clinique', ['Intensité sévère', 'Holocrânienne']],
+      ['Signes associés', ['Syndrome méningé', 'Troubles de la conscience']],
+      ['Diagnostic', ['Ponction lombaire', 'Biologie']],
+      ['Traitement', ['AB', 'Surveillance neurologique', 'Transfert SI']]
+    ])
+  ] },
+
+  { id: 'sheehan', icon: '🧬', title: 'Syndrome de Sheehan', sub: 'Substitution hormonale', color: '#B45309', tint: '#FEF3C7', blocks: [
+    etio([
+      ['Contexte', ['Hémorragie sévère (> 2 L, avec hypotension)', 'Adénome hypophysaire']],
+      ['Tableau clinique', ['Intensité sévère', 'Apparition brutale']],
+      ['Signes associés', ['Baisse de l’AV', 'Hémianopsie bitemporale', 'Insuffisance antéhypophysaire ± post-hypophysaire']],
+      ['Diagnostic', 'IRM : glande pituitaire élargie, région isodense centrale'],
+      ['Traitement', 'Substitution hormonale']
+    ])
+  ] },
+
+  { id: 'abbr', icon: 'ℹ️', title: 'Abréviations', sub: 'Aide à la lecture', color: '#79747E', tint: '#F3EDF7', blocks: [
+    { t: 'kv', rows: [
+      ['AB', 'Antibiotiques'],
+      ['APD', 'Analgésie péridurale'],
+      ['AV', 'Acuité visuelle'],
+      ['BP', 'Blood patch'],
+      ['CPPD', 'Céphalées post-ponction durale'],
+      ['DLG', 'Décubitus latéral gauche'],
+      ['HPP', 'Hémorragie du post-partum'],
+      ['HSD / HSA', 'Hématome sous-dural / hémorragie sous-arachnoïdienne'],
+      ['HTIC', 'Hypertension intracrânienne'],
+      ['ISA', 'Infirmier(ère) spécialisé(e) en anesthésie'],
+      ['LCR', 'Liquide cérébro-spinal'],
+      ['MAV', 'Malformation artério-veineuse'],
+      ['MS', 'Membre supérieur'],
+      ['OMI', 'Œdèmes des membres inférieurs'],
+      ['PIC', 'Pression intracrânienne'],
+      ['PRESS', 'Posterior Reversible Encephalopathy Syndrome'],
+      ['RCVS', 'Syndrome de vasoconstriction cérébrale réversible'],
+      ['ROT', 'Réflexes ostéo-tendineux'],
+      ['SI', 'Soins intensifs'],
+      ['VVP', 'Voie veineuse périphérique']
+    ] }
+  ] }
+  ];
+
+  // ── Palette + helpers ───────────────────────────────────────────
+  var NOTE = {
+    warn:   ['#B45309', '#FEF3C7', '#78350F'],
+    danger: ['#B3261E', '#F9DEDC', '#410E0B'],
+    info:   ['#0369A1', '#E0F2FE', '#0C4A6E'],
+    ok:     ['#16A34A', '#DCFCE7', '#14532D']
+  };
+  var chkN = 0, CHECKS = [], SECS = [], DIVS = [];
+
+  function el(id) { return document.getElementById(id); }
+  function bullets(arr) {
+    var h = '', i;
+    for (i = 0; i < arr.length; i++) {
+      h += '<div style="display:flex;gap:7px;margin:2px 0"><span style="color:' + K.pri + ';font-weight:900">•<\/span><span style="flex:1">' + arr[i] + '<\/span><\/div>';
+    }
+    return h;
+  }
+  function val(v) { return (typeof v === 'string') ? v : bullets(v); }
+
+  // ── Block renderer (inline styles only) ─────────────────────────
+  function block(b) {
+    var h = '', i, c;
+    if (b.t === 'p') {
+      return '<div style="font-size:13px;line-height:1.55;margin:8px 0">' + b.x + '<\/div>';
+    }
+    if (b.t === 'h') {
+      return '<div style="font-size:11px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:' + K.pri + ';margin:14px 0 6px">' + b.x + '<\/div>';
+    }
+    if (b.t === 'ul') {
+      return '<div style="font-size:13px;line-height:1.5;margin:6px 0">' + bullets(b.items) + '<\/div>';
+    }
+    if (b.t === 'kv') {
+      for (i = 0; i < b.rows.length; i++) {
+        h += '<div style="display:flex;gap:10px;padding:9px 0;' + (i < b.rows.length - 1 ? 'border-bottom:1px solid #E7E0EB;' : '') + '">' +
+             '<div style="width:98px;flex-shrink:0;font-size:10.5px;font-weight:800;color:' + K.pri + ';text-transform:uppercase;letter-spacing:0.3px;padding-top:2px;line-height:1.35">' + b.rows[i][0] + '<\/div>' +
+             '<div style="flex:1;min-width:0;font-size:13px;line-height:1.5">' + val(b.rows[i][1]) + '<\/div><\/div>';
+      }
+      return '<div style="margin:6px 0">' + h + '<\/div>';
+    }
+    if (b.t === 'note') {
+      c = NOTE[b.k];
+      return '<div style="margin:10px 0;padding:10px 12px;border-radius:0 10px 10px 0;border-left:4px solid ' + c[0] + ';background:' + c[1] + ';color:' + c[2] + ';font-size:12.5px;line-height:1.5">' + b.x + '<\/div>';
+    }
+    if (b.t === 'dec') {
+      for (i = 0; i < b.items.length; i++) {
+        h += '<div style="border-left:4px solid ' + b.items[i].c + ';background:#fff;border-radius:0 10px 10px 0;padding:8px 12px;margin:6px 0;box-shadow:0 1px 2px rgba(0,0,0,0.08)">' +
+             '<div style="font-size:11px;font-weight:700;color:#49454F;line-height:1.4">' + b.items[i].k + '<\/div>' +
+             '<div style="font-size:15px;font-weight:800;color:' + b.items[i].c + ';line-height:1.35;margin-top:2px">' + b.items[i].v + '<\/div><\/div>';
+      }
+      return h;
+    }
+    if (b.t === 'facts') {
+      for (i = 0; i < b.items.length; i++) {
+        h += '<div style="flex:1 1 44%;min-width:120px;background:#fff;border:1px solid #CAC4D0;border-radius:12px;padding:8px 10px;text-align:center">' +
+             '<div style="font-size:16px;font-weight:800;color:' + K.pri + ';line-height:1.25">' + b.items[i][0] + '<\/div>' +
+             '<div style="font-size:10.5px;font-weight:600;color:#49454F;margin-top:2px;line-height:1.3">' + b.items[i][1] + '<\/div><\/div>';
+      }
+      return '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">' + h + '<\/div>';
+    }
+    if (b.t === 'check') {
+      var id = 'ck' + (++chkN), n = 0, it, items = '';
+      for (i = 0; i < b.items.length; i++) {
+        it = b.items[i];
+        if (typeof it === 'object') {
+          items += '<div style="padding:6px 12px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;background:#F7F2FA;color:#49454F;border-top:1px solid #E7E0EB">' + it.h + '<\/div>';
+          continue;
+        }
+        items += '<div id="' + P + id + '-i' + n + '" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;-webkit-tap-highlight-color:transparent">' +
+                 '<span id="' + P + id + '-b' + n + '" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box"><\/span>' +
+                 '<span id="' + P + id + '-t' + n + '" style="flex:1;min-width:0;font-size:13px;line-height:1.45">' + it + '<\/span><\/div>';
+        n++;
+      }
+      CHECKS.push({ id: id, n: n, cb: b.cb || null });
+      return '<div style="margin:10px 0;border:1px solid #CAC4D0;border-radius:12px;overflow:hidden;background:#fff">' +
+             '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:' + K.priC + '">' +
+             '<div style="flex:1;font-size:12px;font-weight:800;color:' + K.onPriC + ';line-height:1.35">☑ ' + b.title + '<\/div>' +
+             '<div id="' + P + id + '-n" style="font-size:11px;font-weight:800;color:' + K.onPriC + ';white-space:nowrap">0 / ' + n + '<\/div>' +
+             '<button id="' + P + id + '-r" type="button" style="border:none;background:rgba(255,255,255,0.7);color:' + K.onPriC + ';border-radius:50px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">↺<\/button>' +
+             '<\/div>' + items + '<\/div>';
+    }
+    if (b.t === 'html') { return b.x; }
+    return '';
+  }
+
+  // ── Checklists (state kept in memory only, never stored) ─────────
+  function setItem(cid, i, on) {
+    var bx = el(P + cid + '-b' + i), tx = el(P + cid + '-t' + i), rw = el(P + cid + '-i' + i);
+    bx.style.background = on ? '#16A34A' : '#fff';
+    bx.style.borderColor = on ? '#16A34A' : '#79747E';
+    bx.textContent = on ? '✓' : '';
+    tx.style.opacity = on ? '0.55' : '1';
+    tx.style.textDecoration = on ? 'line-through' : 'none';
+    rw.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+  function bindCheck(c) {
+    var state = [], i;
+    for (i = 0; i < c.n; i++) { state.push(false); }
+    function refresh() {
+      var cnt = 0, k;
+      for (k = 0; k < c.n; k++) { if (state[k]) cnt++; }
+      el(P + c.id + '-n').textContent = cnt + ' / ' + c.n;
+      if (c.cb && CB[c.cb]) CB[c.cb](cnt, c.n);
+    }
+    function wire(idx) {
+      var row = el(P + c.id + '-i' + idx);
+      function tog() { state[idx] = !state[idx]; setItem(c.id, idx, state[idx]); refresh(); }
+      row.addEventListener('click', tog);
+      row.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); }
+      });
+    }
+    for (i = 0; i < c.n; i++) { wire(i); }
+    el(P + c.id + '-r').addEventListener('click', function () {
+      var k;
+      for (k = 0; k < c.n; k++) { state[k] = false; setItem(c.id, k, false); }
+      refresh();
+    });
+    refresh();
+  }
+
+  // ── Build sections ──────────────────────────────────────────────
+  function build() {
+    var html = '', d, k, j, body, dvn = 0;
+    for (k = 0; k < DATA.length; k++) {
+      d = DATA[k];
+      if (d.divider) {
+        dvn++;
+        html += '<div id="' + P + 'dv' + dvn + '" style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 8px 6px;color:' + (d.color || K.pri) + ';display:flex;align-items:center;gap:8px">' + d.divider +
+                '<span style="flex:1;height:1px;background:' + (d.color || K.pri) + ';opacity:0.2;display:block"><\/span><\/div>';
+        DIVS.push(P + 'dv' + dvn);
+        continue;
+      }
+      body = '';
+      for (j = 0; j < d.blocks.length; j++) { body += block(d.blocks[j]); }
+      html += '<div id="' + P + 's-' + d.id + '-w" style="background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden">' +
+        '<button id="' + P + 's-' + d.id + '-b" type="button" style="width:100%;border:none;background:#fff;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;border-left:4px solid ' + d.color + '">' +
+        '<div style="width:36px;height:36px;border-radius:50px;background:' + (d.tint || K.priC) + ';display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">' + d.icon + '<\/div>' +
+        '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3">' + d.title + '<\/div>' +
+        (d.sub ? '<div style="font-size:11px;color:#49454F;margin-top:2px;line-height:1.35">' + d.sub + '<\/div>' : '') + '<\/div>' +
+        (d.badge ? '<span style="flex-shrink:0;background:' + (d.badgeBg || '#F9DEDC') + ';color:' + (d.badgeFg || '#410E0B') + ';padding:2px 8px;border-radius:50px;font-size:10px;font-weight:800">' + d.badge + '<\/span>' : '') +
+        '<span id="' + P + 's-' + d.id + '-a" style="font-size:11px;color:#79747E;flex-shrink:0">▾<\/span><\/button>' +
+        '<div id="' + P + 's-' + d.id + '-p" style="display:none;padding:6px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF">' + body + '<\/div><\/div>';
+    }
+    el(P + 'list').innerHTML = html;
+  }
+
+  function setOpen(id, open) {
+    el(P + 's-' + id + '-p').style.display = open ? 'block' : 'none';
+    el(P + 's-' + id + '-a').textContent = open ? '▴' : '▾';
+  }
+  function isOpen(id) { return el(P + 's-' + id + '-p').style.display === 'block'; }
+
+  // [Template AL] showResult : scroll doux à l'ouverture explicite
+  function showResult(r) {
+    if (!r) return;
+    try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+
+  // ── Search filter (factorisé pour le restore) ──
+  function applyFilter() {
+    var q = el(P + 'q').value.toLowerCase().replace(/^\s+|\s+$/g, ''), i, m, found = 0;
+    for (i = 0; i < SECS.length; i++) {
+      m = (q === '') || SECS[i].text.indexOf(q) !== -1;
+      el(P + 's-' + SECS[i].id + '-w').style.display = m ? 'block' : 'none';
+      if (q !== '' && m) { setOpen(SECS[i].id, true); found++; }
+    }
+    for (i = 0; i < DIVS.length; i++) { el(DIVS[i]).style.display = (q === '') ? 'flex' : 'none'; }
+    el(P + 'none').style.display = (q !== '' && found === 0) ? 'block' : 'none';
+  }
+
+  function wireSections() {
+    var k, d;
+    function wire(id) {
+      el(P + 's-' + id + '-b').addEventListener('click', function () {
+        var willOpen = !isOpen(id);
+        setOpen(id, willOpen);
+        if (willOpen) showResult(el(P + 's-' + id + '-p'));
+      });
+    }
+    for (k = 0; k < DATA.length; k++) {
+      d = DATA[k];
+      if (d.divider) continue;
+      wire(d.id);
+      SECS.push({ id: d.id, text: (d.title + ' ' + (d.sub || '') + ' ' + el(P + 's-' + d.id + '-p').textContent).toLowerCase() });
+    }
+    el(P + 'openall').addEventListener('click', function () { var i; for (i = 0; i < SECS.length; i++) setOpen(SECS[i].id, true); });
+    el(P + 'closeall').addEventListener('click', function () { var i; for (i = 0; i < SECS.length; i++) setOpen(SECS[i].id, false); });
+    el(P + 'q').addEventListener('input', applyFilter);
+  }
+
+    build();
+    wireSections();
+    var i;
+    for (i = 0; i < CHECKS.length; i++) { bindCheck(CHECKS[i]); }
+
+    // ---- [Template AL] persistance (sessionStorage) : NAVIGATION uniquement ----
+    // (conformément à « coches non enregistrées », les coches NE sont PAS persistées)
+    var STORE_KEY = 'cph_state_v1', saveT = null;
+    function collectOpen() {
+      var o = [];
+      for (var i = 0; i < SECS.length; i++) { if (isOpen(SECS[i].id)) o.push(SECS[i].id); }
+      return o;
+    }
+    function saveState() {
+      try {
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, t: Date.now(), q: el(P + 'q').value, secs: collectOpen() }));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      var q = (typeof s.q === 'string') ? s.q : '';
+      el(P + 'q').value = q;
+      var secs = Array.isArray(s.secs) ? s.secs : [];
+      for (var i = 0; i < secs.length; i++) { if (el(P + 's-' + secs[i] + '-p')) setOpen(secs[i], true); }
+      applyFilter();
+    }
+    restoreState();
+
+    // ── [Template AL] confort : Enter ferme le clavier, sauvegarde + flush ──
+    var root = el('cph-app');
+    if (root) {
+      root.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target && e.target.id === P + 'q') { e.preventDefault(); e.target.blur(); }
+      });
+      ['input', 'change', 'click'].forEach(function (ev) { root.addEventListener(ev, scheduleSave); });
+    }
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) saveState(); });
+  }
+
+  // Works whether the widget loads before or after DOMContentLoaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
