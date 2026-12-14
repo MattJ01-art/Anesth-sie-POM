@@ -1,1 +1,415 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,1,initial-scale=1"><title>SWIFT — à compléter</title><body><h1>SWIFT</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00639B">
+<title>SWIFT Protocol — USZ</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, cap repo 640px +
+  plein écran ≤640 (radius 0 / shadow none) appliqués en !important par-dessus le CSS injecté
+  (le widget injecte sa propre feuille scopée #swift-wizard), compactage ≤380, touch-action
+  manipulation, theme-color, pilule assets/floating-nav.js.
+  Architecture conservée (auto-contenue, comme dex-IR) : CSS scopé injecté + classes sw-*.
+  Mise en conformité : window.MutationObserver / window.innerHeight → globaux nus ;
+  classList.add/remove('on') → className (0 window., 0 classList) ; init readyState en gardant
+  le garde data-sw anti-double-init.
+  Fonctionnel : persistance sessionStorage swift_state_v1 (étape + branche + poids), v:1 +
+  horodatage / 12h / try/catch / debounce 250ms / délégation ['input','change','click'] /
+  pagehide + visibilitychange ; restoreState sans scroll (update(), pas go()) ; le profil
+  partagé garde la priorité sur le poids ; Enter → applique le poids ; hook Android
+  globalThis.setPatientData. Le scroll conditionnel de go() est conservé tel quel.
+  Contenu : seuils 300/500/700/1500 (<60 kg → 1100), FXIII 1250/1500 UI, TXA 1 g, safety net,
+  max 2000 mL cristalloïdes : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #F8F9FF; }
+#swift-wizard { max-width: 640px !important; margin: 0 auto !important; -webkit-tap-highlight-color: transparent; }
+#swift-wizard button { touch-action: manipulation; }
+#swift-wizard input { font-size: 16px !important; }
+@media (max-width: 640px) {
+  #swift-wizard { border-radius: 0 !important; box-shadow: none !important; }
+}
+@media (max-width: 380px) {
+  #swift-wizard .sw-card { padding: 16px !important; }
+  #swift-wizard .sw-title { font-size: 17px !important; }
+  #swift-wizard .sw-ct { font-size: 18px !important; }
+  #swift-wizard .sw-pt input { width: 72px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- SWIFT Protocol — Jimdo HTML widget. Self-contained, no external files. -->
+
+<div id="swift-wizard">
+    <div style="padding:12px 14px;background:#FEF3C7;border-left:4px solid #B45309;color:#78350F;font:600 12px/1.5 sans-serif">
+        ⚠️ The SWIFT widget script did not run (JavaScript blocked or loading error).
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function () {
+
+function init() {
+  var root = document.getElementById('swift-wizard');
+  if (!root || root.getAttribute('data-sw')) return;
+  root.setAttribute('data-sw', '1');
+
+  /* ---------- CSS (injected from JS, scoped to #swift-wizard) ---------- */
+  var P = '#swift-wizard ';
+  function r(sel, d) { return P + sel + '{' + d + '}'; }
+  var CSS = [
+    '#swift-wizard,#swift-wizard *{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}',
+    '#swift-wizard{--p:#00639B;--pc:#CDE5FF;--opc:#001D33;--s:#50606E;--sc:#D3E5F5;--osc:#0C1D29;--t:#8A6A00;--tc:#FFE082;--otc:#241A00;--e:#BA1A1A;--ec:#FFDAD6;--oec:#410002;--sf:#F8F9FF;--on:#191C20;--onv:#41474D;--sv:#DDE3EA;--ol:#71787F;--olv:#C1C7CE;max-width:600px;margin:16px auto;background:var(--sf);border-radius:24px;box-shadow:0 1px 3px 1px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);overflow:hidden;color:var(--on);line-height:1.5;position:relative;-webkit-text-size-adjust:100%}',
+    r('.sw-head', 'display:flex;align-items:center;justify-content:space-between;padding:16px 20px 6px'),
+    r('.sw-logo', 'display:flex;align-items:center;gap:12px'),
+    r('.sw-usz', 'font-size:26px;font-weight:900;color:var(--p);letter-spacing:-.5px'),
+    r('.sw-sub', 'font-size:10px;color:var(--onv);border-left:1px solid var(--olv);padding-left:12px;line-height:1.25'),
+    r('.sw-ib', 'background:transparent;border:none;color:var(--onv);width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center'),
+    r('.sw-ib:hover', 'background:rgba(65,71,77,.08)'),
+    r('.sw-tb', 'display:flex;align-items:baseline;justify-content:space-between;padding:0 20px 10px'),
+    r('.sw-title', 'font-size:19px;font-weight:500'),
+    r('.sw-ver', 'font-size:11px;color:var(--onv)'),
+    r('.sw-phases', 'display:flex;gap:6px;padding:0 20px'),
+    r('.sw-ph', 'text-align:center;font-size:12px;font-weight:700;padding:8px 4px;border-radius:10px;opacity:.3;transition:opacity .3s'),
+    r('.sw-ph.on', 'opacity:1'),
+    r('.sw-ph.pre', 'flex:2;background:var(--p);color:#fff'),
+    r('.sw-ph.study', 'flex:3;background:#E3A900;color:#241A00'),
+    r('.sw-mbl', 'display:none;align-items:center;gap:8px;margin:8px 20px 0;padding:8px 12px;border-radius:10px;background:#7A2B25;color:#fff;font-size:12px;font-weight:700'),
+    r('.sw-mbl.on', 'display:flex'),
+    r('.sw-pulse', 'width:8px;height:8px;border-radius:50%;background:#FFB4AB;animation:swPulse 1.4s infinite'),
+    r('.sw-rail', 'position:relative;display:flex;justify-content:space-between;padding:16px 20px 0'),
+    r('.sw-rail:before', 'content:"";position:absolute;left:44px;right:44px;top:31px;height:2px;background:var(--olv)'),
+    r('.sw-ms', 'position:relative;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px'),
+    r('.sw-pill', 'min-width:62px;padding:5px 8px;border-radius:99px;border:2px solid var(--olv);background:var(--sf);font-size:12px;font-weight:700;color:var(--onv);transition:all .25s'),
+    r('.sw-ms.cur .sw-pill', 'border-color:var(--c);color:var(--c);box-shadow:0 0 0 4px rgba(0,0,0,.07)'),
+    r('.sw-ms.done .sw-pill', 'background:var(--p);border-color:var(--p);color:#fff'),
+    r('.sw-ml', 'font-size:10px;color:var(--onv)'),
+    r('.sw-prog', 'height:4px;margin:10px 20px 0;background:var(--sv);border-radius:2px;overflow:hidden'),
+    r('.sw-bar', 'height:100%;width:0;background:var(--p);border-radius:2px;transition:width .4s cubic-bezier(.4,0,.2,1)'),
+    r('.sw-pt', 'display:flex;align-items:center;gap:12px;margin:14px 20px 0;padding:10px 14px;background:#EDF1F7;border-radius:16px'),
+    r('.sw-pt label', 'font-size:12px;font-weight:600;white-space:nowrap'),
+    r('.sw-pt input', 'width:84px;padding:8px 6px;border:1.5px solid var(--ol);border-radius:12px;font-size:16px;text-align:center;background:#fff;color:var(--on);outline:none'),
+    r('.sw-pt input:focus', 'border-color:var(--p)'),
+    r('.sw-hint', 'flex:1;font-size:11px;color:var(--onv);line-height:1.3'),
+    r('.sw-card', 'margin:14px 20px;padding:22px;border-radius:24px;border:1px solid var(--olv);background:var(--sf);animation:swIn .3s cubic-bezier(.4,0,.2,1)'),
+    r('.sw-card.kp', 'background:var(--pc);color:var(--opc);border:none'),
+    r('.sw-card.kt', 'background:var(--tc);color:var(--otc);border:none'),
+    r('.sw-card.ke', 'background:var(--ec);color:var(--oec);border:none'),
+    r('.sw-card.ks', 'background:var(--sc);color:var(--osc);border:none'),
+    r('.sw-ch', 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;opacity:.75;margin-bottom:8px'),
+    r('.sw-ct', 'font-size:20px;font-weight:700;margin-bottom:8px;line-height:1.25'),
+    r('.sw-cd', 'font-size:14px;opacity:.92;margin-bottom:4px'),
+    r('.sw-badge', 'display:inline-block;font-size:12px;font-weight:700;padding:6px 12px;border-radius:8px;margin-bottom:10px;background:rgba(0,0,0,.09)'),
+    r('.sw-act', 'display:flex;align-items:center;gap:12px;margin:14px 0 2px;padding:16px;border-radius:16px;background:rgba(255,255,255,.6);font-size:15px;font-weight:600'),
+    r('.sw-act span', 'font-size:22px'),
+    r('.sw-dr', 'display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:12px 14px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.45);font-size:14px;transition:all .25s'),
+    r('.sw-dr b', 'font-size:20px'),
+    r('.sw-dr.on', 'background:#fff;border-color:var(--p);box-shadow:0 1px 4px rgba(0,0,0,.18)'),
+    r('.sw-dr.dim', 'opacity:.4'),
+    r('.sw-note', 'margin-top:10px;font-size:12px;opacity:.85'),
+    r('.sw-warn', 'margin-top:10px;padding:10px 12px;border-radius:12px;border-left:4px solid var(--t);background:rgba(255,255,255,.7);font-size:13px;font-weight:600'),
+    r('.sw-list', 'padding-left:20px;font-size:14px;margin:6px 0 14px'),
+    r('.sw-list li', 'margin-bottom:6px'),
+    r('.sw-sn', 'padding:14px 16px;border-radius:16px;background:var(--ec);color:var(--oec)'),
+    r('.sw-sn b', 'display:block;color:var(--e);font-size:14px;margin-bottom:4px'),
+    r('.sw-sn ul', 'padding-left:18px;margin-top:6px;font-size:13px;font-weight:500'),
+    r('.sw-row', 'display:flex;justify-content:flex-end;gap:8px;margin-top:16px'),
+    r('.sw-bg', 'display:flex;flex-direction:column;gap:8px;margin-top:14px'),
+    r('.sw-btn', 'min-height:44px;padding:10px 22px;border-radius:99px;border:none;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;transition:transform .15s,filter .2s'),
+    r('.sw-btn:active', 'transform:scale(.96)'),
+    r('.sw-btn.f', 'background:var(--p);color:#fff'),
+    r('.sw-btn.f:hover', 'filter:brightness(1.1)'),
+    r('.sw-btn.t', 'background:transparent;color:var(--p)'),
+    r('.sw-btn.t:hover', 'background:rgba(0,99,155,.08)'),
+    r('.sw-btn.tn', 'background:var(--sc);color:var(--osc)'),
+    r('.sw-btn.o', 'background:transparent;color:var(--p);border:1px solid var(--ol)'),
+    r('.sw-btn.er', 'background:var(--e);color:#fff'),
+    r('.sw-log', 'margin:0 20px 14px'),
+    r('.sw-log h4', 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--onv);margin-bottom:4px'),
+    r('.sw-li', 'display:block;width:100%;text-align:left;background:none;border:none;border-radius:12px;padding:8px 10px;font-size:13px;color:var(--onv);cursor:pointer'),
+    r('.sw-li:hover', 'background:rgba(0,0,0,.05)'),
+    r('.sw-li i', 'font-style:normal;color:var(--p);font-weight:800;margin-right:8px'),
+    r('.sw-foot', 'padding:12px 16px;background:var(--sv);text-align:center;font-size:11px;color:var(--onv);line-height:1.4'),
+    r('.sw-ov', 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .2s'),
+    r('.sw-ov.on', 'opacity:1;pointer-events:auto'),
+    r('.sw-dlg', 'width:90%;max-width:320px;padding:24px;border-radius:28px;background:var(--sf);box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);transform:scale(.92);transition:transform .25s'),
+    r('.sw-ov.on .sw-dlg', 'transform:scale(1)'),
+    r('.sw-dlg h3', 'font-size:22px;font-weight:400;margin-bottom:12px'),
+    r('.sw-dlg p', 'font-size:14px;color:var(--onv);margin-bottom:22px'),
+    '@keyframes swIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}',
+    '@keyframes swPulse{0%,100%{opacity:1}50%{opacity:.25}}',
+    '@media (max-width:500px){#swift-wizard .sw-row{flex-direction:column-reverse}#swift-wizard .sw-row .sw-btn{width:100%}#swift-wizard .sw-card{padding:18px}#swift-wizard .sw-pt{flex-wrap:wrap}}'
+  ].join('');
+
+  function injectCSS() {
+    if (document.getElementById('sw-style')) return;
+    var st = document.createElement('style');
+    st.id = 'sw-style';
+    st.appendChild(document.createTextNode(CSS));
+    (document.head || document.documentElement).appendChild(st);
+  }
+  injectCSS();
+  if (typeof MutationObserver !== 'undefined' && document.head) {
+    new MutationObserver(injectCSS).observe(document.head, { childList: true });
+  }
+
+  /* ---------- Shell (built once) ---------- */
+  root.innerHTML =
+    '<div class="sw-head"><div class="sw-logo"><span class="sw-usz">USZ<\/span><span class="sw-sub">Universitätsspital Zürich<br>Department of Obstetrics<\/span><\/div>' +
+    '<button class="sw-ib" data-act="ask" aria-label="Restart protocol"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><\/svg><\/button><\/div>' +
+    '<div class="sw-tb"><div class="sw-title">SWIFT Protocol<\/div><div class="sw-ver">V2.0 · 30.04.2024<\/div><\/div>' +
+    '<div class="sw-phases"><div class="sw-ph pre" id="swPre">Pre-study<\/div><div class="sw-ph study" id="swStudy">Study intervention<\/div><\/div>' +
+    '<div class="sw-mbl" id="swMbl"><span class="sw-pulse"><\/span>Measurement of blood loss — running<\/div>' +
+    '<div class="sw-rail" id="swRail"><\/div>' +
+    '<div class="sw-prog"><div class="sw-bar" id="swBar"><\/div><\/div>' +
+    '<div class="sw-pt"><label for="swW">Patient weight (kg)<\/label><input id="swW" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 72"><div class="sw-hint" id="swHint"><\/div><\/div>' +
+    '<div class="sw-card" id="swCard" aria-live="polite"><\/div>' +
+    '<div class="sw-log" id="swLog"><\/div>' +
+    '<div class="sw-foot">Reference aid based on SWIFT Protocol V2.0 (30.04.2024), study flow chart.<br>Always follow the full study protocol and local procedures.<\/div>' +
+    '<div class="sw-ov" id="swOv"><div class="sw-dlg"><h3>Restart protocol?<\/h3><p>This resets all progress and returns to the initial “Inclusion &amp; delivery” step.<\/p>' +
+    '<div class="sw-row" style="margin-top:0"><button class="sw-btn t" data-act="no">Cancel<\/button><button class="sw-btn f" data-act="reset">Reset<\/button><\/div><\/div><\/div>';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- State ---------- */
+  var S = { pos: 0, branch: null, w: null };
+  var MS = [
+    { v: 300, pos: 1, c: '--s' },
+    { v: 500, pos: 2, c: '--s' },
+    { v: 700, pos: 3, c: '--t' },
+    { v: 1500, pos: 6, c: '--e' }
+  ];
+
+  function prevPos() {
+    if (S.pos === 5) return S.branch ? 4 : 3;
+    if (S.pos === 4) return 3;
+    return Math.max(0, S.pos - 1);
+  }
+
+  /* ---------- Content builders ---------- */
+  function row(back, label, act, v, cls) {
+    return '<div class="sw-row">' +
+      (back ? '<button class="sw-btn t" data-act="back">Back<\/button>' : '') +
+      '<button class="sw-btn ' + (cls || 'f') + '" data-act="' + act + '"' + (v != null ? ' data-v="' + v + '"' : '') + '>' + label + '<\/button><\/div>';
+  }
+  function dr(label, val, on, dim) {
+    return '<div class="sw-dr' + (on ? ' on' : '') + (dim ? ' dim' : '') + '"><span>' + label + '<\/span><b>' + val + '<\/b><\/div>';
+  }
+
+  function cardFor() {
+    var w = S.w, k = 'ks', h = '';
+    switch (S.pos) {
+      case 0:
+        k = 'kp';
+        h = '<div class="sw-ch">Pre-study<\/div><div class="sw-ct">Inclusion &amp; delivery<\/div>' +
+            '<div class="sw-cd">Inclusion criteria fulfilled. Patient delivered.<br>Blood loss measurement starts with the first trigger (MBL ≥ 300 mL and ongoing bleeding).<\/div>' +
+            row(false, 'Start monitoring', 'go', 1);
+        break;
+      case 1:
+        h = '<div class="sw-badge">MBL ≥ 300 mL<\/div><div class="sw-ct">Ongoing bleeding<\/div>' +
+            '<div class="sw-act"><span>🩸<\/span>Plastic bag for blood loss measurement<\/div>' +
+            row(true, 'Done · next', 'go', 2);
+        break;
+      case 2:
+        h = '<div class="sw-badge">MBL ≥ 500 mL<\/div><div class="sw-ct">Ongoing bleeding<\/div>' +
+            '<div class="sw-act"><span>💉<\/span>1 g TXA iv<\/div>' +
+            row(true, 'Done · next', 'go', 3);
+        break;
+      case 3:
+        k = 'kt';
+        h = '<div class="sw-ch">Study intervention<\/div><div class="sw-badge">MBL ≥ 700 mL<\/div><div class="sw-ct">Ongoing bleeding<\/div>' +
+            '<div class="sw-cd">Randomization / additional check of exclusion criteria.<\/div>' +
+            '<div class="sw-bg"><button class="sw-btn tn" data-act="br" data-v="study">Study group<\/button>' +
+            '<button class="sw-btn o" data-act="br" data-v="control">Control group<\/button>' +
+            '<button class="sw-btn t" data-act="back">Back<\/button><\/div>';
+        break;
+      case 4:
+        if (S.branch === 'control') {
+          h = '<div class="sw-ch">Control group<\/div><div class="sw-ct">Standard of care<\/div>' +
+              '<div class="sw-cd">No study drug. Continue with standard management of PPH.<\/div>' + row(true, 'Continue', 'go', 5);
+        } else {
+          var known = w != null && w < 100, a = w != null && w < 80, b = w != null && w >= 80 && w < 100;
+          h = '<div class="sw-ch">Study group<\/div><div class="sw-ct">Administer FXIII<\/div>' +
+              dr('&lt; 80 kg', '1250 IU', a, known && !a) + dr('80 – 99.9 kg', '1500 IU', b, known && !b);
+          if (w == null) h += '<div class="sw-note">Enter the patient weight above to highlight the dose.<\/div>';
+          if (w != null && w >= 100) h += '<div class="sw-warn">⚠️ ≥ 100 kg: no FXIII dose is defined in the flow chart. Check the full protocol.<\/div>';
+          h += row(true, 'Continue', 'go', 5);
+        }
+        break;
+      case 5:
+        k = 'kp';
+        h = '<div class="sw-ct">Standard management of PPH<\/div><div class="sw-cd">According to the Swiss guideline for the treatment of PPH:<\/div>' +
+            '<ul class="sw-list"><li>No additional replenishment of fibrinogen, FXIII, FFP, TC, RBC, TXA.*<\/li><li>NO colloids, max. 2000 mL crystalloids.<\/li><\/ul>' +
+            '<div class="sw-sn"><b>⚠️ *Safety net<\/b>Coagulation management is released in case of:<ul>' +
+            '<li>Fibrinogen &lt; 2.0 g/L; FXIII &lt; 60%<\/li><li>TC &lt; 50 G/L; Hb &lt; 70 g/L<\/li>' +
+            '<li>ROTEM®: MCF A10 Fibtem ≤ 6 mm; TEG ≤ 10 mm<\/li><\/ul><\/div>' +
+            row(true, 'Monitor', 'go', 6);
+        break;
+      case 6:
+        k = 'ke';
+        var lo = w != null && w < 60, hi = w != null && w >= 60;
+        h = '<div class="sw-ch">Final endpoint<\/div><div class="sw-ct">MBL ≥ 1500 mL<\/div>' +
+            dr('Standard', '≥ 1500 mL', hi, lo) + dr('Women &lt; 60 kg', '≥ 1100 mL', lo, hi) +
+            '<div class="sw-act" style="font-weight:700">Management of acquired coagulopathy is released to local guidelines.<\/div>' +
+            row(true, 'Restart', 'ask', null, 'er');
+        break;
+    }
+    return { k: k, h: h };
+  }
+
+  function logItems() {
+    var L = [], g = S.branch === 'study' ? 'Study group' : S.branch === 'control' ? 'Control group' : null;
+    if (S.pos > 0) L.push([0, 'Inclusion &amp; delivery']);
+    if (S.pos > 1) L.push([1, 'MBL ≥ 300 mL · plastic bag']);
+    if (S.pos > 2) L.push([2, 'MBL ≥ 500 mL · TXA 1 g iv']);
+    if (S.pos > 3) L.push([3, 'MBL ≥ 700 mL · randomization' + (g ? ' → ' + g : '')]);
+    if (S.pos > 5) L.push([5, 'Standard management of PPH · monitoring']);
+    return L;
+  }
+
+  /* ---------- Render ---------- */
+  function hintText() {
+    var w = S.w;
+    if (w == null) return 'Optional — sets the FXIII dose and the endpoint threshold.';
+    if (w < 30 || w > 250) return 'Please check the weight value.';
+    var dose = w < 80 ? 'FXIII 1250 IU' : w < 100 ? 'FXIII 1500 IU' : 'FXIII dose: see protocol';
+    return dose + ' · endpoint ≥ ' + (w < 60 ? '1100' : '1500') + ' mL';
+  }
+
+  function update() {
+    var p = S.pos;
+    $('swPre').className = 'sw-ph pre' + (p < 3 ? ' on' : '');
+    $('swStudy').className = 'sw-ph study' + (p >= 3 ? ' on' : '');
+    $('swMbl').className = 'sw-mbl' + (p >= 1 ? ' on' : '');
+    $('swBar').style.width = (p / 6 * 100) + '%';
+    $('swHint').textContent = hintText();
+
+    $('swRail').innerHTML = MS.map(function (m) {
+      var st = p > m.pos ? 'done' : p === m.pos ? 'cur' : '';
+      return '<button class="sw-ms ' + st + '" style="--c:var(' + m.c + ')" data-act="go" data-v="' + m.pos + '" aria-label="Go to MBL ' + m.v + ' mL"' + (st === 'cur' ? ' aria-current="step"' : '') + '>' +
+        '<span class="sw-pill">' + (st === 'done' ? '✓ ' : '') + m.v + '<\/span><span class="sw-ml">mL<\/span><\/button>';
+    }).join('');
+
+    var c = cardFor(), card = $('swCard');
+    var key = p + '|' + S.branch;
+    if (card.getAttribute('data-key') !== key) {          // re-trigger the fade-in only on real navigation
+      var n = card.cloneNode(false);
+      n.id = 'swCard'; n.setAttribute('data-key', key);
+      card.parentNode.replaceChild(n, card);
+      card = n;
+    }
+    card.className = 'sw-card ' + c.k;
+    card.innerHTML = c.h;
+
+    var L = logItems();
+    $('swLog').innerHTML = L.length ? '<h4>Completed<\/h4>' + L.map(function (x) {
+      return '<button class="sw-li" data-act="go" data-v="' + x[0] + '"><i>✓<\/i>' + x[1] + '<\/button>';
+    }).join('') : '';
+  }
+
+  function go(p) {
+    S.pos = p;
+    update();
+    var b = root.getBoundingClientRect();                 // scroll only when the widget top is off-screen
+    if (b.top < 0 || b.top > innerHeight * 0.6) {
+      try { root.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { root.scrollIntoView(); }
+    }
+  }
+
+  function setW(v) {
+    var n = parseFloat(v);
+    S.w = (n > 0 && isFinite(n)) ? n : null;
+    update();
+  }
+
+  /* ---------- Events (delegated) ---------- */
+  root.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-act'), v = el.getAttribute('data-v');
+    if (a === 'go') go(+v);
+    else if (a === 'back') go(prevPos());
+    else if (a === 'br') { S.branch = v; go(4); }
+    else if (a === 'ask') $('swOv').className = 'sw-ov on';
+    else if (a === 'no') $('swOv').className = 'sw-ov';
+    else if (a === 'reset') { $('swOv').className = 'sw-ov'; S.branch = null; go(0); }
+  });
+  $('swOv').addEventListener('click', function (e) { if (e.target.id === 'swOv') $('swOv').className = 'sw-ov'; });
+  $('swW').addEventListener('input', function () { setW(this.value); });
+
+  /* ---------- Shared patient profile (same mechanism as the other HUG widgets) ---------- */
+  var KEY = 'hug_patient_v1';
+  function prof() { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+  function applyProfile(pf) {
+    if (!pf) return;
+    var n = parseFloat(pf.weight);
+    $('swW').value = n > 0 ? n : '';
+    setW($('swW').value);
+  }
+  addEventListener('hug-patient', function (e) { if (e && e.detail) applyProfile(e.detail); });
+  addEventListener('storage', function (e) { if (e.key === KEY) applyProfile(prof()); });
+
+  /* ---- [Template AL] persistance (sessionStorage) : étape + branche + poids ---- */
+  var STORE_KEY = 'swift_state_v1', saveT = null;
+  function saveState() {
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, t: Date.now(), pos: S.pos, branch: S.branch, w: S.w }));
+    } catch (e) {}
+  }
+  function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+  function restoreState() {
+    var raw = null, s;
+    try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+    if (typeof s.pos === 'number' && s.pos >= 0 && s.pos <= 6) S.pos = s.pos;
+    S.branch = (s.branch === 'study' || s.branch === 'control') ? s.branch : null;
+    S.w = (typeof s.w === 'number' && s.w > 0) ? s.w : null;
+    $('swW').value = S.w != null ? S.w : '';
+    update(); // pas de go() : aucun scroll au chargement
+  }
+
+  update();
+  restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+  applyProfile(prof());
+
+  /* ── [Template urg] hook Android setPatientData — globalThis, 0 window. ── */
+  globalThis.setPatientData = function (data) {
+    if (!data) return false;
+    var weight = data.weight !== undefined ? data.weight : data.weightKg;
+    $('swW').value = (weight !== undefined && weight > 0) ? weight : '';
+    setW($('swW').value);
+    scheduleSave();
+    return true;
+  };
+
+  /* ── [Template AL] confort : Enter applique le poids, sauvegarde + flush ── */
+  root.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.id === 'swW') { e.preventDefault(); e.target.blur(); setW(e.target.value); }
+  });
+  ['input', 'change', 'click'].forEach(function (ev) { root.addEventListener(ev, scheduleSave); });
+  addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) saveState(); });
+}
+
+// [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
