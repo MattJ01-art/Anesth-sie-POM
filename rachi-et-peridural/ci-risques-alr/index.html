@@ -1,1 +1,552 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CI et risques — ALR — à compléter</title><body><h1>CI et risques — ALR</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>CI &amp; Risques ALR — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0), touch-action manipulation, compactage ≤380 (header, boutons langue,
+  boutons sexe, puces légende, accordéons), theme-color, pilule assets/floating-nav.js.
+  Fonctionnel : persistance sessionStorage alr_state_v1 (langue + sexe + accordéon ouvert),
+  v:1 + horodatage / 12h / try/catch / debounce 250ms / délégation ['input','change','click'] /
+  pagehide + visibilitychange ; restoreState sans scroll (setOpen, pas clic) ; le profil
+  partagé garde la priorité sur le sexe ; scroll doux à l'ouverture explicite d'un accordéon.
+  Déjà présents (conservés verbatim) : init readyState, listeners par id, switch FR/EN,
+  sync sexe profil + globalThis.setPatientData, 0 class/onclick/window/classList/
+  querySelectorAll/localStorage.
+  Non applicables (pas de champ texte/nombre) : Enter, anti-zoom inputs.
+  Contenu : seuils Pq <100/65/50 G/L, bilan <6H/4H, ATB >2h, décisions CI/RS/AGT,
+  traductions FR/EN complètes : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #EFE9F5; }
+#alr-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#alr-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #alr-app { border-radius: 0 !important; }
+}
+@media (max-width: 380px) {
+  #alr-app #alr-header-title { font-size: 17px !important; line-height: 1.2 !important; }
+  #alr-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #alr-app #alr-lang-fr, #alr-app #alr-lang-en { padding: 5px 8px !important; font-size: 11px !important; }
+  #alr-app #alr-sex-m, #alr-app #alr-sex-f { padding: 7px 12px !important; font-size: 12px !important; }
+  #alr-app > div:nth-child(3) > div { padding: 3px 8px !important; font-size: 10px !important; }
+  #alr-app [id^="alr-btn-"] { padding: 12px 14px !important; font-size: 12px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- CI & Risques — ALR Périmédullaire — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+<!-- Profil patient partagé : sessionStorage 'hug_patient_v1' + 'hug-patient' + 'storage' (comme TEG/ATB/ATHR/BRC) -->
+
+<div id="alr-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.5;">
+    <!-- ── HEADER ── -->
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">💉</div>
+        <div style="flex:1;">
+            <div id="alr-header-title" style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">CI &amp; Risques — ALR</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">HUG · Obstétrique · p.40–42</div>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+            <button id="alr-lang-fr" type="button" style="background:#FFFFFF;color:#6750A4;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit;-webkit-tap-highlight-color:transparent;">FR</button> <button id="alr-lang-en" type="button" style="background:rgba(255,255,255,0.2);color:#FFFFFF;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit;-webkit-tap-highlight-color:transparent;">EN</button>
+        </div>
+    </div>
+    <!-- ── SEX ROW (synced with profile widget) ── -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:12px 18px;margin:12px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <span id="alr-sex-label" style="font-size:14px;font-weight:700;color:#6750A4;">Sexe du patient</span>
+        <div style="display:flex;">
+            <button id="alr-sex-m" type="button" style="padding:8px 18px;border:1px solid #79747E;border-radius:50px 0 0 50px;background:transparent;font-size:13px;font-weight:600;color:#49454F;cursor:pointer;font-family:inherit;">♂ M</button> <button id="alr-sex-f" type="button" style="padding:8px 18px;border:1px solid #79747E;border-left:none;border-radius:0 50px 50px 0;background:transparent;font-size:13px;font-weight:600;color:#49454F;cursor:pointer;font-family:inherit;">♀ F</button>
+        </div>
+    </div>
+    <!-- ── LEGEND ── -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 12px 8px;padding:0 4px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:#49454F;background:#E8F5E9;padding:4px 10px;border-radius:8px;border:1px solid #C8E6C9;"><span id="alr-leg-ok">Possible</span></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:#49454F;background:#FFF8E1;padding:4px 10px;border-radius:8px;border:1px solid #FFECB3;"><span id="alr-leg-caution">Prudence</span></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:#49454F;background:#FFEBEE;padding:4px 10px;border-radius:8px;border:1px solid #FFCDD2;"><span id="alr-leg-ci">CI / Non</span></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:#49454F;background:#E3F2FD;padding:4px 10px;border-radius:8px;border:1px solid #BBDEFB;"><span id="alr-leg-info">Remarque</span></div>
+    </div>
+    <!-- ═══ 1. REFUS ═══ -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="alr-s1-lbl" style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">— 1 · Refus de la patiente —</div>
+        <div style="border-radius:12px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-1" type="button" style="width:100%;background:#FFF8E1;color:#1D1B20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t1" style="flex:1;">Refus de la patiente</span> <span id="alr-b1" style="font-size:10px;background:#FFE082;color:#5D4037;border-radius:6px;padding:2px 8px;font-weight:700;">Dialogue</span> <span id="alr-arr-1" style="font-size:10px;color:#49454F;">▼</span></button>
+            <div id="alr-pan-1" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;">
+                <div id="alr-d1" style="font-size:12px;line-height:1.6;color:#1D1B20;">
+                    <div style="margin-bottom:8px;"><strong>Conduite :</strong> Prendre le temps, expliquer, rechercher les craintes, rassurer.</div>
+                    <div style="background:#F0F4F8;border-left:4px solid #3B82F6;border-radius:0 12px 12px 0;padding:10px;font-size:11px;color:#1E3A5F;">
+                        ℹ️ Information +++ de la nécessité d'ALR en cas de <strong>pré-éclampsie</strong> ou forte suspicion de <strong>césa en urgence</strong>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ═══ 2. COAGULATION ═══ -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px 8px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="alr-s2-lbl" style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">— 2 · Trouble de la coagulation —</div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-2" type="button" style="width:100%;background:#FFF8E1;color:#1D1B20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t2" style="flex:1;">Thrombopénie</span> <span id="alr-b2" style="font-size:10px;background:#FFE082;color:#5D4037;border-radius:6px;padding:2px 8px;font-weight:700;">Selon Pq</span> <span id="alr-arr-2" style="font-size:10px;color:#49454F;">▼</span></button>
+            <div id="alr-pan-2" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;">
+                <div id="alr-d2" style="font-size:12px;line-height:1.5;color:#1D1B20;">
+                    <div style="margin-bottom:10px;"><strong>Thrombopénie simple :</strong><br />• &lt;100 G/L : <strong>prudence pour péri</strong></div>
+                    <div style="background:#FFF1F0;border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid #FFDAD6;">
+                        <strong style="color:#BA1A1A;">Pré-éclampsie / HELLP :</strong>
+                        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+                            <div style="display:flex;gap:8px;align-items:baseline;"><span style="background:#C8E6C9;color:#1B5E20;border-radius:4px;padding:1px 6px;font-size:9px;font-weight:700;">Rec. ++</span> <span>Si Pq OK → <strong>anticiper</strong></span></div>
+                            <div style="display:flex;gap:8px;align-items:baseline;"><span style="background:#FFF9C4;color:#F57F17;border-radius:4px;padding:1px 6px;font-size:9px;font-weight:700;">Prudence</span> <span>&lt;100 et &gt;65 G/L</span></div>
+                            <div style="display:flex;gap:8px;align-items:baseline;"><span style="background:#FFE0B2;color:#E65100;border-radius:4px;padding:1px 6px;font-size:9px;font-weight:700;">RS OK</span> <span>&lt;65 et &gt;50 G/L</span></div>
+                            <div style="display:flex;gap:8px;align-items:baseline;"><span style="background:#FFCDD2;color:#B71C1C;border-radius:4px;padding:1px 6px;font-size:9px;font-weight:700;">Pas RS</span> <span>&lt;50 G/L</span></div>
+                        </div>
+                    </div>
+                    <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px;font-size:11px;color:#78350F;line-height:1.4;">
+                        ⚠️ Risque d'IOT difficile + hématome IC majoré si AG<br />• Pose <strong>précoce</strong> recommandée<br />• Bilan <strong>&lt;6H</strong> (ou 4H) avant pose<br />• ⚠️ <strong>Bilan avant retrait KT</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-3" type="button" style="width:100%;background:#FFF8E1;color:#1D1B20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t3" style="flex:1;">Anti-coagulants / Anti-agrégants</span> <span id="alr-b3" style="font-size:10px;background:#FFE082;color:#5D4037;border-radius:6px;padding:2px 8px;font-weight:700;">Annexes</span> <span id="alr-arr-3" style="font-size:10px;color:#49454F;">▼</span></button>
+            <div id="alr-pan-3" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;">
+                <div id="alr-d3" style="font-size:12px;line-height:1.6;color:#1D1B20;">
+                    <div>Cf. <strong>tableaux annexes</strong> selon le type et la molécule.</div>
+                    <div style="background:#FFF1F0;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px;margin-top:10px;font-size:11px;color:#BA1A1A;">⚠️ Risque principal : <strong>Hématome péridural / rachidien</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ═══ 3. INFECTIEUX ═══ -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px 8px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="alr-s3-lbl" style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">— 3 · État infectieux —</div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-4" type="button" style="width:100%;background:#FFF1F0;color:#BA1A1A;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t4" style="flex:1;">Infection locale</span> <span id="alr-b4" style="font-size:10px;background:#FFDAD6;color:#BA1A1A;border-radius:6px;padding:2px 8px;font-weight:700;">CI</span> <span id="alr-arr-4" style="font-size:10px;color:#BA1A1A;">▼</span></button>
+            <div id="alr-pan-4" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;">
+                <div id="alr-d4" style="font-size:12px;line-height:1.6;color:#1D1B20;">
+                    <div><strong>Contre-indication</strong> absolue si infection au point de ponction.</div>
+                    <div style="background:#FFF1F0;border-radius:12px;padding:10px;margin-top:10px;font-size:11px;color:#BA1A1A;border:1px solid #FFDAD6;">⚠️ Risque d'<strong>abcès péridural</strong> et de <strong>méningite</strong></div>
+                </div>
+            </div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-5" type="button" style="width:100%;background:#FFF8E1;color:#1D1B20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t5" style="flex:1;">Infection systémique</span> <span id="alr-b5" style="font-size:10px;background:#FFE082;color:#5D4037;border-radius:6px;padding:2px 8px;font-weight:700;">Après ATB</span> <span id="alr-arr-5" style="font-size:10px;color:#49454F;">▼</span></button>
+            <div id="alr-pan-5" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;">
+                <div id="alr-d5" style="font-size:12px;line-height:1.6;color:#1D1B20;">
+                    <div style="margin-bottom:8px;"><strong>OK pour péri simple après ATB</strong></div>
+                    <div style="margin-bottom:10px;">• Risque majoré d'abcès/méningite → discuter++<br />• Cas par cas — Appel sénior</div>
+                    <div style="background:#FFF1F0;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px;font-size:11px;color:#BA1A1A;margin-bottom:8px;">🚫 <strong>CI si hémodynamique instable</strong></div>
+                    <div style="background:#F0F4F8;border-left:4px solid #3B82F6;border-radius:0 12px 12px 0;padding:10px;font-size:11px;color:#1E3A5F;">ℹ️ Voir : <em>Patiente fébrile</em> en bas de page</div>
+                </div>
+            </div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-6" type="button" style="width:100%;background:#FFF1F0;color:#BA1A1A;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t6" style="flex:1;">Sepsis / Choc septique</span> <span id="alr-b6" style="font-size:10px;background:#FFDAD6;color:#BA1A1A;border-radius:6px;padding:2px 8px;font-weight:700;">Non</span> <span id="alr-arr-6" style="font-size:10px;color:#BA1A1A;">▼</span></button>
+            <div id="alr-pan-6" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;">
+                <div id="alr-d6" style="font-size:12px;line-height:1.6;color:#1D1B20;">
+                    <div style="background:#FFF1F0;border-radius:12px;padding:12px;font-size:11px;color:#BA1A1A;border:1px solid #FFDAD6;">🚫 <strong>Pas d'ALR si instabilité hémodynamique.</strong></div>
+                </div>
+            </div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-7" type="button" style="width:100%;background:#E8F5E9;color:#1B5E20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t7" style="flex:1;">Tbc · VIH · Herpès génital</span> <span id="alr-b7" style="font-size:10px;background:#C8E6C9;color:#1B5E20;border-radius:6px;padding:2px 8px;font-weight:700;">Oui</span> <span id="alr-arr-7" style="font-size:10px;color:#1B5E20;">▼</span></button>
+            <div id="alr-pan-7" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;">
+                <div id="alr-d7" style="font-size:12px;line-height:1.6;color:#1D1B20;">
+                    <div style="margin-bottom:8px;"><strong>Tuberculose :</strong> Oui — sauf si infection locale non contrôlée.</div>
+                    <div style="margin-bottom:8px;"><strong>VIH :</strong> Oui</div>
+                    <div><strong>Herpès génital :</strong> Pas de CI si pas de lésions locales.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ═══ 4. NEURO ═══ -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px 8px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="alr-s4-lbl" style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">— 4 · Maladie neurologique —</div>
+        <div id="alr-neuro-note" style="background:#F0F4F8;border-left:4px solid #3B82F6;border-radius:0 12px 12px 0;padding:12px;margin-bottom:12px;font-size:11px;color:#1E3A5F;line-height:1.5;">
+            ℹ️ Cas par cas. <strong>Consultation préalable obligatoire.</strong> Recherche littérature nécessaire pour maladies rares.
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-8" type="button" style="width:100%;background:#E8F5E9;color:#1B5E20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t8" style="flex:1;">Épilepsie</span> <span id="alr-arr-8" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-8" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;color:#1D1B20;">Taux épileptogène des AL &gt;&gt; dose thérapeutique.</div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-9" type="button" style="width:100%;background:#E8F5E9;color:#1B5E20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t9" style="flex:1;">SEP</span> <span id="alr-arr-9" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-9" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;color:#1D1B20;">Risque de poussée diminué au T3, mais accru les 3 mois post-partum.</div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-10" type="button" style="width:100%;background:#FFF1F0;color:#BA1A1A;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t10" style="flex:1;">HTIC</span> <span id="alr-arr-10" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-10" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;color:#1D1B20;">Non, sauf si HTIC idiopathique documentée et imagerie dispo.</div>
+        </div>
+    </div>
+    <!-- ═══ 5. CARDIO ═══ -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px 8px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="alr-s5-lbl" style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">— 5 · Pathologies cardiaques —</div>
+        <div id="alr-cardio-note" style="background:#F0F4F8;border-left:4px solid #3B82F6;border-radius:0 12px 12px 0;padding:12px;margin-bottom:12px;font-size:11px;color:#1E3A5F;line-height:1.5;">ℹ️ Suivi cardio spécialisé impératif pendant la grossesse.</div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-11" type="button" style="width:100%;background:#FFF8E1;color:#1D1B20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t11" style="flex:1;">Valvulopathies</span> <span id="alr-arr-11" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-11" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;color:#1D1B20;"><strong>À risque :</strong> <span style="color:#BA1A1A;font-weight:600;">Rétrécissement aortique</span> (danger hypotension/bradycardie).</div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-12" type="button" style="width:100%;background:#FFF8E1;color:#1D1B20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t12" style="flex:1;">Cardiopathies structurelles</span> <span id="alr-arr-12" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-12" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;color:#1D1B20;">• Cardiopathie hypertrophique<br />• Coarctation de l'aorte<br />• Cardiopathies cyanogènes (Fallot, Eisenmenger)</div>
+        </div>
+    </div>
+    <!-- ═══ 6. RACHIS ═══ -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px 8px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="alr-s6-lbl" style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">— 6 · Pathologies rachidiennes —</div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-13" type="button" style="width:100%;background:#E8F5E9;color:#1B5E20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t13" style="flex:1;">Lombalgies</span> <span id="alr-arr-13" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-13" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;line-height:1.5;color:#1D1B20;">
+                • Consultation neuro ++<br />• <strong>Diminuer concentrations</strong> pour éviter bloc moteur.<br />
+                <div style="margin-top:10px;background:#E8F5E9;border-radius:12px;padding:10px;font-size:11px;color:#1B5E20;">ℹ️ Instabilité ligamentaire (relaxine) + hyperlordose.</div>
+            </div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-14" type="button" style="width:100%;background:#E8F5E9;color:#1B5E20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t14" style="flex:1;">Sciatique / Hernie</span> <span id="alr-arr-14" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-14" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;color:#1D1B20;">Taux d'échec plus important. Retard d'installation possible sur racines affectées.</div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-15" type="button" style="width:100%;background:#FFF8E1;color:#1D1B20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t15" style="flex:1;">Hernie opérée</span> <span id="alr-arr-15" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-15" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;line-height:1.5;color:#1D1B20;">• 1 ou 2 espaces <strong>au-dessus</strong> du site.<br />• Risque de cloisonnement et niveau haut. <strong>Titrer</strong>.</div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-16" type="button" style="width:100%;background:#FFF8E1;color:#1D1B20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t16" style="flex:1;">Scoliose</span> <span id="alr-arr-16" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-16" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;color:#1D1B20;">Réalisation difficile (rotation vertébrale). <strong>Échographie recommandée +++</strong>.</div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-17" type="button" style="width:100%;background:#FFF8E1;color:#1D1B20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t17" style="flex:1;">Chirurgie rachis</span> <span id="alr-arr-17" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-17" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;line-height:1.5;color:#1D1B20;">Difficulté ++. Risque de brèche accru. Diffusion imprévisible. <strong>Repérage écho impératif</strong>.</div>
+        </div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-18" type="button" style="width:100%;background:#FFF8E1;color:#1D1B20;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t18" style="flex:1;">Spina bifida</span> <span id="alr-arr-18" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-18" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;font-size:12px;line-height:1.5;color:#1D1B20;">• Rechercher moëlle attachée (cône bas L3).<br />• Piquer <strong>le plus bas possible</strong>.</div>
+        </div>
+    </div>
+    <!-- ═══ 7. URGENCE ═══ -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px 8px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="alr-s7-lbl" style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">— 7 · Situation d'urgence —</div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-19" type="button" style="width:100%;background:#FFF1F0;color:#BA1A1A;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t19" style="flex:1;">Urgence 0 (code rouge)</span> <span id="alr-b19" style="font-size:10px;background:#FFDAD6;color:#BA1A1A;border-radius:6px;padding:2px 8px;font-weight:700;">AGT</span> <span id="alr-arr-19" style="font-size:10px;color:#BA1A1A;">▼</span></button>
+            <div id="alr-pan-19" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;">
+                <div id="alr-d19" style="font-size:12px;line-height:1.5;color:#1D1B20;">
+                    Délai critique → <strong>AGT</strong>.<br />
+                    <div style="background:#E8F5E9;border-radius:12px;padding:10px;margin-top:10px;font-size:11px;color:#1B5E20;">✅ Discuter temps dispo avec l'obstétricien. Si possible : <strong>RS +++</strong>.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ═══ PATIENTE FÉBRILE ═══ -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px 8px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="alr-s8-lbl" style="font-size:14px;font-weight:700;color:#B3261E;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">— Patiente fébrile —</div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-20" type="button" style="width:100%;background:#FFF1F0;color:#BA1A1A;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t20" style="flex:1;">🌡️ Conduite à tenir</span> <span id="alr-arr-20" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-20" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;">
+                <div id="alr-d20" style="font-size:12px;line-height:1.6;color:#1D1B20;">
+                    • Inf. urinaire/chorioamnionite n'augmentent pas le risque ALR.<br />• <strong>ATB &gt; 2h</strong> avant pose recommandée.<br />
+                    <div style="background:#FFDAD6;border-radius:12px;padding:12px;font-size:12px;font-weight:700;color:#BA1A1A;margin-top:10px;border:1px solid #FFB4AB;">🚫 PAS d'ALR si infection systémique ET instabilité hémodynamique.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ═══ ALGORITHME SI CI ═══ -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px 8px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div id="alr-s9-lbl" style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">— Algorithme si CI —</div>
+        <div style="border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;">
+            <button id="alr-btn-21" type="button" style="width:100%;background:#E8DEF8;color:#1D192B;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+            <span id="alr-t21" style="flex:1;">💊 Alternatives si CI à l'ALR</span> <span id="alr-arr-21" style="font-size:10px;">▼</span></button>
+            <div id="alr-pan-21" style="display:none;padding:16px;background:#FFFFFF;border-top:1px solid #E7E0EB;">
+                <div id="alr-d21" style="font-size:12px;line-height:1.6;color:#1D192B;">
+                    <div style="margin-bottom:12px;"><strong>Début travail :</strong><br />→ Nalbuphine IM ou IV</div>
+                    <div style="background:#F7F2FA;border-radius:12px;padding:12px;border:1px solid #E8DEF8;">
+                        <strong>Phase active :</strong>
+                        <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+                            <div><span style="background:#6750A4;color:#FFFFFF;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700;">1ère intention</span> <strong>MEOPA</strong></div>
+                            <div><span style="background:#E8DEF8;color:#1D192B;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700;">2ème intention</span> <strong>PCA Rémi</strong></div>
+                        </div>
+                    </div>
+                    <div style="margin-top:12px;font-size:11px;color:#49454F;">→ Obstétrique : <strong>Bloc du nerf honteux</strong>.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ── DISCLAIMER ── -->
+    <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin:12px 12px 0;font-size:12px;color:#78350F;line-height:1.6;">
+        <span id="alr-disclaimer">⚠️ Document indicatif. Toujours appel sénior dans les situations complexes. Ne remplace pas le jugement clinique.</span>
+    </div>
+</div>
+<!-- end #alr-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+
+    function el(id) { return document.getElementById(id); }
+
+    var lang = 'fr';
+    var TOTAL = 21;
+    var sex = null;   // 'm' | 'f' | null  (synced with profile widget)
+
+    // ── Sex buttons visual sync ───────────────────────
+    function updateSexButtons() {
+      var mBtn = el('alr-sex-m');
+      var fBtn = el('alr-sex-f');
+      if (mBtn) {
+        var isM = (sex === 'm');
+        mBtn.style.background = isM ? '#E8DEF8' : 'transparent';
+        mBtn.style.color      = isM ? '#1D192B' : '#49454F';
+      }
+      if (fBtn) {
+        var isF = (sex === 'f');
+        fBtn.style.background = isF ? '#E8DEF8' : 'transparent';
+        fBtn.style.color      = isF ? '#1D192B' : '#49454F';
+      }
+    }
+
+    // ── Accordions ────────────────────────────────────
+    // [Template AL] showResult : scroll doux à l'ouverture explicite
+    function showResult(r) {
+      if (!r) return;
+      try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+    function setOpen(n) {
+      for (var i = 1; i <= TOTAL; i++) {
+        var p = el('alr-pan-' + i);
+        var a = el('alr-arr-' + i);
+        if (p) p.style.display = (i === n) ? 'block' : 'none';
+        if (a) a.textContent = (i === n) ? '▲' : '▼';
+      }
+    }
+    function bindAccordion(n) {
+      var btn = el('alr-btn-' + n);
+      var pan = el('alr-pan-' + n);
+      if (!btn || !pan) return;
+      btn.addEventListener('click', function() {
+        var isOpen = pan.style.display === 'block';
+        setOpen(isOpen ? null : n);
+        if (!isOpen) showResult(pan);
+      });
+    }
+    for (var i = 1; i <= TOTAL; i++) { bindAccordion(i); }
+
+    // ── Language switch ───────────────────────────────
+    function setLang(l) {
+      lang = l;
+      var fr = el('alr-lang-fr');
+      var en = el('alr-lang-en');
+      if (l === 'fr') {
+        fr.style.background = '#FFFFFF'; fr.style.color = '#6750A4';
+        en.style.background = 'rgba(255,255,255,0.2)'; en.style.color = '#FFFFFF';
+      } else {
+        en.style.background = '#FFFFFF'; en.style.color = '#6750A4';
+        fr.style.background = 'rgba(255,255,255,0.2)'; fr.style.color = '#FFFFFF';
+      }
+
+      if (l === 'en') {
+        el('alr-header-title').textContent = 'CI & Risks — Neuraxial';
+        el('alr-leg-ok').textContent      = 'Possible';
+        el('alr-leg-caution').textContent = 'Caution / Discuss';
+        el('alr-leg-ci').textContent      = 'CI / No';
+        el('alr-leg-info').textContent    = 'Note';
+        el('alr-s1-lbl').textContent      = '— 1 · Patient refusal —';
+        el('alr-s2-lbl').textContent      = '— 2 · Coagulation disorders —';
+        el('alr-s3-lbl').textContent      = '— 3 · Infectious status —';
+        el('alr-s4-lbl').textContent      = '— 4 · Neurological disease —';
+        el('alr-s5-lbl').textContent      = '— 5 · Cardiac conditions —';
+        el('alr-s6-lbl').textContent      = '— 6 · Spinal pathologies —';
+        el('alr-s7-lbl').textContent      = '— 7 · Emergency —';
+        el('alr-s8-lbl').textContent      = '— Febrile patient —';
+        el('alr-s9-lbl').textContent      = '— Algorithm if CI —';
+        el('alr-neuro-note').innerHTML    = 'ℹ️ Case-by-case discussion. <strong>Pre-assessment mandatory.<\/strong> Literature review for rare conditions.';
+        el('alr-cardio-note').innerHTML   = 'ℹ️ Specialist cardiology follow-up is mandatory during pregnancy.';
+        el('alr-t1').textContent  = 'Patient refusal';
+        el('alr-b1').textContent  = 'Dialogue';
+        el('alr-t2').textContent  = 'Thrombocytopaenia';
+        el('alr-b2').textContent  = 'By platelet count';
+        el('alr-t3').textContent  = 'Anticoagulants / Antiplatelet';
+        el('alr-b3').textContent  = 'See appendices';
+        el('alr-t4').textContent  = 'Local infection';
+        el('alr-b4').textContent  = 'CI';
+        el('alr-t5').textContent  = 'Systemic infection';
+        el('alr-b5').textContent  = 'After ATB';
+        el('alr-t6').textContent  = 'Sepsis / Septic shock';
+        el('alr-b6').textContent  = 'No';
+        el('alr-t7').textContent  = 'Tbc · HIV · Herpes';
+        el('alr-b7').textContent  = 'Yes';
+        el('alr-t8').textContent  = 'Epilepsy';
+        el('alr-t9').textContent  = 'Multiple Sclerosis';
+        el('alr-t10').textContent = 'Raised ICP';
+        el('alr-t11').textContent = 'Valvular disease';
+        el('alr-t12').textContent = 'Structural heart disease';
+        el('alr-t13').textContent = 'Low back pain';
+        el('alr-t14').textContent = 'Sciatica / Disc herniation';
+        el('alr-t15').textContent = 'Operated disc herniation';
+        el('alr-t16').textContent = 'Scoliosis';
+        el('alr-t17').textContent = 'Spinal surgery';
+        el('alr-t18').textContent = 'Spina bifida';
+        el('alr-t19').textContent = 'Emergency 0 (critical delay)';
+        el('alr-b19').textContent = 'GA';
+        el('alr-t20').textContent = '🌡️ Febrile patient — management';
+        el('alr-t21').textContent = '💊 Alternatives if CI to neuraxial';
+        el('alr-disclaimer').textContent = '⚠️ Indicative document. Always call senior in complex situations. Does not replace clinical judgement.';
+      } else {
+        el('alr-header-title').textContent = 'CI & Risques — ALR';
+        el('alr-leg-ok').textContent      = 'Possible';
+        el('alr-leg-caution').textContent = 'Prudence';
+        el('alr-leg-ci').textContent      = 'CI / Non';
+        el('alr-leg-info').textContent    = 'Remarque';
+        el('alr-s1-lbl').textContent      = '— 1 · Refus de la patiente —';
+        el('alr-s2-lbl').textContent      = '— 2 · Trouble de la coagulation —';
+        el('alr-s3-lbl').textContent      = '— 3 · État infectieux —';
+        el('alr-s4-lbl').textContent      = '— 4 · Maladie neurologique —';
+        el('alr-s5-lbl').textContent      = '— 5 · Pathologies cardiaques —';
+        el('alr-s6-lbl').textContent      = '— 6 · Pathologies rachidiennes —';
+        el('alr-s7-lbl').textContent      = "— 7 · Situation d'urgence —";
+        el('alr-s8-lbl').textContent      = '— Patiente fébrile —';
+        el('alr-s9-lbl').textContent      = '— Algorithme si CI —';
+        el('alr-neuro-note').innerHTML    = 'ℹ️ Cas par cas. <strong>Consultation préalable obligatoire.<\/strong> Recherche littérature nécessaire pour maladies rares.';
+        el('alr-cardio-note').innerHTML   = 'ℹ️ Suivi cardio spécialisé impératif pendant la grossesse.';
+        el('alr-t1').textContent  = 'Refus de la patiente';
+        el('alr-b1').textContent  = 'Dialogue';
+        el('alr-t2').textContent  = 'Thrombopénie';
+        el('alr-b2').textContent  = 'Selon Pq';
+        el('alr-t3').textContent  = 'Anti-coagulants / Anti-agrégants';
+        el('alr-b3').textContent  = 'Annexes';
+        el('alr-t4').textContent  = 'Infection locale';
+        el('alr-b4').textContent  = 'CI';
+        el('alr-t5').textContent  = 'Infection systémique';
+        el('alr-b5').textContent  = 'Après ATB';
+        el('alr-t6').textContent  = 'Sepsis / Choc septique';
+        el('alr-b6').textContent  = 'Non';
+        el('alr-t7').textContent  = 'Tbc · VIH · Herpès génital';
+        el('alr-b7').textContent  = 'Oui';
+        el('alr-t8').textContent  = 'Épilepsie';
+        el('alr-t9').textContent  = 'SEP';
+        el('alr-t10').textContent = 'HTIC';
+        el('alr-t11').textContent = 'Valvulopathies';
+        el('alr-t12').textContent = 'Cardiopathies structurelles';
+        el('alr-t13').textContent = 'Lombalgies';
+        el('alr-t14').textContent = 'Sciatique / Hernie';
+        el('alr-t15').textContent = 'Hernie opérée';
+        el('alr-t16').textContent = 'Scoliose';
+        el('alr-t17').textContent = 'Chirurgie rachis';
+        el('alr-t18').textContent = 'Spina bifida';
+        el('alr-t19').textContent = 'Urgence 0 (code rouge)';
+        el('alr-b19').textContent = 'AGT';
+        el('alr-t20').textContent = '🌡️ Conduite à tenir';
+        el('alr-t21').textContent = "💊 Alternatives si CI à l'ALR";
+        el('alr-disclaimer').textContent = '⚠️ Document indicatif. Toujours appel sénior dans les situations complexes. Ne remplace pas le jugement clinique.';
+      }
+    }
+
+    // ── Wire up ───────────────────────────────────────
+    el('alr-lang-fr').addEventListener('click', function() { setLang('fr'); });
+    el('alr-lang-en').addEventListener('click', function() { setLang('en'); });
+
+    if (el('alr-sex-m')) el('alr-sex-m').addEventListener('click', function() { sex = 'm'; updateSexButtons(); });
+    if (el('alr-sex-f')) el('alr-sex-f').addEventListener('click', function() { sex = 'f'; updateSexButtons(); });
+
+    // ── SHARED PATIENT PROFILE (from "Profil patient" widget) ─────
+    var HUG_KEY = 'hug_patient_v1';
+    function hugGet() {
+      try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+      catch (e) { return null; }
+    }
+    function applyProfile(p) {
+      if (!p) return;
+      if (p.sex === 'm' || p.sex === 'f' || p.sex === null) {
+        sex = p.sex;
+        updateSexButtons();
+      }
+    }
+    addEventListener('hug-patient', function(e) {
+      if (e && e.detail) applyProfile(e.detail);
+    });
+    addEventListener('storage', function(e) {
+      if (e.key === HUG_KEY) applyProfile(hugGet());
+    });
+    globalThis.setPatientData = function(data) {
+      if (!data) return false;
+      applyProfile(data);
+      return true;
+    };
+
+    // ---- [Template AL] persistance (sessionStorage) : langue + sexe + accordéon ouvert ----
+    var STORE_KEY = 'alr_state_v1', saveT = null;
+    function openIdx() {
+      for (var i = 1; i <= TOTAL; i++) {
+        var p = el('alr-pan-' + i);
+        if (p && p.style.display === 'block') return i;
+      }
+      return 0;
+    }
+    function saveState() {
+      try {
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, t: Date.now(), lang: lang, sex: sex, pan: openIdx() }));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      if (s.lang === 'en' || s.lang === 'fr') setLang(s.lang);
+      if (s.sex === 'm' || s.sex === 'f' || s.sex === null) { sex = s.sex; updateSexButtons(); }
+      if (typeof s.pan === 'number' && s.pan >= 1 && s.pan <= TOTAL) setOpen(s.pan);
+    }
+
+    // ── Init ──────────────────────────────────────────
+    setLang('fr');
+    updateSexButtons();
+    restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+    applyProfile(hugGet());
+
+    // ── [Template AL] sauvegarde à chaque changement + flush ──
+    var root = el('alr-app');
+    if (root) ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
