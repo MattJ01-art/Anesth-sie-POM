@@ -1,1 +1,620 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brèche — à compléter</title><body><h1>Brèche</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#85002a">
+<title>Brèche dure-mérienne · PDPH — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0), touch-action manipulation, compactage ≤380 (header, cartes, lignes proc,
+  chiffres), theme-color, pilule assets/floating-nav.js.
+  Mise en conformité Jimdo-safe : suppression de tous les onclick/oninput inline → délégation
+  addEventListener par data-breche-card / data-breche-proc ; suppression de class= → ids
+  explicites ; fonctions globales → IIFE + init readyState ; 0 window.
+  Fonctionnel : persistance sessionStorage breche_state_v1 (recherche + sections ouvertes +
+  lignes ouvertes), v:1 + horodatage / 12h / try/catch / debounce 250ms / délégation
+  ['input','change','click'] / pagehide + visibilitychange ; restoreState rejoue le filtre
+  si recherche non vide, sinon restaure les ouvertures manuelles ; scroll doux à l'ouverture
+  explicite d'une section/ligne ; Enter → ferme le clavier de recherche.
+  Non applicables (pas de poids / âge, pas de champ numérique) : profil patient partagé,
+  setPatientData.
+  Contenu : facteurs de risque, diagnostic, attitude, PDPH, blood patch, Arnold, algorithme,
+  références : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #EFE9F5; }
+#breche-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#breche-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #breche-app { border-radius: 0 !important; }
+  #breche-app input { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #breche-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #breche-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #breche-app [data-breche-card] { padding: 12px 14px !important; }
+  #breche-app [data-breche-proc] { padding: 10px 14px !important; font-size: 12px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Brèche dure-mérienne · PDPH — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id ou data-attributes -->
+
+<div id="breche-app" style=
+"max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;padding-bottom:24px;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1D1B20;line-height:1.5;box-sizing:border-box;">
+    <!-- TOP BAR -->
+    <div style="background:#85002a;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">🧠</div>
+        <div style="flex:1;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">Brèche dure-mérienne · PDPH</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">HUG · Anesthésie obstétricale · Protocole</div>
+        </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div style="padding:12px 16px 0;position:relative;">
+        <input id="breche-search" type="text" placeholder="Rechercher (ex : blood patch, Tuohy, PDPH…)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 14px 10px 42px;border:2px solid #CAC4D0;border-radius:12px;font-family:inherit;font-size:14px;color:#1D1B20;background:#FFFFFF;outline:none;" />
+        <span style="position:absolute;left:28px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;color:#79747E;opacity:0.6;">🔍</span>
+    </div>
+
+    <div id="breche-empty" style="display:none;margin:12px 16px;padding:14px;border-radius:12px;background:#fff;text-align:center;font-size:13px;color:#49454F;">
+        Aucun résultat.
+    </div>
+
+    <div style="padding:0 12px;margin-top:12px;">
+        <!-- ══════════════ CARD 1 : FACTEURS FAVORISANTS ══════════════ -->
+        <div id="breche-card-1" style="background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <button id="breche-btn-1" type="button" data-breche-card="1" style="width:100%;border:none;background:#fff;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;border-left:4px solid #85002a;box-sizing:border-box;">
+                <div style="width:36px;height:36px;border-radius:50px;background:#FFEDEE;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">⚠️</div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">Facteurs favorisants</div>
+                    <div style="font-size:11px;color:#49454F;margin-top:2px;line-height:1.35;">Prévention · Aiguilles · Patientes à risque</div>
+                </div>
+                <span id="breche-arr-1" style="font-size:11px;color:#79747E;flex-shrink:0;">▾</span>
+            </button>
+            <div id="breche-list-1" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <button id="breche-pbtn-1a" type="button" data-breche-proc="1a" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Facteurs favorisants / Prévention</div>
+                    <span id="breche-parr-1a" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-1a" style="display:none;background:#F7F2FA;padding:14px 16px;">
+                    <div style="font-size:13px;line-height:1.55;color:#1D1B20;margin:0 0 10px;">
+                        <strong>Facteurs de risque :</strong>
+                    </div>
+                    <ul style="font-size:13px;line-height:1.6;color:#1D1B20;margin:0 0 10px;padding-left:18px;">
+                        <li>Jeune âge, femmes enceintes</li>
+                        <li>Aiguilles tranchantes → utiliser aiguilles non tranchantes (Whitacre)</li>
+                        <li>Diamètre aiguille : Tuohy &gt; 25G &gt; 27G</li>
+                        <li>25G = bon compromis (même en DLG)</li>
+                        <li>Multiples tentatives, manque d'expérience, fatigue</li>
+                        <li>Perforation avec introducteur (patientes très minces)</li>
+                        <li>Travail avancé, douleur intense, patiente peu compliante</li>
+                        <li>Poids extrêmes (EPD &gt; 5 cm → +19% par cm)</li>
+                        <li>ATCD de PDPH</li>
+                    </ul>
+                    <div style="background:#FFF8E1;border-left:4px solid #F59E0B;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;line-height:1.5;">
+                        <strong>Patientes très minces :</strong> risque de perforation avec l'introducteur.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════ CARD 2 : DIAGNOSTIC ══════════════ -->
+        <div id="breche-card-2" style="background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <button id="breche-btn-2" type="button" data-breche-card="2" style="width:100%;border:none;background:#fff;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;border-left:4px solid #0D47A1;box-sizing:border-box;">
+                <div style="width:36px;height:36px;border-radius:50px;background:#E3F2FD;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">🔍</div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">Diagnostic de brèche</div>
+                    <div style="font-size:11px;color:#49454F;margin-top:2px;line-height:1.35;">Reflux LCR · Test à la lidocaïne</div>
+                </div>
+                <span id="breche-arr-2" style="font-size:11px;color:#79747E;flex-shrink:0;">▾</span>
+            </button>
+            <div id="breche-list-2" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <!-- Proc 2a -->
+                <button id="breche-pbtn-2a" type="button" data-breche-proc="2a" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Reflux de liquide clair via la Tuohy</div>
+                    <span id="breche-parr-2a" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-2a" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="background:#FFF1F0;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;margin-bottom:8px;">
+                        <strong>Brèche franche :</strong> jet abondant de liquide clair qui ne se tarit pas → remettre le mandrin rapidement.
+                    </div>
+                    <div style="background:#E8F5E9;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#1B5E20;margin-bottom:8px;">
+                        <strong>Un jet peut s'observer sans brèche</strong> (moins puissant, se tarit vite) → reflux de NaCl.
+                    </div>
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Test sucre :</strong><br />Bandelette urinaire (faux positifs ++)
+                    </div>
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Test chaud/froid :</strong><br />« chaud » = probable LCR · « frais » = probable NaCl
+                    </div>
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Test le plus fiable :</strong><br />Test à la Lidocaïne
+                    </div>
+                </div>
+                <!-- Proc 2b -->
+                <button id="breche-pbtn-2b" type="button" data-breche-proc="2b" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Reflux de liquide clair via le KT</div>
+                    <span id="breche-parr-2b" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-2b" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="background:#FFF8E1;border-left:4px solid #F59E0B;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-bottom:8px;">
+                        Éliminer la position ou la migration intra-thécale du cathéter.
+                    </div>
+                    <div style="background:#FFF1F0;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;margin-bottom:8px;">
+                        Après plusieurs heures de PCEA, si le cathéter est en intra-thécal → forte probabilité de niveau haut et de bloc moteur.
+                    </div>
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Premières mesures :</strong><br />
+                        • Vérifier absence/présence de bloc moteur<br />
+                        • Vérifier absence d'hypotension → traiter<br />
+                        • Faire un niveau au froid (si intra-thécal : niveau peut être très haut)<br />
+                        • Au moindre doute : arrêt de la PCEA et pas d'injection supplémentaire
+                    </div>
+                </div>
+                <!-- Proc 2c -->
+                <button id="breche-pbtn-2c" type="button" data-breche-proc="2c" style="width:100%;border:none;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Test à la Lidocaïne</div>
+                    <span id="breche-parr-2c" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-2c" style="display:none;background:#F7F2FA;padding:14px 16px;">
+                    <div style="background:#FFF8E1;border-left:4px solid #F59E0B;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-bottom:8px;">
+                        <strong>Sécurité :</strong> seulement en l'absence de bloc moteur ou de niveau très étendu. À distance de l'accouchement. Monitoring en place.
+                    </div>
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Test :</strong><br />
+                        Injecter 2,5 à 3 ml de Lidocaïne 2%
+                    </div>
+                    <div style="background:#FFF1F0;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;">
+                        <strong>Si intra-thécal :</strong> apparition de bloc moteur et niveau étendu (cave : hypotension).
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════ CARD 3 : ATTITUDE ══════════════ -->
+        <div id="breche-card-3" style="background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <button id="breche-btn-3" type="button" data-breche-card="3" style="width:100%;border:none;background:#fff;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;border-left:4px solid #B3261E;box-sizing:border-box;">
+                <div style="width:36px;height:36px;border-radius:50px;background:#F9DEDC;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">⚡</div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">Attitude en cas de brèche</div>
+                    <div style="font-size:11px;color:#49454F;margin-top:2px;line-height:1.35;">Travail · Accouchement · Surveillance</div>
+                </div>
+                <span id="breche-arr-3" style="font-size:11px;color:#79747E;flex-shrink:0;">▾</span>
+            </button>
+            <div id="breche-list-3" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <!-- Proc 3a -->
+                <button id="breche-pbtn-3a" type="button" data-breche-proc="3a" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Attitude lors du travail / accouchement</div>
+                    <span id="breche-parr-3a" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-3a" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="background:#E8F5E9;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#1B5E20;margin-bottom:8px;">
+                        <strong>Garder la tête froide :</strong> ça arrive à tout le monde.<br />
+                        Informer les équipes +++ (surtout si KT laissé en intra-thécal).<br />
+                        <strong>Même en cas de repose de KT correcte, la diffusion des AL à travers la brèche peut induire un bloc plus intense et une répercussion hémodynamique.</strong>
+                    </div>
+                </div>
+                <!-- Proc 3b -->
+                <button id="breche-pbtn-3b" type="button" data-breche-proc="3b" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Attitude immédiate en cas de brèche</div>
+                    <span id="breche-parr-3b" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-3b" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="font-size:13px;line-height:1.55;color:#1D1B20;margin:8px 0;">
+                        <strong>Diagnostic :</strong> le plus souvent évident — reflux en jet franc de liquide clair.
+                    </div>
+                    <div style="background:#F7F2FA;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        Si doute : faire couler sur son avant-bras (« chaud » = LCR, frais = NaCl)<br />
+                        Recherche de sucre sur bandelette (faux-positifs ++)<br />
+                        <strong>Test avec 2 ml de Lido 2% :</strong> si bloc moteur et niveau haut = intra-thécal
+                    </div>
+                    <div style="background:#FFF1F0;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;margin:8px 0;">
+                        <strong>INFORMER ++++ DU POSITIONNEMENT INTRA-THÉCAL DU KT</strong> (étiqueter, transmettre, pas de pompe)
+                    </div>
+                    <div style="font-size:13px;line-height:1.55;color:#1D1B20;margin:8px 0;">
+                        Informer la patiente, la SF et l'équipe d'anesthésie.<br />
+                        Suivre +++ au post-partum.<br />
+                        Surveiller même en cas de repose correcte (diffusion des AL possible).
+                    </div>
+                </div>
+                <!-- Proc 3c -->
+                <button id="breche-pbtn-3c" type="button" data-breche-proc="3c" style="width:100%;border:none;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Protocole analgésique et anesthésique</div>
+                    <span id="breche-parr-3c" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-3c" style="display:none;background:#F7F2FA;padding:14px 16px;">
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Si KT laissé en intra-thécal :</strong><br />
+                        • Bolus manuels uniquement (pas de pompe)<br />
+                        • Bupivacaïne 0,125% ou Ropivacaïne 0,2%<br />
+                        • Doses réduites (1/10 à 1/5 de la dose péridurale)<br />
+                        • Surveillance rapprochée
+                    </div>
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Si repose d'un nouveau KT péridural :</strong><br />
+                        • Un espace au-dessus ou en dessous<br />
+                        • Dose-test habituelle<br />
+                        • Surveillance accrue (diffusion possible par la brèche)
+                    </div>
+                    <div style="background:#FFF8E1;border-left:4px solid #F59E0B;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-top:8px;">
+                        <strong>Pour la césarienne :</strong> si KT intra-thécal en place, utiliser des doses rachidiennes (bupivacaïne hyperbare 10-15 mg + fentanyl 10-25 µg).
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════ CARD 4 : PDPH ══════════════ -->
+        <div id="breche-card-4" style="background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <button id="breche-btn-4" type="button" data-breche-card="4" style="width:100%;border:none;background:#fff;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;border-left:4px solid #B3261E;box-sizing:border-box;">
+                <div style="width:36px;height:36px;border-radius:50px;background:#F9DEDC;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">🤕</div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">Céphalées post-ponction durale (PDPH)</div>
+                    <div style="font-size:11px;color:#49454F;margin-top:2px;line-height:1.35;">Mécanisme · Clinique · Blood patch · Bloc Arnold</div>
+                </div>
+                <span id="breche-arr-4" style="font-size:11px;color:#79747E;flex-shrink:0;">▾</span>
+            </button>
+            <div id="breche-list-4" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <!-- Proc 4a -->
+                <button id="breche-pbtn-4a" type="button" data-breche-proc="4a" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Mécanisme physiopathologique</div>
+                    <span id="breche-parr-4a" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-4a" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="background:#FFF1F0;border-left:4px solid #BA1A1A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#410002;margin-bottom:8px;">
+                        <strong>Fuite de LCR par la brèche</strong> → hypotension intracrânienne → traction des méninges et des structures cérébrales → céphalées.
+                    </div>
+                    <div style="font-size:13px;line-height:1.55;color:#1D1B20;margin:8px 0;">
+                        La fuite persiste tant que la brèche n'est pas cicatrisée (7-10 jours en moyenne). Le blood patch accélère la cicatrisation en créant un caillot obturateur.
+                    </div>
+                </div>
+                <!-- Proc 4b -->
+                <button id="breche-pbtn-4b" type="button" data-breche-proc="4b" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Clinique typique</div>
+                    <span id="breche-parr-4b" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-4b" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Céphalées :</strong><br />
+                        • Sévères, bilatérales, frontales/occipitales<br />
+                        • <strong>Orthostatiques :</strong> aggravées en position debout/assise, soulagées en décubitus<br />
+                        • Apparition 24-48h après la ponction (parfois jusqu'à 5 jours)
+                    </div>
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Signes associés :</strong><br />
+                        • Raideur de nuque<br />
+                        • Nausées, vomissements<br />
+                        • Photophobie, phonophobie<br />
+                        • Acouphènes, hypoacousie<br />
+                        • Vertiges, diplopie (rare)
+                    </div>
+                </div>
+                <!-- Proc 4c -->
+                <button id="breche-pbtn-4c" type="button" data-breche-proc="4c" style="width:100%;border:none;border-bottom:1px solid #E7E0EB;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Blood patch thérapeutique</div>
+                    <span id="breche-parr-4c" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-4c" style="display:none;background:#F7F2FA;padding:14px 16px;border-bottom:1px solid #E7E0EB;">
+                    <div style="background:#E8F5E9;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#1B5E20;margin-bottom:8px;">
+                        <strong>Gold standard</strong> pour les PDPH sévères ou persistantes (> 48h).
+                    </div>
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Technique :</strong><br />
+                        • Prélèvement de 15-20 ml de sang autologue stérile<br />
+                        • Injection dans l'espace péridural au niveau de la brèche (ou un espace en dessous)<br />
+                        • Patiente en décubitus latéral ou assise<br />
+                        • Repos strict 2h après le geste
+                    </div>
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Efficacité :</strong><br />
+                        • 70-90% de succès au 1er blood patch<br />
+                        • 90-95% après 2e blood patch si nécessaire<br />
+                        • Soulagement souvent immédiat ou dans les 24-48h
+                    </div>
+                    <div style="background:#FFF8E1;border-left:4px solid #F59E0B;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-top:8px;">
+                        <strong>Complications rares :</strong> lombalgies transitoires, radiculalgie, infection (exceptionnel).
+                    </div>
+                </div>
+                <!-- Proc 4d -->
+                <button id="breche-pbtn-4d" type="button" data-breche-proc="4d" style="width:100%;border:none;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Bloc du nerf d'Arnold</div>
+                    <span id="breche-parr-4d" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-4d" style="display:none;background:#F7F2FA;padding:14px 16px;">
+                    <div style="background:#FFF8E1;border-left:4px solid #F59E0B;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-bottom:8px;">
+                        <strong>Alternative</strong> si blood patch refusé ou contre-indiqué, ou en attente du blood patch.
+                    </div>
+                    <div style="background:#fff;border:1px solid #E7E0EB;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12px;">
+                        <strong style="color:#85002a;font-size:10px;text-transform:uppercase;">Technique :</strong><br />
+                        • Infiltration bilatérale du grand nerf occipital (nerf d'Arnold)<br />
+                        • 3-4 ml de Ropivacaïne 0,5% ou Bupivacaïne 0,25% de chaque côté<br />
+                        • Point de ponction : 2 cm latéralement à la protubérance occipitale externe, au niveau de la ligne nucale supérieure
+                    </div>
+                    <div style="background:#E8F5E9;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#1B5E20;margin-top:8px;">
+                        <strong>Efficacité :</strong> soulagement partiel ou complet dans 70-80% des cas, durée 6-12h. Peut être répété.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════ CARD 5 : ALGORITHME ══════════════ -->
+        <div id="breche-card-5" style="background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <button id="breche-btn-5" type="button" data-breche-card="5" style="width:100%;border:none;background:#fff;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;border-left:4px solid #0D47A1;box-sizing:border-box;">
+                <div style="width:36px;height:36px;border-radius:50px;background:#E3F2FD;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">🧭</div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">Algorithme de décision</div>
+                    <div style="font-size:11px;color:#49454F;margin-top:2px;line-height:1.35;">Arbre décisionnel PDPH</div>
+                </div>
+                <span id="breche-arr-5" style="font-size:11px;color:#79747E;flex-shrink:0;">▾</span>
+            </button>
+            <div id="breche-list-5" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                <button id="breche-pbtn-5a" type="button" data-breche-proc="5a" style="width:100%;border:none;background:transparent;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;box-sizing:border-box;">
+                    <div style="width:8px;height:8px;border-radius:50px;background:#85002a;flex-shrink:0;"></div>
+                    <div style="flex:1;font-size:13px;font-weight:600;color:#1D1B20;">Arbre décisionnel</div>
+                    <span id="breche-parr-5a" style="font-size:9px;color:#79747E;flex-shrink:0;">▶</span>
+                </button>
+                <div id="breche-pbody-5a" style="display:none;background:#F7F2FA;padding:14px 16px;">
+                    <div style="font-size:13px;line-height:1.6;color:#1D1B20;">
+                        <strong>1. Céphalées post-ponction durale suspectées ?</strong><br />
+                        → <strong>OUI :</strong> passer à l'étape 2<br />
+                        → <strong>NON :</strong> rechercher autre étiologie ( migraine, HTA, infection…)
+                    </div>
+                    <div style="font-size:13px;line-height:1.6;color:#1D1B20;margin-top:12px;">
+                        <strong>2. Céphalées légères à modérées (EVA &lt; 7) ?</strong><br />
+                        → <strong>OUI :</strong> traitement conservateur (repos, hydratation, caféine, antalgiques palier 1-2)<br />
+                        → <strong>NON :</strong> passer à l'étape 3
+                    </div>
+                    <div style="font-size:13px;line-height:1.6;color:#1D1B20;margin-top:12px;">
+                        <strong>3. Échec du traitement conservateur après 24-48h ?</strong><br />
+                        → <strong>OUI :</strong> proposer blood patch<br />
+                        → <strong>NON :</strong> poursuivre traitement conservateur
+                    </div>
+                    <div style="font-size:13px;line-height:1.6;color:#1D1B20;margin-top:12px;">
+                        <strong>4. Blood patch accepté ?</strong><br />
+                        → <strong>OUI :</strong> réaliser blood patch épidural (15-20 ml sang autologue)<br />
+                        → <strong>NON :</strong> proposer bloc du nerf d'Arnold ou traitement médical prolongé
+                    </div>
+                    <div style="font-size:13px;line-height:1.6;color:#1D1B20;margin-top:12px;">
+                        <strong>5. Échec du 1er blood patch ?</strong><br />
+                        → <strong>OUI :</strong> répéter blood patch (2e tentative)<br />
+                        → <strong>NON :</strong> surveillance, résolution attendue en 7-10 jours
+                    </div>
+                    <div style="font-size:13px;line-height:1.6;color:#1D1B20;margin-top:12px;">
+                        <strong>6. Échec du 2e blood patch ?</strong><br />
+                        → Imagerie cérébrale (IRM) pour exclure complication (hématome sous-dural, thrombose veineuse cérébrale)<br />
+                        → Avis neurologique/neurochirurgical
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════ CARD 6 : RÉFÉRENCES ══════════════ -->
+        <div id="breche-card-6" style="background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;">
+            <button id="breche-btn-6" type="button" data-breche-card="6" style="width:100%;border:none;background:#fff;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;border-left:4px solid #79747E;box-sizing:border-box;">
+                <div style="width:36px;height:36px;border-radius:50px;background:#F3F4F6;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">📚</div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3;">Références</div>
+                    <div style="font-size:11px;color:#49454F;margin-top:2px;line-height:1.35;">Guidelines · Articles · Protocoles HUG</div>
+                </div>
+                <span id="breche-arr-6" style="font-size:11px;color:#79747E;flex-shrink:0;">▾</span>
+            </button>
+            <div id="breche-list-6" style="display:none;border-top:1px solid #E7E0EB;background:#FEF7FF;padding:14px 16px;font-size:12px;line-height:1.6;color:#49454F;">
+                <ul style="margin:0;padding-left:18px;">
+                    <li>Société Française d'Anesthésie et de Réanimation (SFAR) — Recommandations pour la pratique clinique : Analgésie et anesthésie en obstétrique (2015)</li>
+                    <li>American Society of Regional Anesthesia and Pain Medicine (ASRA) — Practice Guidelines for Obstetric Anesthesia (2020)</li>
+                    <li>Kokki M, et al. — « Accidental dural puncture during labour epidural analgesia » — Int J Obstet Anesth. 2012;21(1):54-60</li>
+                    <li>Scavone BM, et al. — « Efficacy of prophylactic epidural blood patch in preventing post dural puncture headache » — Anesthesiology. 2004;101(6):1422-7</li>
+                    <li>Paech MJ, et al. — « Complications of obstetric epidural analgesia and anaesthesia: a prospective analysis of 10 995 cases » — Int J Obstet Anesth. 2007;16(1):5-11</li>
+                    <li>Protocole interne HUG — « Prise en charge de la brèche dure-mérienne et des céphalées post-ponction durale » — Service d'anesthésiologie, Département de gynécologie-obstétrique</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin:12px 12px 0;background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;font-size:12px;color:#78350F;line-height:1.5;">
+        ⚠️ Ce protocole est un guide clinique. Il ne remplace pas le jugement médical ni les protocoles locaux actualisés.
+    </div>
+    <div style="text-align:center;font-size:11px;color:#79747E;padding:14px;">
+        HUG · Service d'anesthésiologie · Département de gynécologie-obstétrique
+    </div>
+</div>
+<!-- end #breche-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+    var root = document.getElementById('breche-app');
+    if (!root) return;
+
+    var CARD_IDS = ['1', '2', '3', '4', '5', '6'];
+    var PROC_IDS = ['1a', '2a', '2b', '2c', '3a', '3b', '3c', '4a', '4b', '4c', '4d', '5a'];
+
+    // [Template AL] showResult : scroll doux à l'ouverture explicite
+    function showResult(el) {
+      if (!el) return;
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+
+    // ── Toggle cards ──
+    function toggleCard(id) {
+      var list = document.getElementById('breche-list-' + id);
+      var arr = document.getElementById('breche-arr-' + id);
+      if (!list) return;
+      var isOpen = list.style.display === 'block';
+      list.style.display = isOpen ? 'none' : 'block';
+      if (arr) arr.textContent = isOpen ? '▾' : '▴';
+      if (!isOpen) showResult(list);
+    }
+
+    // ── Toggle procs ──
+    function toggleProc(id) {
+      var body = document.getElementById('breche-pbody-' + id);
+      var arr = document.getElementById('breche-parr-' + id);
+      if (!body) return;
+      var isOpen = body.style.display === 'block';
+      body.style.display = isOpen ? 'none' : 'block';
+      if (arr) arr.textContent = isOpen ? '▶' : '▼';
+      if (!isOpen) showResult(body);
+    }
+
+    // ── Search filter (factorisé pour le restore) ──
+    function applyFilter() {
+      var q = document.getElementById('breche-search').value.toLowerCase().replace(/^\s+|\s+$/g, '');
+      var empty = document.getElementById('breche-empty');
+      var anyVisible = false;
+
+      for (var i = 0; i < CARD_IDS.length; i++) {
+        var cardId = CARD_IDS[i];
+        var card = document.getElementById('breche-card-' + cardId);
+        var list = document.getElementById('breche-list-' + cardId);
+        if (!card || !list) continue;
+
+        var btn = document.getElementById('breche-btn-' + cardId);
+        var btnText = btn ? btn.textContent.toLowerCase() : '';
+        var listText = list.textContent.toLowerCase();
+        var match = !q || btnText.indexOf(q) !== -1 || listText.indexOf(q) !== -1;
+
+        card.style.display = match ? 'block' : 'none';
+        if (q && match) {
+          list.style.display = 'block';
+          var arr = document.getElementById('breche-arr-' + cardId);
+          if (arr) arr.textContent = '▴';
+          anyVisible = true;
+        } else if (!q) {
+          // Reset to closed when search is cleared
+        }
+      }
+
+      if (empty) empty.style.display = (!anyVisible && q) ? 'block' : 'none';
+    }
+
+    // ── Wire up event listeners (délégation) ──
+    root.addEventListener('click', function(e) {
+      var target = e.target;
+      // Card button
+      var cardBtn = target.closest ? target.closest('[data-breche-card]') : null;
+      if (cardBtn) {
+        var cardId = cardBtn.getAttribute('data-breche-card');
+        toggleCard(cardId);
+        return;
+      }
+      // Proc button
+      var procBtn = target.closest ? target.closest('[data-breche-proc]') : null;
+      if (procBtn) {
+        var procId = procBtn.getAttribute('data-breche-proc');
+        toggleProc(procId);
+        return;
+      }
+    });
+
+    // Search input
+    var searchInput = document.getElementById('breche-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+      searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.target.blur();
+        }
+      });
+    }
+
+    // ---- [Template AL] persistance (sessionStorage) : recherche + sections + lignes ouvertes ----
+    var STORE_KEY = 'breche_state_v1', saveT = null;
+    function collectOpen() {
+      var cards = [], procs = [];
+      for (var i = 0; i < CARD_IDS.length; i++) {
+        var list = document.getElementById('breche-list-' + CARD_IDS[i]);
+        if (list && list.style.display === 'block') cards.push(CARD_IDS[i]);
+      }
+      for (var j = 0; j < PROC_IDS.length; j++) {
+        var body = document.getElementById('breche-pbody-' + PROC_IDS[j]);
+        if (body && body.style.display === 'block') procs.push(PROC_IDS[j]);
+      }
+      return { cards: cards, procs: procs };
+    }
+    function saveState() {
+      try {
+        var o = collectOpen();
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({
+          v: 1, t: Date.now(), q: searchInput.value, cards: o.cards, procs: o.procs
+        }));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      var q = (typeof s.q === 'string') ? s.q : '';
+      searchInput.value = q;
+      if (q) {
+        applyFilter();
+        return;
+      }
+      var cards = Array.isArray(s.cards) ? s.cards : [];
+      for (var i = 0; i < cards.length; i++) {
+        var list = document.getElementById('breche-list-' + cards[i]);
+        if (list) {
+          list.style.display = 'block';
+          var arr = document.getElementById('breche-arr-' + cards[i]);
+          if (arr) arr.textContent = '▴';
+        }
+      }
+      var procs = Array.isArray(s.procs) ? s.procs : [];
+      for (var j = 0; j < procs.length; j++) {
+        var body = document.getElementById('breche-pbody-' + procs[j]);
+        if (body) {
+          body.style.display = 'block';
+          var parr = document.getElementById('breche-parr-' + procs[j]);
+          if (parr) parr.textContent = '▼';
+        }
+      }
+    }
+    restoreState();
+
+    // ── [Template AL] sauvegarde à chaque changement + flush ──
+    root.addEventListener('change', scheduleSave);
+    root.addEventListener('click', scheduleSave);
+    if (searchInput) searchInput.addEventListener('input', scheduleSave);
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+  }
+
+  // [Template urg] init robuste : si le DOM est déjà prêt (injection tardive), init immédiat
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
