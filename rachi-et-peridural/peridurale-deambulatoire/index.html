@@ -1,1 +1,575 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Péridurale déambulatoire — à compléter</title><body><h1>Péridurale déambulatoire</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Péridurale Déambulatoire — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0), touch-action manipulation, compactage ≤380 (header, boutons sexe,
+  onglets, chiffre Bromage, resets), theme-color, pilule assets/floating-nav.js.
+  Fonctionnel : persistance sessionStorage pad_state_v1 de la NAVIGATION uniquement
+  (onglet actif + sexe + accordéon stop ouvert) — les coches des checklists restent
+  éphémères (même choix clinique que Nalador/Pabal/ITG/Alt) ; v:1 + horodatage / 12h /
+  try/catch / debounce 250ms / délégation ['input','change','click'] / pagehide +
+  visibilitychange ; restoreState sans scroll (showTab(n,false)) ; le profil partagé garde
+  la priorité sur le sexe ; scroll doux à l'ouverture explicite de l'accordéon ; le scroll
+  au changement d'onglet (comportement d'origine) est conservé.
+  Déjà présents (conservés verbatim) : init readyState, listeners par id, checklists mémoire,
+  sync sexe profil + globalThis.setPatientData, 0 class/onclick/window/classList/
+  querySelectorAll/localStorage.
+  Non applicables (pas de champ texte/nombre) : Enter, anti-zoom inputs.
+  Contenu : TAS >95, BMI >40, >37 SA, T0+60 min, PIEB 40 min, décubitus 30 min, bolus→30 min,
+  Bromage 0–3, test tabouret : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #EFE9F5; }
+#pad-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#pad-app button, #pad-app input[type="checkbox"] { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #pad-app { border-radius: 0 !important; }
+}
+@media (max-width: 380px) {
+  #pad-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #pad-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #pad-app #pad-sex-m, #pad-app #pad-sex-f { padding: 7px 12px !important; font-size: 12px !important; }
+  #pad-app #tab-1, #pad-app #tab-2, #pad-app #tab-3 { padding: 9px 4px !important; font-size: 11px !important; }
+  #pad-app div[style*="font-size:32px"] { font-size: 28px !important; }
+  #pad-app [id^="reset-"] { padding: 5px 10px !important; font-size: 11px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Péridurale Déambulatoire — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+<!-- Profil patient partagé : sessionStorage 'hug_patient_v1' + 'hug-patient' + 'storage' (comme TEG/ATB/ATHR/BRC/ALR) -->
+
+<div id="pad-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.5;">
+    <!-- ── TOP BAR ── -->
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🚶</div>
+        <div style="flex:1;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">Péridurale Déambulatoire</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">HUG · Obstétrique &amp; Anesthésiologie · Approuvé 29/11/2018</div>
+        </div>
+    </div>
+    <!-- ── SEX ROW (synced) ── -->
+    <div style="background:#FFFFFF;border-radius:16px;padding:12px 18px;margin:12px 12px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <span id="pad-sex-label" style="font-size:14px;font-weight:700;color:#6750A4;">Sexe du patient</span>
+        <div style="display:flex;">
+            <button id="pad-sex-m" type="button" style="padding:8px 18px;border:1px solid #79747E;border-radius:50px 0 0 50px;background:transparent;font-size:13px;font-weight:600;color:#49454F;cursor:pointer;font-family:inherit;">♂ M</button> <button id="pad-sex-f" type="button" style="padding:8px 18px;border:1px solid #79747E;border-left:none;border-radius:0 50px 50px 0;background:transparent;font-size:13px;font-weight:600;color:#49454F;cursor:pointer;font-family:inherit;">♀ F</button>
+        </div>
+    </div>
+    <!-- ── SEGMENTED TABS ── -->
+    <div style="display:flex;padding:10px 16px 4px;">
+        <button id="tab-1" type="button" style="flex:1;padding:10px 6px;border:1px solid #79747E;border-radius:50px 0 0 50px;background:#E8DEF8;font-size:12px;font-weight:600;color:#1D192B;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;-webkit-tap-highlight-color:transparent;"><span>✓ 📋</span><span>Protocole</span></button> <button id="tab-2" type="button" style="flex:1;padding:10px 6px;border:1px solid #79747E;border-left:none;background:transparent;font-size:12px;font-weight:600;color:#49454F;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;-webkit-tap-highlight-color:transparent;"><span>🦵</span><span>Bromage + Tests</span></button> <button id="tab-3" type="button" style="flex:1;padding:10px 6px;border:1px solid #79747E;border-left:none;border-radius:0 50px 50px 0;background:transparent;font-size:12px;font-weight:600;color:#49454F;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;-webkit-tap-highlight-color:transparent;"><span>🔄</span><span>Flowchart</span></button>
+    </div>
+    <!-- ═══════════════════════════════ -->
+    <!-- PANEL 1 — PROTOCOLE            -->
+    <!-- ═══════════════════════════════ -->
+    <div id="panel-1">
+        <div style="margin:12px 12px 8px;background:#E8DEF8;border:2px solid #6750A4;border-radius:16px;padding:14px;box-sizing:border-box;">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:4px;">💡 Principe</div>
+            <div style="font-size:12px;color:#1D192B;line-height:1.55;">
+                Déambulation possible sous analgésie péridurale en respectant les règles de sécurité. Techniques autorisées: <strong>rachi-péridurale</strong> ou <strong>péridurale simple</strong>.<br /><br />
+                ⚠️ La marche ne peut pas être garantie — la dilatation avancée ou les réinjections médicales peuvent compromettre la déambulation (bloc moteur).
+            </div>
+        </div>
+        <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                <div style="font-size:14px;font-weight:700;color:#6750A4;">I. Prérequis généraux</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+                <button id="reset-p1" type="button" style="background:#E8DEF8;border:none;border-radius:50px;padding:6px 14px;font-family:inherit;font-size:12px;font-weight:600;color:#1D192B;cursor:pointer;-webkit-tap-highlight-color:transparent;">↺ Réinitialiser</button>
+            </div>
+            <div id="checklist-prereq"></div>
+        </div>
+        <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                <div style="font-size:14px;font-weight:700;color:#B3261E;">II. Contre-indications</div>
+            </div>
+            <div id="checklist-ci"></div>
+        </div>
+        <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                <div style="font-size:14px;font-weight:700;color:#6750A4;">III. Mise en place de l'analgésie neuraxiale</div>
+            </div>
+            <div style="position:relative;padding-left:22px;">
+                <div style="position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:#E7E0EB;border-radius:2px;"></div>
+                <div style="position:relative;margin-bottom:14px;">
+                    <div style="position:absolute;left:-18px;top:4px;width:12px;height:12px;border-radius:50%;border:2.5px solid #FFFFFF;background:#6750A4;"></div>
+                    <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:3px;color:#6750A4;">T0 — Pose</div>
+                    <div style="font-size:12px;line-height:1.6;color:#1D1B20;">Péridurale simple <strong>ou</strong> rachi-péridurale.<br />Patiente en décubitus latéral gauche pendant <strong>30 min</strong>.</div>
+                </div>
+                <div style="position:relative;margin-bottom:14px;">
+                    <div style="position:absolute;left:-18px;top:4px;width:12px;height:12px;border-radius:50%;border:2.5px solid #FFFFFF;background:#00695C;"></div>
+                    <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:3px;color:#00695C;">T0 — Pompe PIEB</div>
+                    <div style="font-size:12px;line-height:1.6;color:#1D1B20;">Démarrer au moment de l'injection rachidienne ou après activation de la péridurale.<br />Bolus automatique (PIEB) toutes les <strong>40 min</strong>.</div>
+                </div>
+                <div style="position:relative;margin-bottom:0;">
+                    <div style="position:absolute;left:-18px;top:4px;width:12px;height:12px;border-radius:50%;border:2.5px solid #FFFFFF;background:#E65100;"></div>
+                    <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:3px;color:#E65100;">T1 = T0 + 60 min minimum</div>
+                    <div style="font-size:12px;line-height:1.6;color:#1D1B20;">L'anesthésiste responsable effectue les contrôles nécessaires en présence de la SF avant d'autoriser la déambulation.</div>
+                </div>
+            </div>
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin-top:12px;font-size:12px;color:#78350F;font-weight:600;line-height:1.5;">
+                ⏱ Les premiers contrôles sont possibles à tout moment à partir de <strong>1h après T0</strong>.
+            </div>
+        </div>
+        <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                <div style="font-size:14px;font-weight:700;color:#6750A4;">IV. Prérequis avant la déambulation</div>
+                <div style="font-size:12px;color:#49454F;margin-top:2px;">Les 2 conditions doivent être remplies</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div style="background:#C8E6C9;border:2px solid #1B5E20;border-radius:16px;padding:12px;text-align:center;box-sizing:border-box;">
+                    <div style="font-size:11px;font-weight:800;color:#1B5E20;letter-spacing:0.5px;margin-bottom:4px;">SCORE DE BROMAGE</div>
+                    <div style="font-size:32px;font-weight:900;color:#1B5E20;">0</div>
+                    <div style="font-size:11px;color:#002200;margin-top:2px;">Pour les <strong>2 jambes</strong><br />Cave: péri latéralisée</div>
+                </div>
+                <div style="background:#E8DEF8;border:2px solid #6750A4;border-radius:16px;padding:12px;text-align:center;box-sizing:border-box;">
+                    <div style="font-size:11px;font-weight:800;color:#6750A4;letter-spacing:0.5px;margin-bottom:4px;">TEST DU TABOURET</div>
+                    <div style="font-size:28px;margin:4px 0;">🪑✅</div>
+                    <div style="font-size:11px;color:#1D192B;margin-top:2px;">Lever et se rasseoir<br /><strong>sans aide ni appui</strong></div>
+                </div>
+            </div>
+        </div>
+        <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                <div style="font-size:14px;font-weight:700;color:#6750A4;">VI–VII. Surveillance &amp; Critères d'arrêt</div>
+            </div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#49454F;display:flex;align-items:center;gap:8px;margin-bottom:10px;">Surveillance pendant la déambulation</div>
+            <div style="font-size:12.5px;line-height:1.6;color:#1D1B20;margin-bottom:10px;">
+                • Contrôle TA <strong>1×/h</strong> minimum — documenter sur CTG<br />
+                • Si déjà en position verticale: tests non répétés<br />
+                • <strong>Avant chaque levée:</strong> contrôle TA + Bromage + test tabouret
+            </div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#B71C1C;display:flex;align-items:center;gap:8px;margin-bottom:10px;">Critères d'arrêt — retour au lit impératif</div>
+            <div id="checklist-stop"></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+                <button id="reset-stop" type="button" style="background:#E8DEF8;border:none;border-radius:50px;padding:6px 14px;font-family:inherit;font-size:12px;font-weight:600;color:#1D192B;cursor:pointer;-webkit-tap-highlight-color:transparent;">↺ Réinitialiser</button>
+            </div>
+        </div>
+        <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                <div style="font-size:14px;font-weight:700;color:#6750A4;">Règles de déambulation (V)</div>
+            </div>
+            <div style="background:#C8E6C9;border-left:4px solid #1B5E20;border-radius:0 12px 12px 0;padding:10px 13px;font-size:12px;color:#002200;font-weight:600;line-height:1.5;">✅ Zone autorisée: salle d'accouchement uniquement</div>
+            <div style="background:#FFDAD6;border-left:4px solid #B71C1C;border-radius:0 12px 12px 0;padding:10px 13px;margin-top:6px;font-size:12px;color:#410002;font-weight:700;line-height:1.5;">🚫 Baignoire et douche interdites</div>
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin-top:6px;font-size:12px;color:#78350F;font-weight:600;line-height:1.5;">👤 Accompagnant adulte présent en permanence (SF ou proche) — soutien physique non nécessaire</div>
+            <div style="background:#F7F2FA;border-radius:12px;padding:10px 13px;margin-top:8px;font-size:12px;color:#1D192B;line-height:1.55;">Sauf contre-indication obstétricale, la position verticale ou toute autre position permise peut être <strong>continuée pendant l'accouchement</strong>.</div>
+        </div>
+    </div>
+    <!-- ═══════════════════════════════ -->
+    <!-- PANEL 2 — BROMAGE + TESTS      -->
+    <!-- ═══════════════════════════════ -->
+    <div id="panel-2" style="display:none;">
+        <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:12px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                <div style="font-size:14px;font-weight:700;color:#6750A4;">Échelle de Bromage</div>
+                <div style="font-size:12px;color:#49454F;margin-top:2px;">Déambulation autorisée si score = 0 pour les 2 jambes</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #E7E0EB;">
+                <div style="width:28px;height:28px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;background:#FFEBEE;color:#B71C1C;">3</div>
+                <div style="font-size:22px;flex-shrink:0;line-height:1;">🦵🔒</div>
+                <div style="font-size:12px;line-height:1.5;color:#1D1B20;flex:1;"><strong>Bloc moteur complet</strong><br /><span style="font-size:11px;color:#79747E;">Aucun mouvement possible</span></div>
+                <div style="background:#FFDAD6;color:#B71C1C;border:2px solid #B71C1C;border-radius:50px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.5px;display:inline-block;">STOP</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #E7E0EB;">
+                <div style="width:28px;height:28px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;background:#FFF3E0;color:#E65100;">2</div>
+                <div style="font-size:22px;flex-shrink:0;line-height:1;">🦵↕️</div>
+                <div style="font-size:12px;line-height:1.5;color:#1D1B20;flex:1;"><strong>Incapacité de fléchir les genoux</strong><br /><span style="font-size:11px;color:#79747E;">Peut bouger uniquement les pieds</span></div>
+                <div style="background:#FFDAD6;color:#B71C1C;border:2px solid #B71C1C;border-radius:50px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.5px;display:inline-block;">STOP</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #E7E0EB;">
+                <div style="width:28px;height:28px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;background:#FFF9C4;color:#F57F17;">1</div>
+                <div style="font-size:22px;flex-shrink:0;line-height:1;">🦵🔄</div>
+                <div style="font-size:12px;line-height:1.5;color:#1D1B20;flex:1;"><strong>Peut bouger genoux et pieds</strong><br /><span style="font-size:11px;color:#79747E;">Mais sans flexion complète</span></div>
+                <div style="background:#FFDAD6;color:#B71C1C;border:2px solid #B71C1C;border-radius:50px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.5px;display:inline-block;">STOP</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;margin-top:4px;background:#C8E6C9;border-radius:12px;">
+                <div style="width:28px;height:28px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;background:#1B5E20;color:#FFFFFF;">0</div>
+                <div style="font-size:22px;flex-shrink:0;line-height:1;">🦵✅</div>
+                <div style="font-size:12px;line-height:1.5;color:#1D1B20;flex:1;"><strong>Flexion complète pieds et genoux</strong><br /><span style="font-size:11px;color:#002200;">Motricité normale</span></div>
+                <div style="background:#C8E6C9;color:#1B5E20;border:2px solid #1B5E20;border-radius:50px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.5px;display:inline-block;">OK</div>
+            </div>
+        </div>
+        <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                <div style="font-size:14px;font-weight:700;color:#6750A4;">Test du tabouret</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;">
+                <div style="font-size:48px;flex-shrink:0;">🪑</div>
+                <div style="font-size:12.5px;line-height:1.65;color:#1D1B20;">
+                    Patiente assise au bord du lit.<br />Doit <strong>se lever et se rasseoir</strong>.<br /><br />
+                    ✅ <strong>Test positif:</strong> exécute sans aide et sans appui.<br />
+                    ❌ <strong>Test négatif:</strong> a besoin d'aide ou d'appui → STOP.
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div style="background:#C8E6C9;border-radius:16px;padding:12px;text-align:center;box-sizing:border-box;">
+                    <div style="font-size:28px;">🧍‍♀️</div>
+                    <div style="font-size:11px;font-weight:700;color:#1B5E20;margin-top:4px;">Se lève seule</div>
+                    <div style="background:#C8E6C9;color:#1B5E20;border:2px solid #1B5E20;border-radius:50px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.5px;display:inline-block;margin-top:6px;">POSITIF</div>
+                </div>
+                <div style="background:#FFDAD6;border-radius:16px;padding:12px;text-align:center;box-sizing:border-box;">
+                    <div style="font-size:28px;">🙋‍♀️</div>
+                    <div style="font-size:11px;font-weight:700;color:#B71C1C;margin-top:4px;">Besoin d'aide</div>
+                    <div style="background:#FFDAD6;color:#B71C1C;border:2px solid #B71C1C;border-radius:50px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.5px;display:inline-block;margin-top:6px;">NÉGATIF</div>
+                </div>
+            </div>
+        </div>
+        <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                <div style="font-size:14px;font-weight:700;color:#6750A4;">Avant chaque levée — Checklist</div>
+            </div>
+            <div id="checklist-levee"></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+                <button id="reset-levee" type="button" style="background:#E8DEF8;border:none;border-radius:50px;padding:6px 14px;font-family:inherit;font-size:12px;font-weight:600;color:#1D192B;cursor:pointer;-webkit-tap-highlight-color:transparent;">↺ Réinitialiser</button>
+            </div>
+        </div>
+    </div>
+    <!-- ═══════════════════════════════ -->
+    <!-- PANEL 3 — FLOWCHART            -->
+    <!-- ═══════════════════════════════ -->
+    <div id="panel-3" style="display:none;">
+        <div style="margin:12px 12px 8px;background:#E8DEF8;border-radius:16px;padding:14px;text-align:center;box-sizing:border-box;">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:2px;">Algorithme de décision</div>
+            <div style="font-size:12px;color:#1D192B;">60 min après T0</div>
+        </div>
+        <div style="background:#FFFFFF;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="text-align:center;margin-bottom:8px;">
+                <div style="display:inline-block;background:#381E72;color:#FFFFFF;border-radius:50px;padding:8px 20px;font-size:12px;font-weight:700;">⏱ 60 min après T0</div>
+            </div>
+            <div style="background:#F7F2FA;border:2px solid #6750A4;border-radius:16px;padding:12px;text-align:center;margin:4px 0;">
+                <div style="font-size:11px;font-weight:800;color:#6750A4;margin-bottom:3px;">CONDITION 1</div>
+                <div style="font-size:12.5px;font-weight:600;">Patiente souhaite marcher <strong>ET</strong> TAS &gt; 95 mmHg ?</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                    <div style="background:#C8E6C9;color:#1B5E20;border:1.5px solid #1B5E20;border-radius:50px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:4px;">OUI ✓</div>
+                    <div style="width:2px;height:16px;background:#1B5E20;margin:0 auto;"></div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                    <div style="background:#FFDAD6;color:#B71C1C;border:1.5px solid #B71C1C;border-radius:50px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:4px;">NON ✗</div>
+                    <div style="width:2px;height:16px;background:#B71C1C;margin:0 auto;"></div>
+                    <div style="background:#FFDAD6;color:#B71C1C;border:2px solid #B71C1C;border-radius:50px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.5px;display:inline-block;">STOP</div>
+                </div>
+            </div>
+            <div style="background:#F7F2FA;border:2px solid #6750A4;border-radius:16px;padding:12px;text-align:center;margin:4px 0;">
+                <div style="font-size:11px;font-weight:800;color:#6750A4;margin-bottom:3px;">CONDITION 2</div>
+                <div style="font-size:12.5px;font-weight:600;">Score de Bromage = 0 (les 2 jambes) ?</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                    <div style="background:#C8E6C9;color:#1B5E20;border:1.5px solid #1B5E20;border-radius:50px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:4px;">OUI ✓</div>
+                    <div style="width:2px;height:16px;background:#1B5E20;margin:0 auto;"></div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                    <div style="background:#FFE0B2;color:#E65100;border:1.5px solid #E65100;border-radius:50px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:4px;">NON</div>
+                    <div style="width:2px;height:16px;background:#E65100;margin:0 auto;"></div>
+                    <div style="background:#FFE0B2;color:#E65100;border:2px solid #E65100;border-radius:50px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.5px;display:inline-block;">⏳ 30 min</div>
+                    <div style="font-size:11px;color:#1D1B20;margin-top:4px;text-align:center;">Puis répéter</div>
+                </div>
+            </div>
+            <div style="background:#F7F2FA;border:2px solid #6750A4;border-radius:16px;padding:12px;text-align:center;margin:4px 0;">
+                <div style="font-size:11px;font-weight:800;color:#6750A4;margin-bottom:3px;">CONDITION 3</div>
+                <div style="font-size:12.5px;font-weight:600;">Test du tabouret positif ?</div>
+                <div style="font-size:11px;color:#49454F;margin-top:3px;">Se lever et se rasseoir sans aide</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                    <div style="background:#C8E6C9;color:#1B5E20;border:1.5px solid #1B5E20;border-radius:50px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:4px;">OUI ✓</div>
+                    <div style="width:2px;height:24px;background:#1B5E20;margin:0 auto;"></div>
+                    <div style="background:#C8E6C9;color:#1B5E20;border:2px solid #1B5E20;border-radius:50px;padding:8px 20px;font-size:13px;font-weight:800;letter-spacing:0.5px;display:inline-block;text-align:center;">🚶 DÉAMBULATION POSSIBLE</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                    <div style="background:#FFDAD6;color:#B71C1C;border:1.5px solid #B71C1C;border-radius:50px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:4px;">NON ✗</div>
+                    <div style="width:2px;height:24px;background:#B71C1C;margin:0 auto;"></div>
+                    <div style="background:#FFDAD6;color:#B71C1C;border:2px solid #B71C1C;border-radius:50px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.5px;display:inline-block;">STOP</div>
+                </div>
+            </div>
+            <div style="margin-top:12px;border-top:1px solid #E7E0EB;padding-top:12px;">
+                <div style="font-size:11px;font-weight:800;color:#B71C1C;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px;">Si STOP déambulation →</div>
+                <div style="background:#FFDAD6;border-radius:12px;padding:10px;text-align:center;">
+                    <div style="font-size:20px;margin-bottom:4px;">🛏️</div>
+                    <div style="font-size:12px;font-weight:700;color:#B71C1C;">Retour au lit</div>
+                    <div style="font-size:11px;color:#410002;margin-top:2px;">Reprise possible dans un 2ème temps</div>
+                </div>
+            </div>
+        </div>
+        <div style="background:#FFFFFF;border-radius:16px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden;box-sizing:border-box;">
+            <button id="acc-stop-btn" type="button" style="width:100%;background:transparent;border:none;padding:14px 18px;display:flex;align-items:center;gap:10px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;-webkit-tap-highlight-color:transparent;text-align:left;box-sizing:border-box;">
+            <span style="width:36px;height:36px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#FFDAD6;color:#B71C1C;">🛑</span>
+            <span style="flex:1;color:#B71C1C;">Critères d'arrêt de la déambulation</span> <span id="acc-stop-chev" style="flex-shrink:0;color:#79747E;font-size:13px;">▼</span></button>
+            <div id="acc-stop-body" style="display:none;padding:12px 18px 16px;border-top:1px solid #E7E0EB;">
+                <div style="background:#FFDAD6;border-left:4px solid #B71C1C;border-radius:0 12px 12px 0;padding:10px 13px;font-size:12px;color:#410002;font-weight:700;line-height:1.5;">🩺 Hypotension maternelle</div>
+                <div style="background:#FFDAD6;border-left:4px solid #B71C1C;border-radius:0 12px 12px 0;padding:10px 13px;margin-top:4px;font-size:12px;color:#410002;font-weight:700;line-height:1.5;">🦵 Impression subjective de faiblesse des MIs ou troubles de l'équilibre</div>
+                <div style="background:#FFDAD6;border-left:4px solid #B71C1C;border-radius:0 12px 12px 0;padding:10px 13px;margin-top:4px;font-size:12px;color:#410002;font-weight:700;line-height:1.5;">📊 Altération du CTG</div>
+                <div style="background:#FFDAD6;border-left:4px solid #B71C1C;border-radius:0 12px 12px 0;padding:10px 13px;margin-top:4px;font-size:12px;color:#410002;font-weight:700;line-height:1.5;">👨‍️ Indication médicale (anesthésiste / obstétricien)</div>
+                <div style="background:#FFDAD6;border-left:4px solid #B71C1C;border-radius:0 12px 12px 0;padding:10px 13px;margin-top:4px;font-size:12px;color:#410002;font-weight:700;line-height:1.5;">🔍 Examen obstétrical</div>
+                <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin-top:4px;font-size:12px;color:#78350F;font-weight:600;line-height:1.5;">💉 Analgésie insuffisante nécessitant un bolus manuel → attendre minimum <strong>30 min</strong> avant de répéter les tests</div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end #pad-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+
+    function el(id) { return document.getElementById(id); }
+
+    var activeTab = 1;
+    var checks = {};
+    var sex = null;
+
+    // ── Sex buttons visual sync ───────────────────────
+    function updateSexButtons() {
+      var mBtn = el('pad-sex-m');
+      var fBtn = el('pad-sex-f');
+      if (mBtn) {
+        var isM = (sex === 'm');
+        mBtn.style.background = isM ? '#E8DEF8' : 'transparent';
+        mBtn.style.color      = isM ? '#1D192B' : '#49454F';
+      }
+      if (fBtn) {
+        var isF = (sex === 'f');
+        fBtn.style.background = isF ? '#E8DEF8' : 'transparent';
+        fBtn.style.color      = isF ? '#1D192B' : '#49454F';
+      }
+    }
+
+    // ── Checklist data ────────────────────────────────
+    var PREREQ = [
+      { id:'p1', text:"Grossesse physiologique à terme (> 37 SA)" },
+      { id:'p2', text:"CTG normal" },
+      { id:'p3', text:"Télémétrie disponible et fonctionnelle en position debout (CTG continu)" },
+      { id:'p4', text:"Présence constante d'un accompagnant adulte" },
+      { id:'p5', text:"Déambulation uniquement dans la salle d'accouchement" },
+      { id:'p6', text:"VVP en place — perfusion Ringer sur statif pendant la marche" }
+    ];
+
+    var CI = [
+      { id:'ci1', text:'Grossesse gémellaire', ci:true },
+      { id:'ci2', text:'Utérus cicatriciel', ci:true },
+      { id:'ci3', text:'CTG non rassurant', ci:true },
+      { id:'ci4', text:'Pré-éclampsie', ci:true },
+      { id:'ci5', text:'Traitement anticoagulant en cours', ci:true },
+      { id:'ci6', text:'BMI > 40', ci:true },
+      { id:'ci7', text:'TAS < 95 mmHg', ci:true }
+    ];
+
+    var STOP = [
+      { id:'st1', text:'Hypotension maternelle' },
+      { id:'st2', text:"Impression subjective de faiblesse des MIs ou troubles de l'équilibre" },
+      { id:'st3', text:'Altération du CTG' },
+      { id:'st4', text:'Indication médicale (anesthésiste / obstétricien)' },
+      { id:'st5', text:'Examen obstétrical' },
+      { id:'st6', text:'Analgésie insuffisante → bolus manuel (attendre 30 min avant de répéter les tests)' }
+    ];
+
+    var LEVEE = [
+      { id:'lv1', text:'TA contrôlée' },
+      { id:'lv2', text:'Score de Bromage = 0 (2 jambes)' },
+      { id:'lv3', text:'Test du tabouret positif' }
+    ];
+
+    // ── Render checklist ──────────────────────────────
+    function renderChecklist(containerId, items, ciMode) {
+      var c = el(containerId);
+      if (!c) return;
+      var html = '';
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var done = checks[item.id];
+        if (ciMode) {
+          html += '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #E7E0EB;">' +
+                    '<span style="width:18px;height:18px;border-radius:50%;background:#B3261E;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;flex-shrink:0;">✕<\/span>' +
+                    '<span style="font-size:12.5px;line-height:1.5;">' + item.text + '<\/span>' +
+                  '<\/div>';
+        } else {
+          html += '<label id="lbl-' + item.id + '" style="display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #E7E0EB;cursor:pointer;user-select:none;">' +
+                    '<input type="checkbox" id="chk-' + item.id + '"' + (done ? ' checked' : '') + ' style="width:18px;height:18px;flex-shrink:0;margin-top:2px;cursor:pointer;accent-color:#6750A4;">' +
+                    '<span id="txt-' + item.id + '" style="font-size:12.5px;line-height:1.6;' + (done ? 'opacity:0.4;text-decoration:line-through;' : '') + '">' + item.text + '<\/span>' +
+                  '<\/label>';
+        }
+      }
+      c.innerHTML = html;
+
+      if (!ciMode) {
+        for (var k = 0; k < items.length; k++) {
+          (function(id) {
+            var cb = el('chk-' + id);
+            if (!cb) return;
+            cb.addEventListener('change', function() {
+              checks[id] = cb.checked;
+              var txt = el('txt-' + id);
+              if (txt) {
+                txt.style.opacity = cb.checked ? '0.4' : '1';
+                txt.style.textDecoration = cb.checked ? 'line-through' : 'none';
+              }
+            });
+          })(items[k].id);
+        }
+      }
+    }
+
+    function initChecklists() {
+      renderChecklist('checklist-prereq', PREREQ, false);
+      renderChecklist('checklist-ci', CI, true);
+      renderChecklist('checklist-stop', STOP, false);
+      renderChecklist('checklist-levee', LEVEE, false);
+    }
+
+    // ── Reset handlers ────────────────────────────────
+    if (el('reset-p1')) el('reset-p1').addEventListener('click', function() {
+      for (var i = 0; i < PREREQ.length; i++) checks[PREREQ[i].id] = false;
+      renderChecklist('checklist-prereq', PREREQ, false);
+    });
+    if (el('reset-stop')) el('reset-stop').addEventListener('click', function() {
+      for (var i = 0; i < STOP.length; i++) checks[STOP[i].id] = false;
+      renderChecklist('checklist-stop', STOP, false);
+    });
+    if (el('reset-levee')) el('reset-levee').addEventListener('click', function() {
+      for (var i = 0; i < LEVEE.length; i++) checks[LEVEE[i].id] = false;
+      renderChecklist('checklist-levee', LEVEE, false);
+    });
+
+    // ── Tab switch ────────────────────────────────────
+    var TAB_LABELS = { 1: ['📋', 'Protocole'], 2: ['🦵', 'Bromage + Tests'], 3: ['🔄', 'Flowchart'] };
+    function showTab(n, doScroll) {
+      activeTab = n;
+      el('panel-1').style.display = n === 1 ? 'block' : 'none';
+      el('panel-2').style.display = n === 2 ? 'block' : 'none';
+      el('panel-3').style.display = n === 3 ? 'block' : 'none';
+      for (var i = 1; i <= 3; i++) {
+        var btn = el('tab-' + i);
+        if (!btn) continue;
+        var on = (i === n);
+        btn.innerHTML = '<span>' + (on ? '✓ ' : '') + TAB_LABELS[i][0] + '<\/span><span>' + TAB_LABELS[i][1] + '<\/span>';
+        btn.style.background = on ? '#E8DEF8' : 'transparent';
+        btn.style.color = on ? '#1D192B' : '#49454F';
+      }
+      // Scroll to top of panel (comportement d'origine ; désactivé au restore)
+      if (doScroll !== false) {
+        var panel = el('panel-' + n);
+        if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'start' });
+      }
+    }
+    el('tab-1').addEventListener('click', function() { showTab(1); });
+    el('tab-2').addEventListener('click', function() { showTab(2); });
+    el('tab-3').addEventListener('click', function() { showTab(3); });
+
+    // ── Accordion ─────────────────────────────────────
+    // [Template AL] showResult : scroll doux à l'ouverture explicite
+    function showResult(r) {
+      if (!r) return;
+      try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+    function setAcc(open) {
+      var body = el('acc-stop-body'), chev = el('acc-stop-chev');
+      if (body) body.style.display = open ? 'block' : 'none';
+      if (chev) chev.textContent = open ? '▲' : '▼';
+    }
+    (function() {
+      var btn  = el('acc-stop-btn');
+      var body = el('acc-stop-body');
+      if (!btn || !body) return;
+      btn.addEventListener('click', function() {
+        var open = body.style.display === 'block';
+        setAcc(!open);
+        if (!open) showResult(body);
+      });
+    })();
+
+    // ── Sex buttons ───────────────────────────────────
+    if (el('pad-sex-m')) el('pad-sex-m').addEventListener('click', function() { sex = 'm'; updateSexButtons(); });
+    if (el('pad-sex-f')) el('pad-sex-f').addEventListener('click', function() { sex = 'f'; updateSexButtons(); });
+
+    // ── SHARED PATIENT PROFILE ────────────────────────
+    var HUG_KEY = 'hug_patient_v1';
+    function hugGet() {
+      try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+      catch (e) { return null; }
+    }
+    function applyProfile(p) {
+      if (!p) return;
+      if (p.sex === 'm' || p.sex === 'f' || p.sex === null) {
+        sex = p.sex;
+        updateSexButtons();
+      }
+    }
+    addEventListener('hug-patient', function(e) {
+      if (e && e.detail) applyProfile(e.detail);
+    });
+    addEventListener('storage', function(e) {
+      if (e.key === HUG_KEY) applyProfile(hugGet());
+    });
+    globalThis.setPatientData = function(data) {
+      if (!data) return false;
+      applyProfile(data);
+      return true;
+    };
+
+    // ---- [Template AL] persistance (sessionStorage) : NAVIGATION uniquement ----
+    // (les coches des checklists restent éphémères, même choix clinique que Nalador/Pabal/ITG/Alt)
+    var STORE_KEY = 'pad_state_v1', saveT = null;
+    function saveState() {
+      try {
+        var acc = el('acc-stop-body');
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({
+          v: 1, t: Date.now(), tab: activeTab, sex: sex,
+          acc: !!(acc && acc.style.display === 'block')
+        }));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      if (s.tab >= 1 && s.tab <= 3) showTab(s.tab, false);
+      if (s.sex === 'm' || s.sex === 'f' || s.sex === null) { sex = s.sex; updateSexButtons(); }
+      if (s.acc) setAcc(true);
+    }
+
+    // ── Init ──────────────────────────────────────────
+    initChecklists();
+    updateSexButtons();
+    restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+    applyProfile(hugGet());
+
+    // ── [Template AL] sauvegarde à chaque changement + flush ──
+    var root = el('pad-app');
+    if (root) ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
