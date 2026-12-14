@@ -1,1 +1,320 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rachi adjuvants — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Rachi Adjuvants — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, cap repo 640px (560→640),
+  plein écran ≤640 (border-radius:0), touch-action manipulation, compactage ≤380 (header,
+  puces matériel, boutons segmentés, chiffre total), theme-color, pilule assets/floating-nav.js.
+  Fonctionnel : persistance sessionStorage rachi_state_v1 (adjuvant choisi none/clo/adr),
+  v:1 + horodatage / 12h / try/catch / debounce 250ms / délégation ['input','change','click'] /
+  pagehide + visibilitychange ; restoreState → updateUI().
+  Déjà présents (conservés verbatim) : init readyState, listeners par id,
+  0 class/onclick/window/classList/querySelectorAll/localStorage.
+  Non applicables (pas de poids / âge, pas de champ de saisie, pas d'accordéon, mise à jour
+  live en place) : profil patient partagé, setPatientData, Enter, anti-zoom inputs, scroll auto.
+  Contenu : volumes Mo 0,15 / Fe 0,40 / filtre 0,12, totaux 0,55/0,75/0,65, clonidine 30 µg,
+  adrénaline 100 µg, consigne « ne pas associer les deux » : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #EFE9F5; }
+#rachi-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#rachi-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #rachi-app { border-radius: 0 !important; }
+}
+@media (max-width: 380px) {
+  #rachi-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; }
+  #rachi-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #rachi-app > div:nth-child(2) > div:nth-child(2) > div { padding: 5px 10px !important; font-size: 10px !important; }
+  #rachi-app [id^="rachi-btn-"] { padding: 8px 2px !important; font-size: 10px !important; }
+  #rachi-app #rachi-res-total { font-size: 18px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Rachi Adjuvants — préparation seringue NRFit 1 ml — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+
+<div id="rachi-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:32px;color:#1D1B20;line-height:1.4;">
+    <!-- TOP APP BAR -->
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">💉</div>
+        <div>
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;">Rachi Adjuvants</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">HUG · Préparation Seringue NRFit 1ml</div>
+        </div>
+    </div>
+    <!-- MATÉRIEL SECTION -->
+    <div style="margin:16px;">
+        <div style="font-size:12px;font-weight:500;color:#49454F;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;margin-left:4px;">Matériel Requis</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #BAE6FD;display:flex;flex-direction:column;gap:2px;background:#E0F2FE;color:#0369A1;">
+                <span>1 Seringue 1ml</span> <strong>Adjuvants</strong>
+            </div>
+            <div style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #BBF7D0;display:flex;flex-direction:column;gap:2px;background:#DCFCE7;color:#166534;">
+                <span>1 Seringue 5ml</span> <strong>Bupivacaïne</strong>
+            </div>
+            <div style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #FEF08A;display:flex;flex-direction:column;gap:2px;background:#FEF9C3;color:#854D0E;">
+                <span>2 Filtres</span> <strong>0,12 ml / filtre</strong>
+            </div>
+        </div>
+    </div>
+    <!-- SELECTOR SECTION -->
+    <div style="margin:16px;">
+        <div style="font-size:12px;font-weight:500;color:#49454F;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;margin-left:4px;">Adjuvant Optionnel (+/-)</div>
+        <div style="display:flex;background:#E7E0EB;border-radius:50px;padding:4px;gap:4px;">
+            <button id="rachi-btn-none" type="button" style="flex:1;border:none;background:#6750A4;padding:10px 4px;border-radius:50px;font-family:inherit;font-size:11px;font-weight:600;color:#FFFFFF;cursor:pointer;line-height:1.2;box-shadow:0 2px 6px rgba(103,80,164,0.3);">Standard<span style="font-size:9px;font-weight:400;display:block;opacity:0.8;">Mo + Fe</span></button> <button id="rachi-btn-clo" type="button" style="flex:1;border:none;background:transparent;padding:10px 4px;border-radius:50px;font-family:inherit;font-size:11px;font-weight:600;color:#49454F;cursor:pointer;line-height:1.2;">+ Clonidine<span style="font-size:9px;font-weight:400;display:block;opacity:0.8;">30 mcg (0,2 ml)</span></button> <button id="rachi-btn-adr" type="button" style="flex:1;border:none;background:transparent;padding:10px 4px;border-radius:50px;font-family:inherit;font-size:11px;font-weight:600;color:#49454F;cursor:pointer;line-height:1.2;">+ Adrénaline<span style="font-size:9px;font-weight:400;display:block;opacity:0.8;">100 mcg (0,1 ml)</span></button>
+        </div>
+    </div>
+    <!-- SYRINGE VISUAL CARD -->
+    <div style="margin:16px;">
+        <div style="background:#FEF7FF;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.1);margin-bottom:12px;">
+            <div style="font-size:12px;font-weight:500;color:#49454F;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">Visualisation Seringue</div>
+            <div style="padding:20px 0 10px;">
+                <div style="display:flex;align-items:center;height:44px;position:relative;">
+                    <!-- Cap / Filter -->
+                    <div style="width:20px;height:28px;background:#60A5FA;border-radius:4px 0 0 4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <span style="color:white;font-size:8px;font-weight:900;writing-mode:vertical-lr;transform:rotate(180deg);">FILTRE</span>
+                    </div>
+                    <!-- Barrel -->
+                    <div style="flex:1;height:44px;background:#F1F5F9;border:2.5px solid #94A3B8;border-left:none;border-radius:0 6px 6px 0;position:relative;overflow:hidden;">
+                        <!-- Segments -->
+                        <div id="rachi-seg-morph" style="position:absolute;top:0;height:100%;left:0;width:15%;background:#6750A4;opacity:0.9;transition:width 0.4s cubic-bezier(0.4,0,0.2,1),left 0.4s cubic-bezier(0.4,0,0.2,1);"></div>
+                        <div id="rachi-seg-fent" style="position:absolute;top:0;height:100%;left:15%;width:40%;background:#2563EB;opacity:0.9;transition:width 0.4s cubic-bezier(0.4,0,0.2,1),left 0.4s cubic-bezier(0.4,0,0.2,1);"></div>
+                        <div id="rachi-seg-opt" style="display:none;position:absolute;top:0;height:100%;left:55%;width:0%;background:#16A34A;opacity:0.9;transition:width 0.4s cubic-bezier(0.4,0,0.2,1),left 0.4s cubic-bezier(0.4,0,0.2,1);"></div>
+                        <!-- Graduations -->
+                        <div style="position:absolute;top:0;height:100%;width:1px;background:rgba(0,0,0,0.15);left:10%;"></div>
+                        <div style="position:absolute;top:0;height:100%;width:1px;background:rgba(0,0,0,0.15);left:20%;"></div>
+                        <div style="position:absolute;top:0;height:100%;width:1px;background:rgba(0,0,0,0.25);left:30%;"></div>
+                        <div style="position:absolute;top:0;height:100%;width:1px;background:rgba(0,0,0,0.15);left:40%;"></div>
+                        <div style="position:absolute;top:0;height:100%;width:1px;background:rgba(0,0,0,0.25);left:50%;"></div>
+                        <div style="position:absolute;top:0;height:100%;width:1px;background:rgba(0,0,0,0.15);left:60%;"></div>
+                        <div style="position:absolute;top:0;height:100%;width:1px;background:rgba(0,0,0,0.15);left:70%;"></div>
+                        <div style="position:absolute;top:0;height:100%;width:1px;background:rgba(0,0,0,0.25);left:80%;"></div>
+                        <div style="position:absolute;top:0;height:100%;width:1px;background:rgba(0,0,0,0.15);left:90%;"></div>
+                    </div>
+                    <!-- Plunger -->
+                    <div style="width:12px;height:52px;background:#94A3B8;border-radius:0 4px 4px 0;flex-shrink:0;"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:4px 34px 0 20px;font-size:10px;color:#49454F;font-weight:500;">
+                    <span>0</span><span>0.2</span><span>0.4</span><span>0.6</span><span>0.8</span><span>1.0 ml</span>
+                </div>
+            </div>
+            <!-- Legend -->
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid #E7E0EB;">
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;">
+                    <div style="width:14px;height:14px;border-radius:4px;flex-shrink:0;background:#6750A4;"></div>
+                    <span>Morphine (0.15 ml)</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;">
+                    <div style="width:14px;height:14px;border-radius:4px;flex-shrink:0;background:#2563EB;"></div>
+                    <span>Fentanyl (0.40 ml)</span>
+                </div>
+                <div id="rachi-leg-opt" style="display:none;align-items:center;gap:8px;font-size:12px;font-weight:500;">
+                    <div id="rachi-leg-opt-dot" style="width:14px;height:14px;border-radius:4px;flex-shrink:0;background:#16A34A;"></div>
+                    <span id="rachi-leg-opt-text">Option</span>
+                </div>
+            </div>
+            <!-- Total Banner -->
+            <div style="background:#21005D;color:#EADDFF;border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-top:16px;">
+                <div>
+                    <div id="rachi-res-note" style="font-size:11px;opacity:0.8;font-weight:500;">Mélange Standard</div>
+                    <div style="font-size:11px;font-weight:700;opacity:0.9;">Volume total Adjuvants</div>
+                </div>
+                <div id="rachi-res-total" style="font-size:20px;font-weight:700;">0,55 ml</div>
+            </div>
+        </div>
+    </div>
+    <!-- PREPARATION STEPS -->
+    <div style="margin:16px;">
+        <div style="font-size:12px;font-weight:500;color:#49454F;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;margin-left:4px;">Étapes de Préparation</div>
+        <!-- Step Filtre -->
+        <div style="display:flex;gap:16px;margin-bottom:12px;align-items:flex-start;">
+            <div style="width:24px;height:24px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:white;background:#60A5FA;">F</div>
+            <div style="flex:1;background:#F3EDF7;border-radius:12px;padding:10px 14px;font-size:13px;color:#1D1B20;line-height:1.5;">
+                <strong>Remplir le filtre en premier</strong> <span style="font-size:11px;color:#49454F;margin-top:4px;display:block;font-weight:500;">Volume mort : 0,12 ml</span>
+            </div>
+        </div>
+        <!-- Step 1: Morphine -->
+        <div style="display:flex;gap:16px;margin-bottom:12px;align-items:flex-start;">
+            <div style="width:24px;height:24px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:white;background:#6750A4;">1</div>
+            <div style="flex:1;background:#F3EDF7;border-radius:12px;padding:10px 14px;font-size:13px;color:#1D1B20;line-height:1.5;">
+                <strong>Morphine 108 µg</strong> (0,27 ml prélevés) <span style="font-size:11px;color:#49454F;margin-top:4px;display:block;font-weight:500;">→ 0,12 ml dans filtre + <strong>0,15 ml dans seringue</strong></span>
+                <div style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;margin-top:4px;background:#EADDFF;color:#21005D;">Trait à 0,15 ml</div>
+            </div>
+        </div>
+        <!-- Step 2: Fentanyl -->
+        <div style="display:flex;gap:16px;margin-bottom:12px;align-items:flex-start;">
+            <div style="width:24px;height:24px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:white;background:#2563EB;">2</div>
+            <div style="flex:1;background:#F3EDF7;border-radius:12px;padding:10px 14px;font-size:13px;color:#1D1B20;line-height:1.5;">
+                <strong>Fentanyl 20 µg</strong> (+ 0,40 ml) <span style="font-size:11px;color:#49454F;margin-top:4px;display:block;font-weight:500;">→ Ajouter jusqu'au trait indiqué</span>
+                <div style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;margin-top:4px;background:#DBEAFE;color:#1E40AF;">Trait à 0,55 ml</div>
+            </div>
+        </div>
+        <!-- Step 3: Optionnel -->
+        <div id="rachi-step-opt" style="display:none;gap:16px;margin-bottom:12px;align-items:flex-start;">
+            <div id="rachi-step-opt-num" style="width:24px;height:24px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:white;background:#16A34A;">3</div>
+            <div style="flex:1;background:#F3EDF7;border-radius:12px;padding:10px 14px;font-size:13px;color:#1D1B20;line-height:1.5;">
+                <strong id="rachi-step-opt-name">Option</strong> <span id="rachi-step-opt-sub" style="font-size:11px;color:#49454F;margin-top:4px;display:block;font-weight:500;">Détails</span>
+                <div id="rachi-step-opt-badge" style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;margin-top:4px;background:#DCFCE7;color:#14532D;">Trait à -- ml</div>
+            </div>
+        </div>
+        <!-- Step Final -->
+        <div style="display:flex;gap:16px;margin-bottom:12px;align-items:flex-start;">
+            <div style="width:24px;height:24px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:white;background:#79747E;">➜</div>
+            <div style="flex:1;background:#F3EDF7;border-radius:12px;padding:10px 14px;font-size:13px;color:#1D1B20;line-height:1.5;">
+                <strong>Aspirer complètement le contenu</strong> <span style="font-size:11px;color:#49454F;margin-top:4px;display:block;font-weight:500;">Injecter l'ensemble dans la <strong>seringue de Bupivacaïne</strong></span>
+            </div>
+        </div>
+    </div>
+    <!-- WARNING -->
+    <div style="margin:16px;">
+        <div style="background:#F9DEDC;border-left:4px solid #B3261E;border-radius:0 12px 12px 0;padding:12px 16px;font-size:12px;color:#410E0B;margin-bottom:16px;">
+            <strong>Sécurité :</strong> Mélange standard minimum (Mo + Fe) avec 2 filtres.<br />
+            <span style="font-weight:700;">Clonidine OU Adrénaline</span> uniquement (ne pas associer les deux).
+        </div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:#79747E;padding:16px;">
+        HUG Anesthésie · Usage clinique uniquement
+    </div>
+</div>
+<!-- end #rachi-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+  function init() {
+
+    function el(id) { return document.getElementById(id); }
+
+    // ── Data ──────────────────────────────────────────
+    var VOLS = { morphine: 0.15, fentanyl: 0.40, filter: 0.12 };
+
+    var OPTIONS = {
+      none: { vol: 0,    total: 0.55, note: 'Standard : Mo + Fe', color: '#16a34a' },
+      clo:  { vol: 0.20, total: 0.75, note: '+ Clonidine 30 µg', color: '#16a34a',
+              name: 'Clonidine 30 µg (0,2 ml)', sub: 'Ajouter jusqu\'au trait final' },
+      adr:  { vol: 0.10, total: 0.65, note: '+ Adrénaline 100 µg', color: '#EA580C',
+              name: 'Adrénaline 100 µg (0,1 ml)', sub: 'Ajouter jusqu\'au trait final' }
+    };
+
+    var KEYS = ['none', 'clo', 'adr'];
+
+    function fmtMl(v) { return v.toFixed(2).replace('.', ',') + ' ml'; }
+
+    // ── Logic ─────────────────────────────────────────
+    function updateUI(optKey) {
+      var data = OPTIONS[optKey];
+
+      // Segmented buttons (explicit inline styles)
+      for (var i = 0; i < KEYS.length; i++) {
+        var b = el('rachi-btn-' + KEYS[i]);
+        var on = (KEYS[i] === optKey);
+        b.style.background = on ? '#6750A4' : 'transparent';
+        b.style.color      = on ? '#FFFFFF' : '#49454F';
+        b.style.boxShadow  = on ? '0 2px 6px rgba(103,80,164,0.3)' : 'none';
+      }
+
+      // Syringe visualization (100% = 1.0 ml)
+      var morphW = VOLS.morphine * 100;
+      var fentW  = VOLS.fentanyl * 100;
+      var optW   = data.vol * 100;
+
+      var segOpt = el('rachi-seg-opt');
+      if (optKey !== 'none') {
+        segOpt.style.display = 'block';
+        segOpt.style.left = (morphW + fentW) + '%';
+        segOpt.style.width = optW + '%';
+        segOpt.style.background = data.color;
+      } else {
+        segOpt.style.display = 'none';
+      }
+
+      // Legend
+      var legOpt = el('rachi-leg-opt');
+      if (optKey !== 'none') {
+        legOpt.style.display = 'flex';
+        el('rachi-leg-opt-text').textContent = (optKey === 'clo' ? 'Clonidine' : 'Adrénaline') + ' (' + data.vol + ' ml)';
+        el('rachi-leg-opt-dot').style.background = data.color;
+      } else {
+        legOpt.style.display = 'none';
+      }
+
+      // Results
+      el('rachi-res-total').textContent = fmtMl(data.total);
+      el('rachi-res-note').textContent = data.note;
+
+      // Optional step
+      var stepOpt = el('rachi-step-opt');
+      if (optKey !== 'none') {
+        stepOpt.style.display = 'flex';
+        el('rachi-step-opt-name').textContent = data.name;
+        el('rachi-step-opt-sub').textContent = data.sub;
+        el('rachi-step-opt-num').style.background = data.color;
+        var badge = el('rachi-step-opt-badge');
+        badge.textContent = 'Trait à ' + fmtMl(data.total);
+        badge.style.background = optKey === 'clo' ? '#DCFCE7' : '#FFEDD5';
+        badge.style.color      = optKey === 'clo' ? '#14532D' : '#7C2D12';
+      } else {
+        stepOpt.style.display = 'none';
+      }
+    }
+
+    // ── Wire up ───────────────────────────────────────
+    var curKey = 'none';
+    function select(key) { curKey = key; updateUI(key); }
+    el('rachi-btn-none').addEventListener('click', function() { select('none'); });
+    el('rachi-btn-clo').addEventListener('click',  function() { select('clo'); });
+    el('rachi-btn-adr').addEventListener('click',  function() { select('adr'); });
+
+    // Init
+    updateUI('none');
+
+    // ---- [Template AL] persistance (sessionStorage) : adjuvant choisi ----
+    var STORE_KEY = 'rachi_state_v1', saveT = null;
+    function saveState() {
+      try { sessionStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, t: Date.now(), opt: curKey })); } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      var k = (s.opt && OPTIONS[s.opt]) ? s.opt : 'none';
+      select(k);
+    }
+    restoreState();
+
+    // ── [Template AL] sauvegarde à chaque changement + flush ──
+    var root = el('rachi-app');
+    if (root) ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+  }
+
+  // Works whether the widget loads before or after DOMContentLoaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
