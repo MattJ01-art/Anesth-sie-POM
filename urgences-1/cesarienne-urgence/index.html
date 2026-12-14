@@ -1,1 +1,361 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Césarienne urgence — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#85002a">
+<title>Urgences Césarienne — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0) + input 16px anti-zoom iOS, touch-action manipulation, compactage ≤380
+  (header, sélecteur de section, chiffres calculateur, input poids), theme-color,
+  pilule assets/floating-nav.js.
+  Mise en conformité Jimdo-safe : onclick/oninput inline → addEventListener par id ;
+  window.setPatientData / window.addEventListener → globalThis / addEventListener nu ;
+  fonctions globales ucShow/ucCalcFent → IIFE + init readyState (0 window.).
+  Fonctionnel : persistance sessionStorage uc_state_v1 (panneau actif + poids), v:1 +
+  horodatage / 12h / try/catch / debounce 250ms / délégation ['input','change','click'] /
+  pagehide + visibilitychange ; restoreState avant le profil partagé (priorité profil) ;
+  scroll doux à l'affichage du résultat du calculateur ; Enter → recalcule / ferme le clavier.
+  Contenu : Nésacaïne 3% 5→15–20 ml/T4, lido 2%-CO2, fentanyl 1 µg/kg, clonidine max 75,
+  morphine 1,6 mg=4 ml, propofol 2–3 mg/kg, kétamine 2 mg/kg, succinylcholine 1–1,5 mg/kg,
+  sévo 0,75 MAC, Narcotrend D–E, bupi 7,5/10/12,5 mg, fentanyl 20–25 µg, morphine 100 µg,
+  clonidine 30 µg, liens tel: : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #fcf8f8; }
+#uc-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#uc-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #uc-app { border-radius: 0 !important; }
+  #uc-app input { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #uc-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #uc-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #uc-app #uc-sec-A, #uc-app #uc-sec-B { padding: 10px 4px !important; font-size: 11px !important; }
+  #uc-app #uc-weight { padding: 9px 12px !important; }
+  #uc-app #uc-fent-result div[style*="font-size:20px"] { font-size: 18px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- URGENCES CÉSARIENNE — HUG p.180 — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+<!-- Profil patient partagé : sessionStorage 'hug_patient_v1' + 'hug-patient' + 'storage' -->
+
+<div id="uc-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif;background:#fcf8f8;color:#201a1b;max-width:640px;margin:0 auto;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;line-height:1.5;">
+    <!-- TOP BAR -->
+    <div style="background:linear-gradient(135deg,#85002a,#5f001c);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🎭</div>
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#fff;letter-spacing:0.15px;line-height:1.2;">URGENCES — CÉSARIENNE</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.85);margin-top:2px;">HUG · p.180 · Anesthésie obstétricale</div>
+        </div>
+    </div>
+    <!-- SECTION SELECTOR -->
+    <div style="display:flex;gap:8px;margin:12px 12px 12px;">
+        <button id="uc-sec-A" type="button" style="flex:1;padding:12px 8px;border:none;border-radius:12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;line-height:1.35;text-align:center;background:#85002a;color:#fff;box-shadow:0 2px 6px rgba(133,0,42,0.3);">💉 PÉRIDURALE EN PLACE</button> <button id="uc-sec-B" type="button" style="flex:1;padding:12px 8px;border:none;border-radius:12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;line-height:1.35;text-align:center;background:#e8d8da;color:#524345;box-shadow:none;">🚫 PAS DE PÉRIDURALE</button>
+    </div>
+    <!-- ═══════════════ PANEL A — PÉRIDURALE EN PLACE ═══════════════ -->
+    <div id="uc-panel-A">
+        <!-- URGENCE 0 -->
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #e8d8da;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="background:#85002a;padding:12px 18px;display:flex;align-items:center;gap:11px;">
+                <span style="background:#fff;color:#85002a;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;white-space:nowrap;">URGENCE 0</span> <span style="font-size:13px;color:#fff;font-weight:600;">Nesacaïne 3%</span>
+            </div>
+            <div style="padding:14px 18px;">
+                <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;">
+                    <div style="background:#ffdadc;color:#85002a;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:700;white-space:nowrap;margin-top:1px;flex-shrink:0;">Salle de travail</div>
+                    <div style="flex:1;background:#faf5f6;border-left:4px solid #85002a;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.55;color:#201a1b;">Test aspi + <strong>5 ml Nésacaïne 3%</strong> PUIS ↓</div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;">
+                    <div style="background:#ffdadc;color:#85002a;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:700;white-space:nowrap;margin-top:1px;flex-shrink:0;">Transfert + SAS</div>
+                    <div style="flex:1;">
+                        <div style="background:#faf5f6;border-left:4px solid #85002a;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.55;color:#201a1b;margin-bottom:6px;">Compléter <strong>Nésacaïne 3%</strong> pour → <span style="background:#85002a;color:#fff;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:700;">T4</span> (total 15–20 ml)</div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <span style="background:#fff;border:1px solid #e8d8da;color:#85002a;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">Fentanyl 1 mcg/kg</span>
+                            <span style="background:#fff;border:1px solid #e8d8da;color:#524345;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">± Clonidine 1 mcg/kg (max 75)</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                    <div style="background:#ffdadc;color:#85002a;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:700;white-space:nowrap;margin-top:1px;flex-shrink:0;">Per-opératoire</div>
+                    <div style="flex:1;background:#fff8f1;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.5;color:#78350f;"><strong>Lido 2%</strong> ou <strong>Ropi 0,5%</strong> à 20 min avant régression du bloc</div>
+                </div>
+            </div>
+        </div>
+        <!-- URGENCE 1 ou 2 -->
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #e8d8da;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="background:#b06000;padding:12px 18px;display:flex;align-items:center;gap:11px;">
+                <span style="background:#fff;color:#b06000;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;white-space:nowrap;">URGENCE 1 ou 2</span> <span style="font-size:13px;color:#fff;font-weight:600;">Lidocaïne 2%-CO2</span>
+            </div>
+            <div style="padding:14px 18px;">
+                <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;">
+                    <div style="background:#fef7e0;color:#b06000;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:700;white-space:nowrap;margin-top:1px;flex-shrink:0;">Salle de travail</div>
+                    <div style="flex:1;background:#faf5f6;border-left:4px solid #b06000;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.55;color:#201a1b;">Test aspi + <strong>5 ml Lidocaïne 2%-CO2</strong> PUIS ↓</div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                    <div style="background:#fef7e0;color:#b06000;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:700;white-space:nowrap;margin-top:1px;flex-shrink:0;">Transfert + SAS</div>
+                    <div style="flex:1;">
+                        <div style="background:#faf5f6;border-left:4px solid #b06000;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.55;color:#201a1b;margin-bottom:6px;">Compléter <strong>Lidocaïne 2%-CO2</strong> pour → <span style="background:#b06000;color:#fff;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:700;">T4</span> (total 15–20 ml)</div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <span style="background:#fff;border:1px solid #e8d8da;color:#85002a;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">Fentanyl 1 mcg/kg</span>
+                            <span style="background:#fff;border:1px solid #e8d8da;color:#524345;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">± Clonidine 1 mcg/kg (max 75)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- URGENCE 1 — Péri insuffisante -->
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #e8d8da;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="background:#524345;padding:12px 18px;display:flex;align-items:center;gap:11px;">
+                <span style="background:#fff;color:#524345;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;white-space:nowrap;">URGENCE 1</span> <span style="font-size:13px;color:#fff;font-weight:600;">Péridurale insuffisamment efficace</span>
+            </div>
+            <div style="padding:14px 18px;">
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                    <div style="background:#e8d8da;color:#524345;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:700;white-space:nowrap;margin-top:1px;flex-shrink:0;">Au bloc de césa</div>
+                    <div style="flex:1;">
+                        <div style="font-size:11px;font-weight:700;color:#524345;margin-bottom:6px;">En fonction de l'examen +++ :</div>
+                        <div style="background:#faf5f6;border-left:4px solid #524345;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.55;color:#201a1b;margin-bottom:5px;">- <strong>Rachi</strong> si péridurale <strong>totalement inefficace</strong></div>
+                        <div style="background:#faf5f6;border-left:4px solid #524345;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.55;color:#201a1b;">- <strong>Rachi moitié dose</strong> + KT péridurale si niveau présent mais insuffisant</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Fin de césa -->
+        <div style="background:linear-gradient(135deg,#85002a,#5f001c);border-radius:16px;padding:14px 18px;margin:0 12px 8px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+            <div style="background:#fff;color:#85002a;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;">Fin de Césa</div>
+            <div style="font-size:13px;color:#fff;flex:1;"><strong>Morphine</strong> <span style="font-size:11px;opacity:0.75;">(amp. 0,4 mg/mL)</span> : <span style="background:rgba(255,255,255,0.2);color:#fff;border-radius:4px;padding:2px 9px;font-size:13px;font-weight:700;margin-left:4px;">1,6 mg = 4 mL</span></div>
+        </div>
+    </div>
+    <!-- end panel A -->
+    <!-- ═══════════════ PANEL B — PAS DE PÉRIDURALE ═══════════════ -->
+    <div id="uc-panel-B" style="display:none;">
+        <!-- URGENCE 0 AG Crush -->
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #e8d8da;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="background:#85002a;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div style="display:flex;align-items:center;gap:11px;">
+                    <span style="background:#fff;color:#85002a;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;white-space:nowrap;">URGENCE 0</span> <span style="font-size:13px;color:#fff;font-weight:600;">AG Crush</span>
+                </div>
+                <div style="display:flex;gap:6px;">
+                    <a href="tel:32727" style="background:rgba(255,255,255,0.2);color:#fff;text-decoration:none;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;">📞 32727</a> <a href="tel:33501" style="background:rgba(255,255,255,0.2);color:#fff;text-decoration:none;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;">33501</a>
+                </div>
+            </div>
+            <div style="padding:14px 18px;">
+                <div style="font-size:11px;font-weight:700;color:#85002a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Induction</div>
+                <div style="background:#faf5f6;border-radius:8px;padding:6px 10px;font-size:12px;color:#201a1b;display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;">✅ Préoxygénation</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                    <div style="background:#faf5f6;border:1px solid #e8d8da;border-radius:12px;padding:10px 12px;">
+                        <div style="font-size:10px;font-weight:700;color:#85002a;margin-bottom:3px;text-transform:uppercase;">HYPNOTIQUE</div>
+                        <div style="font-size:12.5px;font-weight:700;color:#201a1b;line-height:1.3;">Propofol 2–3 mg/kg</div>
+                        <div style="font-size:10px;color:#524345;margin-top:2px;">kétamine 2 mg/kg si instable HD</div>
+                    </div>
+                    <div style="background:#faf5f6;border:1px solid #e8d8da;border-radius:12px;padding:10px 12px;">
+                        <div style="font-size:10px;font-weight:700;color:#85002a;margin-bottom:3px;text-transform:uppercase;">CURARE</div>
+                        <div style="font-size:12.5px;font-weight:700;color:#201a1b;line-height:1.3;">Succinylcholine 1–1,5 mg/kg</div>
+                    </div>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:#85002a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Entretien</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                    <div style="background:#faf5f6;border:1px solid #e8d8da;border-radius:12px;padding:10px 12px;">
+                        <div style="font-size:10px;font-weight:700;color:#b06000;margin-bottom:3px;text-transform:uppercase;">HALOGÉNÉ</div>
+                        <div style="font-size:12.5px;font-weight:700;color:#201a1b;line-height:1.3;">Sévo 0,75 MAC</div>
+                    </div>
+                    <div style="background:#faf5f6;border:1px solid #e8d8da;border-radius:12px;padding:10px 12px;">
+                        <div style="font-size:10px;font-weight:700;color:#137333;margin-bottom:3px;text-transform:uppercase;">TIVA — Narcotrend</div>
+                        <div style="font-size:12.5px;font-weight:700;color:#201a1b;line-height:1.3;">Propofol CE</div>
+                        <div style="background:#137333;color:#fff;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;display:inline-block;margin-top:3px;">Narcotrend D–E</div>
+                    </div>
+                </div>
+                <div style="background:#faf5f6;border-left:4px solid #85002a;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.5;color:#201a1b;margin-bottom:6px;"><strong>Pas de morphiniques</strong> avant clampage du cordon</div>
+                <div style="background:#faf5f6;border-left:4px solid #85002a;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.5;color:#201a1b;margin-bottom:6px;"><strong>Pré-éclampsie :</strong> Remifentanil 1 mcg/kg OK</div>
+                <div style="background:#fff8f1;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.5;color:#78350f;">💡 Penser au <strong>TAP bloc</strong> avant réveil</div>
+            </div>
+        </div>
+        <!-- URGENCE 1 ou 2 Rachi -->
+        <div style="background:#fff;border-radius:16px;margin:0 12px 8px;border:1px solid #e8d8da;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="background:#85002a;padding:12px 18px;display:flex;align-items:center;gap:11px;">
+                <span style="background:#fff;color:#85002a;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;white-space:nowrap;">URGENCE 1 ou 2</span> <span style="font-size:13px;color:#fff;font-weight:600;">Privilégier au max la <strong>RACHI</strong></span>
+            </div>
+            <div style="padding:14px 18px;">
+                <div style="background:#faf5f6;border-radius:12px;padding:12px 14px;border:1px solid #e8d8da;margin-bottom:12px;">
+                    <div style="font-size:11px;font-weight:700;color:#85002a;margin-bottom:8px;text-transform:uppercase;">Bupivacaïne hyperbare 0,5%</div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <div style="flex:1;background:#fff;border:1px solid #e8d8da;border-radius:10px;padding:8px 10px;text-align:center;">
+                            <div style="font-size:10px;color:#524345;margin-bottom:2px;">&lt; 150 cm</div>
+                            <div style="font-size:13px;font-weight:700;color:#201a1b;">7,5 mg = 1,5 ml</div>
+                        </div>
+                        <div style="flex:1;background:#85002a;color:#fff;border-radius:10px;padding:8px 10px;text-align:center;">
+                            <div style="font-size:10px;color:rgba(255,255,255,0.8);margin-bottom:2px;">Standard</div>
+                            <div style="font-size:14px;font-weight:700;">10 mg = 2 ml</div>
+                        </div>
+                        <div style="flex:1;background:#fff;border:1px solid #e8d8da;border-radius:10px;padding:8px 10px;text-align:center;">
+                            <div style="font-size:10px;color:#524345;margin-bottom:2px;">&gt; 180 cm</div>
+                            <div style="font-size:13px;font-weight:700;color:#201a1b;">12,5 mg = 2,5 ml</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:#85002a;margin-bottom:8px;text-transform:uppercase;">Adjuvants intrathécaux</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+                    <span style="background:#fff;border:1px solid #e8d8da;color:#85002a;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">Fentanyl 20–25 mcg</span> <span style="background:#fff;border:1px solid #e8d8da;color:#524345;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">Morphine 100 mcg</span> <span style="background:#f0fdf4;border:1px solid #86efac;color:#15803d;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">± Clonidine 30 mcg</span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:140px;background:#fff8f1;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 11px;font-size:12px;line-height:1.5;color:#78350f;">💡 <strong>Protocole Noradrénaline</strong></div>
+                    <div style="flex:1;min-width:140px;background:#faf5f6;border:1px solid #e8d8da;border-radius:12px;padding:8px 11px;font-size:11.5px;color:#524345;"><strong>CSE</strong> : si durée importante, CS itérative (≥3 et adhérences connues)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end panel B -->
+    <!-- FENTANYL CALCULATOR -->
+    <div style="background:#fff;border-radius:16px;margin:0 12px 8px;padding:14px 18px;border:1px solid #e8d8da;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="font-size:13px;font-weight:700;color:#201a1b;margin-bottom:10px;">🧮 Calculateur Fentanyl péridurale (1 mcg/kg)</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="uc-weight" type="number" min="30" max="150" step="1" placeholder="Poids kg" style="flex:1;padding:10px 14px;border:1px solid #e8d8da;border-radius:12px;background:#faf5f6;font-family:inherit;font-size:16px;font-weight:700;color:#85002a;outline:none;box-sizing:border-box;-webkit-appearance:none;" />
+            <span style="font-size:13px;color:#524345;font-weight:600;">kg</span>
+        </div>
+        <div id="uc-fent-result" style="display:none;margin-top:10px;"></div>
+        <div style="font-size:10.5px;color:#524345;margin-top:6px;">Fentanyl 50 mcg/mL · 1 mcg/kg · ± Clonidine 1 mcg/kg max 75 mcg</div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:#524345;margin-top:12px;padding:0 14px;">
+        HUG · p.180 · Usage clinique uniquement
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+    function el(id) { return document.getElementById(id); }
+
+    // [Template AL] showResult : scroll doux à l'affichage du résultat
+    function showResult(r) {
+      if (!r) return;
+      try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+
+    function ucShow(s) {
+      var aBtn = el('uc-sec-A'), bBtn = el('uc-sec-B');
+      var aPanel = el('uc-panel-A'), bPanel = el('uc-panel-B');
+      if (s === 'A') {
+        aBtn.style.background = '#85002a'; aBtn.style.color = '#fff'; aBtn.style.boxShadow = '0 2px 6px rgba(133,0,42,0.3)';
+        bBtn.style.background = '#e8d8da'; bBtn.style.color = '#524345'; bBtn.style.boxShadow = 'none';
+        aPanel.style.display = 'block'; bPanel.style.display = 'none';
+      } else {
+        bBtn.style.background = '#85002a'; bBtn.style.color = '#fff'; bBtn.style.boxShadow = '0 2px 6px rgba(133,0,42,0.3)';
+        aBtn.style.background = '#e8d8da'; aBtn.style.color = '#524345'; aBtn.style.boxShadow = 'none';
+        bPanel.style.display = 'block'; aPanel.style.display = 'none';
+      }
+    }
+
+    function ucCalcFent() {
+      var w = parseFloat(el('uc-weight').value);
+      var res = el('uc-fent-result');
+      if (isNaN(w) || w <= 0) { res.style.display = 'none'; return; }
+      res.style.display = 'block';
+      var fentMcg = Math.round(w);
+      var fentMl = Math.round(fentMcg / 50 * 10) / 10;
+      var clonRaw = Math.round(w);
+      var clonMcg = Math.min(clonRaw, 75);
+      var capped = clonRaw > 75;
+      res.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+        '<div style="background:#faf5f6;border:1px solid #e8d8da;border-radius:12px;padding:10px 12px;text-align:center;">' +
+        '<div style="font-size:10px;font-weight:700;color:#85002a;margin-bottom:3px;text-transform:uppercase;">FENTANYL IV<\/div>' +
+        '<div style="font-size:20px;font-weight:700;color:#85002a;line-height:1;">' + fentMcg + ' mcg<\/div>' +
+        '<div style="font-size:11px;color:#524345;margin-top:3px;">= ' + fentMl + ' mL (50 mcg/mL)<\/div>' +
+        '<\/div>' +
+        '<div style="background:#faf5f6;border:1px solid #e8d8da;border-radius:12px;padding:10px 12px;text-align:center;">' +
+        '<div style="font-size:10px;font-weight:700;color:#524345;margin-bottom:3px;text-transform:uppercase;">CLONIDINE ±<\/div>' +
+        '<div style="font-size:20px;font-weight:700;color:#201a1b;line-height:1;">' + clonMcg + ' mcg<\/div>' +
+        (capped
+          ? '<div style="font-size:10px;font-weight:700;color:#85002a;margin-top:2px;">plafonné 75 mcg<\/div>'
+          : '<div style="font-size:11px;color:#524345;margin-top:3px;">1 mcg/kg<\/div>') +
+        '<\/div><\/div>';
+      showResult(res);
+    }
+
+    // ── Wire up (remplace onclick/oninput inline) ──
+    el('uc-sec-A').addEventListener('click', function() { ucShow('A'); });
+    el('uc-sec-B').addEventListener('click', function() { ucShow('B'); });
+    el('uc-weight').addEventListener('input', ucCalcFent);
+
+    // ---- [Template AL] persistance (sessionStorage) : panneau actif + poids ----
+    var STORE_KEY = 'uc_state_v1', saveT = null;
+    function curPanel() { return el('uc-panel-B').style.display !== 'none' ? 'B' : 'A'; }
+    function saveState() {
+      try {
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, t: Date.now(), panel: curPanel(), w: el('uc-weight').value }));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      ucShow(s.panel === 'B' ? 'B' : 'A');
+      if (s.w !== undefined && s.w !== null) el('uc-weight').value = s.w;
+      ucCalcFent();
+    }
+
+    // Init
+    ucShow('A');
+    restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+
+    // ── Shared patient profile (0 window. : globalThis + addEventListener nu) ──
+    var HUG_KEY = 'hug_patient_v1';
+    function hugGet() {
+      try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; } catch (e) { return null; }
+    }
+    globalThis.setPatientData = function(data) {
+      if (!data) return false;
+      var weight = data.weight !== undefined ? data.weight : data.weightKg;
+      var input = el('uc-weight');
+      if (weight !== undefined && weight > 0) {
+        input.value = Math.round(weight);
+        ucCalcFent();
+      }
+      scheduleSave();
+      return true;
+    };
+    addEventListener('hug-patient', function(e) { if (e && e.detail) globalThis.setPatientData(e.detail); });
+    addEventListener('storage', function(e) { if (e.key === HUG_KEY) { var p = hugGet(); if (p) globalThis.setPatientData(p); } });
+    var hugInit = hugGet();
+    if (hugInit) globalThis.setPatientData(hugInit);
+
+    // ── [Template AL] confort : Enter recalcule, sauvegarde + flush ──
+    var root = el('uc-app');
+    if (root) {
+      root.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.target && e.target.id === 'uc-weight') { e.preventDefault(); e.target.blur(); ucCalcFent(); }
+      });
+      ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+    }
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+  }
+
+  // [Template urg] init robuste
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
