@@ -1,1 +1,603 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,1,initial-scale=1"><title>ITG, IVG tardives, Fœticide — à compléter</title></head><body><h1>ITG, IVG tardives, Fœticide</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>ITG · IVG tardives · Fœticide — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0) + champs 16px anti-zoom iOS, touch-action manipulation, compactage ≤380
+  (header, puces numéros, ouvrir/fermer, recherche, en-têtes de section, resets checklist),
+  theme-color, pilule assets/floating-nav.js.
+  Fonctionnel : persistance sessionStorage itg_state_v1 de la NAVIGATION + CALCULATEURS
+  (recherche + sections ouvertes + poids fœtal + poids maternel) — conformément à
+  « coches non enregistrées », les coches des checklists NE sont PAS persistées ;
+  v:1 + horodatage / 12h / try/catch / debounce 250ms / délégation ['input','change','click'] /
+  pagehide + visibilitychange ; restoreState rejoue le filtre puis les calculs ; le profil
+  partagé (hug_patient_v1) garde la priorité sur le poids maternel ; scroll doux à l'ouverture
+  explicite d'une section ; Enter → recalcul / ferme le clavier ; hook Android
+  globalThis.setPatientData (poids maternel).
+  Déjà présents (conservés verbatim) : init readyState, listeners par id, checklists mémoire,
+  calculateurs fœtal/maternel, profil partagé, 0 class/onclick/window/classList/
+  querySelectorAll/localStorage.
+  Contenu : doses par kg, seuils, matériel, checklists, abréviations : STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #EFE9F5; }
+#itg-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#itg-app button, #itg-app [role="checkbox"] { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #itg-app { border-radius: 0 !important; }
+  #itg-app input, #itg-app select, #itg-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #itg-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #itg-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #itg-app > div:nth-child(2) > div { padding: 5px 10px !important; font-size: 10px !important; }
+  #itg-app #itg-openall, #itg-app #itg-closeall { padding: 7px 8px !important; font-size: 11px !important; }
+  #itg-app #itg-q { padding: 9px 12px !important; }
+  #itg-app [id^="itg-s-"][id$="-b"] { padding: 11px 12px !important; }
+  #itg-app [id^="itg-ck"][id$="-r"] { padding: 3px 8px !important; font-size: 10px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ITG, IVG tardives, fœticide — protocole HUG — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id ; coches non enregistrées -->
+
+<div id="itg-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;max-width:640px;margin:0 auto;background:#F7F2FA;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#1D1B20;line-height:1.45;">
+    <!-- TOP APP BAR -->
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;">🕊️</div>
+        <div>
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">ITG · IVG tardives · Fœticide</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">HUG · Anesthésie obstétricale · Interruptions de grossesse</div>
+        </div>
+    </div>
+    <!-- KEY NUMBERS -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px 4px;">
+        <div style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #BAE6FD;display:flex;flex-direction:column;gap:2px;background:#E0F2FE;color:#0369A1;">
+            <span>Consultation pré-anesthésie</span> <strong>Bip garde 32722</strong>
+        </div>
+        <div style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #D0BCFF;display:flex;flex-direction:column;gap:2px;background:#EADDFF;color:#21005D;">
+            <span>Senior (toujours en discuter)</span> <strong>Bip 32727</strong>
+        </div>
+        <div style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid #FEF08A;display:flex;flex-direction:column;gap:2px;background:#FEF9C3;color:#854D0E;">
+            <span>Seuil de fœticide</span> <strong>&gt; 22 SA</strong>
+        </div>
+    </div>
+    <!-- SEARCH + OPEN/CLOSE -->
+    <div style="padding:10px 16px 6px;">
+        <input id="itg-q" type="search" placeholder="Rechercher (ex : sheehan, blood patch, fentanyl…)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 14px;border:2px solid #CAC4D0;border-radius:12px;font-family:inherit;font-size:14px;color:#1D1B20;background:#FFFFFF;outline:none;" />
+        <div style="display:flex;gap:8px;margin-top:8px;">
+            <button id="itg-openall" type="button" style="flex:1;border:none;background:#EADDFF;color:#21005D;border-radius:50px;padding:8px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">▾ Tout ouvrir</button>
+            <button id="itg-closeall" type="button" style="flex:1;border:none;background:#E7E0EB;color:#49454F;border-radius:50px;padding:8px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">▴ Tout fermer</button>
+        </div>
+    </div>
+    <!-- SECTIONS (built by JS) -->
+    <div id="itg-list" style="padding:0 12px;"></div>
+
+    <div id="itg-none" style="display:none;margin:12px 16px;padding:14px;border-radius:12px;background:#fff;text-align:center;font-size:13px;color:#49454F;">
+        Aucun résultat.
+    </div>
+
+    <div style="margin:12px 16px 0;background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;font-size:11.5px;color:#78350F;line-height:1.5;">
+        ⚠️ Transcription du protocole HUG « Interruptions de grossesse ». Les calculs sont de simples multiplications des doses par kg du protocole : à vérifier. Ne remplace ni le document source ni le jugement clinique.
+    </div>
+    <div style="text-align:center;font-size:11px;color:#79747E;padding:14px;">
+        HUG Anesthésie · Usage clinique uniquement
+    </div>
+</div>
+<!-- end #itg-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+  function init() {
+    var P = 'itg-';
+    var K = {"pri": "#6750A4", "priC": "#EADDFF", "onPriC": "#21005D", "bg": "#F7F2FA"};
+    var CB = {};
+  var DATA = [
+  { divider: '— Cadre & déroulement —' },
+
+  { id: 'circ', icon: '📋', title: 'Différentes circonstances', sub: 'ITG · IVG médicamenteuse, chirurgicale, tardive', color: '#6750A4', tint: '#EADDFF', blocks: [
+    { t: 'kv', rows: [
+      ['ITG', 'Interruption thérapeutique de grossesse en raison de malformations fœtales, de détresse maternelle psychique, ou si la poursuite de la grossesse mettrait en danger la santé de la mère.'],
+      ['Modalités du geste', 'Déterminées selon le terme de la grossesse et le <strong>diamètre bipariétal (BIP)<\/strong>, mesure échographique clé de la largeur de la tête du fœtus :']
+    ] },
+    { t: 'dec', items: [
+      { k: 'BIP > 25 mm ou > 14 SA', v: 'Induction en salle d’accouchement', c: '#6750A4' },
+      { k: 'BIP < 25 mm', v: 'Aspiration au bloc de gynéco', c: '#1D4ED8' }
+    ] },
+    { t: 'kv', rows: [
+      ['IVG médicamenteuse', '< 10 SA : hôpital de jour ou à domicile'],
+      ['IVG chirurgicale', '7–12 SA : aspiration au bloc gynéco (cf. chapitre curetage)'],
+      ['IVG tardive', '> 12 SA : certaines patientes ne consultent que tardivement pour une grossesse non désirée et le terme ne permet plus la réalisation d’une interruption chirurgicale par aspiration puis curetage → <strong>expulsion par voie basse en salle d’accouchement, sous péridurale<\/strong>.']
+    ] }
+  ] },
+
+  { id: 'depl', icon: '🧭', title: 'ITG en salle d’accouchement', sub: 'Déroulement et rôle de l’anesthésiste', color: '#1D4ED8', tint: '#DBEAFE', blocks: [
+    { t: 'check', title: 'Déroulement (à cocher au fil de la prise en charge)', items: [
+      'Consultation pré-anesthésie <strong>dès que l’indication est posée<\/strong> (généralement, les sages-femmes de la consultation appellent le bip de garde <strong>32722<\/strong>)',
+      'Se renseigner sur le terme et les procédures prévues',
+      'Expliquer à la patiente : pose de péridurale, une dose anesthésique si fœticide, puis activation à distance quand les contractions utérines sont ressenties, puis éventuellement délivrance artificielle ou curetage en fonction du terme (si < 22 SA)',
+      '<strong>Pose de péridurale précoce<\/strong> (avant déclenchement ou fœticide)',
+      'Péridurale utilisée pour 4 situations : pose de laminaires · éventuel fœticide (> 22 SA) · analgésie du travail · éventuel curetage (< 22 SA)',
+      'Si fœticide : prise en charge des complications (intoxication aux AL, hyperkaliémie)',
+      'En fonction de la dilatation préalable du col : dilatation cervicale par laminaires, <em>ou<\/em> directement déclenchement par misoprostol (Cytotec®) puis Syntocinon®',
+      'Rarement, la patiente peut être retransférée au prénatal pendant la dilatation : mettre le dossier Dani en transitoire pour éviter la facturation',
+      'Expulsion fœtale en salle d’accouchement',
+      'Délivrance placentaire (généralement si < 22 SA) au bloc de césarienne',
+      'Accompagnement renforcé, aspects psychologiques, anxiolyse'
+    ] }
+  ] },
+
+  { divider: '— Technique anesthésique —', color: '#7C3AED' },
+
+  { id: 'peri', icon: '💉', title: 'Pose de péridurale', sub: 'Dose-test · gestes particuliers · activation · entretien', color: '#7C3AED', tint: '#EDE9FE', blocks: [
+    { t: 'note', k: 'warn', x: '<strong>Discuter toujours de la situation avec le senior portant le bip 32727.<\/strong><br>Pose de péridurale standard par un médecin expérimenté (interne avancé ou CDC).<br>Dans ces situations particulières, les patientes souhaitent ne rien ressentir.' },
+    { t: 'kv', rows: [['Dose-test', '<strong>Lidocaïne 2 % 3 ml<\/strong>']] },
+    { t: 'h', x: 'Dose pour gestes particuliers' },
+    { t: 'dec', items: [
+      { k: 'Absence de fœticide, mais pose de laminaires ou examen gynéco', v: 'Chloroprocaïne 1,5 % · 10 ml', c: '#7C3AED' },
+      { k: 'Fœticide, ou amniocentèse', v: 'Chloroprocaïne 3 % · 10–15 ml', c: '#B3261E' }
+    ] },
+    { t: 'p', x: 'Ce bolus permet d’assurer un confort et de tester la péridurale. Il est possible de <strong>répéter ces injections à chaque geste vaginal douloureux<\/strong> : pose de laminaires ou examen gynéco.' },
+    { t: 'kv', rows: [
+      ['Activation', 'Pas d’activation d’emblée avec la ropivacaïne (2 mg/ml). Informer la patiente qu’elle sera activée <strong>à sa demande, à tout moment en cours de travail<\/strong>, généralement dès que les contractions sont ressenties.'],
+      ['Entretien', 'Connexion de la pompe PCEA après la première dose d’activation. Réglages PIEB identiques à un AVB « standard ».']
+    ] },
+    { t: 'h', x: 'Particularités de l’entretien' },
+    { t: 'ul', items: [
+      'Les efforts expulsifs sont minimes pour un fœtus de petite taille, sauf en cas de grossesse avancée.',
+      'Les patientes ne veulent parfois rien sentir, à l’inverse d’un accouchement standard.',
+      'Selon les besoins de la patiente : bolus manuels de ropivacaïne 2 mg/ml.',
+      'Parfois besoin de rapprocher les bolus automatiques aux 40 min ou d’augmenter le volume à 10 ml.'
+    ] },
+    { t: 'html', x:
+      '<div style="margin:12px 0;background:#fff;border:2px solid #7C3AED;border-radius:14px;padding:12px">' +
+      '<div style="font-size:12px;font-weight:800;color:#6750A4;margin-bottom:4px">🧮 Adjuvants au poids maternel (indicatif)<\/div>' +
+      '<div style="font-size:11px;color:#49454F;margin-bottom:8px;line-height:1.4">Fentanyl 1 mcg/kg ± clonidine 1 mcg/kg (max 75) en péridurale ; dexmédétomidine 1 mcg/kg pour l’anxiolyse (< 22 SA).<\/div>' +
+      '<div style="font-size:11px;font-weight:700;color:#49454F;margin-bottom:4px">Poids de la patiente (kg)<\/div>' +
+      '<input id="itg-mw" type="number" min="20" max="250" step="0.5" inputmode="decimal" placeholder="ex : 65" style="width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid #CAC4D0;border-radius:10px;font-family:inherit;font-size:16px;font-weight:800;color:#1D1B20;background:#F7F2FA;outline:none">' +
+      '<div id="itg-mres" style="margin-top:10px;font-size:13px;line-height:1.6"><\/div><\/div>' }
+  ] },
+
+  { divider: '— Selon le terme —', color: '#B3261E' },
+
+  { id: 'sup22', icon: '🔴', title: 'Terme > 22 SA', sub: 'Fœticide avant le déclenchement du travail', color: '#B3261E', tint: '#F9DEDC', badge: '> 22 SA', badgeBg: '#F9DEDC', badgeFg: '#410E0B', blocks: [
+    { t: 'note', k: 'info', x: 'La procédure d’ITG s’accompagne, <strong>avant le déclenchement du travail, d’un fœticide<\/strong>. Geste réalisé par les obstétriciens en salle d’accouchement, <strong>sous péridurale à doses anesthésiques<\/strong>, sous contrôle US, repérage du cordon ombilical (ou si échec : intracardiaque).<br>S’assurer que les opérateurs soient disponibles rapidement après la pose et le test de la péridurale.' },
+    { t: 'check', title: 'Étapes', items: [
+      'Admission en salle d’accouchement',
+      'Pose de VVP ± labo',
+      'Pose de KT péridurale et injection',
+      'Fœticide',
+      'Moment en couple',
+      'Vérification de l’absence de BCF',
+      'Examen gynéco',
+      'Décision des techniques de déclenchement',
+      'Activation de la péridurale à la demande de la patiente',
+      'Expulsion ± curetage au bloc'
+    ] },
+    { t: 'check', title: 'Médicaments à préparer', items: [
+      { h: 'Ampoules demandées à l’infirmier anesthésiste' },
+      'Fentanyl : ampoule 2 ml, 100 mcg (diluée dans 10 ml de NaCl, soit <strong>10 mcg/ml<\/strong>)',
+      'Pentothal : 1 flacon poudre de 0,5 g (dilué dans 100 ml de NaCl, soit <strong>5 mg/ml<\/strong>)',
+      { h: 'Fournis par la sage-femme de médecine fœtale' },
+      'Lidocaïne 1 % : flacon de 20 ml',
+      'NaCl 0,9 % : 1 seringue de 10 ml pour repérage du site adéquat de ponction'
+    ] },
+    { t: 'h', x: 'Solution injectée' },
+    { t: 'p', x: '<strong>Objectif : provoquer un arrêt cardiaque fœtal.<\/strong> La dose injectée est calculée en fonction du poids fœtal.' },
+    { t: 'dec', items: [
+      { k: 'Fentanyl', v: '10 mcg/kg', c: '#B3261E' },
+      { k: 'Thiopental', v: '10 mg/kg', c: '#B3261E' },
+      { k: 'Lidocaïne 1 %', v: '10–15 ml', c: '#B3261E' }
+    ] },
+    { t: 'html', x:
+      '<div style="margin:12px 0;background:#fff;border:2px solid #B3261E;border-radius:14px;padding:12px">' +
+      '<div style="font-size:12px;font-weight:800;color:#B3261E;margin-bottom:8px">🧮 Doses selon le poids fœtal (indicatif)<\/div>' +
+      '<div style="font-size:11px;font-weight:700;color:#49454F;margin-bottom:4px">Poids fœtal (kg)<\/div>' +
+      '<input id="itg-fw" type="number" min="0.1" max="10" step="0.01" inputmode="decimal" placeholder="ex : 0,6" style="width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid #CAC4D0;border-radius:10px;font-family:inherit;font-size:16px;font-weight:800;color:#1D1B20;background:#F7F2FA;outline:none">' +
+      '<div id="itg-fres" style="margin-top:10px;font-size:13px;line-height:1.6"><\/div><\/div>' },
+    { t: 'check', title: 'Matériel et préparation — anesthésie (médecin ± infirmier)', items: [
+      'Patiente scopée (ECG, SpO2, PNI / 5 min) ; laisser PNI et SpO2 sur CTG pour rapatriement des données',
+      'Intralipides, 2 flacons',
+      'Gluconate de calcium, 1 ampoule',
+      'Valise à médicaments',
+      'Aspiration à disposition et testée',
+      'Masque O2 et source O2 testée'
+    ] },
+    { t: 'kv', rows: [
+      ['Anesthésie péridurale', ['<strong>Chloroprocaïne 3 % 10–15 ml<\/strong>, à adapter selon le niveau', 'Adjuvants : + fentanyl 1 mcg/kg ; ± clonidine 1 mcg/kg (max 75)', 'Dose maximale d’AL à calculer en restant vigilant à la dose de lidocaïne injectée dans le cordon.']],
+      ['Anxiolyse', ['Dormicum IVD 1–2 mg à la demande de la patiente', '± fentanyl IVD 25–50 mcg', 'Éviter une sédation profonde : la patiente doit être consciente lors de la procédure.']],
+      ['Risques', 'Instabilité HD, intoxication aux AL, hyperkaliémie et sédation (vomissements)'],
+      ['Analgésie péridurale', 'La pompe n’est <strong>pas<\/strong> connectée tout de suite après le geste. À distance du geste, quand les contractions utérines commencent et à la demande de la patiente, la péridurale est activée par une dose standard de <strong>ropivacaïne 2 mg/ml (6–10 ml) et fentanyl 1 mcg/kg<\/strong>, et la pompe est branchée en mode PIEB.'],
+      ['Alternative analgésique', 'PCA de fentanyl : si refus de la patiente ou contre-indication médicale à la péridurale']
+    ] }
+  ] },
+
+  { id: 'inf22', icon: '🟢', title: 'Terme < 22 SA', sub: 'Généralement pas de fœticide', color: '#15803D', tint: '#DCFCE7', badge: '< 22 SA', badgeBg: '#DCFCE7', badgeFg: '#14532D', blocks: [
+    { t: 'ul', items: [
+      'Généralement pas de fœticide',
+      'Parfois amniocentèse associée',
+      'Délivrance spontanée rarement possible',
+      'Délivrance dirigée du placenta en salle d’accouchement, ou curetage nécessaire au bloc opératoire'
+    ] },
+    { t: 'kv', rows: [
+      ['Analgésie / anesthésie péridurale', ['<strong>Lidocaïne CO2 2 % 10–15 ml<\/strong> (adapter les doses au poids et au niveau)', 'Adjuvants : fentanyl 1 mcg/kg ; ± clonidine 1 mcg/kg (max 75)']],
+      ['Geste pour la DA ou le curetage si pas de péridurale en place', ['Rachianesthésie : <strong>bupivacaïne hyperbare 0,5 % 7,5 mg (1,5 ml) + fentanyl 25 mcg<\/strong>', 'AG possible selon la volonté de la patiente']],
+      ['Anxiolyse', ['Dormicum® IV 1–2 mg à la demande de la patiente', '<em>ou<\/em> propofol AIVOC cible 0,5–1 (au bloc opératoire)', '<em>ou<\/em> dexmédétomidine 1 mcg/kg dans un flex de 10 ml, titration sur 20 min', 'À adapter selon le souhait des patientes. Éviter une sédation profonde : la patiente doit être consciente lors de la procédure.']],
+      ['Alternative analgésique', 'PCA de fentanyl : si refus de la patiente ou contre-indication médicale à la péridurale']
+    ] }
+  ] },
+
+  { divider: '— Particularités —', color: '#B45309' },
+
+  { id: 'part', icon: '🧠', title: 'Particularités', sub: 'Aspects psychologiques · morts in utéro', color: '#B45309', tint: '#FEF3C7', blocks: [
+    { t: 'h', x: 'Aspects psychologiques' },
+    { t: 'kv', rows: [
+      ['Parents', 'Procédure traumatisante : empathie et accompagnement renforcé, explication du déroulement de la prise en charge.'],
+      ['Soignants', 'Ne pas exposer de femmes enceintes ou de jeunes parents. Toujours vérifier avec la personne si elle est d’accord de prendre en charge ces patientes.']
+    ] },
+    { t: 'h', x: 'Risques et cas particuliers des morts in utéro' },
+    { t: 'ul', items: [
+      'PE avec décollement et hématome rétro-placentaire : risque HTA, CIVD',
+      'RPM et état infectieux : risque atonie et HPP',
+      'MIU et rétention du fœtus décédé : risque CIVD',
+      'Hydrops fœtal : risque CIVD et anasarque chez la maman'
+    ] },
+    { t: 'check', title: 'Évaluation de la diathèse hémorragique (avant pose/retrait du cathéter d’ALR)', items: ['FNS', 'Plaquettes', 'Crase', 'Fibrinogène'] }
+  ] },
+
+  { id: 'abbr', icon: 'ℹ️', title: 'Abréviations', sub: 'Aide à la lecture', color: '#79747E', tint: '#F3EDF7', blocks: [
+    { t: 'kv', rows: [
+      ['AIVOC', 'Anesthésie intraveineuse à objectif de concentration'],
+      ['AL / ALR', 'Anesthésique local / anesthésie loco-régionale'],
+      ['AVB', 'Accouchement par voie basse'],
+      ['BCF', 'Bruits du cœur fœtaux'],
+      ['BIP', 'Diamètre bipariétal'],
+      ['CDC', 'Chef de clinique'],
+      ['CIVD', 'Coagulation intravasculaire disséminée'],
+      ['DA', 'Délivrance artificielle'],
+      ['HD', 'Hémodynamique'],
+      ['HPP', 'Hémorragie du post-partum'],
+      ['MIU', 'Mort in utero'],
+      ['PCEA', 'Analgésie péridurale contrôlée par la patiente'],
+      ['PIEB', 'Bolus intermittents programmés (péridurale)'],
+      ['PE / RPM', 'Prééclampsie / rupture prématurée des membranes'],
+      ['SA', 'Semaines d’aménorrhée'],
+      ['VVP', 'Voie veineuse périphérique']
+    ] }
+  ] }
+  ];
+
+  // ── Palette + helpers ───────────────────────────────────────────
+  var NOTE = {
+    warn:   ['#B45309', '#FEF3C7', '#78350F'],
+    danger: ['#B3261E', '#F9DEDC', '#410E0B'],
+    info:   ['#0369A1', '#E0F2FE', '#0C4A6E'],
+    ok:     ['#16A34A', '#DCFCE7', '#14532D']
+  };
+  var chkN = 0, CHECKS = [], SECS = [], DIVS = [];
+
+  function el(id) { return document.getElementById(id); }
+  function bullets(arr) {
+    var h = '', i;
+    for (i = 0; i < arr.length; i++) {
+      h += '<div style="display:flex;gap:7px;margin:2px 0"><span style="color:' + K.pri + ';font-weight:900">•<\/span><span style="flex:1">' + arr[i] + '<\/span><\/div>';
+    }
+    return h;
+  }
+  function val(v) { return (typeof v === 'string') ? v : bullets(v); }
+
+  // ── Block renderer (inline styles only) ─────────────────────────
+  function block(b) {
+    var h = '', i, c;
+    if (b.t === 'p') {
+      return '<div style="font-size:13px;line-height:1.55;margin:8px 0">' + b.x + '<\/div>';
+    }
+    if (b.t === 'h') {
+      return '<div style="font-size:11px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:' + K.pri + ';margin:14px 0 6px">' + b.x + '<\/div>';
+    }
+    if (b.t === 'ul') {
+      return '<div style="font-size:13px;line-height:1.5;margin:6px 0">' + bullets(b.items) + '<\/div>';
+    }
+    if (b.t === 'kv') {
+      for (i = 0; i < b.rows.length; i++) {
+        h += '<div style="display:flex;gap:10px;padding:9px 0;' + (i < b.rows.length - 1 ? 'border-bottom:1px solid #E7E0EB;' : '') + '">' +
+             '<div style="width:98px;flex-shrink:0;font-size:10.5px;font-weight:800;color:' + K.pri + ';text-transform:uppercase;letter-spacing:0.3px;padding-top:2px;line-height:1.35">' + b.rows[i][0] + '<\/div>' +
+             '<div style="flex:1;min-width:0;font-size:13px;line-height:1.5">' + val(b.rows[i][1]) + '<\/div><\/div>';
+      }
+      return '<div style="margin:6px 0">' + h + '<\/div>';
+    }
+    if (b.t === 'note') {
+      c = NOTE[b.k];
+      return '<div style="margin:10px 0;padding:10px 12px;border-radius:0 10px 10px 0;border-left:4px solid ' + c[0] + ';background:' + c[1] + ';color:' + c[2] + ';font-size:12.5px;line-height:1.5">' + b.x + '<\/div>';
+    }
+    if (b.t === 'dec') {
+      for (i = 0; i < b.items.length; i++) {
+        h += '<div style="border-left:4px solid ' + b.items[i].c + ';background:#fff;border-radius:0 10px 10px 0;padding:8px 12px;margin:6px 0;box-shadow:0 1px 2px rgba(0,0,0,0.08)">' +
+             '<div style="font-size:11px;font-weight:700;color:#49454F;line-height:1.4">' + b.items[i].k + '<\/div>' +
+             '<div style="font-size:15px;font-weight:800;color:' + b.items[i].c + ';line-height:1.35;margin-top:2px">' + b.items[i].v + '<\/div><\/div>';
+      }
+      return h;
+    }
+    if (b.t === 'facts') {
+      for (i = 0; i < b.items.length; i++) {
+        h += '<div style="flex:1 1 44%;min-width:120px;background:#fff;border:1px solid #CAC4D0;border-radius:12px;padding:8px 10px;text-align:center">' +
+             '<div style="font-size:16px;font-weight:800;color:' + K.pri + ';line-height:1.25">' + b.items[i][0] + '<\/div>' +
+             '<div style="font-size:10.5px;font-weight:600;color:#49454F;margin-top:2px;line-height:1.3">' + b.items[i][1] + '<\/div><\/div>';
+      }
+      return '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">' + h + '<\/div>';
+    }
+    if (b.t === 'check') {
+      var id = 'ck' + (++chkN), n = 0, it, items = '';
+      for (i = 0; i < b.items.length; i++) {
+        it = b.items[i];
+        if (typeof it === 'object') {
+          items += '<div style="padding:6px 12px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;background:#F7F2FA;color:#49454F;border-top:1px solid #E7E0EB">' + it.h + '<\/div>';
+          continue;
+        }
+        items += '<div id="' + P + id + '-i' + n + '" role="checkbox" aria-checked="false" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E7E0EB;cursor:pointer;-webkit-tap-highlight-color:transparent">' +
+                 '<span id="' + P + id + '-b' + n + '" style="width:20px;height:20px;border:2px solid #79747E;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;margin-top:1px;background:#fff;box-sizing:border-box"><\/span>' +
+                 '<span id="' + P + id + '-t' + n + '" style="flex:1;min-width:0;font-size:13px;line-height:1.45">' + it + '<\/span><\/div>';
+        n++;
+      }
+      CHECKS.push({ id: id, n: n, cb: b.cb || null });
+      return '<div style="margin:10px 0;border:1px solid #CAC4D0;border-radius:12px;overflow:hidden;background:#fff">' +
+             '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:' + K.priC + '">' +
+             '<div style="flex:1;font-size:12px;font-weight:800;color:' + K.onPriC + ';line-height:1.35">☑ ' + b.title + '<\/div>' +
+             '<div id="' + P + id + '-n" style="font-size:11px;font-weight:800;color:' + K.onPriC + ';white-space:nowrap">0 / ' + n + '<\/div>' +
+             '<button id="' + P + id + '-r" type="button" style="border:none;background:rgba(255,255,255,0.7);color:' + K.onPriC + ';border-radius:50px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">↺<\/button>' +
+             '<\/div>' + items + '<\/div>';
+    }
+    if (b.t === 'html') { return b.x; }
+    return '';
+  }
+
+  // ── Checklists (state kept in memory only, never stored) ─────────
+  function setItem(cid, i, on) {
+    var bx = el(P + cid + '-b' + i), tx = el(P + cid + '-t' + i), rw = el(P + cid + '-i' + i);
+    bx.style.background = on ? '#16A34A' : '#fff';
+    bx.style.borderColor = on ? '#16A34A' : '#79747E';
+    bx.textContent = on ? '✓' : '';
+    tx.style.opacity = on ? '0.55' : '1';
+    tx.style.textDecoration = on ? 'line-through' : 'none';
+    rw.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+  function bindCheck(c) {
+    var state = [], i;
+    for (i = 0; i < c.n; i++) { state.push(false); }
+    function refresh() {
+      var cnt = 0, k;
+      for (k = 0; k < c.n; k++) { if (state[k]) cnt++; }
+      el(P + c.id + '-n').textContent = cnt + ' / ' + c.n;
+      if (c.cb && CB[c.cb]) CB[c.cb](cnt, c.n);
+    }
+    function wire(idx) {
+      var row = el(P + c.id + '-i' + idx);
+      function tog() { state[idx] = !state[idx]; setItem(c.id, idx, state[idx]); refresh(); }
+      row.addEventListener('click', tog);
+      row.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); }
+      });
+    }
+    for (i = 0; i < c.n; i++) { wire(i); }
+    el(P + c.id + '-r').addEventListener('click', function () {
+      var k;
+      for (k = 0; k < c.n; k++) { state[k] = false; setItem(c.id, k, false); }
+      refresh();
+    });
+    refresh();
+  }
+
+  // ── Build sections ──────────────────────────────────────────────
+  function build() {
+    var html = '', d, k, j, body, dvn = 0;
+    for (k = 0; k < DATA.length; k++) {
+      d = DATA[k];
+      if (d.divider) {
+        dvn++;
+        html += '<div id="' + P + 'dv' + dvn + '" style="font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:16px 8px 6px;color:' + (d.color || K.pri) + ';display:flex;align-items:center;gap:8px">' + d.divider +
+                '<span style="flex:1;height:1px;background:' + (d.color || K.pri) + ';opacity:0.2;display:block"><\/span><\/div>';
+        DIVS.push(P + 'dv' + dvn);
+        continue;
+      }
+      body = '';
+      for (j = 0; j < d.blocks.length; j++) { body += block(d.blocks[j]); }
+      html += '<div id="' + P + 's-' + d.id + '-w" style="background:#fff;border-radius:16px;margin:0 4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow:hidden">' +
+        '<button id="' + P + 's-' + d.id + '-b" type="button" style="width:100%;border:none;background:#fff;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;border-left:4px solid ' + d.color + '">' +
+        '<div style="width:36px;height:36px;border-radius:50px;background:' + (d.tint || K.priC) + ';display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">' + d.icon + '<\/div>' +
+        '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:#1D1B20;line-height:1.3">' + d.title + '<\/div>' +
+        (d.sub ? '<div style="font-size:11px;color:#49454F;margin-top:2px;line-height:1.35">' + d.sub + '<\/div>' : '') + '<\/div>' +
+        (d.badge ? '<span style="flex-shrink:0;background:' + (d.badgeBg || '#F9DEDC') + ';color:' + (d.badgeFg || '#410E0B') + ';padding:2px 8px;border-radius:50px;font-size:10px;font-weight:800">' + d.badge + '<\/span>' : '') +
+        '<span id="' + P + 's-' + d.id + '-a" style="font-size:11px;color:#79747E;flex-shrink:0">▾<\/span><\/button>' +
+        '<div id="' + P + 's-' + d.id + '-p" style="display:none;padding:6px 14px 14px;border-top:1px solid #E7E0EB;background:#FEF7FF">' + body + '<\/div><\/div>';
+    }
+    el(P + 'list').innerHTML = html;
+  }
+
+  function setOpen(id, open) {
+    el(P + 's-' + id + '-p').style.display = open ? 'block' : 'none';
+    el(P + 's-' + id + '-a').textContent = open ? '▴' : '▾';
+  }
+  function isOpen(id) { return el(P + 's-' + id + '-p').style.display === 'block'; }
+
+  // [Template AL] showResult : scroll doux à l'ouverture explicite
+  function showResult(r) {
+    if (!r) return;
+    try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+
+  // ── Search filter (factorisé pour le restore) ──
+  function applyFilter() {
+    var q = el(P + 'q').value.toLowerCase().replace(/^\s+|\s+$/g, ''), i, m, found = 0;
+    for (i = 0; i < SECS.length; i++) {
+      m = (q === '') || SECS[i].text.indexOf(q) !== -1;
+      el(P + 's-' + SECS[i].id + '-w').style.display = m ? 'block' : 'none';
+      if (q !== '' && m) { setOpen(SECS[i].id, true); found++; }
+    }
+    for (i = 0; i < DIVS.length; i++) { el(DIVS[i]).style.display = (q === '') ? 'flex' : 'none'; }
+    el(P + 'none').style.display = (q !== '' && found === 0) ? 'block' : 'none';
+  }
+
+  function wireSections() {
+    var k, d;
+    function wire(id) {
+      el(P + 's-' + id + '-b').addEventListener('click', function () {
+        var willOpen = !isOpen(id);
+        setOpen(id, willOpen);
+        if (willOpen) showResult(el(P + 's-' + id + '-p'));
+      });
+    }
+    for (k = 0; k < DATA.length; k++) {
+      d = DATA[k];
+      if (d.divider) continue;
+      wire(d.id);
+      SECS.push({ id: d.id, text: (d.title + ' ' + (d.sub || '') + ' ' + el(P + 's-' + d.id + '-p').textContent).toLowerCase() });
+    }
+    el(P + 'openall').addEventListener('click', function () { var i; for (i = 0; i < SECS.length; i++) setOpen(SECS[i].id, true); });
+    el(P + 'closeall').addEventListener('click', function () { var i; for (i = 0; i < SECS.length; i++) setOpen(SECS[i].id, false); });
+    el(P + 'q').addEventListener('input', applyFilter);
+  }
+
+    build();
+    wireSections();
+    var i;
+    for (i = 0; i < CHECKS.length; i++) { bindCheck(CHECKS[i]); }
+  // ── Calculators (arithmetic from the per-kg doses of the protocol) ──
+  function f1(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+  function f2(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
+  function tile(label, main, sub, color) {
+    return '<div style="border-left:4px solid ' + color + ';background:#F7F2FA;border-radius:0 10px 10px 0;padding:7px 10px;margin:5px 0">' +
+           '<div style="font-size:10.5px;font-weight:700;color:#49454F">' + label + '<\/div>' +
+           '<div style="font-size:15px;font-weight:800;color:' + color + '">' + main + '<\/div>' +
+           (sub ? '<div style="font-size:11px;color:#49454F">' + sub + '<\/div>' : '') + '<\/div>';
+  }
+  function warnBox(x) {
+    return '<div style="margin:6px 0;padding:7px 10px;border-radius:0 10px 10px 0;border-left:4px solid #B45309;background:#FEF3C7;color:#78350F;font-size:12px;line-height:1.45">⚠️ ' + x + '<\/div>';
+  }
+  function calcFetal() {
+    var w = parseFloat(el('itg-fw').value), r = el('itg-fres'), h = '';
+    if (!(w > 0)) { r.innerHTML = '<span style="color:#79747E">Entrer le poids fœtal (en kg).<\/span>'; return; }
+    var fent = 10 * w, thio = 10 * w;
+    h += tile('Fentanyl 10 mcg/kg', f1(fent) + ' mcg', '= ' + f2(fent / 10) + ' ml à 10 mcg/ml', '#B3261E');
+    h += tile('Thiopental 10 mg/kg', f1(thio) + ' mg', '= ' + f2(thio / 5) + ' ml à 5 mg/ml', '#B3261E');
+    h += tile('Lidocaïne 1 %', '10–15 ml', 'dose fixe du protocole', '#B3261E');
+    if (w > 6) h += warnBox('Poids > 6 kg : vérifier l’unité (kg, pas g).');
+    if (fent > 100) h += warnBox('Dose de fentanyl supérieure à l’ampoule préparée (100 mcg).');
+    if (thio > 500) h += warnBox('Dose de thiopental supérieure au flacon préparé (0,5 g).');
+    r.innerHTML = h;
+  }
+  function calcMat() {
+    var w = parseFloat(el('itg-mw').value), r = el('itg-mres'), h = '';
+    if (!(w > 0)) { r.innerHTML = '<span style="color:#79747E">Entrer le poids de la patiente (en kg).<\/span>'; return; }
+    h += tile('Fentanyl 1 mcg/kg (péridurale)', f1(w) + ' mcg', '', '#6750A4');
+    h += tile('Clonidine 1 mcg/kg, max 75 (péridurale)', f1(Math.min(w, 75)) + ' mcg', (w > 75 ? 'plafonné à 75 mcg' : ''), '#6750A4');
+    h += tile('Dexmédétomidine 1 mcg/kg (anxiolyse < 22 SA)', f1(w) + ' mcg', 'dans un flex de 10 ml, titration sur 20 min', '#6750A4');
+    if (w < 30 || w > 200) h += warnBox('Poids inhabituel : vérifier la saisie.');
+    r.innerHTML = h;
+  }
+  el('itg-fw').addEventListener('input', calcFetal);
+  el('itg-mw').addEventListener('input', calcMat);
+  calcFetal();
+  calcMat();
+
+  // ---- [Template AL] persistance (sessionStorage) : navigation + calculateurs ----
+  // (conformément à « coches non enregistrées », les coches NE sont PAS persistées)
+  var STORE_KEY = 'itg_state_v1', saveT = null;
+  function collectOpen() {
+    var o = [];
+    for (var i = 0; i < SECS.length; i++) { if (isOpen(SECS[i].id)) o.push(SECS[i].id); }
+    return o;
+  }
+  function saveState() {
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({
+        v: 1, t: Date.now(),
+        q: el(P + 'q').value, fw: el('itg-fw').value, mw: el('itg-mw').value,
+        secs: collectOpen()
+      }));
+    } catch (e) {}
+  }
+  function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+  function restoreState() {
+    var raw = null, s;
+    try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+    function setv(id, val) { var e = el(id); if (e && val !== undefined && val !== null) e.value = val; }
+    setv('itg-fw', s.fw); setv('itg-mw', s.mw); setv(P + 'q', s.q);
+    var secs = Array.isArray(s.secs) ? s.secs : [];
+    for (var i = 0; i < secs.length; i++) { if (el(P + 's-' + secs[i] + '-p')) setOpen(secs[i], true); }
+    applyFilter();
+    calcFetal(); calcMat();
+  }
+  restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+
+  // ── Shared patient profile (weight only) ──
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) return;
+    var pw = parseFloat(p.weight);
+    el('itg-mw').value = (pw > 0) ? pw : '';
+    calcMat();
+  }
+  addEventListener('hug-patient', function (e) { if (e && e.detail) applyProfile(e.detail); });
+  addEventListener('storage', function (e) { if (e.key === HUG_KEY) applyProfile(hugGet()); });
+  applyProfile(hugGet());
+
+  // ── [Template urg] hook Android setPatientData (poids maternel) — globalThis, 0 window. ──
+  globalThis.setPatientData = function (data) {
+    if (!data) return false;
+    var weight = (data.weight !== undefined) ? data.weight : data.weightKg;
+    el('itg-mw').value = (weight !== undefined && weight > 0) ? weight : '';
+    calcMat();
+    scheduleSave();
+    return true;
+  };
+
+  // ── [Template AL] confort : Enter recalcule / ferme le clavier, sauvegarde + flush ──
+  var root = el('itg-app');
+  if (root) {
+    root.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !e.target) return;
+      var id = e.target.id;
+      if (id === 'itg-fw') { e.preventDefault(); e.target.blur(); calcFetal(); }
+      else if (id === 'itg-mw') { e.preventDefault(); e.target.blur(); calcMat(); }
+      else if (id === P + 'q') { e.preventDefault(); e.target.blur(); }
+    });
+    ['input', 'change', 'click'].forEach(function (ev) { root.addEventListener(ev, scheduleSave); });
+  }
+  addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) saveState(); });
+
+  }
+
+  // Works whether the widget loads before or after DOMContentLoaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
