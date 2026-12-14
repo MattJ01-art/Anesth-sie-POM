@@ -1,1 +1,312 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,1,initial-scale=1"><title>Péridurale thoracique — à compléter</title><body><h1>Péridurale thoracique</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00695C">
+<title>Péridurale Thoracique Gynéco — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0), touch-action manipulation, compactage ≤380 (header, boutons sexe,
+  onglets, chiffres doses), theme-color teal, pilule assets/floating-nav.js.
+  Fonctionnel : persistance sessionStorage ptg_state_v1 (onglet actif + sexe), v:1 +
+  horodatage / 12h / try/catch / debounce 250ms / délégation ['input','change','click'] /
+  pagehide + visibilitychange ; restoreState sans scroll ; le profil partagé garde la
+  priorité sur le sexe.
+  Déjà présents (conservés verbatim) : init readyState, listeners par id, sync sexe profil +
+  globalThis.setPatientData, 0 class/onclick/window/classList/querySelectorAll/localStorage.
+  Non applicables (pas d'accordéon, pas de checklist, pas de champ texte/nombre, pas de
+  révélation de résultat) : Enter, anti-zoom inputs, scroll auto, exclusion de coches.
+  Contenu : ropi 0,2%/0,1%, fentanyl 2 µg/ml, sufentanil 0,25 µg/ml, test 2–4 ml, bolus 4–7 ml,
+  débit 5–10 ml/h, PCEA 5 ml/30 min/6–12 ml/h, dose max 4h aucune, PIXIS/5GOM :
+  STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #E8F5F3; }
+#ptg-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; width: 100%; }
+#ptg-app button { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #ptg-app { border-radius: 0 !important; }
+}
+@media (max-width: 380px) {
+  #ptg-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #ptg-app > div:first-child > div:nth-child(2) > div:nth-child(2) { font-size: 10px !important; }
+  #ptg-app #ptg-sex-m, #ptg-app #ptg-sex-f { padding: 7px 12px !important; font-size: 12px !important; }
+  #ptg-app #tab-1, #ptg-app #tab-2 { padding: 9px 4px !important; font-size: 12px !important; }
+  #ptg-app div[style*="font-size:19px"], #ptg-app div[style*="font-size:20px"] { font-size: 17px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Péridurale Thoracique Gynéco — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles sont en ligne ; événements par addEventListener sur des id -->
+<!-- Profil patient partagé : sessionStorage 'hug_patient_v1' + 'hug-patient' + 'storage' (comme TEG/ATB/ATHR/BRC/ALR/PAD) -->
+
+<div id="ptg-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif;max-width:640px;margin:0 auto;background:#E8F5F3;border-radius:16px;overflow:hidden;box-sizing:border-box;padding-bottom:24px;color:#0D1F1D;line-height:1.5;">
+    <!-- ── TOP BAR ── -->
+    <div style="background:#B2DFDB;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:#00695C;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">💉</div>
+        <div style="flex:1;">
+            <div style="font-size:20px;font-weight:500;color:#002820;letter-spacing:0.15px;line-height:1.2;">Péridurale Thoracique — Gynécologie</div>
+            <div style="font-size:12px;color:#002820;opacity:0.7;margin-top:2px;">HUG · Maternité · Version 25.11.2021</div>
+        </div>
+    </div>
+    <!-- ── SEX ROW (synced with profile widget) ── -->
+    <div style="background:#F4FFFE;border-radius:16px;padding:12px 18px;margin:12px 12px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <span id="ptg-sex-label" style="font-size:14px;font-weight:700;color:#00695C;">Sexe du patient</span>
+        <div style="display:flex;">
+            <button id="ptg-sex-m" type="button" style="padding:8px 18px;border:1px solid #5A7874;border-radius:50px 0 0 50px;background:transparent;font-size:13px;font-weight:600;color:#2E4E4A;cursor:pointer;font-family:inherit;">♂ M</button> <button id="ptg-sex-f" type="button" style="padding:8px 18px;border:1px solid #5A7874;border-left:none;border-radius:0 50px 50px 0;background:transparent;font-size:13px;font-weight:600;color:#2E4E4A;cursor:pointer;font-family:inherit;">♀ F</button>
+        </div>
+    </div>
+    <!-- ── SEGMENTED TABS ── -->
+    <div style="display:flex;padding:10px 16px 4px;">
+        <button id="tab-1" type="button" style="flex:1;padding:10px 8px;border:1px solid #5A7874;border-radius:50px 0 0 50px;background:#B2DFDB;font-size:13px;font-weight:600;color:#002820;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;-webkit-tap-highlight-color:transparent;"><span>✓ 🔵</span><span>Per-opératoire</span></button> <button id="tab-2" type="button" style="flex:1;padding:10px 8px;border:1px solid #5A7874;border-left:none;border-radius:0 50px 50px 0;background:transparent;font-size:13px;font-weight:600;color:#2E4E4A;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;-webkit-tap-highlight-color:transparent;"><span>🟢</span><span>Post-op · PCEA</span></button>
+    </div>
+    <!-- ═══════════════════════════════ -->
+    <!-- PANEL 1 — PER-OPÉRATOIRE       -->
+    <!-- ═══════════════════════════════ -->
+    <div id="panel-1">
+        <div style="margin:12px 12px 8px;background:#B2DFDB;border:2px solid #00695C;border-radius:16px;padding:14px;box-sizing:border-box;">
+            <div style="font-size:12px;color:#002820;line-height:1.6;">
+                À la maternité (salle d'accouchement, bloc opératoire ou 5GOM):<br />
+                <strong>Anesthésique local de choix = Ropivacaïne</strong> par voie péridurale.
+            </div>
+        </div>
+        <div style="background:#F4FFFE;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #B2CECA;">
+                <div style="width:32px;height:32px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;background:#B2DFDB;">🧪</div>
+                <span style="font-size:14px;font-weight:700;color:#00695C;">Préparation — Per-opératoire</span>
+            </div>
+            <div style="margin-bottom:10px;">
+                <div style="font-size:11px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Mélange</div>
+                <div style="background:#E8F5F3;border-radius:12px;padding:12px;border:1px solid #B2CECA;">
+                    <span style="display:inline-block;background:#00695C;color:#FFFFFF;border-radius:50px;padding:3px 12px;font-size:11.5px;font-weight:700;letter-spacing:0.2px;">Ropivacaïne 0,2%</span> <span style="font-size:14px;font-weight:700;color:#5A7874;margin:0 6px;">+</span> <span style="display:inline-block;background:#0D47A1;color:#FFFFFF;border-radius:50px;padding:3px 12px;font-size:11.5px;font-weight:700;letter-spacing:0.2px;">Fentanyl 2 mcg/ml</span>
+                    <div style="font-size:11px;color:#5A7874;margin-top:8px;">Flex de <strong>250 ml</strong> (armoire PIXIS) → seringue <strong>50 ml luer-lock</strong></div>
+                </div>
+            </div>
+            <div style="height:1px;background:#B2CECA;margin:12px 0;"></div>
+            <div style="font-size:11px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Initiation de la péridurale</div>
+            <div style="background:#DBEAFE;border-radius:12px;padding:12px;margin-bottom:8px;">
+                <div style="font-size:11px;font-weight:800;color:#0D47A1;margin-bottom:6px;">1️⃣ Dose test</div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="flex:1;">
+                        <div style="font-size:12.5px;font-weight:600;">Lidocaïne 2% adrénalinée</div>
+                        <div style="font-size:11px;color:#5A7874;">Vérification placement péridural</div>
+                    </div>
+                    <div style="background:#0D47A1;border-radius:12px;padding:8px 12px;text-align:center;min-width:64px;">
+                        <div style="font-size:20px;font-weight:800;color:#FFFFFF;">2–4</div>
+                        <div style="font-size:10px;color:rgba(255,255,255,0.8);">ml</div>
+                    </div>
+                </div>
+            </div>
+            <div style="background:#E8F5F3;border-radius:12px;padding:12px;border:1px solid #B2CECA;margin-bottom:8px;">
+                <div style="font-size:11px;font-weight:800;color:#00695C;margin-bottom:6px;">2️⃣ Bolus péridural — Ropi/Fenta</div>
+                <div style="display:flex;gap:8px;margin:8px 0;">
+                    <div style="flex:1;background:#E8F5F3;border-radius:12px;border:1px solid #B2CECA;padding:10px 8px;text-align:center;box-sizing:border-box;">
+                        <div style="font-size:10px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Bolus</div>
+                        <div style="font-size:19px;font-weight:800;color:#00695C;letter-spacing:-0.5px;line-height:1.1;">4–7</div>
+                        <div style="font-size:10px;color:#5A7874;margin-top:2px;">ml</div>
+                    </div>
+                    <div style="flex:2;background:#E8F5F3;border-radius:12px;border:1px solid #B2CECA;padding:10px 12px;text-align:left;box-sizing:border-box;">
+                        <div style="font-size:10px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Préparation</div>
+                        <div style="font-size:12px;font-weight:600;margin-top:4px;line-height:1.5;">Ropivacaïne 0,2%<br />+ Fentanyl 2 mcg/ml</div>
+                    </div>
+                </div>
+            </div>
+            <div style="height:1px;background:#B2CECA;margin:12px 0;"></div>
+            <div style="font-size:11px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Maintien</div>
+            <div style="background:#E8F5F3;border-radius:12px;padding:12px;border:1px solid #B2CECA;">
+                <div style="font-size:11px;font-weight:800;color:#00695C;margin-bottom:6px;">Perfusion continue péridurale — Ropi/Fenta</div>
+                <div style="display:flex;gap:8px;margin:8px 0;">
+                    <div style="flex:1;background:#E8F5F3;border-radius:12px;border:1px solid #B2CECA;padding:10px 8px;text-align:center;box-sizing:border-box;">
+                        <div style="font-size:10px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Débit</div>
+                        <div style="font-size:19px;font-weight:800;color:#00695C;letter-spacing:-0.5px;line-height:1.1;">5–10</div>
+                        <div style="font-size:10px;color:#5A7874;margin-top:2px;">ml/h</div>
+                    </div>
+                </div>
+                <div style="font-size:11px;color:#5A7874;margin-top:4px;line-height:1.5;">Adapter selon besoins, étendue de la chirurgie et niveau de pose de la péridurale.</div>
+            </div>
+        </div>
+    </div>
+    <!-- ═══════════════════════════════ -->
+    <!-- PANEL 2 — POST-OP / PCEA       -->
+    <!-- ═══════════════════════════════ -->
+    <div id="panel-2" style="display:none;">
+        <div style="background:#F4FFFE;border-radius:16px;padding:16px 18px;margin:12px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #B2CECA;">
+                <div style="width:32px;height:32px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;background:#B2DFDB;">🏥</div>
+                <span style="font-size:14px;font-weight:700;color:#004D40;">Post-op immédiat au 5GOM — PCEA standard</span>
+            </div>
+            <div style="margin-bottom:10px;">
+                <div style="font-size:11px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Mélange PCEA</div>
+                <div style="background:#E8F5F3;border-radius:12px;padding:12px;border:1px solid #B2CECA;">
+                    <span style="display:inline-block;background:#00695C;color:#FFFFFF;border-radius:50px;padding:3px 12px;font-size:11.5px;font-weight:700;letter-spacing:0.2px;">Ropivacaïne 0,1%</span> <span style="font-size:14px;font-weight:700;color:#5A7874;margin:0 6px;">+</span> <span style="display:inline-block;background:#E65100;color:#FFFFFF;border-radius:50px;padding:3px 12px;font-size:11.5px;font-weight:700;letter-spacing:0.2px;">Sufentanil 0,25 mcg/ml</span>
+                    <div style="font-size:11px;color:#5A7874;margin-top:8px;">Flex de <strong>250 ml</strong> — armoire PIXIS du 5GOM</div>
+                </div>
+            </div>
+            <div style="height:1px;background:#B2CECA;margin:12px 0;"></div>
+            <div style="font-size:11px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Réglages PCEA</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div style="background:#E8F5F3;border-radius:12px;border:1px solid #B2CECA;padding:10px 8px;text-align:center;box-sizing:border-box;">
+                    <div style="font-size:10px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Bolus</div>
+                    <div style="font-size:19px;font-weight:800;color:#00695C;letter-spacing:-0.5px;line-height:1.1;">5</div>
+                    <div style="font-size:10px;color:#5A7874;margin-top:2px;">ml</div>
+                </div>
+                <div style="background:#E8F5F3;border-radius:12px;border:1px solid #B2CECA;padding:10px 8px;text-align:center;box-sizing:border-box;">
+                    <div style="font-size:10px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Intervalle</div>
+                    <div style="font-size:19px;font-weight:800;color:#00695C;letter-spacing:-0.5px;line-height:1.1;">30</div>
+                    <div style="font-size:10px;color:#5A7874;margin-top:2px;">min</div>
+                </div>
+                <div style="background:#E8F5F3;border-radius:12px;border:1px solid #B2CECA;padding:10px 8px;text-align:center;box-sizing:border-box;">
+                    <div style="font-size:10px;font-weight:700;color:#5A7874;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Débit continu</div>
+                    <div style="font-size:19px;font-weight:800;color:#00695C;letter-spacing:-0.5px;line-height:1.1;">6–12</div>
+                    <div style="font-size:10px;color:#5A7874;margin-top:2px;">ml/h</div>
+                </div>
+                <div style="background:#C8E6C9;border-radius:12px;border:1px solid #1B5E20;padding:10px 8px;text-align:center;box-sizing:border-box;">
+                    <div style="font-size:10px;font-weight:700;color:#1B5E20;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Dose max 4h</div>
+                    <div style="font-size:15px;font-weight:800;color:#1B5E20;margin-top:4px;">Aucune</div>
+                </div>
+            </div>
+        </div>
+        <div style="background:#F4FFFE;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #B2CECA;">
+                <div style="width:32px;height:32px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;background:#FFDAD6;">⚠️</div>
+                <span style="font-size:14px;font-weight:700;color:#B71C1C;">Si antalgie insuffisante au 5GOM</span>
+            </div>
+            <div style="font-size:12px;color:#0D1F1D;line-height:1.6;margin-bottom:10px;">Malgré bolus et débit maximum → <strong>Augmenter la concentration</strong></div>
+            <div style="background:#FFDAD6;border-radius:12px;padding:12px;border:2px solid #B71C1C;">
+                <div style="font-size:11px;font-weight:800;color:#B71C1C;margin-bottom:8px;">Prescrire PCEA renforcée</div>
+                <span style="display:inline-block;background:#B71C1C;color:#FFFFFF;border-radius:50px;padding:3px 12px;font-size:11.5px;font-weight:700;letter-spacing:0.2px;">Ropivacaïne 0,2%</span>
+                <span style="font-size:14px;font-weight:700;color:#5A7874;margin:0 6px;">+</span> <span style="display:inline-block;background:#E65100;color:#FFFFFF;border-radius:50px;padding:3px 12px;font-size:11.5px;font-weight:700;letter-spacing:0.2px;">Fentanyl 2 mcg/ml</span>
+                <div style="font-size:11px;color:#410002;margin-top:8px;">Flex de 250 ml — armoire PIXIS du 5GOM</div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end #ptg-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+
+    function el(id) { return document.getElementById(id); }
+
+    var sex = null;   // 'm' | 'f' | null  (synced with profile widget)
+    var activeTab = 1;
+
+    // ── Sex buttons visual sync ───────────────────────
+    function updateSexButtons() {
+      var mBtn = el('ptg-sex-m');
+      var fBtn = el('ptg-sex-f');
+      if (mBtn) {
+        var isM = (sex === 'm');
+        mBtn.style.background = isM ? '#B2DFDB' : 'transparent';
+        mBtn.style.color      = isM ? '#002820' : '#2E4E4A';
+      }
+      if (fBtn) {
+        var isF = (sex === 'f');
+        fBtn.style.background = isF ? '#B2DFDB' : 'transparent';
+        fBtn.style.color      = isF ? '#002820' : '#2E4E4A';
+      }
+    }
+
+    // ── Tab switch ────────────────────────────────────
+    var TAB_LABELS = { 1: ['🔵', 'Per-opératoire'], 2: ['🟢', 'Post-op · PCEA'] };
+    function showTab(n) {
+      activeTab = n;
+      var p1 = el('panel-1'), p2 = el('panel-2');
+      if (p1) p1.style.display = n === 1 ? 'block' : 'none';
+      if (p2) p2.style.display = n === 2 ? 'block' : 'none';
+      for (var i = 1; i <= 2; i++) {
+        var t = el('tab-' + i);
+        if (!t) continue;
+        var on = (i === n);
+        t.innerHTML = '<span>' + (on ? '✓ ' : '') + TAB_LABELS[i][0] + '<\/span><span>' + TAB_LABELS[i][1] + '<\/span>';
+        t.style.background = on ? '#B2DFDB' : 'transparent';
+        t.style.color = on ? '#002820' : '#2E4E4A';
+      }
+    }
+    if (el('tab-1')) el('tab-1').addEventListener('click', function() { showTab(1); });
+    if (el('tab-2')) el('tab-2').addEventListener('click', function() { showTab(2); });
+
+    // ── Sex buttons ───────────────────────────────────
+    if (el('ptg-sex-m')) el('ptg-sex-m').addEventListener('click', function() { sex = 'm'; updateSexButtons(); });
+    if (el('ptg-sex-f')) el('ptg-sex-f').addEventListener('click', function() { sex = 'f'; updateSexButtons(); });
+
+    // ── SHARED PATIENT PROFILE (from "Profil patient" widget) ─────
+    var HUG_KEY = 'hug_patient_v1';
+    function hugGet() {
+      try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+      catch (e) { return null; }
+    }
+    function applyProfile(p) {
+      if (!p) return;
+      if (p.sex === 'm' || p.sex === 'f' || p.sex === null) {
+        sex = p.sex;
+        updateSexButtons();
+      }
+    }
+    addEventListener('hug-patient', function(e) {
+      if (e && e.detail) applyProfile(e.detail);
+    });
+    addEventListener('storage', function(e) {
+      if (e.key === HUG_KEY) applyProfile(hugGet());
+    });
+    globalThis.setPatientData = function(data) {
+      if (!data) return false;
+      applyProfile(data);
+      return true;
+    };
+
+    // ---- [Template AL] persistance (sessionStorage) : onglet actif + sexe ----
+    var STORE_KEY = 'ptg_state_v1', saveT = null;
+    function saveState() {
+      try {
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, t: Date.now(), tab: activeTab, sex: sex }));
+      } catch (e) {}
+    }
+    function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+    function restoreState() {
+      var raw = null, s;
+      try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+      if (s.tab === 1 || s.tab === 2) showTab(s.tab);
+      if (s.sex === 'm' || s.sex === 'f' || s.sex === null) { sex = s.sex; updateSexButtons(); }
+    }
+
+    // ── Init ──────────────────────────────────────────
+    updateSexButtons();
+    restoreState(); // avant le profil partagé, qui garde la priorité (ordre du template AL)
+    applyProfile(hugGet());
+
+    // ── [Template AL] sauvegarde à chaque changement + flush ──
+    var root = el('ptg-app');
+    if (root) ['input', 'change', 'click'].forEach(function(ev) { root.addEventListener(ev, scheduleSave); });
+    addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) saveState(); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
