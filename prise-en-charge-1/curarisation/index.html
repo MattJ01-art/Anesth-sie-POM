@@ -1,1 +1,557 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Curarisation — à compléter</title><body><h1>Curarisation</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Curarisation — Antagonisation · HUG Anesthésiologie</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Google Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #cur-app { max-width: 100% !important; border-radius: 0 !important; }
+    #cur-app input,
+    #cur-app select,
+    #cur-app textarea { font-size: 16px !important; }
+    #cur-app button { touch-action: manipulation; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cur-app" style=
+"max-width:520px;margin:0 auto;padding-bottom:24px;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;background:#F7F2FA;color:#1D1B20;line-height:1.5;border-radius:16px;overflow:hidden;box-sizing:border-box;">
+    <!-- TOP BAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            🧠
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Curarisation — Antagonisation
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                HUG · Anesthésiologie · Révision mars 2017
+            </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="cur-lang-fr" onclick="setLang('fr')" style=
+            "padding:6px 14px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:600;cursor:pointer;background:#FFFFFF;color:#6750A4;">FR</button>
+            <button id="cur-lang-en" onclick="setLang('en')" style=
+            "padding:6px 14px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:600;cursor:pointer;background:rgba(255,255,255,0.2);color:#FFFFFF;">
+            EN</button>
+        </div>
+    </div>
+    <!-- MINOR WARNING -->
+
+    <div id="cur-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:0 12px 12px 0;padding:10px 14px;margin:12px 14px 8px;font-size:12px;color:#842029;line-height:1.55;"></div>
+    <!-- WARNING -->
+
+    <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;margin:12px 14px 8px;font-size:12px;color:#78350F;line-height:1.55;">
+        <strong id="cur-monitor-title">⚠️ Monitorage requis</strong><br />
+        <span id="cur-monitor-body">Toute curarisation nécessite un monitorage. L'utilisation du NMT nécessite une calibration, ainsi que la « liberté » de l'adducteur du pouce pour une mesure
+        accélérométrique fiable.</span>
+    </div>
+    <!-- WEIGHT -->
+
+    <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <div style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;" id="cur-weight-label">
+            ⚖️ Poids réel du patient (kg)
+        </div>
+        <input id="cur-weight" type="number" min="1" max="200" step="0.5" placeholder="ex : 70" inputmode="decimal" oninput="onWeightChange()" style=
+        "width:100%;padding:12px 16px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:22px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;-webkit-appearance:none;text-align:center;" />
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+            <button onclick="setW(10)" style=
+            "background:#EADDFF;border:none;border-radius:50px;padding:6px 16px;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">10
+            kg</button> <button onclick="setW(20)" style=
+            "background:#EADDFF;border:none;border-radius:50px;padding:6px 16px;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">20
+            kg</button> <button onclick="setW(40)" style=
+            "background:#EADDFF;border:none;border-radius:50px;padding:6px 16px;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">40
+            kg</button> <button onclick="setW(70)" style=
+            "background:#EADDFF;border:none;border-radius:50px;padding:6px 16px;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">70
+            kg</button> <button onclick="setW(100)" style=
+            "background:#EADDFF;border:none;border-radius:50px;padding:6px 16px;font-size:13px;font-weight:700;color:#21005D;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">100
+            kg</button>
+        </div>
+
+        <div style="font-size:11px;color:#79747E;margin-top:8px;" id="cur-weight-hint">
+            Poids réel utilisé pour toutes les doses
+        </div>
+    </div>
+    <!-- STEP 1 -->
+
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:16px 20px 8px;" id="cur-step1-label">
+        — Étape 1 : Quel curare a été utilisé ? —
+    </div>
+    <!-- DRUG BUTTONS -->
+
+    <div style="display:flex;gap:8px;margin:0 12px 8px;flex-wrap:wrap;">
+        <button id="cur-drug-sux" onclick="selectDrug('sux')" style=
+        "flex:1;min-width:110px;padding:14px 8px;border:none;border-radius:16px;background:#FFDAD6;color:#B3261E;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;cursor:pointer;">
+        💉 Suxaméthonium</button> <button id="cur-drug-atr" onclick="selectDrug('atr')" style=
+        "flex:1;min-width:110px;padding:14px 8px;border:none;border-radius:16px;background:#DBEAFE;color:#1D4ED8;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;cursor:pointer;">
+        💉 Atracurium</button> <button id="cur-drug-roc" onclick="selectDrug('roc')" style=
+        "flex:1;min-width:110px;padding:14px 8px;border:none;border-radius:16px;background:#DCFCE7;color:#15803D;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;cursor:pointer;">
+        💉 Rocuronium</button>
+    </div>
+    <!-- SUX PANEL -->
+
+    <div id="cur-panel-sux" style="display:none;margin:0 12px 8px;">
+        <div style="background:#FFDAD6;border:2px solid #B3261E;border-radius:16px;padding:16px 18px;">
+            <div style="font-size:14px;font-weight:700;color:#B3261E;margin-bottom:6px;">
+                🚫 <span id="cur-sux-title">Pas d'antagonisation</span>
+            </div>
+
+            <div style="font-size:13px;color:#7F1D1D;line-height:1.55;" id="cur-sux-body">
+                Le suxaméthonium est un curare dépolarisant à durée d'action ultracourte. Il n'existe pas d'antagoniste pharmacologique. La récupération est spontanée.
+            </div>
+        </div>
+    </div>
+    <!-- ATR PANEL -->
+
+    <div id="cur-panel-atr" style="display:none;margin:0 12px 8px;">
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#1D4ED8;padding:8px 8px;margin-bottom:4px;" id="cur-atr-step2">
+            — Étape 2 : Niveau de bloc (TOF) —
+        </div>
+
+        <div style="background:#DBEAFE;border:2px solid #93C5FD;border-radius:16px;padding:16px 18px;">
+            <div style="font-size:14px;font-weight:700;color:#1E3A5F;margin-bottom:12px;">
+                TOF = 4 <span style="font-size:11px;font-weight:400;color:#1D4ED8;" id="cur-atr-tof-label">(Bloc superficiel)</span>
+            </div>
+
+            <div style="background:#EFF6FF;border-radius:12px;padding:14px;">
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#1E3A5F;margin-bottom:4px;letter-spacing:0.5px;" id="cur-atr-drug-label">
+                    💊 NÉOSTIGMINE
+                </div>
+
+                <div style="font-size:13px;color:#1D4ED8;margin-bottom:4px;">
+                    0,04 mg/kg × poids réel
+                </div>
+
+                <div id="cur-atr-dose" style="font-size:26px;font-weight:800;color:#1E3A5F;margin-top:4px;line-height:1.1;">
+                    —
+                </div>
+            </div>
+
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;font-size:12px;color:#78350F;margin-top:10px;" id="cur-atr-note">
+                💡 Associer systématiquement Atropine (0,02 mg/kg) ou Robinul (Glycopyrrolate 0,01 mg/kg)
+            </div>
+        </div>
+    </div>
+    <!-- ROC PANEL -->
+
+    <div id="cur-panel-roc" style="display:none;">
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#15803D;padding:8px 20px;margin-bottom:4px;" id="cur-roc-step1b">
+            — Étape 1b : Dose d'induction Rocuronium —
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+                <div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 12px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#14532D;margin-bottom:3px;letter-spacing:0.5px;" id="cur-ind-iv-lbl">
+                        💉 Induction IV
+                    </div>
+
+                    <div style="font-size:15px;font-weight:700;color:#14532D;line-height:1.3;">
+                        0,5 – 0,6 mg/kg
+                    </div>
+                </div>
+
+                <div style="background:#FFDAD6;border-left:4px solid #B3261E;border-radius:0 12px 12px 0;padding:10px 12px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#B3261E;margin-bottom:3px;letter-spacing:0.5px;" id="cur-ind-rsi-lbl">
+                        ⚡ RSI
+                    </div>
+
+                    <div style="font-size:13px;font-weight:700;color:#7F1D1D;line-height:1.3;" id="cur-ind-rsi-vals">
+                        ≤ 11 ans : 1 mg/kg<br />
+                        ≥ 11 ans : 1,2 mg/kg
+                    </div>
+                </div>
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:#6750A4;margin:10px 0 8px;" id="cur-ind-calc-lbl">
+                🧮 Dose calculée
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+                <div style="background:#DCFCE7;border-radius:12px;padding:10px 8px;text-align:center;">
+                    <div style="font-size:10px;font-weight:700;color:#15803D;margin-bottom:2px;" id="cur-ind-lo-lbl">
+                        IV bas
+                    </div>
+
+                    <div id="cur-ind-iv-lo" style="font-size:15px;font-weight:800;color:#14532D;">
+                        —
+                    </div>
+
+                    <div id="cur-ind-iv-lo-vol" style="font-size:10px;color:#15803D;margin-top:1px;">
+                        —
+                    </div>
+                </div>
+
+                <div style="background:#DCFCE7;border-radius:12px;padding:10px 8px;text-align:center;">
+                    <div style="font-size:10px;font-weight:700;color:#15803D;margin-bottom:2px;" id="cur-ind-hi-lbl">
+                        IV haut
+                    </div>
+
+                    <div id="cur-ind-iv-hi" style="font-size:15px;font-weight:800;color:#14532D;">
+                        —
+                    </div>
+
+                    <div id="cur-ind-iv-hi-vol" style="font-size:10px;color:#15803D;margin-top:1px;">
+                        —
+                    </div>
+                </div>
+
+                <div style="background:#FFDAD6;border-radius:12px;padding:10px 8px;text-align:center;">
+                    <div style="font-size:10px;font-weight:700;color:#B3261E;margin-bottom:2px;">
+                        RSI
+                    </div>
+
+                    <div id="cur-ind-rsi-dose" style="font-size:15px;font-weight:800;color:#7F1D1D;">
+                        —
+                    </div>
+
+                    <div id="cur-ind-rsi-vol" style="font-size:10px;color:#B3261E;margin-top:1px;">
+                        —
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+                <button id="cur-rsi-lt11" onclick="setRsi('lt11')" style=
+                "flex:1;padding:10px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:#B3261E;color:#fff;">≤ 11 ans
+                (1 mg/kg)</button> <button id="cur-rsi-gt11" onclick="setRsi('gt11')" style=
+                "flex:1;padding:10px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:#EADDFF;color:#21005D;">≥ 11
+                ans (1,2 mg/kg)</button>
+            </div>
+
+            <div style="font-size:11px;color:#79747E;" id="cur-ind-conc-note">
+                Rocuronium 10 mg/mL · tirer pur · 1 mg = 0,1 mL
+            </div>
+        </div>
+        <!-- BLOC DEPTH -->
+
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6750A4;padding:8px 20px;margin-bottom:4px;" id="cur-roc-step2">
+            — Étape 2 : Antagonisation — Niveau de bloc —
+        </div>
+
+        <div style="display:flex;gap:8px;margin:0 12px 8px;flex-wrap:wrap;">
+            <button id="cur-bloc-deep" onclick="selectBloc('deep')" style=
+            "flex:1;min-width:100px;padding:12px 8px;border:none;border-radius:16px;background:#F7F2FA;color:#49454F;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:700;cursor:pointer;line-height:1.3;text-align:center;">
+            <span id="cur-bloc-deep-lbl">Bloc profond</span><br />
+            <span style="font-size:10px;font-weight:400;">TOF=0 · PTC 1–5</span></button> <button id="cur-bloc-mod" onclick="selectBloc('mod')" style=
+            "flex:1;min-width:100px;padding:12px 8px;border:none;border-radius:16px;background:#F7F2FA;color:#49454F;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:700;cursor:pointer;line-height:1.3;text-align:center;">
+            <span id="cur-bloc-mod-lbl">Bloc modéré</span><br />
+            <span style="font-size:10px;font-weight:400;">TOF 1–3</span></button> <button id="cur-bloc-sup" onclick="selectBloc('sup')" style=
+            "flex:1;min-width:100px;padding:12px 8px;border:none;border-radius:16px;background:#F7F2FA;color:#49454F;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:700;cursor:pointer;line-height:1.3;text-align:center;">
+            <span id="cur-bloc-sup-lbl">Bloc superficiel</span><br />
+            <span style="font-size:10px;font-weight:400;">TOF = 4</span></button> <button id="cur-bloc-rescue" onclick="selectBloc('rescue')" style=
+            "flex:1;min-width:100px;padding:12px 8px;border:none;border-radius:16px;background:#FFDAD6;color:#B3261E;font-family:'Google Sans',Roboto,sans-serif;font-size:12px;font-weight:700;cursor:pointer;line-height:1.3;text-align:center;">
+            <span id="cur-bloc-rescue-lbl">Rescue</span><br />
+            <span style="font-size:10px;font-weight:400;">16 mg/kg</span></button>
+        </div>
+
+        <div id="cur-roc-result" style="display:none;">
+        </div>
+    </div>
+    <!-- EXTUBATION -->
+
+    <div id="cur-extub-box" style="display:none;background:#DCFCE7;border:2px solid #86EFAC;border-radius:16px;padding:16px 18px;margin:0 12px 8px;">
+        <div style="font-size:14px;font-weight:700;color:#14532D;margin-bottom:4px;" id="cur-extub-title">
+            ✅ Extubation
+        </div>
+
+        <div style="font-size:13px;color:#166534;margin-bottom:10px;" id="cur-extub-body">
+            Dès que T4/T1 ≥ 1 (rapport des amplitudes TOF ≥ 1,0)
+        </div>
+
+        <div style="background:#F0FDF4;border-radius:12px;padding:10px 12px;font-size:11.5px;color:#14532D;line-height:1.6;" id="cur-spont-body">
+            <strong>Décurarisation spontanée :</strong> Il convient d'attendre la décurarisation spontanée, <u>sauf</u> :<br />
+            • Obésité BMI &gt; 35 · Pathologies neuromusculaires · Insuffisance respiratoire sévère · Impératifs opératoires
+        </div>
+    </div>
+    <!-- DISCLAIMER -->
+
+    <div style="background:#E7E0EB;border-left:4px solid #79747E;border-radius:0 12px 12px 0;padding:10px 14px;margin:12px 14px 0;font-size:11px;color:#49454F;line-height:1.5;" id="cur-disclaimer">
+        HUG · Dept. Anesthésiologie — SFAR 2011 · Révision mars 2017. Protocole indicatif, ne remplace pas le jugement clinique.
+    </div>
+</div>
+<!-- end #cur-app -->
+<script>
+/* <![CDATA[ */
+(function(){
+  var lang = 'fr';
+  var selectedDrug = null;
+  var selectedBloc = null;
+  var rsiAge = 'gt11';
+  var ROC_CONC = 10;
+
+  function el(id){ return document.getElementById(id); }
+  function fmt(v, d){ if(isNaN(v)) return '—'; d = d===undefined ? 1 : d; return (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toString().replace('.',','); }
+  function getW(){ return parseFloat(el('cur-weight').value) || 0; }
+
+  function setW(v){
+    el('cur-weight').value = v;
+    onWeightChange();
+  }
+
+  function onWeightChange(){
+    if(selectedDrug === 'atr') updateAtrResult();
+    if(selectedDrug === 'roc'){ updateIndDoses(); updateRocResult(); }
+  }
+
+  function setRsi(a){
+    rsiAge = a;
+    el('cur-rsi-lt11').style.background = a==='lt11' ? '#B3261E' : '#EADDFF';
+    el('cur-rsi-lt11').style.color = a==='lt11' ? '#fff' : '#21005D';
+    el('cur-rsi-gt11').style.background = a==='gt11' ? '#B3261E' : '#EADDFF';
+    el('cur-rsi-gt11').style.color = a==='gt11' ? '#fff' : '#21005D';
+    updateIndDoses();
+  }
+
+  function updateIndDoses(){
+    var w = getW();
+    var rsiDose = rsiAge === 'lt11' ? 1 : 1.2;
+    if(!w){
+      ['cur-ind-iv-lo','cur-ind-iv-hi','cur-ind-rsi-dose','cur-ind-iv-lo-vol','cur-ind-iv-hi-vol','cur-ind-rsi-vol'].forEach(function(id){ el(id).textContent = '—'; });
+      return;
+    }
+    var lo = w*0.5, hi = w*0.6, rsi = w*rsiDose;
+    el('cur-ind-iv-lo').textContent = fmt(lo,1)+' mg';
+    el('cur-ind-iv-hi').textContent = fmt(hi,1)+' mg';
+    el('cur-ind-rsi-dose').textContent = fmt(rsi,1)+' mg';
+    el('cur-ind-iv-lo-vol').textContent = fmt(lo/ROC_CONC,2)+' mL';
+    el('cur-ind-iv-hi-vol').textContent = fmt(hi/ROC_CONC,2)+' mL';
+    el('cur-ind-rsi-vol').textContent = fmt(rsi/ROC_CONC,2)+' mL';
+  }
+
+  function updateAtrResult(){
+    var w = getW();
+    var doseEl = el('cur-atr-dose');
+    if(!w){ doseEl.innerHTML = '<span style="font-size:13px;color:#79747E;">Entrer le poids<\/span>'; return; }
+    var d = w*0.04;
+    doseEl.innerHTML = fmt(d,2)+' mg → <strong>'+fmt(d/0.5,2)+' mL<\/strong>';
+  }
+
+  function updateRocResult(){
+    updateIndDoses();
+    var w = getW();
+    var panel = el('cur-roc-result');
+    if(!selectedBloc){ panel.style.display = 'none'; return; }
+    panel.style.display = 'block';
+    if(!w){ panel.innerHTML = '<div style="background:#F7F2FA;border-radius:12px;padding:14px;font-size:12px;color:#79747E;margin:0 12px;">Entrer le poids pour calculer la dose<\/div>'; return; }
+
+    var cSug = 100, cNeo = 0.5, html = '';
+    if(selectedBloc === 'deep'){
+      var dose = w*4, vol = fmt(dose/cSug,1);
+      html = '<div style="background:#FFDAD6;border:2px solid #B3261E;border-radius:16px;padding:16px 18px;margin:0 12px 8px;">'+
+        '<div style="font-size:14px;font-weight:700;color:#B3261E;margin-bottom:10px;">🔴 Bloc profond · TOF=0 · PTC 1–5<\/div>'+
+        '<div style="background:#F9DEDC;border-radius:12px;padding:14px;margin-bottom:10px;">'+
+          '<div style="font-size:11px;font-weight:800;color:#7F1D1D;margin-bottom:3px;letter-spacing:0.5px;">💊 SUGAMMADEX · 4 mg/kg<\/div>'+
+          '<div style="font-size:13px;color:#B3261E;">4 mg/kg × '+fmt(w,1)+' kg<\/div>'+
+          '<div style="font-size:26px;font-weight:800;color:#7F1D1D;margin-top:4px;">'+fmt(dose)+' mg → '+vol+' mL<\/div>'+
+        '<\/div><div style="background:#FEF3C7;border-radius:12px;padding:10px 12px;font-size:11px;color:#78350F;">💡 Sugammadex 200 mg/2 mL · 100 mg/mL<\/div><\/div>';
+    } else if(selectedBloc === 'mod'){
+      var dose2 = w*2, vol2 = fmt(dose2/cSug,1);
+      html = '<div style="background:#FEF3C7;border:2px solid #B45309;border-radius:16px;padding:16px 18px;margin:0 12px 8px;">'+
+        '<div style="font-size:14px;font-weight:700;color:#78350F;margin-bottom:10px;">🟡 Bloc modéré · TOF 1–3<\/div>'+
+        '<div style="background:#FEF9C3;border-radius:12px;padding:14px;margin-bottom:10px;">'+
+          '<div style="font-size:11px;font-weight:800;color:#78350F;margin-bottom:3px;letter-spacing:0.5px;">💊 SUGAMMADEX · 2 mg/kg<\/div>'+
+          '<div style="font-size:13px;color:#B45309;">2 mg/kg × '+fmt(w,1)+' kg<\/div>'+
+          '<div style="font-size:26px;font-weight:800;color:#78350F;margin-top:4px;">'+fmt(dose2)+' mg → '+vol2+' mL<\/div>'+
+        '<\/div><div style="background:#FEF3C7;border-radius:12px;padding:10px 12px;font-size:11px;color:#78350F;">💡 Sugammadex 200 mg/2 mL · 100 mg/mL<\/div><\/div>';
+    } else if(selectedBloc === 'sup'){
+      var dose3 = w*0.04, vol3 = fmt(dose3/cNeo,2);
+      html = '<div style="background:#DCFCE7;border:2px solid #16A34A;border-radius:16px;padding:16px 18px;margin:0 12px 8px;">'+
+        '<div style="font-size:14px;font-weight:700;color:#14532D;margin-bottom:10px;">🟢 Bloc superficiel · TOF = 4<\/div>'+
+        '<div style="background:#F0FDF4;border-radius:12px;padding:14px;margin-bottom:10px;">'+
+          '<div style="font-size:11px;font-weight:800;color:#14532D;margin-bottom:3px;letter-spacing:0.5px;">💊 NÉOSTIGMINE · 0,04 mg/kg<\/div>'+
+          '<div style="font-size:13px;color:#166534;">0,04 mg/kg × '+fmt(w,1)+' kg<\/div>'+
+          '<div style="font-size:26px;font-weight:800;color:#14532D;margin-top:4px;">'+fmt(dose3,2)+' mg → '+vol3+' mL<\/div>'+
+        '<\/div><div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 12px;font-size:11px;color:#78350F;">💡 Associer Atropine (0,02 mg/kg) ou Robinul (0,01 mg/kg)<\/div><\/div>';
+    } else if(selectedBloc === 'rescue'){
+      var dose4 = w*16, vol4 = fmt(dose4/cSug,1);
+      html = '<div style="background:#FFDAD6;border:2px solid #B3261E;border-radius:16px;padding:16px 18px;margin:0 12px 8px;">'+
+        '<div style="font-size:14px;font-weight:700;color:#B3261E;margin-bottom:6px;">🆘 « Rescue Inhibition »<\/div>'+
+        '<div style="font-size:12px;color:#7F1D1D;margin-bottom:10px;">– Can\'t Intubate · Can\'t Ventilate (après Rocuronium)<br>– Choc anaphylactique présumé au Rocuronium<\/div>'+
+        '<div style="background:#F9DEDC;border-radius:12px;padding:14px;margin-bottom:10px;">'+
+          '<div style="font-size:11px;font-weight:800;color:#7F1D1D;margin-bottom:3px;letter-spacing:0.5px;">💊 SUGAMMADEX · 16 mg/kg<\/div>'+
+          '<div style="font-size:13px;color:#B3261E;">16 mg/kg × '+fmt(w,1)+' kg<\/div>'+
+          '<div style="font-size:26px;font-weight:800;color:#B3261E;margin-top:4px;">'+fmt(dose4)+' mg → '+vol4+' mL<\/div>'+
+        '<\/div><div style="background:#FEF3C7;border-radius:12px;padding:10px 12px;font-size:11px;color:#78350F;">⚡ Administration IVD immédiate · Sugammadex 200 mg/2 mL<\/div><\/div>';
+    }
+    panel.innerHTML = html;
+  }
+
+  function selectDrug(drug){
+    selectedDrug = drug; selectedBloc = null;
+    ['sux','atr','roc'].forEach(function(d){
+      var btn = el('cur-drug-'+d);
+      if(!btn) return;
+      if(d===drug){ btn.style.boxShadow = '0 0 0 3px #6750A4'; }
+      else { btn.style.boxShadow = 'none'; }
+    });
+    el('cur-panel-sux').style.display = drug==='sux' ? 'block' : 'none';
+    el('cur-panel-atr').style.display = drug==='atr' ? 'block' : 'none';
+    el('cur-panel-roc').style.display = drug==='roc' ? 'block' : 'none';
+    el('cur-extub-box').style.display = 'block';
+    el('cur-roc-result').style.display = 'none';
+    ['deep','mod','sup','rescue'].forEach(function(b){
+      var btn = el('cur-bloc-'+b);
+      if(btn){ btn.style.boxShadow = 'none'; btn.style.background = b==='rescue' ? '#FFDAD6' : '#F7F2FA'; }
+    });
+    if(drug==='atr') updateAtrResult();
+    if(drug==='roc') updateIndDoses();
+  }
+
+  function selectBloc(bloc){
+    selectedBloc = bloc;
+    ['deep','mod','sup','rescue'].forEach(function(b){
+      var btn = el('cur-bloc-'+b);
+      if(!btn) return;
+      if(b===bloc){ btn.style.boxShadow = '0 0 0 3px #6750A4'; btn.style.background = '#EADDFF'; }
+      else { btn.style.boxShadow = 'none'; btn.style.background = b==='rescue' ? '#FFDAD6' : '#F7F2FA'; }
+    });
+    updateRocResult();
+  }
+
+  function setLang(l){
+    lang = l;
+    el('cur-lang-fr').style.background = l==='fr' ? '#FFFFFF' : 'rgba(255,255,255,0.2)';
+    el('cur-lang-fr').style.color = l==='fr' ? '#6750A4' : '#FFFFFF';
+    el('cur-lang-en').style.background = l==='en' ? '#FFFFFF' : 'rgba(255,255,255,0.2)';
+    el('cur-lang-en').style.color = l==='en' ? '#6750A4' : '#FFFFFF';
+    if(l==='en'){
+      el('cur-monitor-title').textContent = '⚠️ Monitoring required';
+      el('cur-weight-label').textContent = '⚖️ Actual patient weight (kg)';
+      el('cur-step1-label').innerHTML = '— Step 1: Which neuromuscular blocker was used? —';
+    } else {
+      el('cur-monitor-title').textContent = '⚠️ Monitorage requis';
+      el('cur-weight-label').textContent = '⚖️ Poids réel du patient (kg)';
+      el('cur-step1-label').innerHTML = '— Étape 1 : Quel curare a été utilisé ? —';
+    }
+  }
+
+  /* ===== NEW: Persistence ===== */
+  var STATE_KEY = 'cur_state_v1';
+  var STATE_TTL = 12 * 60 * 60 * 1000;
+  var saveTimer = null;
+
+  function saveState(){
+    try {
+      var st = {
+        ts: Date.now(),
+        lang: lang,
+        drug: selectedDrug,
+        bloc: selectedBloc,
+        rsiAge: rsiAge,
+        weight: el('cur-weight').value
+      };
+      sessionStorage.setItem(STATE_KEY, JSON.stringify(st));
+    } catch(e){ /* quota / privacy */ }
+  }
+  function debouncedSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 250);
+  }
+  function loadState(){
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      var st = JSON.parse(raw);
+      if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) {
+        sessionStorage.removeItem(STATE_KEY);
+        return null;
+      }
+      return st;
+    } catch(e){ return null; }
+  }
+  function restoreState(){
+    var st = loadState();
+    if (!st) return;
+    if (st.lang === 'fr' || st.lang === 'en') setLang(st.lang);
+    if (st.weight) {
+      el('cur-weight').value = st.weight;
+      onWeightChange();
+    }
+    if (st.drug && ['sux','atr','roc'].indexOf(st.drug) !== -1) selectDrug(st.drug);
+    if (st.bloc && st.drug === 'roc') selectBloc(st.bloc);
+    if (st.rsiAge && (st.rsiAge === 'lt11' || st.rsiAge === 'gt11')) setRsi(st.rsiAge);
+  }
+
+  /* ===== NEW: Minor warning ===== */
+  function updateMinorWarning(profile){
+    var w = el('cur-minor-warning');
+    if (!w) return;
+    if (!profile) { w.style.display = 'none'; return; }
+    var y = parseInt(profile.ageYears, 10) || 0;
+    var m = parseInt(profile.ageMonths, 10) || 0;
+    if (y === 0 && m === 0) { w.style.display = 'none'; return; }
+    if (y + m / 12 < 18) {
+      w.textContent = '⚠️ Patient mineur (< 18 ans) — vérifier le poids réel et la dose RSI adaptée (≤ 11 ans : 1 mg/kg, ≥ 11 ans : 1,2 mg/kg). Vérifier le contexte clinique.';
+      w.style.display = 'block';
+    } else {
+      w.style.display = 'none';
+    }
+  }
+
+  /* ===== Shared patient profile ===== */
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet(){ try{ return JSON.parse(sessionStorage.getItem(HUG_KEY))||null; }catch(e){ return null; } }
+  window.setPatientData = function(data){
+    if(!data) return false;
+    var weight = data.weight !== undefined ? data.weight : data.weightKg;
+    if(weight !== undefined && weight > 0) setW(weight);
+    if(data.ageYears !== undefined && data.ageYears !== null){
+      rsiAge = data.ageYears <= 11 ? 'lt11' : 'gt11';
+      setRsi(rsiAge);
+    }
+    updateMinorWarning(data);
+    return true;
+  };
+  window.addEventListener('hug-patient', function(e){ if(e&&e.detail) window.setPatientData(e.detail); });
+  window.addEventListener('storage', function(e){ if(e.key===HUG_KEY){ var p=hugGet(); if(p) window.setPatientData(p); }});
+
+  /* ===== Restore state BEFORE applying profile (profile wins) ===== */
+  restoreState();
+
+  /* ===== Apply initial profile ===== */
+  var hugInit = hugGet();
+  if(hugInit) window.setPatientData(hugInit);
+  else updateMinorWarning(null);
+
+  /* ===== Persistence listeners ===== */
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', debouncedSave);
+  document.addEventListener('click', debouncedSave);
+  window.addEventListener('pagehide', saveState);
+
+  /* ===== Enter validates weight input ===== */
+  if(el('cur-weight')) el('cur-weight').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); onWeightChange(); }
+  });
+
+  /* ===== Expose functions ===== */
+  window.selectDrug = selectDrug;
+  window.selectBloc = selectBloc;
+  window.setW = setW;
+  window.setRsi = setRsi;
+  window.setLang = setLang;
+  window.onWeightChange = onWeightChange;
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
