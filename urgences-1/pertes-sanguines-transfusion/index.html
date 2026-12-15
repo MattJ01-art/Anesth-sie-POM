@@ -1,1 +1,745 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pertes sanguines et transfusion obstétricales — à compléter</title><body><h1>Pertes sanguines et transfusion obstétricales</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Pertes Sanguines &amp; Transfusion — Adulte</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Google Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #bl-app { border-radius: 0 !important; }
+    #bl-app input,
+    #bl-app select,
+    #bl-app textarea { font-size: 16px !important; }
+    #bl-app button { touch-action: manipulation; }
+  }
+</style>
+</head>
+<body>
+
+<div id="bl-app" style=
+"width:100%;padding:0 0 24px;background:#F7F2FA;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1D1B20;min-height:100vh;box-sizing:border-box;border-radius:16px;overflow:hidden;">
+    <!-- TOP BAR -->
+
+    <div style=
+    "background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 4px rgba(103,80,164,0.3);margin-bottom:12px;box-sizing:border-box;">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            🩸
+        </div>
+
+        <div style="flex:1;">
+            <div style="font-size:20px;font-weight:500;color:#fff;letter-spacing:0.15px;line-height:1.2;">
+                Pertes Sanguines &amp; Transfusion
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                Adulte
+            </div>
+        </div>
+    </div>
+    <!-- MINOR WARNING -->
+
+    <div id="bl-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:0 12px 12px 0;padding:10px 14px;margin:0 20px 12px;font-size:12px;color:#842029;line-height:1.55;"></div>
+    <!-- SEX ROW -->
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;margin-bottom:12px;">
+        <span id="bl-sex-label" style="font-size:11px;font-weight:700;color:#6750A4;text-transform:uppercase;letter-spacing:0.8px;">Sexe du patient</span>
+        <div style="display:flex;background:#F7F2FA;border-radius:50px;padding:3px;border:1px solid #E7E0EB;">
+            <button id="bl-sex-m" type="button" style=
+            "border:none;background:transparent;color:#79747E;padding:6px 14px;font-size:12px;font-weight:700;border-radius:50px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">♂
+            M</button> <button id="bl-sex-f" type="button" style=
+            "border:none;background:transparent;color:#79747E;padding:6px 14px;font-size:12px;font-weight:700;border-radius:50px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">♀
+            F</button>
+        </div>
+    </div>
+    <!-- NAV -->
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 16px;margin-bottom:12px;">
+        <button id="bl-nav-overview" type="button" style=
+        "padding:10px 18px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:#6750A4;color:#FFFFFF;box-sizing:border-box;">
+        Aperçu</button> <button id="bl-nav-calc" type="button" style=
+        "padding:10px 18px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:#EADDFF;color:#21005D;box-sizing:border-box;">
+        Calculateur</button>
+    </div>
+    <!-- ═══════════════ OVERVIEW ═══════════════ -->
+
+    <div id="bl-overview" style="display:block;">
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Seuils transfusionnels standards
+            </div>
+
+            <ul style="padding-left:18px;font-size:13px;line-height:1.75;color:#49454F;margin:0;">
+                <li style="margin-bottom:6px;">
+                    <strong>Restrictif standard : 70–75 g/L</strong> pour un patient hémodynamiquement stable.
+                </li>
+
+                <li style="margin-bottom:6px;">
+                    <strong>80 g/L :</strong> chirurgie cardiaque, orthopédique, maladie cardiovasculaire préexistante, ou AVC récent.
+                </li>
+
+                <li style="margin-bottom:6px;">L'<strong>AABB</strong> recommande cette approche à deux niveaux (70 g/L vs 80 g/L).
+                </li>
+            </ul>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Chirurgie du rachis
+            </div>
+
+            <p style="font-size:13px;color:#49454F;line-height:1.65;margin:0 0 8px;">
+                Il est recommandé d'éviter la transfusion tant que l'Hb reste <strong>&gt; 90 g/L en peropératoire</strong> et <strong>&gt; 80 g/L en postopératoire immédiat</strong>, en raison du
+                risque de neuropathie optique ischémique (anémie + hypotension + décubitus ventral prolongé).
+            </p>
+
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;font-size:12px;color:#78350F;line-height:1.55;">
+                La task force ASA sur la perte visuelle périopératoire n'a pas identifié de seuil consensuel documenté ; ces valeurs varient selon les sources. Vérifier contre le protocole
+                institutionnel avant de les figer comme référence.
+            </div>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Indications de transfusion
+            </div>
+
+            <ul style="padding-left:18px;font-size:13px;line-height:1.75;color:#49454F;margin:0;">
+                <li style="margin-bottom:6px;">
+                    <strong>Toujours indiquée</strong> si Hb &lt; 60 g/L.
+                </li>
+
+                <li style="margin-bottom:6px;">
+                    <strong>Peut l'être</strong> entre 60 et 100 g/L selon le contexte clinique.
+                </li>
+
+                <li style="margin-bottom:6px;">
+                    <strong>Non indiquée</strong> si Hb &gt; 70 g/L (ou &gt; 80 g/L en chirurgie cardiaque/orthopédique) chez l'adulte stable.
+                </li>
+            </ul>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Instabilité hémodynamique (traumatologie)
+            </div>
+
+            <ul style="padding-left:18px;font-size:13px;line-height:1.75;color:#49454F;margin:0;">
+                <li style="margin-bottom:6px;">PAS &lt; 90 mmHg avec signes de choc hémorragique
+                </li>
+
+                <li style="margin-bottom:6px;">ou PAS &gt; 90 mmHg nécessitant bolus / transfusions / vasopresseurs
+                </li>
+
+                <li style="margin-bottom:6px;">Excès de base <strong>&lt; −5 mmol/L</strong> (déficit de base &gt; 5 — plus l'excès de base est négatif, plus l'hypoperfusion est marquée)
+                </li>
+
+                <li style="margin-bottom:6px;">Shock index &gt; 1
+                </li>
+
+                <li style="margin-bottom:6px;">Besoin transfusionnel ≥ 4 culots en 1 h (avec besoin anticipé de poursuite), ou ≥ 3 culots sur n'importe quelle fenêtre d'1 h (seuil d'alerte précoce),
+                ou ≥ 10 culots en 24 h (définition rétrospective classique)
+                </li>
+            </ul>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Classification ATLS des pertes sanguines
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;border-radius:12px;overflow:hidden;">
+                <thead>
+                    <tr>
+                        <th style="background:#EADDFF;color:#21005D;padding:8px 10px;text-align:left;font-weight:700;">
+                            Classe
+                        </th>
+                        <th style="background:#EADDFF;color:#21005D;padding:8px 10px;text-align:left;font-weight:700;">
+                            % Volume circulant perdu
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">
+                            I
+                        </td>
+                        <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">
+                            &lt; 15 %
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">
+                            II
+                        </td>
+                        <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">
+                            15–30 %
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">
+                            III
+                        </td>
+                        <td style="padding:8px 10px;border-bottom:1px solid #E7E0EB;color:#49454F;">
+                            30–40 %
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:8px 10px;color:#49454F;">
+                            IV
+                        </td>
+                        <td style="padding:8px 10px;color:#49454F;">
+                            &gt; 40 %
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p style="font-size:13px;color:#49454F;line-height:1.65;margin:8px 0 0;">
+                Reste la référence pour estimer cliniquement l'hémorragie, bien que sa précision soit limitée en pratique (plus de 90 % des traumatisés ne peuvent être classés strictement selon ce
+                système).
+            </p>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Volume sanguin estimé (VSE)
+            </div>
+
+            <ul style="padding-left:18px;font-size:13px;line-height:1.75;color:#49454F;margin:0 0 8px;">
+                <li style="margin-bottom:6px;">
+                    <strong>Homme adulte :</strong> ~70 mL/kg
+                </li>
+
+                <li style="margin-bottom:6px;">
+                    <strong>Femme adulte :</strong> ~65 mL/kg
+                </li>
+            </ul>
+
+            <div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;font-size:12px;color:#78350F;line-height:1.55;">
+                Le volume sanguin ne croît pas linéairement avec le poids chez le patient obèse (tissu adipeux peu vascularisé) : au-delà d'un IMC ≈ 30, utiliser le <strong>poids ajusté</strong>
+                plutôt que le poids total, sous peine de surestimer la perte sanguine admissible.
+            </div>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Données Cochrane
+            </div>
+
+            <p style="font-size:13px;color:#49454F;line-height:1.65;margin:0;">
+                Un forest plot Cochrane récent confirme que les stratégies restrictives (70–75 g/L ou 80–90 g/L) réduisent significativement l'exposition transfusionnelle chez l'adulte, sans
+                différence significative de mortalité ou de morbidité entre les deux seuils restrictifs.
+            </p>
+        </div>
+    </div>
+    <!-- ═══════════════ CALCULATOR ═══════════════ -->
+
+    <div id="bl-calculator" style="display:none;">
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Volume sanguin &amp; Perte admissible
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:10px 13px;margin-bottom:12px;font-size:12px;color:#49454F;line-height:1.55;">
+                📋 Le seuil transfusionnel est pré-rempli selon le contexte choisi, mais reste modifiable.
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                <div>
+                    <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                        Poids (kg)
+                    </div>
+                    <input id="bl-weight" type="number" min="0.1" step="0.1" placeholder="Poids" inputmode="decimal" style=
+                    "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:15px;font-weight:600;color:#6750A4;outline:none;-webkit-appearance:none;appearance:none;box-sizing:border-box;text-align:center;" />
+                </div>
+
+                <div>
+                    <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                        Sexe
+                    </div>
+                    <select id="bl-sex" style=
+                    "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:600;color:#1D1B20;outline:none;cursor:pointer;box-sizing:border-box;">
+                        <option value="70">
+                            Homme (70 mL/kg)
+                        </option>
+                        <option value="65">
+                            Femme (65 mL/kg)
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="background:#F7F2FA;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:10px 13px;margin-bottom:12px;font-size:12px;color:#49454F;line-height:1.55;">
+                IMC &gt; 30 : saisir le poids ajusté, pas le poids total — le VSE surestime sinon la perte admissible.
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Hémoglobine initiale (g/L)
+            </div>
+            <input id="bl-hbInit" type="number" min="1" step="1" placeholder="Ex. 130" inputmode="decimal" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:15px;font-weight:600;color:#6750A4;outline:none;-webkit-appearance:none;appearance:none;margin-bottom:12px;box-sizing:border-box;text-align:center;" />
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Contexte
+            </div>
+            <select id="bl-context" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#fff;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:600;color:#1D1B20;outline:none;cursor:pointer;margin-bottom:12px;box-sizing:border-box;">
+                <option value="72">
+                    Standard (seuil restrictif 70–75 g/L)
+                </option>
+                <option value="80">
+                    Chirurgie cardiaque / orthopédique, maladie CV, AVC récent (seuil 80 g/L)
+                </option>
+                <option value="90">
+                    Chirurgie du rachis – peropératoire (seuil 90 g/L)
+                </option>
+                <option value="80r">
+                    Chirurgie du rachis – postopératoire immédiat (seuil 80 g/L)
+                </option>
+            </select>
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Seuil transfusionnel cible (g/L)
+            </div>
+            <input id="bl-hbTarget" type="number" min="1" step="1" placeholder="72" inputmode="decimal" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:15px;font-weight:600;color:#6750A4;outline:none;-webkit-appearance:none;appearance:none;margin-bottom:12px;box-sizing:border-box;text-align:center;" />
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <button id="bl-calcBtn" type="button" style=
+                "padding:13px 18px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 4px rgba(103,80,164,0.25);flex:2;background:#6750A4;color:#FFFFFF;box-sizing:border-box;">
+                ▶ Calculer</button> <button id="bl-resetBtn" type="button" style=
+                "padding:13px 18px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:14px;font-weight:700;cursor:pointer;flex:1;background:#EADDFF;color:#21005D;box-sizing:border-box;">
+                ↺ Reset</button>
+            </div>
+
+            <div id="bl-result" style=
+            "display:none;background:#FEF7FF;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:14px 16px;margin-top:12px;font-size:13px;line-height:1.85;color:#1D1B20;">
+            </div>
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:16px 18px;margin:0 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+            <div style="font-size:14px;font-weight:700;color:#6750A4;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E7E0EB;">
+                Choc / Instabilité hémodynamique
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                <div>
+                    <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                        FC (bpm)
+                    </div>
+                    <input id="bl-hr" type="number" min="0" step="1" placeholder="Ex. 110" inputmode="decimal" style=
+                    "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:15px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;text-align:center;" />
+                </div>
+
+                <div>
+                    <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                        PAS (mmHg)
+                    </div>
+                    <input id="bl-sbp" type="number" min="0" step="1" placeholder="Ex. 85" inputmode="decimal" style=
+                    "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:15px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;text-align:center;" />
+                </div>
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                Excès de base (mmol/L) — optionnel, valeur négative si déficit
+            </div>
+            <input id="bl-baseExcess" type="number" step="0.1" placeholder="Ex. -7" inputmode="decimal" style=
+            "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:15px;font-weight:600;color:#6750A4;outline:none;-webkit-appearance:none;appearance:none;margin-bottom:12px;box-sizing:border-box;text-align:center;" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                <div>
+                    <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                        Culots globulaires transfusés
+                    </div>
+                    <input id="bl-rbcUnits" type="number" min="0" step="1" placeholder="0" inputmode="decimal" style=
+                    "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:15px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;text-align:center;" />
+                </div>
+
+                <div>
+                    <div style="font-size:12px;font-weight:700;color:#49454F;margin-bottom:5px;">
+                        Sur combien d'heures ?
+                    </div>
+                    <input id="bl-rbcHours" type="number" min="0.1" step="0.1" placeholder="Ex. 1" inputmode="decimal" style=
+                    "width:100%;padding:11px 14px;border:2px solid #CAC4D0;border-radius:12px;background:#F7F2FA;font-family:'Google Sans',Roboto,sans-serif;font-size:15px;font-weight:600;color:#6750A4;outline:none;box-sizing:border-box;text-align:center;" />
+                </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <button id="bl-shockBtn" type="button" style=
+                "padding:13px 18px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 4px rgba(103,80,164,0.25);flex:2;background:#6750A4;color:#FFFFFF;box-sizing:border-box;">
+                ▶ Évaluer</button> <button id="bl-shockResetBtn" type="button" style=
+                "padding:13px 18px;border:none;border-radius:50px;font-family:'Google Sans',Roboto,sans-serif;font-size:14px;font-weight:700;cursor:pointer;flex:1;background:#EADDFF;color:#21005D;box-sizing:border-box;">
+                ↺ Reset</button>
+            </div>
+
+            <div id="bl-shockResult" style=
+            "display:none;background:#FEF7FF;border-left:4px solid #6750A4;border-radius:0 12px 12px 0;padding:14px 16px;margin-top:12px;font-size:13px;line-height:1.85;color:#1D1B20;">
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+  'use strict';
+
+  function init() {
+
+    function el(id) { return document.getElementById(id); }
+    var sex = null;
+
+    /* ===== Persistence ===== */
+    var STATE_KEY = 'bl_state_v1';
+    var STATE_TTL = 12 * 60 * 60 * 1000;
+    var saveTimer = null;
+
+    function saveState() {
+      try {
+        sessionStorage.setItem(STATE_KEY, JSON.stringify({
+          ts: Date.now(),
+          sex: sex,
+          tab: el('bl-calculator').style.display === 'block' ? 'calc' : 'overview',
+          weight: el('bl-weight').value,
+          sexSelect: el('bl-sex').value,
+          hbInit: el('bl-hbInit').value,
+          context: el('bl-context').value,
+          hbTarget: el('bl-hbTarget').value,
+          hr: el('bl-hr').value,
+          sbp: el('bl-sbp').value,
+          baseExcess: el('bl-baseExcess').value,
+          rbcUnits: el('bl-rbcUnits').value,
+          rbcHours: el('bl-rbcHours').value
+        }));
+      } catch(e) { /* quota / privacy */ }
+    }
+    function debouncedSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 250); }
+    function loadState() {
+      try {
+        var raw = sessionStorage.getItem(STATE_KEY);
+        if (!raw) return null;
+        var st = JSON.parse(raw);
+        if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) {
+          sessionStorage.removeItem(STATE_KEY);
+          return null;
+        }
+        return st;
+      } catch(e) { return null; }
+    }
+
+    function updateSexButtons() {
+      var mBtn = el('bl-sex-m');
+      var fBtn = el('bl-sex-f');
+      if (mBtn) {
+        var isM = (sex === 'm');
+        mBtn.style.background = isM ? '#6750A4' : 'transparent';
+        mBtn.style.color      = isM ? '#FFFFFF' : '#79747E';
+      }
+      if (fBtn) {
+        var isF = (sex === 'f');
+        fBtn.style.background = isF ? '#6750A4' : 'transparent';
+        fBtn.style.color      = isF ? '#FFFFFF' : '#79747E';
+      }
+    }
+
+    function syncSelectSex() {
+      var sel = el('bl-sex');
+      if (!sel) return;
+      if (sex === 'm') sel.value = '70';
+      else if (sex === 'f') sel.value = '65';
+    }
+
+    function showSection(idx) {
+      var btnOv = el('bl-nav-overview');
+      var btnCalc = el('bl-nav-calc');
+      var secOv = el('bl-overview');
+      var secCalc = el('bl-calculator');
+      if (idx === 'overview') {
+        btnOv.style.background = '#6750A4'; btnOv.style.color = '#FFFFFF';
+        btnCalc.style.background = '#EADDFF'; btnCalc.style.color = '#21005D';
+        secOv.style.display = 'block';
+        secCalc.style.display = 'none';
+      } else {
+        btnCalc.style.background = '#6750A4'; btnCalc.style.color = '#FFFFFF';
+        btnOv.style.background = '#EADDFF'; btnOv.style.color = '#21005D';
+        secCalc.style.display = 'block';
+        secOv.style.display = 'none';
+      }
+    }
+    if (el('bl-nav-overview')) el('bl-nav-overview').addEventListener('click', function() { showSection('overview'); debouncedSave(); });
+    if (el('bl-nav-calc')) el('bl-nav-calc').addEventListener('click', function() { showSection('calc'); debouncedSave(); });
+
+    if (el('bl-context')) el('bl-context').addEventListener('change', function() {
+      var v = this.value === '80r' ? '80' : this.value;
+      el('bl-hbTarget').value = v;
+      debouncedSave();
+    });
+    if (el('bl-hbTarget')) el('bl-hbTarget').value = 72;
+
+    function scrollToResult(resultEl) {
+      if (!resultEl) return;
+      setTimeout(function() {
+        try { resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+        catch (e) { resultEl.scrollIntoView(); }
+      }, 60);
+    }
+
+    if (el('bl-calcBtn')) el('bl-calcBtn').addEventListener('click', function() {
+      var weight   = parseFloat(el('bl-weight').value) || 0;
+      var mlKg     = parseFloat(el('bl-sex').value) || 70;
+      var hbInit   = parseFloat(el('bl-hbInit').value) || 0;
+      var hbTarget = parseFloat(el('bl-hbTarget').value) || 72;
+
+      var r = el('bl-result');
+      if (weight <= 0) {
+        r.style.display = 'block';
+        r.innerHTML = '<span style="color:#B3261E;font-weight:bold;">⚠️ Veuillez saisir un poids valide.<\/span>';
+        scrollToResult(r);
+        debouncedSave();
+        return;
+      }
+
+      var ebv = weight * mlKg;
+
+      var psaBox = '';
+      if (hbInit > 0 && hbTarget >= hbInit) {
+        psaBox = '<div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;font-size:12px;color:#78350F;line-height:1.55;margin:10px 0;">Hb initiale déjà au niveau ou sous le seuil cible (' + hbTarget + ' g/L) — pas de marge de perte admissible, réévaluer l\'indication transfusionnelle directement.<\/div>';
+      } else if (hbInit > 0) {
+        var abl = ebv * (hbInit - hbTarget) / hbInit;
+        psaBox = '<div style="background:#6750A4;border-radius:12px;padding:16px 18px;margin:14px 0 6px;text-align:center;box-shadow:0 2px 6px rgba(103,80,164,0.28);">' +
+                    '<div style="font-size:11px;font-weight:700;color:#EADDFF;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px;">Perte sanguine admissible (PSA)<\/div>' +
+                    '<div style="font-size:30px;font-weight:800;color:#FFFFFF;line-height:1.1;letter-spacing:-0.5px;">' + abl.toFixed(0) + '<span style="font-size:15px;font-weight:700;margin-left:5px;">mL<\/span><\/div>' +
+                    '<div style="font-size:11px;color:#EADDFF;margin-top:6px;line-height:1.4;">VST ' + ebv.toFixed(0) + ' mL × (Hb ' + hbInit + ' − ' + hbTarget + ') / ' + hbInit + '<\/div>' +
+                  '<\/div>';
+      }
+
+      var hbBox = '';
+      if (hbInit > 0) {
+        if (hbInit < 60) {
+          hbBox = '<div style="background:#FFDAD6;border:2px solid #B3261E;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#7F1D1D;">🔴 Hb ' + hbInit + ' g/L &lt; 60 g/L — transfusion toujours indiquée.<\/div>';
+        } else if (hbInit < hbTarget) {
+          hbBox = '<div style="background:#FEF3C7;border:2px solid #B45309;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#78350F;">🟠 Hb ' + hbInit + ' g/L sous le seuil cible (' + hbTarget + ' g/L) — transfusion à discuter selon le contexte clinique (indication possible entre 60–100 g/L).<\/div>';
+        } else {
+          hbBox = '<div style="background:#DCFCE7;border:2px solid #16A34A;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#14532D;">🟢 Hb ' + hbInit + ' g/L ≥ seuil cible (' + hbTarget + ' g/L) — transfusion non indiquée chez le patient stable.<\/div>';
+        }
+      }
+
+      r.style.display = 'block';
+      r.innerHTML = '<strong>Résultat<\/strong><br><br>' +
+        '<strong>Poids :<\/strong> ' + weight.toFixed(1) + ' kg<br>' +
+        '<strong>Volume sanguin estimé (' + mlKg + ' mL/kg) :<\/strong> ' + ebv.toFixed(0) + ' mL<br>' +
+        (hbInit > 0 ? '<strong>Hémoglobine initiale :<\/strong> ' + hbInit + ' g/L<br>' : '') +
+        '<strong>Seuil transfusionnel cible :<\/strong> ' + hbTarget + ' g/L<br>' +
+        psaBox + hbBox +
+        '<br><div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;font-size:12px;color:#78350F;line-height:1.55;">⚠️ Estimations indicatives. Ajuster selon le contexte clinique, les guidelines locales et le statut hémodynamique. Si IMC &gt; 30, vérifier que le poids saisi est le poids ajusté.<\/div>';
+      scrollToResult(r);
+      debouncedSave();
+    });
+
+    if (el('bl-resetBtn')) el('bl-resetBtn').addEventListener('click', function() {
+      el('bl-weight').value = '';
+      el('bl-sex').value = '70';
+      el('bl-hbInit').value = '';
+      el('bl-context').value = '72';
+      el('bl-hbTarget').value = '72';
+      var r = el('bl-result');
+      r.innerHTML = '';
+      r.style.display = 'none';
+      debouncedSave();
+    });
+
+    if (el('bl-shockBtn')) el('bl-shockBtn').addEventListener('click', function() {
+      var hr = parseFloat(el('bl-hr').value) || 0;
+      var sbp = parseFloat(el('bl-sbp').value) || 0;
+      var baseExcess = el('bl-baseExcess').value === '' ? null : parseFloat(el('bl-baseExcess').value);
+      var rbcUnits = parseFloat(el('bl-rbcUnits').value) || 0;
+      var rbcHours = parseFloat(el('bl-rbcHours').value) || 0;
+      var r = el('bl-shockResult');
+
+      if (hr <= 0 || sbp <= 0) {
+        r.style.display = 'block';
+        r.innerHTML = '<span style="color:#B3261E;font-weight:bold;">⚠️ Veuillez saisir FC et PAS.<\/span>';
+        scrollToResult(r);
+        debouncedSave();
+        return;
+      }
+
+      var shockIndex = hr / sbp;
+      var siBox;
+      if (shockIndex > 1) {
+        siBox = '<div style="background:#FFDAD6;border:2px solid #B3261E;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#7F1D1D;">🔴 Shock index = ' + shockIndex.toFixed(2) + ' (&gt; 1) — instabilité hémodynamique évocatrice.<\/div>';
+      } else {
+        siBox = '<div style="background:#DCFCE7;border:2px solid #16A34A;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#14532D;">🟢 Shock index = ' + shockIndex.toFixed(2) + ' (≤ 1)<\/div>';
+      }
+
+      var sbpNote = '';
+      if (sbp < 90) {
+        sbpNote = '<br><strong>PAS &lt; 90 mmHg :<\/strong> évocateur de choc hémorragique si signes cliniques associés.<br>';
+      }
+
+      var beBox = '';
+      if (baseExcess !== null) {
+        if (baseExcess < -5) {
+          beBox = '<div style="background:#FFDAD6;border:2px solid #B3261E;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#7F1D1D;">🔴 Excès de base = ' + baseExcess + ' mmol/L (&lt; −5) — hypoperfusion marquée, en faveur d\'une hémorragie significative.<\/div>';
+        } else {
+          beBox = '<div style="background:#DCFCE7;border:2px solid #16A34A;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#14532D;">🟢 Excès de base = ' + baseExcess + ' mmol/L (≥ −5)<\/div>';
+        }
+      }
+
+      var mtpBox = '';
+      if (rbcUnits > 0 && rbcHours > 0) {
+        var rate1h = rbcUnits / rbcHours;
+        if (rbcHours <= 1 && rbcUnits >= 4) {
+          mtpBox = '<div style="background:#FFDAD6;border:2px solid #B3261E;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#7F1D1D;">🔴 ' + rbcUnits + ' culots en ' + rbcHours + ' h — seuil ≥ 4 culots/1 h atteint : envisager protocole de transfusion massive.<\/div>';
+        } else if (rate1h >= 3) {
+          mtpBox = '<div style="background:#FFDAD6;border:2px solid #B3261E;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#7F1D1D;">🔴 Rythme ≈ ' + rate1h.toFixed(1) + ' culots/h — seuil d\'alerte précoce (≥ 3/h) atteint : surveiller de près, anticiper l\'activation.<\/div>';
+        } else if (rbcHours >= 24 && rbcUnits >= 10) {
+          mtpBox = '<div style="background:#FFDAD6;border:2px solid #B3261E;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#7F1D1D;">🔴 ' + rbcUnits + ' culots en ' + rbcHours + ' h — définition rétrospective classique de transfusion massive (≥ 10/24 h) atteinte.<\/div>';
+        } else {
+          mtpBox = '<div style="background:#DCFCE7;border:2px solid #16A34A;border-radius:12px;padding:12px 15px;margin-top:10px;font-size:14px;font-weight:700;line-height:1.6;color:#14532D;">🟢 Rythme actuel (' + rbcUnits + ' culots / ' + rbcHours + ' h) sous les seuils d\'activation MTP.<\/div>';
+        }
+      }
+
+      r.style.display = 'block';
+      r.innerHTML = '<strong>Résultat<\/strong><br><br>' +
+        '<strong>FC :<\/strong> ' + hr.toFixed(0) + ' bpm &nbsp;|&nbsp; <strong>PAS :<\/strong> ' + sbp.toFixed(0) + ' mmHg<br>' +
+        sbpNote + siBox + beBox +
+        (rbcUnits > 0 && rbcHours > 0 ? '<br><strong>Culots transfusés :<\/strong> ' + rbcUnits.toFixed(0) + ' en ' + rbcHours + ' h<br>' : '') +
+        mtpBox +
+        '<br><div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;font-size:12px;color:#78350F;line-height:1.55;">⚠️ Classification ATLS (I–IV) à considérer avec prudence (précision limitée en pratique). Réponse aux bolus/vasopresseurs à intégrer cliniquement.<\/div>';
+      scrollToResult(r);
+      debouncedSave();
+    });
+
+    if (el('bl-shockResetBtn')) el('bl-shockResetBtn').addEventListener('click', function() {
+      el('bl-hr').value = '';
+      el('bl-sbp').value = '';
+      el('bl-baseExcess').value = '';
+      el('bl-rbcUnits').value = '';
+      el('bl-rbcHours').value = '';
+      var r = el('bl-shockResult');
+      r.innerHTML = '';
+      r.style.display = 'none';
+      debouncedSave();
+    });
+
+    if (el('bl-sex-m')) el('bl-sex-m').addEventListener('click', function() { sex = 'm'; updateSexButtons(); syncSelectSex(); debouncedSave(); });
+    if (el('bl-sex-f')) el('bl-sex-f').addEventListener('click', function() { sex = 'f'; updateSexButtons(); syncSelectSex(); debouncedSave(); });
+
+    /* ===== Minor warning ===== */
+    var currentProfile = null;
+    function updateMinorWarning() {
+      var w = el('bl-minor-warning');
+      if (!w) return;
+      if (!currentProfile) { w.style.display = 'none'; return; }
+      var y = parseInt(currentProfile.ageYears, 10) || 0;
+      var m = parseInt(currentProfile.ageMonths, 10) || 0;
+      if (y === 0 && m === 0) { w.style.display = 'none'; return; }
+      if (y + m / 12 < 18) {
+        w.textContent = '⚠️ Patient mineur (< 18 ans) — les seuils transfusionnels adultes (70–80 g/L) ne s\'appliquent pas tels quels. Vérifier le protocole pédiatrique local avant utilisation.';
+        w.style.display = 'block';
+      } else {
+        w.style.display = 'none';
+      }
+    }
+
+    var HUG_KEY = 'hug_patient_v1';
+    function hugGet() {
+      try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+      catch (e) { return null; }
+    }
+    function applyProfile(p) {
+      if (!p) { currentProfile = null; updateMinorWarning(); return; }
+      currentProfile = p;
+      if (p.sex === 'm' || p.sex === 'f' || p.sex === null) {
+        sex = p.sex;
+        updateSexButtons();
+        syncSelectSex();
+      }
+      var weight = (p.weight !== undefined) ? p.weight : p.weightKg;
+      var wInp = el('bl-weight');
+      if (weight !== undefined && wInp) {
+        var w = parseFloat(weight);
+        wInp.value = (!isNaN(w) && w > 0) ? w : '';
+      }
+      updateMinorWarning();
+      debouncedSave();
+    }
+    addEventListener('hug-patient', function(e) {
+      if (e && e.detail) applyProfile(e.detail);
+    });
+    addEventListener('storage', function(e) {
+      if (e.key === HUG_KEY) applyProfile(hugGet());
+    });
+    globalThis.setPatientData = function(data) {
+      if (!data) return false;
+      applyProfile(data);
+      var w = parseFloat(el('bl-weight') ? el('bl-weight').value : '') || 0;
+      var hb = parseFloat(el('bl-hbInit') ? el('bl-hbInit').value : '') || 0;
+      if (w > 0 && hb > 0 && el('bl-calcBtn')) el('bl-calcBtn').click();
+      return true;
+    };
+
+    /* ===== Restore state BEFORE applying profile ===== */
+    var st = loadState();
+    if (st) {
+      if (st.sex === 'm' || st.sex === 'f' || st.sex === null) sex = st.sex;
+      if (st.weight !== undefined && el('bl-weight')) el('bl-weight').value = st.weight;
+      if (st.sexSelect && el('bl-sex')) el('bl-sex').value = st.sexSelect;
+      if (st.hbInit !== undefined && el('bl-hbInit')) el('bl-hbInit').value = st.hbInit;
+      if (st.context && el('bl-context')) el('bl-context').value = st.context;
+      if (st.hbTarget !== undefined && el('bl-hbTarget')) el('bl-hbTarget').value = st.hbTarget;
+      if (st.hr !== undefined && el('bl-hr')) el('bl-hr').value = st.hr;
+      if (st.sbp !== undefined && el('bl-sbp')) el('bl-sbp').value = st.sbp;
+      if (st.baseExcess !== undefined && el('bl-baseExcess')) el('bl-baseExcess').value = st.baseExcess;
+      if (st.rbcUnits !== undefined && el('bl-rbcUnits')) el('bl-rbcUnits').value = st.rbcUnits;
+      if (st.rbcHours !== undefined && el('bl-rbcHours')) el('bl-rbcHours').value = st.rbcHours;
+      if (st.tab === 'calc') showSection('calc');
+      else showSection('overview');
+    }
+
+    /* ===== Enter validates forms ===== */
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter') return;
+      var t = e.target;
+      if (!t || t.tagName !== 'INPUT') return;
+      if (t.closest('#bl-calculator') && el('bl-calcBtn')) {
+        // Determine if we're in the volume section or shock section
+        var inShock = (t.id === 'bl-hr' || t.id === 'bl-sbp' || t.id === 'bl-baseExcess' || t.id === 'bl-rbcUnits' || t.id === 'bl-rbcHours');
+        e.preventDefault();
+        if (inShock) el('bl-shockBtn').click();
+        else el('bl-calcBtn').click();
+      }
+    });
+
+    /* ===== Persistence listeners ===== */
+    document.addEventListener('input', debouncedSave);
+    document.addEventListener('change', debouncedSave);
+    document.addEventListener('click', debouncedSave);
+    window.addEventListener('pagehide', saveState);
+
+    updateSexButtons();
+    /* Apply profile LAST — profile wins over restored state */
+    applyProfile(hugGet());
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
