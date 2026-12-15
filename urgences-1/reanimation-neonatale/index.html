@@ -1,1 +1,1143 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,1,initial-scale=1"><title>Réanimation néonatale — à compléter</title><body><h1>Réanimation néonatale</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d9488">
+<title>Réanimation Néonatale — HUG · Algorithme TABC</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Google Sans', Roboto, 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+  }
+  @media (max-width: 640px) {
+    #rn-app { border-radius: 0 !important; }
+    #rn-app input,
+    #rn-app select,
+    #rn-app textarea { font-size: 16px !important; }
+    #rn-app button { touch-action: manipulation; }
+  }
+</style>
+</head>
+<body>
+
+<div id="rn-app" style=
+"max-width:640px;margin:0 auto;background:#f8fafc;border-radius:16px;overflow:hidden;padding-bottom:24px;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif;color:#1e293b;line-height:1.5;box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+    <!-- TOP BAR -->
+
+    <div style="background:linear-gradient(135deg,#0d9488,#0891b2);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            👶
+        </div>
+
+        <div style="flex:1;">
+            <div style="font-size:20px;font-weight:500;color:#fff;letter-spacing:0.15px;line-height:1.2;">
+                Réanimation Néonatale
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.85);margin-top:2px;">
+                HUG · Consensus 2015 · Algorithme TABC
+            </div>
+        </div>
+    </div>
+    <!-- MINOR WARNING -->
+
+    <div id="rn-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:0 12px 12px 0;padding:10px 14px;margin:12px 12px 4px;font-size:12px;color:#842029;line-height:1.55;"></div>
+    <!-- SEX ROW -->
+
+    <div style=
+    "background:#fff;border-radius:16px;padding:12px 18px;margin:12px 12px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.1);display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <span style="font-size:14px;font-weight:700;color:#0d9488;">Sexe du patient</span>
+        <div style="display:flex;">
+            <button id="rn-sm" type="button" style=
+            "padding:8px 18px;border:1px solid #64748b;border-radius:50px 0 0 50px;background:transparent;color:#64748b;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">♂
+            M</button> <button id="rn-sf" type="button" style=
+            "padding:8px 18px;border:1px solid #64748b;border-left:none;border-radius:0 50px 50px 0;background:transparent;color:#64748b;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">
+            ♀ F</button>
+        </div>
+    </div>
+    <!-- SEGMENTED TABS -->
+
+    <div style="display:flex;padding:10px 16px 4px;">
+        <button id="rn-tab-algo" type="button" role="tab" style=
+        "flex:1;padding:10px 4px;border:1px solid #64748b;border-radius:50px 0 0 50px;background:#ccfbf1;font-size:12px;font-weight:600;text-align:center;cursor:pointer;color:#115e59;font-family:inherit;">
+        ✓ Algorithme</button> <button id="rn-tab-calc" type="button" role="tab" style=
+        "flex:1;padding:10px 4px;border:1px solid #64748b;border-left:none;background:transparent;font-size:12px;font-weight:600;text-align:center;cursor:pointer;color:#64748b;font-family:inherit;">Doses
+        &amp; Tubes</button> <button id="rn-tab-spo2" type="button" role="tab" style=
+        "flex:1;padding:10px 4px;border:1px solid #64748b;border-left:none;background:transparent;font-size:12px;font-weight:600;text-align:center;cursor:pointer;color:#64748b;font-family:inherit;">SpO₂</button>
+        <button id="rn-tab-apgar" type="button" role="tab" style=
+        "flex:1;padding:10px 4px;border:1px solid #64748b;border-left:none;border-radius:0 50px 50px 0;background:transparent;font-size:12px;font-weight:600;text-align:center;cursor:pointer;color:#64748b;font-family:inherit;">
+        Apgar</button>
+    </div>
+
+    <div style="padding:0 12px;">
+        <!-- ═══════ PAGE ALGO ═══════ -->
+
+        <div id="rn-page-algo">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#0d9488;padding:12px 8px 6px;">
+                Naissance — actions immédiates (30 sec)
+            </div>
+
+            <div id="rn-step-T" style="background:#fff;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);border:1px solid #fed7aa;">
+                <div id="rn-hd-T" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:#fff;">
+                    <div style=
+                    "width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0;background:#fff7ed;color:#ea580c;">
+                        T
+                    </div>
+
+                    <div style="flex:1;">
+                        <div style="font-size:14px;font-weight:700;color:#ea580c;">
+                            Température
+                        </div>
+
+                        <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                            Table chauffante · Sécher · Stimuler
+                        </div>
+                    </div>
+                    <span id="rn-arr-T" style=
+                    "font-size:11px;color:#64748b;width:28px;height:28px;background:#f1f5f9;border-radius:50%;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;flex-shrink:0;">▾</span>
+                </div>
+
+                <div id="rn-body-T" style="display:none;padding:0 18px 16px;background:#fff;">
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Environnement
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            Table chauffante, draps chauds → <strong>36,5–37,5°C</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Actions
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            <span style=
+                            "display:inline-block;padding:3px 9px;border-radius:9999px;font-size:10px;font-weight:700;margin:2px 2px 2px 0;background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;">Sécher</span>
+                            <span style=
+                            "display:inline-block;padding:3px 9px;border-radius:9999px;font-size:10px;font-weight:700;margin:2px 2px 2px 0;background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;">Stimuler</span>
+                            <span style=
+                            "display:inline-block;padding:3px 9px;border-radius:9999px;font-size:10px;font-weight:700;margin:2px 2px 2px 0;background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;">Timer
+                            Apgar</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Aspiration
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            Aspiration des sécrétions, position de la tête
+                        </div>
+                    </div>
+
+                    <div style="background:#fffbeb;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#78350f;margin-bottom:8px;line-height:1.5;">
+                        Pas d'aspiration trachéale systématique — sauf si obstruction évidente ou si liquide méconial ET ventilation pression positive nécessaire.
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:center;align-items:center;height:20px;color:#64748b;font-size:14px;">
+                ▼
+            </div>
+
+            <div id="rn-step-A" style="background:#fff;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);border:1px solid #bfdbfe;">
+                <div id="rn-hd-A" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:#fff;">
+                    <div style=
+                    "width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0;background:#eff6ff;color:#1d4ed8;">
+                        A
+                    </div>
+
+                    <div style="flex:1;">
+                        <div style="font-size:14px;font-weight:700;color:#1d4ed8;">
+                            Airways — Voies aériennes
+                        </div>
+
+                        <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                            Positionnement · Dégagement VAS
+                        </div>
+                    </div>
+                    <span id="rn-arr-A" style=
+                    "font-size:11px;color:#64748b;width:28px;height:28px;background:#f1f5f9;border-radius:50%;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;flex-shrink:0;">▾</span>
+                </div>
+
+                <div id="rn-body-A" style="display:none;padding:0 18px 16px;background:#fff;">
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Actions
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            <span style=
+                            "display:inline-block;padding:3px 9px;border-radius:9999px;font-size:10px;font-weight:700;margin:2px 2px 2px 0;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">Positionner
+                            la tête</span> <span style=
+                            "display:inline-block;padding:3px 9px;border-radius:9999px;font-size:10px;font-weight:700;margin:2px 2px 2px 0;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">Dégager
+                            VAS</span> <span style=
+                            "display:inline-block;padding:3px 9px;border-radius:9999px;font-size:10px;font-weight:700;margin:2px 2px 2px 0;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">Aspiration
+                            si besoin</span>
+                        </div>
+                    </div>
+
+                    <div style="background:#eff6ff;border-left:4px solid #1d4ed8;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#1e3a8a;margin-bottom:8px;line-height:1.5;">
+                        Si respiration laborieuse, cyanose persistante (&gt;5–10 min) → SpO₂ monitoring, O₂ si besoin, CPAP
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:center;align-items:center;height:20px;color:#64748b;font-size:14px;">
+                ▼
+            </div>
+
+            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;text-align:center;font-size:13px;font-weight:700;color:#78350f;margin:6px 0;">
+                Apnée / gasping ou FC &lt; 100/min ?
+            </div>
+
+            <div style="display:flex;gap:12px;padding:2px 4px;font-size:11px;color:#64748b;margin-bottom:4px;">
+                <span>✓ oui → ventilation</span><span style="margin-left:auto;">✗ non → surveillance / CPAP</span>
+            </div>
+
+            <div style="display:flex;justify-content:center;align-items:center;height:20px;color:#64748b;font-size:14px;">
+                ▼
+            </div>
+
+            <div id="rn-step-B" style="background:#fff;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);border:1px solid #a7f3d0;">
+                <div id="rn-hd-B" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:#fff;">
+                    <div style=
+                    "width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0;background:#ecfdf5;color:#059669;">
+                        B
+                    </div>
+
+                    <div style="flex:1;">
+                        <div style="font-size:14px;font-weight:700;color:#065f46;">
+                            Breathing — Ventilation
+                        </div>
+
+                        <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                            VPP · FiO₂ 21% · SpO₂ monitoring · ECG 3 brins
+                        </div>
+                    </div>
+                    <span id="rn-arr-B" style=
+                    "font-size:11px;color:#64748b;width:28px;height:28px;background:#f1f5f9;border-radius:50%;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;flex-shrink:0;">▾</span>
+                </div>
+
+                <div id="rn-body-B" style="display:none;padding:0 18px 16px;background:#fff;">
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Ventilation
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            Ventilation en pression positive (VPP) — FiO₂ 21%
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Monitoring
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            SpO₂ (main droite — préductale), ECG 3 brins
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Évaluation
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            Vérifier ventilation adéquate (billot), IOT ou masque laryngé si besoin
+                        </div>
+                    </div>
+
+                    <div style="background:#fffbeb;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#78350f;margin-bottom:8px;line-height:1.5;">
+                        Pour prématuré &lt;35 SA et FC &lt;60 : FiO₂ 21–30% (jamais &gt;65%)
+                    </div>
+
+                    <div style="background:#ecfdf5;border-left:4px solid #059669;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#064e3b;margin-bottom:8px;line-height:1.5;">
+                        Alternance compression/ventilation 3:1 — 90 compressions / 30 insufflations par min
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:center;align-items:center;height:20px;color:#64748b;font-size:14px;">
+                ▼
+            </div>
+
+            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;text-align:center;font-size:13px;font-weight:700;color:#78350f;margin:6px 0;">
+                FC &lt; 100/min après ventilation adéquate ?
+            </div>
+
+            <div style="padding:2px 4px;font-size:11px;color:#64748b;margin-bottom:4px;">
+                ✓ oui → MCE
+            </div>
+
+            <div style="display:flex;justify-content:center;align-items:center;height:20px;color:#64748b;font-size:14px;">
+                ▼
+            </div>
+
+            <div id="rn-step-C" style="background:#fff;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);border:1px solid #fecaca;">
+                <div id="rn-hd-C" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:#fff;">
+                    <div style=
+                    "width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0;background:#fef2f2;color:#dc2626;">
+                        C
+                    </div>
+
+                    <div style="flex:1;">
+                        <div style="font-size:14px;font-weight:700;color:#dc2626;">
+                            Circulation — MCE
+                        </div>
+
+                        <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                            FC &lt; 60/min · Compressions 3:1 · IOT · FiO₂ 100%
+                        </div>
+                    </div>
+                    <span id="rn-arr-C" style=
+                    "font-size:11px;color:#64748b;width:28px;height:28px;background:#f1f5f9;border-radius:50%;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;flex-shrink:0;">▾</span>
+                </div>
+
+                <div id="rn-body-C" style="display:none;padding:0 18px 16px;background:#fff;">
+                    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 14px;text-align:center;font-size:13px;font-weight:700;color:#dc2626;margin:6px 0;">
+                        FC &lt; 60/min ?
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            MCE
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            Massage cardiaque externe / ventilation <strong>30:1</strong> (ou 3:1 en coordination)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Intubation
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            IOT si non fait (cf. calculateur onglet Doses &amp; Tubes)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            FiO₂
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            <strong>FiO₂ 100%</strong> dès MCE débuté
+                        </div>
+                    </div>
+
+                    <div style="background:#fffbeb;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#78350f;margin-bottom:8px;line-height:1.5;">
+                        FiO₂ 100% à débuter dès les premières minutes du MCE
+                    </div>
+
+                    <div style="background:#ecfdf5;border-left:4px solid #059669;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#064e3b;margin-bottom:8px;line-height:1.5;">
+                        Compression : 1/3 inférieur du sternum, pouce + index ou 2 pouces. Dépression 1/3 du diamètre antéro‑postérieur thoracique.
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:center;align-items:center;height:20px;color:#64748b;font-size:14px;">
+                ▼
+            </div>
+
+            <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 14px;text-align:center;font-size:13px;font-weight:700;color:#dc2626;margin:6px 0;">
+                FC &lt; 60/min après MCE + IOT + FiO₂ 100% ?
+            </div>
+
+            <div style="padding:2px 4px;font-size:11px;color:#64748b;margin-bottom:4px;">
+                ✓ oui → médicaments
+            </div>
+
+            <div style="display:flex;justify-content:center;align-items:center;height:20px;color:#64748b;font-size:14px;">
+                ▼
+            </div>
+
+            <div id="rn-step-D" style="background:#fff;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);border:1px solid #ddd6fe;">
+                <div id="rn-hd-D" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:#fff;">
+                    <div style=
+                    "width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0;background:#f5f3ff;color:#7c3aed;">
+                        D
+                    </div>
+
+                    <div style="flex:1;">
+                        <div style="font-size:14px;font-weight:700;color:#7c3aed;">
+                            Drugs — Médicaments
+                        </div>
+
+                        <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                            Adrénaline IV · Remplissage · Naloxone
+                        </div>
+                    </div>
+                    <span id="rn-arr-D" style=
+                    "font-size:11px;color:#64748b;width:28px;height:28px;background:#f1f5f9;border-radius:50%;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;flex-shrink:0;">▾</span>
+                </div>
+
+                <div id="rn-body-D" style="display:none;padding:0 18px 16px;background:#fff;">
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Adrénaline
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            <strong>10–30 mcg/kg IV</strong> (cf. calculateur pour volume exact selon poids)
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Remplissage
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            NaCl 0,9% ou Ringer Lactate — <strong>10 mL/kg IV</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Hypoglycémie
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            Glucose 10% — <strong>2 mL/kg</strong> si hypoglycémie symptomatique
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f9;margin-bottom:6px;border:1px solid #e2e8f0;flex-wrap:wrap;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;min-width:85px;">
+                            Naloxone
+                        </div>
+
+                        <div style="font-size:12.5px;flex:1;min-width:130px;line-height:1.55;">
+                            <strong>0,1 mg/kg IM</strong> (cf. calculateur)
+                        </div>
+                    </div>
+
+                    <div style="background:#fffbeb;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#78350f;line-height:1.5;">
+                        Toutes les doses précises par poids dans l'onglet <strong>Doses &amp; Tubes</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#0d9488;padding:12px 8px 6px;">
+                Commentaires Consensus 2015
+            </div>
+
+            <div style="background:#ecfdf5;border-left:4px solid #059669;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#064e3b;margin-bottom:8px;line-height:1.5;">
+                Pas d'aspiration trachéale systématique sauf si obstruction évidente, ou si liquide méconial ET ventilation pression positive nécessaire.
+            </div>
+
+            <div style="background:#ecfdf5;border-left:4px solid #059669;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#064e3b;margin-bottom:8px;line-height:1.5;">
+                Pour prématuré &lt;35 SA et FC &lt;60 : FiO₂ 21–30% (jamais &gt;65%).
+            </div>
+
+            <div style="background:#eff6ff;border-left:4px solid #1d4ed8;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#1e3a8a;line-height:1.5;">
+                Référence : Wylie et al. Resuscitation 95 (2015) e169–e201
+            </div>
+        </div>
+        <!-- ═══════ PAGE CALC ═══════ -->
+
+        <div id="rn-page-calc" style="display:none;">
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 18px;margin:12px 0 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                <div style="font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px;color:#1e293b;">
+                    <div style="width:32px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;background:#f0fdfa;">
+                        ⚖️
+                    </div>
+                    Paramètres du nouveau-né
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                    <div>
+                        <label style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b;display:block;margin-bottom:4px;">Poids (kg)</label><input id=
+                        "rn-inp-weight" type="number" min="0.3" max="6" step="0.1" placeholder="ex: 2.5" inputmode="decimal" style=
+                        "width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;color:#1e293b;background:#f1f5f9;outline:none;box-sizing:border-box;font-family:inherit;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b;display:block;margin-bottom:4px;">Âge gest. (SA)</label><input id=
+                        "rn-inp-ga" type="number" min="22" max="44" step="1" placeholder="ex: 35" inputmode="numeric" style=
+                        "width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;color:#1e293b;background:#f1f5f9;outline:none;box-sizing:border-box;font-family:inherit;" />
+                    </div>
+                </div>
+
+                <div id="rn-calc-results" style="display:none;">
+                    <div id="rn-ga-note" style="display:none;">
+                    </div>
+
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#0d9488;padding:12px 0 6px;">
+                        Médicaments
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div style="background:#fef2f2;border-radius:12px;padding:10px 12px;border:1px solid #fecaca;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;margin-bottom:4px;">
+                                Adrénaline min
+                            </div>
+
+                            <div id="rn-adr-min" style="font-size:18px;font-weight:800;line-height:1.1;color:#dc2626;">
+                                —
+                            </div>
+
+                            <div style="font-size:11px;font-weight:500;color:#64748b;margin-top:2px;">
+                                mL (10 mcg/kg)
+                            </div>
+                        </div>
+
+                        <div style="background:#fef2f2;border-radius:12px;padding:10px 12px;border:1px solid #fecaca;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;margin-bottom:4px;">
+                                Adrénaline max
+                            </div>
+
+                            <div id="rn-adr-max" style="font-size:18px;font-weight:800;line-height:1.1;color:#dc2626;">
+                                —
+                            </div>
+
+                            <div style="font-size:11px;font-weight:500;color:#64748b;margin-top:2px;">
+                                mL (30 mcg/kg)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#fef2f2;border-radius:12px;padding:10px 12px;border:1px solid #fecaca;margin-top:8px;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#991b1b;margin-bottom:4px;">
+                            Préparation adrénaline
+                        </div>
+
+                        <div style="color:#dc2626;font-size:12px;line-height:1.5;font-weight:700;">
+                            1 mg (1 mL) + 9 mL NaCl 0,9% → solution à <strong>100 mcg/mL</strong><br />
+                            → injecter <strong><span id="rn-adr-vol">—</span> mL</strong>
+                        </div>
+                    </div>
+
+                    <div style="height:1px;background:#e2e8f0;margin:12px 0;">
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div style="background:#f1f5f9;border-radius:12px;padding:10px 12px;border:1px solid #e2e8f0;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;margin-bottom:4px;">
+                                NaCl 0,9%
+                            </div>
+
+                            <div id="rn-nacl-vol" style="font-size:18px;font-weight:800;line-height:1.1;">
+                                —
+                            </div>
+
+                            <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                                mL (10 mL/kg)
+                            </div>
+                        </div>
+
+                        <div style="background:#f1f5f9;border-radius:12px;padding:10px 12px;border:1px solid #e2e8f0;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;margin-bottom:4px;">
+                                Glucose 10%
+                            </div>
+
+                            <div id="rn-gluc-vol" style="font-size:18px;font-weight:800;line-height:1.1;">
+                                —
+                            </div>
+
+                            <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                                mL (2 mL/kg)
+                            </div>
+                        </div>
+
+                        <div style="background:#f1f5f9;border-radius:12px;padding:10px 12px;border:1px solid #e2e8f0;grid-column:span 2;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;margin-bottom:4px;">
+                                Naloxone IM
+                            </div>
+
+                            <div id="rn-nalox-vol" style="font-size:18px;font-weight:800;line-height:1.1;">
+                                —
+                            </div>
+
+                            <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                                mg (0,1 mg/kg)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#0d9488;padding:12px 0 6px;">
+                        Sonde d'intubation
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div style="background:#f0fdfa;border-radius:12px;padding:10px 12px;border:1px solid #99f6e4;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;margin-bottom:4px;">
+                                Taille sonde
+                            </div>
+
+                            <div id="rn-tube-size" style="font-size:18px;font-weight:800;line-height:1.1;color:#0d9488;">
+                                —
+                            </div>
+
+                            <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                                mm
+                            </div>
+                        </div>
+
+                        <div style="background:#f0fdfa;border-radius:12px;padding:10px 12px;border:1px solid #99f6e4;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;margin-bottom:4px;">
+                                Profondeur orale
+                            </div>
+
+                            <div id="rn-tube-depth" style="font-size:18px;font-weight:800;line-height:1.1;color:#0d9488;">
+                                —
+                            </div>
+
+                            <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                                cm (lèvres)
+                            </div>
+                        </div>
+
+                        <div style="background:#f1f5f9;border-radius:12px;padding:10px 12px;border:1px solid #e2e8f0;grid-column:span 2;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;margin-bottom:4px;">
+                                Profondeur nasale
+                            </div>
+
+                            <div id="rn-tube-nasal" style="font-size:18px;font-weight:800;line-height:1.1;">
+                                —
+                            </div>
+
+                            <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                                cm
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#ecfdf5;border-left:4px solid #059669;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11px;color:#064e3b;margin-top:8px;line-height:1.5;">
+                        Profondeur orale = poids (kg) + 6 cm. Profondeur nasale ≈ + 1,5 cm.
+                    </div>
+                </div>
+
+                <div id="rn-calc-placeholder" style="text-align:center;padding:24px 0;color:#64748b;font-size:13px;">
+                    Entrez le poids pour afficher les doses et tailles de sonde
+                </div>
+            </div>
+        </div>
+        <!-- ═══════ PAGE SPO2 ═══════ -->
+
+        <div id="rn-page-spo2" style="display:none;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#0d9488;padding:12px 8px 6px;">
+                SpO₂ préductale cibles (main droite)
+            </div>
+
+            <div style="background:#eff6ff;border-left:4px solid #1d4ed8;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#1e3a8a;margin-bottom:8px;line-height:1.5;">
+                Valeurs de SpO₂ préductale (main droite) attendues après la naissance chez le nouveau‑né.
+            </div>
+
+            <div style="border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                <table style="width:100%;border-collapse:collapse;font-size:12px;background:#fff;">
+                    <thead>
+                        <tr>
+                            <th style="background:#0d9488;color:#fff;padding:10px 14px;text-align:left;font-weight:700;">
+                                Temps après naissance
+                            </th>
+                            <th style="background:#0d9488;color:#fff;padding:10px 14px;text-align:left;font-weight:700;">
+                                SpO₂ cible (main droite)
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+                                1 min
+                            </td>
+                            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+                                60–65%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+                                2 min
+                            </td>
+                            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+                                65–70%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+                                3 min
+                            </td>
+                            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+                                70–75%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+                                4 min
+                            </td>
+                            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+                                75–80%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+                                5 min
+                            </td>
+                            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+                                80–85%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="padding:10px 14px;">
+                                10 min
+                            </td>
+                            <td style="padding:10px 14px;">
+                                85–95%
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="background:#fffbeb;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#78350f;margin-top:12px;line-height:1.5;">
+                Ces valeurs sont des objectifs préductaux (main droite). La SpO₂ post‑ductale (pied) est normalement inférieure de 5–10%.
+            </div>
+
+            <div style="background:#ecfdf5;border-left:4px solid #059669;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#064e3b;margin-top:8px;line-height:1.5;">
+                FiO₂ à ajuster progressivement pour atteindre ces cibles. Ne pas dépasser FiO₂ 65% chez le prématuré &lt;35 SA.
+            </div>
+        </div>
+        <!-- ═══════ PAGE APGAR ═══════ -->
+
+        <div id="rn-page-apgar" style="display:none;">
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 18px;margin:12px 0 8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                <div style="font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px;color:#1e293b;">
+                    <div style="width:32px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;background:#f5f3ff;">
+                        🍼
+                    </div>
+                    Score d'Apgar — Tapez les valeurs
+                </div>
+
+                <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b;margin-bottom:12px;">
+                    Toucher une valeur pour la sélectionner
+                </div>
+
+                <div id="rn-apr-fc" style="margin-bottom:12px;">
+                    <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">
+                        Fréquence cardiaque
+                    </div>
+
+                    <div style="display:flex;gap:6px;">
+                        <button id="rn-apr-fc-0" type="button" data-crit="fc" data-val="0" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">0</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Absente</span></button> <button id="rn-apr-fc-1" type="button" data-crit="fc" data-val="1"
+                        style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">1</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">&lt; 100/min</span></button> <button id="rn-apr-fc-2" type="button" data-crit="fc" data-val=
+                        "2" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">2</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">≥ 100/min</span></button>
+                    </div>
+                </div>
+
+                <div id="rn-apr-resp" style="margin-bottom:12px;">
+                    <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">
+                        Respiration
+                    </div>
+
+                    <div style="display:flex;gap:6px;">
+                        <button id="rn-apr-resp-0" type="button" data-crit="resp" data-val="0" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">0</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Absente</span></button> <button id="rn-apr-resp-1" type="button" data-crit="resp" data-val=
+                        "1" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">1</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Irrégulière</span></button> <button id="rn-apr-resp-2" type="button" data-crit="resp"
+                        data-val="2" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">2</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Régulière</span></button>
+                    </div>
+                </div>
+
+                <div id="rn-apr-tonus" style="margin-bottom:12px;">
+                    <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">
+                        Tonus musculaire
+                    </div>
+
+                    <div style="display:flex;gap:6px;">
+                        <button id="rn-apr-tonus-0" type="button" data-crit="tonus" data-val="0" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">0</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Flasque</span></button> <button id="rn-apr-tonus-1" type="button" data-crit="tonus" data-val=
+                        "1" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">1</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Flexion partielle</span></button> <button id="rn-apr-tonus-2" type="button" data-crit="tonus"
+                        data-val="2" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">2</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Mouvements</span></button>
+                    </div>
+                </div>
+
+                <div id="rn-apr-react" style="margin-bottom:12px;">
+                    <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">
+                        Réactivité
+                    </div>
+
+                    <div style="display:flex;gap:6px;">
+                        <button id="rn-apr-react-0" type="button" data-crit="react" data-val="0" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">0</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Aucune</span></button> <button id="rn-apr-react-1" type="button" data-crit="react" data-val=
+                        "1" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">1</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Grimace</span></button> <button id="rn-apr-react-2" type="button" data-crit="react" data-val=
+                        "2" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">2</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Toux</span></button>
+                    </div>
+                </div>
+
+                <div id="rn-apr-color" style="margin-bottom:12px;">
+                    <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">
+                        Coloration
+                    </div>
+
+                    <div style="display:flex;gap:6px;">
+                        <button id="rn-apr-color-0" type="button" data-crit="color" data-val="0" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">0</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Cyanose</span></button> <button id="rn-apr-color-1" type="button" data-crit="color" data-val=
+                        "1" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">1</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Acrocyanose</span></button> <button id="rn-apr-color-2" type="button" data-crit="color"
+                        data-val="2" style=
+                        "flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                        <span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;">2</span><span style=
+                        "font-size:10px;font-weight:600;color:#64748b;text-align:center;line-height:1.3;">Rose</span></button>
+                    </div>
+                </div>
+
+                <div style="margin-top:16px;display:flex;align-items:center;gap:12px;">
+                    <div id="rn-apgar-total-box" style="flex:1;border-radius:16px;padding:14px 16px;background:#f1f5f9;border:1px solid #e2e8f0;text-align:center;">
+                        <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b;margin-bottom:4px;">
+                            Score Total
+                        </div>
+
+                        <div id="rn-apgar-total" style="font-size:38px;font-weight:900;line-height:1;color:#64748b;">
+                            —
+                        </div>
+
+                        <div id="rn-apgar-interp" style="font-size:11.5px;font-weight:700;margin-top:6px;color:#64748b;">
+                            Sélectionnez tous les critères
+                        </div>
+                    </div>
+                    <button id="rn-apgar-reset" type="button" style=
+                    "padding:12px 16px;border-radius:50px;border:none;background:#ccfbf1;font-family:inherit;font-size:13px;font-weight:600;color:#115e59;cursor:pointer;">↺ Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function(){
+function init(){
+  function el(id){return document.getElementById(id);}
+  var sex=null;
+
+  /* ===== Persistence ===== */
+  var STATE_KEY = 'rn_state_v1';
+  var STATE_TTL = 12 * 60 * 60 * 1000;
+  var saveTimer = null;
+
+  function saveState(){
+    try {
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({
+        ts: Date.now(),
+        sex: sex,
+        tab: getActiveTab(),
+        weight: el('rn-inp-weight') ? el('rn-inp-weight').value : '',
+        ga: el('rn-inp-ga') ? el('rn-inp-ga').value : '',
+        apgar: apgarVals
+      }));
+    } catch(e){ /* quota / privacy */ }
+  }
+  function debouncedSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 250); }
+  function loadState(){
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      var st = JSON.parse(raw);
+      if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) {
+        sessionStorage.removeItem(STATE_KEY);
+        return null;
+      }
+      return st;
+    } catch(e){ return null; }
+  }
+
+  function getActiveTab(){
+    var tabs = ['algo','calc','spo2','apgar'];
+    for (var i = 0; i < tabs.length; i++) {
+      var pg = el('rn-page-' + tabs[i]);
+      if (pg && pg.style.display === 'block') return tabs[i];
+    }
+    return 'algo';
+  }
+
+  // Sex
+  function uS(){var m=el('rn-sm'),f=el('rn-sf');if(m){m.style.background=sex==='m'?'#ccfbf1':'transparent';m.style.color=sex==='m'?'#115e59':'#64748b';}if(f){f.style.background=sex==='f'?'#ccfbf1':'transparent';f.style.color=sex==='f'?'#115e59':'#64748b';}}
+  if(el('rn-sm'))el('rn-sm').addEventListener('click',function(){sex='m';uS();debouncedSave();});
+  if(el('rn-sf'))el('rn-sf').addEventListener('click',function(){sex='f';uS();debouncedSave();});
+
+  // Tabs
+  var TABS=['algo','calc','spo2','apgar'];
+  var TAB_LABELS={algo:'Algorithme',calc:'Doses &amp; Tubes',spo2:'SpO₂',apgar:'Apgar'};
+  function showTab(name){
+    for(var i=0;i<TABS.length;i++){
+      var t=TABS[i];
+      var tb=el('rn-tab-'+t);
+      var pg=el('rn-page-'+t);
+      if(!tb||!pg)continue;
+      if(t===name){tb.innerHTML='✓ '+TAB_LABELS[t];tb.style.background='#ccfbf1';tb.style.color='#115e59';pg.style.display='block';}
+      else{tb.innerHTML=TAB_LABELS[t];tb.style.background='transparent';tb.style.color='#64748b';pg.style.display='none';}
+    }
+  }
+  for(var i=0;i<TABS.length;i++){
+    (function(n){var b=el('rn-tab-'+n);if(b)b.addEventListener('click',function(){showTab(n);debouncedSave();});})(TABS[i]);
+  }
+
+  // Accordions
+  var STEPS=['T','A','B','C','D'];
+  for(var j=0;j<STEPS.length;j++){
+    (function(id){
+      var b=el('rn-hd-'+id);
+      if(b)b.addEventListener('click',function(){
+        var l=el('rn-body-'+id),a=el('rn-arr-'+id);
+        if(!l)return;var o=l.style.display==='block';
+        l.style.display=o?'none':'block';if(a)a.textContent=o?'▾':'▴';
+        debouncedSave();
+      });
+    })(STEPS[j]);
+  }
+
+  // Calculator
+  function tubeForWeight(w){
+    if(w<0.75)return{size:'2.5',oral:(w+6).toFixed(1),nasal:(w+7.5).toFixed(1)};
+    if(w<2.0)return{size:'3.0',oral:(w+6).toFixed(1),nasal:(w+7.5).toFixed(1)};
+    if(w<3.5)return{size:'3.0–3.5',oral:(w+6).toFixed(1),nasal:(w+7.5).toFixed(1)};
+    if(w<4.5)return{size:'3.5',oral:(w+6).toFixed(1),nasal:(w+7.5).toFixed(1)};
+    return{size:'3.5–4.0',oral:(w+6).toFixed(1),nasal:(w+7.5).toFixed(1)};
+  }
+  function calcUpdate(){
+    var wEl=el('rn-inp-weight'),gaEl=el('rn-inp-ga');
+    if(!wEl)return;
+    var w=parseFloat(wEl.value);var ga=parseInt(gaEl.value);
+    if(!w||w<=0||w>6){el('rn-calc-results').style.display='none';el('rn-calc-placeholder').style.display='block';return;}
+    var adrMin=(w*10/100).toFixed(2);var adrMax=(w*30/100).toFixed(2);
+    el('rn-adr-min').textContent=adrMin;el('rn-adr-max').textContent=adrMax;el('rn-adr-vol').textContent=adrMin+'–'+adrMax;
+    el('rn-nacl-vol').textContent=(w*10).toFixed(0);el('rn-gluc-vol').textContent=(w*2).toFixed(1);el('rn-nalox-vol').textContent=(w*0.1).toFixed(2);
+    var t=tubeForWeight(w);el('rn-tube-size').textContent=t.size;el('rn-tube-depth').textContent=t.oral;el('rn-tube-nasal').textContent=t.nasal;
+    var gn=el('rn-ga-note');
+    if(ga&&ga>=22&&ga<=44){
+      var txt='',cls='background:#ecfdf5;border-left:4px solid #059669;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#064e3b;margin-bottom:8px;line-height:1.5;';
+      if(ga<28){txt='⚠ Grand prématuré ('+ga+' SA) — FiO₂ 21–30%, jamais >65%. Surveillance hypothermie ++.';cls='background:#fffbeb;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#78350f;margin-bottom:8px;line-height:1.5;';}
+      else if(ga<32){txt='⚠ Prématuré ('+ga+' SA) — FiO₂ 21–30%. Risque hypothermie, apnées, SDR.';cls='background:#fffbeb;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#78350f;margin-bottom:8px;line-height:1.5;';}
+      else if(ga<37){txt='Prématuré modéré ('+ga+' SA) — protocole standard avec attention FiO₂.';}
+      else if(ga<=41){txt='Nouveau-né à terme ('+ga+' SA).';}
+      else{txt='Post-terme ('+ga+' SA) — vigilance liquide méconial.';cls='background:#fffbeb;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:8px 12px;font-size:11.5px;color:#78350f;margin-bottom:8px;line-height:1.5;';}
+      gn.setAttribute('style',cls+';display:block;');gn.textContent=txt;
+    }else{gn.style.display='none';}
+    el('rn-calc-results').style.display='block';el('rn-calc-placeholder').style.display='none';
+  }
+  if(el('rn-inp-weight'))el('rn-inp-weight').addEventListener('input',function(){calcUpdate();debouncedSave();});
+  if(el('rn-inp-ga'))el('rn-inp-ga').addEventListener('input',function(){calcUpdate();debouncedSave();});
+
+  // Apgar
+  var apgarVals={fc:null,resp:null,tonus:null,react:null,color:null};
+  function setApgar(crit,val,btn){
+    var row=btn.parentElement;
+    var btns=row.getElementsByTagName('button');
+    for(var i=0;i<btns.length;i++){btns[i].setAttribute('style','flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;');}
+    var bg,border,scoreCol,descCol;
+    if(val===0){bg='#fef2f2';border='#dc2626';scoreCol='#dc2626';descCol='#dc2626';}
+    else if(val===1){bg='#fff7ed';border='#ea580c';scoreCol='#ea580c';descCol='#ea580c';}
+    else{bg='#ecfdf5';border='#059669';scoreCol='#059669';descCol='#047857';}
+    btn.setAttribute('style','flex:1;border:1px solid '+border+';border-radius:12px;padding:8px 4px;background:'+bg+';cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;');
+    var spans=btn.getElementsByTagName('span');
+    if(spans[0])spans[0].style.color=scoreCol;
+    if(spans[1])spans[1].style.color=descCol;
+    apgarVals[crit]=val;
+    updateApgar();
+    debouncedSave();
+  }
+  function bindApgar(){
+    var crits=['fc','resp','tonus','react','color'];
+    for(var i=0;i<crits.length;i++){
+      (function(c){
+        for(var v=0;v<3;v++){
+          (function(val){
+            var b=el('rn-apr-'+c+'-'+val);
+            if(b)b.addEventListener('click',function(){setApgar(c,val,b);});
+          })(v);
+        }
+      })(crits[i]);
+    }
+  }
+  function updateApgar(){
+    var vals=[apgarVals.fc,apgarVals.resp,apgarVals.tonus,apgarVals.react,apgarVals.color];
+    var allSet=true,sum=0,count=0;
+    for(var i=0;i<vals.length;i++){if(vals[i]===null){allSet=false;}else{sum+=vals[i];count++;}}
+    var box=el('rn-apgar-total-box');var totEl=el('rn-apgar-total');var intEl=el('rn-apgar-interp');
+    if(!allSet){
+      totEl.textContent=count+'/5';intEl.textContent='Sélectionnez tous les critères';
+      box.style.background='#f1f5f9';box.style.borderColor='#e2e8f0';
+      totEl.style.color='#64748b';intEl.style.color='#64748b';
+      return;
+    }
+    totEl.textContent=sum;
+    var interp,bg,border,col;
+    if(sum>=7){interp='✓ Normal (7–10)';bg='#ecfdf5';border='#059669';col='#065F46';}
+    else if(sum>=4){interp='⚠ Dépression modérée (4–6) — Stimuler, VPP';bg='#fff7ed';border='#ea580c';col='#ea580c';}
+    else{interp='🚨 Dépression sévère (0–3) — Réanimation immédiate';bg='#fef2f2';border='#dc2626';col='#dc2626';}
+    box.style.background=bg;box.style.borderColor=border;totEl.style.color=col;intEl.style.color=col;intEl.textContent=interp;
+  }
+  function resetApgar(){
+    apgarVals={fc:null,resp:null,tonus:null,react:null,color:null};
+    var crits=['fc','resp','tonus','react','color'];
+    for(var i=0;i<crits.length;i++){for(var v=0;v<3;v++){var b=el('rn-apr-'+crits[i]+'-'+v);if(b)b.setAttribute('style','flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;');}}
+    var box=el('rn-apgar-total-box');var totEl=el('rn-apgar-total');var intEl=el('rn-apgar-interp');
+    totEl.textContent='—';intEl.textContent='Sélectionnez tous les critères';
+    box.style.background='#f1f5f9';box.style.borderColor='#e2e8f0';totEl.style.color='#64748b';intEl.style.color='#64748b';
+    debouncedSave();
+  }
+  function restoreApgar(vals){
+    if(!vals) return;
+    apgarVals = { fc:null, resp:null, tonus:null, react:null, color:null };
+    var crits=['fc','resp','tonus','react','color'];
+    for (var i=0; i<crits.length; i++) {
+      var c = crits[i];
+      var v = vals[c];
+      if (v !== null && v !== undefined && v >= 0 && v <= 2) {
+        var b = el('rn-apr-'+c+'-'+v);
+        if (b) {
+          // Apply visual selection without re-triggering save
+          var row = b.parentElement;
+          var btns = row.getElementsByTagName('button');
+          for (var k=0; k<btns.length; k++) {
+            btns[k].setAttribute('style','flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:8px 4px;background:#f1f5f9;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;');
+          }
+          var bg,border,scoreCol,descCol;
+          if(v===0){bg='#fef2f2';border='#dc2626';scoreCol='#dc2626';descCol='#dc2626';}
+          else if(v===1){bg='#fff7ed';border='#ea580c';scoreCol='#ea580c';descCol='#ea580c';}
+          else{bg='#ecfdf5';border='#059669';scoreCol='#059669';descCol='#047857';}
+          b.setAttribute('style','flex:1;border:1px solid '+border+';border-radius:12px;padding:8px 4px;background:'+bg+';cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;');
+          var spans=b.getElementsByTagName('span');
+          if(spans[0])spans[0].style.color=scoreCol;
+          if(spans[1])spans[1].style.color=descCol;
+          apgarVals[c] = v;
+        }
+      }
+    }
+    updateApgar();
+  }
+  bindApgar();
+  if(el('rn-apgar-reset'))el('rn-apgar-reset').addEventListener('click',resetApgar);
+
+  /* ===== Minor warning ===== */
+  function updateMinorWarning(profile){
+    var w = el('rn-minor-warning');
+    if (!w) return;
+    if (!profile) { w.style.display = 'none'; return; }
+    // Neonatal widget: this "minor warning" doesn't apply the same way —
+    // the patient IS a newborn. Age check is inverted: we WARN if age is
+    // ADULT (>18) or missing because then neonatal doses don't apply.
+    var y = parseInt(profile.ageYears, 10);
+    var m = parseInt(profile.ageMonths, 10);
+    if (y === 0 && m === 0) { w.style.display = 'none'; return; }
+    // If the profile indicates an adult (>1 yr) it's likely wrong for this widget
+    var ageMonths = (isNaN(y) ? 0 : y * 12) + (isNaN(m) ? 0 : m);
+    if (ageMonths > 12) {
+      w.textContent = '⚠️ Profil patient > 12 mois — les doses et algorithmes de ce widget sont pédiatriques-néonatals (naissance–12 mois). Vérifier le contexte avant utilisation.';
+      w.style.display = 'block';
+    } else {
+      w.style.display = 'none';
+    }
+  }
+
+  /* ===== Profile sync ===== */
+  var HK='hug_patient_v1';
+  function gp(){try{return JSON.parse(sessionStorage.getItem(HK))||null;}catch(e){return null;}}
+  function ap(p){
+    if(!p){ updateMinorWarning(null); return; }
+    if(p.sex==='m'||p.sex==='f'||p.sex===null){sex=p.sex;uS();}
+    var w=(p.weight!==undefined)?p.weight:p.weightKg;
+    if(w!==undefined){
+      var inp=el('rn-inp-weight');
+      if(inp){var v=parseFloat(w);if(!isNaN(v)&&v>0){inp.value=v;calcUpdate();}}
+    }
+    updateMinorWarning(p);
+    debouncedSave();
+  }
+  addEventListener('hug-patient',function(e){if(e&&e.detail)ap(e.detail);});
+  addEventListener('storage',function(e){if(e.key===HK)ap(gp());});
+  globalThis.setPatientData=function(d){if(!d)return false;ap(d);return true;};
+
+  /* ===== Restore state BEFORE applying profile ===== */
+  var st = loadState();
+  if (st) {
+    if (st.sex === 'm' || st.sex === 'f' || st.sex === null) { sex = st.sex; uS(); }
+    if (st.tab) showTab(st.tab);
+    if (st.weight !== undefined && el('rn-inp-weight')) el('rn-inp-weight').value = st.weight;
+    if (st.ga !== undefined && el('rn-inp-ga')) el('rn-inp-ga').value = st.ga;
+    if (st.weight || st.ga) calcUpdate();
+    if (st.apgar) restoreApgar(st.apgar);
+  }
+
+  /* ===== Persistence listeners ===== */
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', debouncedSave);
+  document.addEventListener('click', debouncedSave);
+  addEventListener('pagehide', saveState);
+
+  /* ===== Enter validates weight/GA ===== */
+  if(el('rn-inp-weight')) el('rn-inp-weight').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); calcUpdate(); }
+  });
+  if(el('rn-inp-ga')) el('rn-inp-ga').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); calcUpdate(); }
+  });
+
+  uS();
+  ap(gp());
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
