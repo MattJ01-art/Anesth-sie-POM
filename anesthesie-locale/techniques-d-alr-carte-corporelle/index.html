@@ -1,1 +1,472 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Techniques d’ALR — à compléter</title></head><body><h1>Techniques d’ALR — carte corporelle</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0057A8">
+<title>Techniques d'ALR — Carte Corporelle</title>
+<!--
+  CORRECTIF : l'image raster base64 embarquée ne se chargeait pas (widget vide).
+  Remplacée par une CARTO VECTORIELLE auto-contenue, dessinée en SVG inline :
+  2 figures (antérieur / postérieur), 24 zones cliquables, étiquettes de niveaux,
+  repères T4 (mamelons) / T10 (ombilic). Aucun fichier externe, aucun base64.
+
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  viewport meta, html text-size-adjust, body{margin:0} + padding bas
+  calc(84px + env(safe-area-inset-bottom)), plein écran ≤640, touch-action manipulation,
+  compactage ≤380, theme-color, pilule assets/floating-nav.js.
+  Conversion : DOMContentLoaded → init readyState.
+  Persistance sessionStorage alrmap_state_v1 (mode + zone + bloc), v:1 / horodatage / 12h /
+  try/catch / debounce 250ms / délégation ['input','change','click'] / pagehide +
+  visibilitychange ; restore sans scroll ; scroll doux vers le détail à la sélection explicite.
+  Contenu : 14 régions, 36 blocs, niveaux et notes : inchangés.
+-->
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;padding:0 0 calc(84px + env(safe-area-inset-bottom));background:#EEF4FB}
+#alr-app{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;width:100%}
+#alr-app button{touch-action:manipulation}
+@media (max-width:640px){#alr-app{border-radius:0!important}}
+@media (max-width:380px){
+  #alr-app>div:first-child>div:nth-child(2)>div:first-child{font-size:14px!important;line-height:1.2!important}
+  #alr-app>div:first-child>div:nth-child(2)>div:nth-child(2){font-size:10px!important}
+  #alr-app>div:nth-child(2){padding-left:10px!important;padding-right:10px!important}
+  #alr-app #mode-zone,#alr-app #mode-block{padding:9px 6px!important;font-size:11.5px!important}
+  #alr-app div[style*="border-radius:28px"]{padding:14px 14px!important;margin-left:10px!important;margin-right:10px!important}
+  #alr-app [id^="zchip-"],#alr-app [id^="bchip-"]{padding:7px 10px!important;font-size:11.5px!important}
+  #alr-app div[style*="font-size:10.5px"]{font-size:9.5px!important}
+}
+</style>
+</head>
+<body>
+
+<div id="alr-app" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;max-width:640px;margin:0 auto;background:#EEF4FB;box-sizing:border-box;padding-bottom:32px;">
+
+<div style="background:#D6E4FF;padding:14px 20px 12px;display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+<div style="width:44px;height:44px;border-radius:50px;background:#0057A8;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🎯</div>
+<div>
+<div style="font-size:15px;font-weight:500;color:#001C41;letter-spacing:-0.2px;line-height:1.2;">Techniques d'ALR — Carte Corporelle</div>
+<div style="font-size:11px;color:#001C41;opacity:0.7;margin-top:2px;">Zones colorées reliées aux blocs correspondants</div>
+</div>
+</div>
+
+<div style="display:flex;gap:8px;padding:0 16px;margin-bottom:12px;">
+<button id="mode-zone" type="button" style="flex:1;padding:11px 10px;border-radius:50px;border:2px solid #0057A8;background:#0057A8;font-size:12.5px;font-weight:bold;color:white;cursor:pointer;text-align:center;font-family:inherit;">Zone → Blocs</button>
+<button id="mode-block" type="button" style="flex:1;padding:11px 10px;border-radius:50px;border:2px solid #C2C7D4;background:#FAFCFF;font-size:12.5px;font-weight:bold;color:#424753;cursor:pointer;text-align:center;font-family:inherit;">Bloc → Zones</button>
+</div>
+
+<div style="background:#FAFCFF;border-radius:28px;padding:18px 20px;margin:0 16px 10px;box-shadow:0 1px 3px rgba(0,0,0,0.09);">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid #D6E4FF;">
+<div style="flex:1;font-size:15px;font-weight:bold;color:#0057A8;">Carte des zones</div>
+<button id="map-clear" type="button" style="border:1.5px solid #C2C7D4;background:#FAFCFF;color:#424753;border-radius:50px;padding:5px 12px;font-size:11px;font-weight:bold;cursor:pointer;font-family:inherit;flex-shrink:0;">Effacer</button>
+</div>
+<div style="position:relative;max-width:520px;margin:0 auto;" id="bodymap-mount"></div>
+<div style="font-size:10.5px;color:#727785;text-align:center;margin-top:8px;line-height:1.5;">
+Schéma dermatomique vectoriel auto-contenu · repères T4 (mamelons) et T10 (ombilic).<br>
+Touchez une zone colorée pour lister les blocs correspondants.
+</div>
+</div>
+
+<div id="panel-zone" style="display:block;">
+<div style="background:#FAFCFF;border-radius:28px;padding:18px 20px;margin:0 16px 10px;box-shadow:0 1px 3px rgba(0,0,0,0.09);">
+<div style="font-size:15px;font-weight:bold;color:#0057A8;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid #D6E4FF;">Zone anatomique</div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#424753;margin:0 0 8px;">Tête &amp; Cou</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;" id="zgrp-head"></div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#424753;margin:14px 0 8px;">Membre supérieur</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;" id="zgrp-upper"></div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#424753;margin:14px 0 8px;">Tronc</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;" id="zgrp-trunk"></div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#424753;margin:14px 0 8px;">Membre inférieur</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;" id="zgrp-lower"></div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#424753;margin:14px 0 8px;">Périnée</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;" id="zgrp-perineum"></div>
+</div>
+<div style="background:#FAFCFF;border-radius:28px;padding:18px 20px;margin:0 16px 10px;box-shadow:0 1px 3px rgba(0,0,0,0.09);">
+<div style="font-size:15px;font-weight:bold;color:#0057A8;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid #D6E4FF;">Blocs correspondants</div>
+<div id="zone-detail"><div style="font-size:13px;color:#424753;text-align:center;padding:20px 0;">Sélectionnez une zone (carte ou liste) pour afficher les blocs possibles.</div></div>
+</div>
+</div>
+
+<div id="panel-block" style="display:none;">
+<div style="background:#FAFCFF;border-radius:28px;padding:18px 20px;margin:0 16px 10px;box-shadow:0 1px 3px rgba(0,0,0,0.09);">
+<div style="font-size:15px;font-weight:bold;color:#0057A8;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid #D6E4FF;">Technique d'ALR</div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#424753;margin:0 0 8px;">Tête &amp; Cou</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;" id="bgrp-head"></div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#424753;margin:14px 0 8px;">Plexus brachial &amp; membre supérieur</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;" id="bgrp-brachial"></div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#424753;margin:14px 0 8px;">Tronc (thorax &amp; abdomen)</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;" id="bgrp-trunk"></div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#424753;margin:14px 0 8px;">Plexus lombo-sacré &amp; membre inférieur</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;" id="bgrp-lumbosacral"></div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#424753;margin:14px 0 8px;">Neuraxial &amp; périnée</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;" id="bgrp-neuraxial"></div>
+</div>
+<div style="background:#FAFCFF;border-radius:28px;padding:18px 20px;margin:0 16px 10px;box-shadow:0 1px 3px rgba(0,0,0,0.09);">
+<div style="font-size:15px;font-weight:bold;color:#0057A8;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid #D6E4FF;">Zones anesthésiées</div>
+<div id="block-detail"><div style="font-size:13px;color:#424753;text-align:center;padding:20px 0;">Sélectionnez un bloc ci-dessus — la carte et les zones ci-dessous s'actualisent.</div></div>
+</div>
+</div>
+
+<div style="font-size:11px;color:#424753;text-align:center;margin:16px 16px 0;line-height:1.7;">
+⚠️ Aide-mémoire indicatif — carte schématique. La couverture dermatomique réelle varie selon l'anatomie individuelle, le volume/la diffusion de l'AL et la technique. Vérifier les contre-indications et protocoles locaux avant tout bloc.
+</div>
+</div>
+
+<script>
+/* <![CDATA[ */
+(function() {
+function init() {
+function el(id){ return document.getElementById(id); }
+
+var REGION_COLOR = {
+scalp:'#FA5252', neck:'#FF922B', shoulder:'#FCC419', upperarm:'#94D82D',
+forearm:'#20C997', chest:'#15AABF', upperabdo:'#228BE6', lowerabdo:'#4C6EF5',
+groin:'#7950F2', anteriorthigh:'#AE3EC9', lateralthigh:'#E64980',
+posteriorthigh:'#F06595', lowerleg:'#FF8787', perineum:'#868E96'
+};
+var REGION_META = {
+scalp:{label:'Scalp / Face',group:'zgrp-head'},
+neck:{label:'Cou',group:'zgrp-head'},
+shoulder:{label:'Épaule & bras latéral',group:'zgrp-upper'},
+upperarm:{label:'Bras / coude',group:'zgrp-upper'},
+forearm:{label:'Avant-bras / main',group:'zgrp-upper'},
+chest:{label:'Paroi thoracique',group:'zgrp-trunk'},
+upperabdo:{label:'Abdomen supérieur',group:'zgrp-trunk'},
+lowerabdo:{label:'Abdomen inférieur',group:'zgrp-trunk'},
+groin:{label:'Aine / cuisse antérieure proximale',group:'zgrp-lower'},
+anteriorthigh:{label:'Cuisse antéro-médiale & genou',group:'zgrp-lower'},
+lateralthigh:{label:'Cuisse latérale',group:'zgrp-lower'},
+posteriorthigh:{label:'Cuisse postérieure / genou (postérieur)',group:'zgrp-lower'},
+lowerleg:{label:'Jambe / pied',group:'zgrp-lower'},
+perineum:{label:'Périnée / région en selle',group:'zgrp-perineum'}
+};
+var CAT_META = {'cat-head':'bgrp-head','cat-brachial':'bgrp-brachial','cat-trunk':'bgrp-trunk','cat-lumbosacral':'bgrp-lumbosacral','cat-neuraxial':'bgrp-neuraxial'};
+
+var BLOCKS = [
+{id:'scalp-block',name:'Bloc du scalp',cat:'cat-head',levels:'V1\u2013V3, C2\u2013C3',regions:['scalp'],note:'Nerfs supra-orbitaire, supratrochl\u00E9aire, zygomatico-temporal, auriculo-temporal, grand/petit occipital, grand auriculaire. Craniotomie \u00E9veill\u00E9e, chirurgie du cuir chevelu.'},
+{id:'trigeminal',name:'Blocs du nerf trijumeau (V1\u2013V3)',cat:'cat-head',levels:'V1\u2013V3',regions:['scalp'],note:'Chirurgie faciale, n\u00E9vralgie du trijumeau.'},
+{id:'cervical-plexus',name:'Bloc du plexus cervical (superficiel / profond)',cat:'cat-head',levels:'C2\u2013C4',regions:['neck'],note:'Endart\u00E9riectomie carotidienne, chirurgie thyro\u00EFdienne, pose de cath\u00E9ter central/PAC.'},
+{id:'interscalene',name:'Bloc interscal\u00E9nique',cat:'cat-brachial',levels:'C5\u2013C7 (couverture partielle C8-T1)',regions:['shoulder','upperarm'],note:"R\u00E9f\u00E9rence pour la chirurgie de l'\u00E9paule ; \u00E9pargne fr\u00E9quente du territoire ulnaire (C8-T1) ; risque de bloc phr\u00E9nique."},
+{id:'suprascapular-axillary',name:'Bloc suprascapulaire + nerf axillaire',cat:'cat-brachial',levels:'C5\u2013C6',regions:['shoulder'],note:'Alternative \u00E9pargnant le diaphragme (patients \u00E0 risque respiratoire).'},
+{id:'supraclavicular',name:'Bloc supraclaviculaire',cat:'cat-brachial',levels:'C5\u2013T1',regions:['shoulder','upperarm','forearm'],note:'\u00AB Spinal du bras \u00BB \u2014 bloc dense de tout le plexus brachial.'},
+{id:'infraclavicular',name:'Bloc infraclaviculaire',cat:'cat-brachial',levels:'C5\u2013T1 (distal)',regions:['upperarm','forearm'],note:'Bon site pour cath\u00E9ter continu ; couvre coude et avant-bras.'},
+{id:'axillary',name:'Bloc axillaire du plexus brachial',cat:'cat-brachial',levels:'C6\u2013T1',regions:['forearm'],note:'\u00C9vite le risque de pneumothorax ; peut manquer le musculo-cutan\u00E9 (bloc s\u00E9par\u00E9 souvent n\u00E9cessaire).'},
+{id:'distal-peripheral-arm',name:'Blocs p\u00E9riph\u00E9riques distaux (m\u00E9dian, ulnaire, radial, musculo-cutan\u00E9)',cat:'cat-brachial',levels:'C6\u2013T1 (selon nerf)',regions:['forearm'],note:'Au coude ou au poignet, selon la zone chirurgicale ; utile en compl\u00E9ment cibl\u00E9.'},
+{id:'wrist-block',name:'Bloc du poignet',cat:'cat-brachial',levels:'C6\u2013T1 (distal)',regions:['forearm'],note:'Chirurgie de la main.'},
+{id:'thoracic-epidural',name:'P\u00E9ridurale thoracique',cat:'cat-trunk',levels:'T1\u2013T9 (selon niveau de ponction)',regions:['chest','upperabdo'],note:'Thoracotomie, chirurgie thoracique/abdominale majeure.'},
+{id:'paravertebral',name:'Bloc paravert\u00E9bral',cat:'cat-trunk',levels:'T1\u2013T9 (multi-niveaux)',regions:['chest','upperabdo'],note:'Alternative unilat\u00E9rale \u00E0 la p\u00E9ridurale, moins de retentissement h\u00E9modynamique.'},
+{id:'pecs',name:'Blocs PECS I / II',cat:'cat-trunk',levels:'T2\u2013T6',regions:['chest'],note:'Chirurgie mammaire.'},
+{id:'serratus',name:'Bloc du plan du muscle grand dentel\u00E9 (serratus)',cat:'cat-trunk',levels:'T2\u2013T9',regions:['chest'],note:'Paroi thoracique lat\u00E9rale, thoracoscopie, drains thoraciques.'},
+{id:'esp',name:'Bloc du plan des \u00E9recteurs du rachis (ESP)',cat:'cat-trunk',levels:"T1\u2013L2 (selon niveau d'injection)",regions:['chest','upperabdo','lowerabdo'],note:"Analg\u00E9sie multi-niveaux, profil de s\u00E9curit\u00E9 favorable ; le niveau d'injection d\u00E9termine la zone couverte."},
+{id:'intercostal',name:'Blocs intercostaux',cat:'cat-trunk',levels:'T1\u2013T11 (par niveau)',regions:['chest'],note:'Fractures de c\u00F4tes, thoracotomie.'},
+{id:'tap-subcostal',name:'Bloc TAP sous-costal',cat:'cat-trunk',levels:'T6\u2013T9',regions:['upperabdo'],note:'Couvre la r\u00E9gion sus-ombilicale.'},
+{id:'rectus-sheath',name:'Bloc de la gaine des grands droits',cat:'cat-trunk',levels:'T7\u2013T11 (p\u00E9ri-ombilical)',regions:['upperabdo','lowerabdo'],note:'Incisions m\u00E9dianes (laparotomie m\u00E9diane, ombilic, hernie ombilicale).'},
+{id:'tap-lateral',name:'Bloc TAP (lat\u00E9ral / post\u00E9rieur)',cat:'cat-trunk',levels:'T10\u2013L1',regions:['lowerabdo'],note:'Chirurgie abdominale basse, c\u00E9sarienne.'},
+{id:'ilioinguinal',name:'Bloc ilio-inguinal / ilio-hypogastrique / g\u00E9nito-f\u00E9moral',cat:'cat-trunk',levels:'T12\u2013L1',regions:['lowerabdo','groin'],note:'Herniorraphie inguinale, orchidopexie.'},
+{id:'ql-block',name:'Bloc du carr\u00E9 des lombes (QL)',cat:'cat-trunk',levels:'T10\u2013L1',regions:['lowerabdo'],note:'Analg\u00E9sie plus prolong\u00E9e que le TAP, chirurgie abdominale basse.'},
+{id:'lumbar-epidural',name:'P\u00E9ridurale lombaire',cat:'cat-trunk',levels:'T10\u2013S1 (selon niveau)',regions:['lowerabdo','groin','anteriorthigh','lowerleg'],note:'Chirurgie abdominale basse, membre inf\u00E9rieur, obst\u00E9trique.'},
+{id:'lumbar-plexus',name:'Bloc du plexus lombaire (compartiment du psoas)',cat:'cat-lumbosacral',levels:'L1\u2013L4',regions:['groin','anteriorthigh','lateralthigh'],note:'Couverture dense hanche/cuisse ant\u00E9rieure (f\u00E9moral + obturateur + cutan\u00E9 lat\u00E9ral).'},
+{id:'femoral',name:'Bloc du nerf f\u00E9moral',cat:'cat-lumbosacral',levels:'L2\u2013L4',regions:['groin','anteriorthigh'],note:'Chirurgie du genou (PTG), fracture du f\u00E9mur.'},
+{id:'fascia-iliaca',name:'Bloc fascia iliaca',cat:'cat-lumbosacral',levels:'L1\u2013L4',regions:['groin','anteriorthigh'],note:'Fracture du col f\u00E9moral, alternative simple au bloc f\u00E9moral.'},
+{id:'adductor-canal',name:'Bloc du canal des adducteurs',cat:'cat-lumbosacral',levels:'L3\u2013L4 (nerf saph\u00E8ne)',regions:['anteriorthigh','lowerleg'],note:'\u00C9pargne motrice du quadriceps ; genou et jambe m\u00E9diale (saph\u00E8ne).'},
+{id:'obturator',name:'Bloc du nerf obturateur',cat:'cat-lumbosacral',levels:'L2\u2013L4',regions:['anteriorthigh'],note:'Compl\u00E8te la couverture m\u00E9diale de la cuisse/genou ; pr\u00E9vention du r\u00E9flexe obturateur (RTUV).'},
+{id:'lfcn',name:'Bloc du nerf cutan\u00E9 lat\u00E9ral de la cuisse',cat:'cat-lumbosacral',levels:'L2\u2013L3',regions:['lateralthigh'],note:'M\u00E9ralgie parest\u00E9sique, pr\u00E9l\u00E8vement de greffon osseux/peau.'},
+{id:'sciatic',name:'Bloc du nerf sciatique (sous-glut\u00E9al, infra-glut\u00E9al, ant\u00E9rieur)',cat:'cat-lumbosacral',levels:'L4\u2013S3',regions:['posteriorthigh','lowerleg'],note:'Associ\u00E9 au f\u00E9moral pour une couverture compl\u00E8te du genou.'},
+{id:'popliteal',name:'Bloc sciatique poplit\u00E9',cat:'cat-lumbosacral',levels:'L4\u2013S2 (distal)',regions:['lowerleg'],note:'Chirurgie du pied/cheville ; souvent associ\u00E9 au bloc du canal des adducteurs (saph\u00E8ne).'},
+{id:'ankle-block',name:'Bloc de cheville (5 nerfs : saph\u00E8ne, fibulaire profond, fibulaire superficiel, sural, tibial)',cat:'cat-lumbosacral',levels:'L4\u2013S2 (distal)',regions:['lowerleg'],note:'Chirurgie du pied et des orteils.'},
+{id:'caudal',name:'Bloc caudal',cat:'cat-neuraxial',levels:'S2\u2013S5 (\u00B1 extension lombaire basse selon volume)',regions:['perineum','lowerabdo'],note:'Tr\u00E8s utilis\u00E9 en p\u00E9diatrie (chirurgie sous-ombilicale, urologie, p\u00E9rin\u00E9e).'},
+{id:'pudendal',name:'Bloc du nerf pudendal',cat:'cat-neuraxial',levels:'S2\u2013S4',regions:['perineum'],note:'Chirurgie p\u00E9rin\u00E9ale, obst\u00E9trique.'},
+{id:'saddle-spinal',name:'Rachianesth\u00E9sie \u00AB en selle \u00BB (faible dose hyperbare)',cat:'cat-neuraxial',levels:'S2\u2013S5',regions:['perineum'],note:'Chirurgie p\u00E9rin\u00E9ale/anorectale en position assise.'},
+{id:'spinal',name:'Rachianesth\u00E9sie (standard)',cat:'cat-neuraxial',levels:'T4\u2013S5 (selon dose/baricit\u00E9)',regions:['lowerabdo','groin','anteriorthigh','lateralthigh','posteriorthigh','lowerleg','perineum'],note:'Chirurgie sous-ombilicale, membre inf\u00E9rieur, urologie, c\u00E9sarienne.'},
+{id:'cse',name:'Rachi-p\u00E9ridurale combin\u00E9e (RPC)',cat:'cat-neuraxial',levels:"T4\u2013S5 (selon dose/baricit\u00E9 + extension p\u00E9ridurale)",regions:['lowerabdo','groin','anteriorthigh','lateralthigh','posteriorthigh','lowerleg','perineum'],note:'Installation rapide (composante spinale) + possibilit\u00E9 de prolongation par cath\u00E9ter p\u00E9ridural.'}
+];
+
+/* ══════════ CARTE VECTORIELLE AUTO-CONTENUE ══════════ */
+var BODY_D = 'M150,8 C176,8 194,28 194,54 C194,74 186,90 172,96 L172,112 L214,124 C232,130 240,146 244,168 L256,250 L266,330 L272,372 L280,398 L268,404 L258,376 L250,330 L238,252 L228,180 L216,168 L214,240 L210,300 L214,348 L206,420 L200,480 L196,540 L198,584 L204,596 L176,596 L172,584 L170,540 L166,480 L162,420 L156,352 L150,344 L144,352 L138,420 L134,480 L130,540 L128,584 L124,596 L96,596 L102,584 L104,540 L100,480 L94,420 L86,348 L90,300 L86,240 L84,168 L72,180 L62,252 L50,330 L42,376 L32,404 L20,398 L28,372 L34,330 L44,250 L56,168 C60,146 68,130 86,124 L128,112 L128,96 C114,90 106,74 106,54 C106,28 124,8 150,8 Z';
+
+/* rects [x,y,w,h] par zone — dessinés dans l'ordre, clipped sur la silhouette */
+var FRONT_SHAPES = [
+{r:'scalp',        b:[[100,0,100,102]]},
+{r:'neck',         b:[[118,96,64,28]]},
+{r:'shoulder',     b:[[14,118,74,68],[212,118,74,68]]},
+{r:'upperarm',     b:[[14,186,74,104],[212,186,74,104]]},
+{r:'forearm',      b:[[8,290,80,122],[212,290,80,122]]},
+{r:'chest',        b:[[84,122,132,100]]},
+{r:'upperabdo',    b:[[84,222,132,62]]},
+{r:'lowerabdo',    b:[[84,284,132,42]]},
+{r:'groin',        b:[[84,326,132,26]]},
+{r:'perineum',     b:[[134,338,32,26]]},
+{r:'anteriorthigh',b:[[84,352,62,126],[154,352,62,126]]},
+{r:'lowerleg',     b:[[84,478,62,126],[154,478,62,126]]}
+];
+var BACK_SHAPES = [
+{r:'scalp',         b:[[100,0,100,102]]},
+{r:'neck',          b:[[118,96,64,28]]},
+{r:'shoulder',      b:[[14,118,74,68],[212,118,74,68]]},
+{r:'upperarm',      b:[[14,186,74,104],[212,186,74,104]]},
+{r:'forearm',       b:[[8,290,80,122],[212,290,80,122]]},
+{r:'chest',         b:[[84,122,132,100]]},
+{r:'upperabdo',     b:[[84,222,132,62]]},
+{r:'lowerabdo',     b:[[84,284,132,42]]},
+{r:'perineum',      b:[[132,326,36,34]]},
+{r:'lateralthigh',  b:[[84,352,26,126],[190,352,26,126]]},
+{r:'posteriorthigh',b:[[110,352,36,126],[154,352,36,126]]},
+{r:'lowerleg',      b:[[84,478,62,126],[154,478,62,126]]}
+];
+var FRONT_LABELS = [['C3',58],['C4',110],['T2',142],['T4',186],['T6',214],['T8',246],['T10',276],['T12',304],['L1',338],['L2',378],['L3',428],['L4',498],['L5',548]];
+var BACK_LABELS  = [['C2',52],['C4',110],['T2',142],['T4',186],['T6',214],['T8',246],['T10',276],['T12',304],['S1',336],['S2',400],['S3',440],['S1\u20132',520]];
+
+var HIT_ZONES = [];
+(function(){
+  var i,s;
+  for(i=0;i<FRONT_SHAPES.length;i++) HIT_ZONES.push({id:'z-'+FRONT_SHAPES[i].r+'-f',region:FRONT_SHAPES[i].r});
+  for(i=0;i<BACK_SHAPES.length;i++)  HIT_ZONES.push({id:'z-'+BACK_SHAPES[i].r+'-b', region:BACK_SHAPES[i].r});
+})();
+
+function figureSVG(shapes, labels, side, tx){
+  var s = '<g transform="translate('+tx+',42)">';
+  s += '<path d="'+BODY_D+'" fill="url(#alr-skin)"/>';
+  s += '<g clip-path="url(#alr-clip-'+side+')">';
+  for (var i=0;i<shapes.length;i++){
+    var sh = shapes[i], col = REGION_COLOR[sh.r];
+    s += '<g id="z-'+sh.r+'-'+side+'" fill="'+col+'" fill-opacity="0.26" stroke="'+col+'" stroke-opacity="0.45" stroke-width="1" style="cursor:pointer;transition:fill-opacity .18s,stroke-opacity .18s;">';
+    s += '<title>'+REGION_META[sh.r].label+'</title>';
+    for (var j=0;j<sh.b.length;j++){
+      var b = sh.b[j];
+      s += '<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'"/>';
+    }
+    s += '<\/g>';
+  }
+  s += '<\/g>';
+  s += '<path d="'+BODY_D+'" fill="none" stroke="#8E9BB0" stroke-width="1.8" stroke-linejoin="round"/>';
+  s += '<line x1="86" y1="182" x2="214" y2="182" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.75" stroke-dasharray="5 4"/>';
+  s += '<line x1="86" y1="272" x2="214" y2="272" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.75" stroke-dasharray="5 4"/>';
+  for (var k=0;k<labels.length;k++){
+    s += '<text x="150" y="'+(labels[k][1]+4)+'" font-size="13" font-weight="700" fill="#0E1B33" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.4" paint-order="stroke" style="pointer-events:none;font-family:inherit;">'+labels[k][0]+'<\/text>';
+  }
+  s += '<\/g>';
+  return s;
+}
+
+function buildMapSVG(){
+  var s = '<svg viewBox="0 0 660 664" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">';
+  s += '<defs>';
+  s += '<linearGradient id="alr-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F9FE"/><stop offset="1" stop-color="#E4EBF6"/><\/linearGradient>';
+  s += '<clipPath id="alr-clip-f"><path d="'+BODY_D+'"/><\/clipPath>';
+  s += '<clipPath id="alr-clip-b"><path d="'+BODY_D+'"/><\/clipPath>';
+  s += '<\/defs>';
+  s += '<rect x="0" y="0" width="660" height="664" rx="16" fill="#F7FAFF"/>';
+  s += '<text x="165" y="28" font-size="15" font-weight="700" fill="#0057A8" text-anchor="middle" letter-spacing="1.4" style="font-family:inherit;">ANT\u00C9RIEUR<\/text>';
+  s += '<text x="495" y="28" font-size="15" font-weight="700" fill="#0057A8" text-anchor="middle" letter-spacing="1.4" style="font-family:inherit;">POST\u00C9RIEUR<\/text>';
+  s += '<line x1="330" y1="44" x2="330" y2="646" stroke="#D6E0F0" stroke-width="1.5" stroke-dasharray="6 6"/>';
+  s += figureSVG(FRONT_SHAPES, FRONT_LABELS, 'f', 15);
+  s += figureSVG(BACK_SHAPES,  BACK_LABELS,  'b', 345);
+  s += '<\/svg>';
+  return s;
+}
+
+var currentMode = 'zone';
+var lastRids = [];
+
+function paintMap(){
+  var any = lastRids.length > 0;
+  for (var i=0;i<HIT_ZONES.length;i++){
+    var z = HIT_ZONES[i], shape = el(z.id);
+    if (!shape) continue;
+    var active = lastRids.indexOf(z.region) !== -1;
+    shape.setAttribute('fill-opacity',   active ? '0.82' : (any ? '0.07' : '0.26'));
+    shape.setAttribute('stroke-opacity', active ? '1'    : (any ? '0.14' : '0.45'));
+    shape.setAttribute('stroke-width',   active ? '2.6'  : '1');
+  }
+}
+function highlightRegions(rids){ lastRids = rids || []; paintMap(); }
+
+function renderBodyMap(){
+  var mount = el('bodymap-mount');
+  if (!mount) return;
+  mount.innerHTML = buildMapSVG();
+  for (var j=0;j<HIT_ZONES.length;j++) bindHitZone(HIT_ZONES[j].id, HIT_ZONES[j].region);
+  paintMap();
+}
+function bindHitZone(id, region){
+  var shape = el(id);
+  if (!shape) return;
+  shape.addEventListener('click', function(){ if (currentMode === 'zone') selectZone(region); });
+  shape.addEventListener('mouseenter', function(){
+    if (lastRids.indexOf(region) === -1) shape.setAttribute('fill-opacity','0.5');
+  });
+  shape.addEventListener('mouseleave', function(){ paintMap(); });
+}
+
+/* ── Mode toggle ── */
+function setMode(m){
+  currentMode = m;
+  var zOn = (m === 'zone');
+  el('mode-zone').style.background   = zOn ? '#0057A8' : '#FAFCFF';
+  el('mode-zone').style.borderColor  = zOn ? '#0057A8' : '#C2C7D4';
+  el('mode-zone').style.color        = zOn ? 'white'   : '#424753';
+  el('mode-block').style.background  = zOn ? '#FAFCFF' : '#0057A8';
+  el('mode-block').style.borderColor = zOn ? '#C2C7D4' : '#0057A8';
+  el('mode-block').style.color       = zOn ? '#424753' : 'white';
+  el('panel-zone').style.display     = zOn ? 'block' : 'none';
+  el('panel-block').style.display    = zOn ? 'none'  : 'block';
+}
+el('mode-zone').addEventListener('click', function(){ setMode('zone'); });
+el('mode-block').addEventListener('click', function(){ setMode('block'); });
+
+function showResult(r){ if(!r) return; try{ r.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} }
+
+/* ── Zone → Blocks ── */
+var zoneIds = Object.keys(REGION_META);
+var selZone = null, selBlock = null;
+
+function chipStyle(active){
+  if (active) return 'display:inline-flex;align-items:center;gap:6px;padding:8px 14px 8px 10px;border:2px solid #0057A8;border-radius:50px;font-size:12.5px;font-weight:bold;cursor:pointer;background:#D6E4FF;color:#001C41;font-family:inherit;';
+  return 'display:inline-flex;align-items:center;gap:6px;padding:8px 14px 8px 10px;border:2px solid #C2C7D4;border-radius:50px;font-size:12.5px;font-weight:bold;cursor:pointer;background:#FAFCFF;color:#424753;font-family:inherit;';
+}
+function renderZoneChips(){
+  var byGroup = {}, i;
+  for (i=0;i<zoneIds.length;i++){
+    var g = REGION_META[zoneIds[i]].group;
+    if (!byGroup[g]) byGroup[g] = [];
+    byGroup[g].push(zoneIds[i]);
+  }
+  var groupKeys = Object.keys(byGroup);
+  for (var j=0;j<groupKeys.length;j++){
+    var gid = groupKeys[j], html = '';
+    for (var k=0;k<byGroup[gid].length;k++){
+      var rid2 = byGroup[gid][k];
+      html += '<button type="button" id="zchip-'+rid2+'" style="'+chipStyle(false)+'"><span style="width:11px;height:11px;border-radius:50%;flex-shrink:0;background:'+REGION_COLOR[rid2]+';display:inline-block;"><\/span>'+REGION_META[rid2].label+'<\/button>';
+    }
+    el(gid).innerHTML = html;
+  }
+  for (var m=0;m<zoneIds.length;m++) bindZoneChip(zoneIds[m]);
+}
+function bindZoneChip(rid){
+  el('zchip-'+rid).addEventListener('click', function(){ selectZone(rid); });
+}
+function selectZone(rid, doScroll){
+  selZone = rid;
+  for (var i=0;i<zoneIds.length;i++){
+    var node = el('zchip-'+zoneIds[i]);
+    node.setAttribute('style', chipStyle(zoneIds[i] === rid));
+    var dot = node.getElementsByTagName('span')[0];
+    if (dot) dot.style.background = REGION_COLOR[zoneIds[i]];
+  }
+  highlightRegions([rid]);
+  var matches = [];
+  for (var b=0;b<BLOCKS.length;b++) if (BLOCKS[b].regions.indexOf(rid) !== -1) matches.push(BLOCKS[b]);
+  var html = '<div style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:50px;background:'+REGION_COLOR[rid]+';color:white;font-size:13px;font-weight:bold;margin-bottom:4px;">'+REGION_META[rid].label+'<\/div>'
+    + '<div style="font-size:12.5px;color:#424753;margin-bottom:14px;">'+matches.length+' technique(s) couvrant cette zone<\/div>';
+  for (var mm=0;mm<matches.length;mm++){
+    var blk = matches[mm];
+    html += '<div style="border-radius:16px;padding:12px 14px;margin-bottom:8px;background:#EEF4FB;border-left:4px solid '+REGION_COLOR[rid]+';">'
+      + '<div style="font-size:13.5px;font-weight:bold;color:#181C22;line-height:1.4;">'+blk.name+'<\/div>'
+      + '<div style="font-size:12.5px;color:#424753;margin-top:3px;line-height:1.5;"><strong>Niveaux :<\/strong> '+blk.levels+'<\/div>'
+      + (blk.note ? '<div style="font-size:12.5px;color:#424753;margin-top:3px;line-height:1.5;">'+blk.note+'<\/div>' : '')
+      + '<\/div>';
+  }
+  el('zone-detail').innerHTML = html;
+  if (doScroll !== false) showResult(el('zone-detail'));
+}
+
+/* ── Block → Zones ── */
+function blockChipStyle(active){
+  if (active) return 'padding:8px 14px;border:2px solid #0057A8;border-radius:50px;font-size:12.5px;font-weight:bold;cursor:pointer;background:#0057A8;color:white;font-family:inherit;';
+  return 'padding:8px 14px;border:2px solid #C2C7D4;border-radius:50px;font-size:12.5px;font-weight:bold;cursor:pointer;background:#FAFCFF;color:#0057A8;font-family:inherit;';
+}
+function renderBlockChips(){
+  var byCat = {}, i;
+  for (i=0;i<BLOCKS.length;i++){
+    var cat = BLOCKS[i].cat;
+    if (!byCat[cat]) byCat[cat] = [];
+    byCat[cat].push(BLOCKS[i]);
+  }
+  var catKeys = Object.keys(byCat);
+  for (var j=0;j<catKeys.length;j++){
+    var cat2 = catKeys[j], gid = CAT_META[cat2], html = '';
+    for (var k=0;k<byCat[cat2].length;k++){
+      var blk = byCat[cat2][k];
+      html += '<button type="button" id="bchip-'+blk.id+'" style="'+blockChipStyle(false)+'">'+blk.name+'<\/button>';
+    }
+    el(gid).innerHTML = html;
+  }
+  for (var m=0;m<BLOCKS.length;m++) bindBlockChip(BLOCKS[m].id);
+}
+function bindBlockChip(bid){
+  el('bchip-'+bid).addEventListener('click', function(){ selectBlock(bid); });
+}
+function selectBlock(bid, doScroll){
+  selBlock = bid;
+  for (var i=0;i<BLOCKS.length;i++) el('bchip-'+BLOCKS[i].id).setAttribute('style', blockChipStyle(BLOCKS[i].id === bid));
+  var block = null;
+  for (var b=0;b<BLOCKS.length;b++) if (BLOCKS[b].id === bid){ block = BLOCKS[b]; break; }
+  if (!block) return;
+  highlightRegions(block.regions);
+  var pills = '';
+  for (var r=0;r<block.regions.length;r++){
+    var rid3 = block.regions[r];
+    pills += '<span style="display:inline-flex;align-items:center;padding:5px 12px;border-radius:50px;font-size:12px;font-weight:bold;margin:0 6px 6px 0;background:'+REGION_COLOR[rid3]+'22;color:'+REGION_COLOR[rid3]+';border:1.5px solid '+REGION_COLOR[rid3]+';">'+REGION_META[rid3].label+'<\/span>';
+  }
+  var html = '<div style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:50px;background:#0057A8;color:white;font-size:13px;font-weight:bold;margin-bottom:4px;">'+block.name+'<\/div>'
+    + '<div style="font-size:12.5px;color:#424753;margin-bottom:14px;"><strong>Niveaux :<\/strong> '+block.levels+'<\/div>'
+    + '<div style="margin-bottom:10px;">'+pills+'<\/div>'
+    + (block.note ? '<div style="border-radius:16px;padding:12px 14px;margin-bottom:8px;background:#EEF4FB;border-left:4px solid #0057A8;"><div style="font-size:12.5px;color:#424753;line-height:1.5;">'+block.note+'<\/div><\/div>' : '');
+  el('block-detail').innerHTML = html;
+  if (doScroll !== false) showResult(el('block-detail'));
+}
+
+/* ── Effacer la sélection ── */
+el('map-clear').addEventListener('click', function(){
+  selZone = null; selBlock = null;
+  highlightRegions([]);
+  for (var i=0;i<zoneIds.length;i++){
+    var n = el('zchip-'+zoneIds[i]);
+    n.setAttribute('style', chipStyle(false));
+    var d = n.getElementsByTagName('span')[0];
+    if (d) d.style.background = REGION_COLOR[zoneIds[i]];
+  }
+  for (var j=0;j<BLOCKS.length;j++) el('bchip-'+BLOCKS[j].id).setAttribute('style', blockChipStyle(false));
+  el('zone-detail').innerHTML  = '<div style="font-size:13px;color:#424753;text-align:center;padding:20px 0;">Sélectionnez une zone (carte ou liste) pour afficher les blocs possibles.<\/div>';
+  el('block-detail').innerHTML = '<div style="font-size:13px;color:#424753;text-align:center;padding:20px 0;">Sélectionnez un bloc ci-dessus — la carte et les zones ci-dessous s\'actualisent.<\/div>';
+});
+
+/* ── Persistance navigation ── */
+var STORE_KEY = 'alrmap_state_v1', saveT = null;
+function saveState(){
+  try{ sessionStorage.setItem(STORE_KEY, JSON.stringify({v:1,t:Date.now(),mode:currentMode,zone:selZone,block:selBlock})); }catch(e){}
+}
+function scheduleSave(){ clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+function restoreState(){
+  var raw=null,s;
+  try{ raw = sessionStorage.getItem(STORE_KEY); }catch(e){ return; }
+  if(!raw) return;
+  try{ s = JSON.parse(raw); }catch(e){ return; }
+  if(!s || s.v!==1 || Date.now()-s.t > 12*3600*1000) return;
+  setMode(s.mode === 'block' ? 'block' : 'zone');
+  if (s.zone && REGION_META[s.zone]) selectZone(s.zone, false);
+  if (s.block){ for(var i=0;i<BLOCKS.length;i++) if(BLOCKS[i].id===s.block){ selectBlock(s.block,false); break; } }
+}
+
+renderBodyMap();
+renderZoneChips();
+renderBlockChips();
+setMode('zone');
+restoreState();
+
+var root = el('alr-app');
+if (root) ['input','change','click'].forEach(function(ev){ root.addEventListener(ev, scheduleSave); });
+addEventListener('pagehide', saveState);
+document.addEventListener('visibilitychange', function(){ if (document.hidden) saveState(); });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+/*]]>*/
+</script>
+
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
