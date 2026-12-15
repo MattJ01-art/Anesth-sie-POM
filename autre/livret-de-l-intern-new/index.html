@@ -1,1 +1,1781 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Livret de l’interne — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0057A8">
+<title>Livret de l'Interne — HUG</title>
+<!--
+  MÊMES OPTIMISATIONS QUE LES PAGES PRÉCÉDENTES (templates AL + urg) :
+  Affichage : viewport meta (anti viewport ~980px), html text-size-adjust, body{margin:0} +
+  padding bas calc(84px + env(safe-area-inset-bottom)) pour la pilule, plein écran ≤640
+  (border-radius:0 sur la racine ET la barre top), recherche/champs/selects 16px anti-zoom iOS,
+  touch-action manipulation, compactage ≤380 (header, carte patient, onglets, chiffres « en bref »,
+  en-têtes et corps de cartes, tableaux), theme-color, pilule assets/floating-nav.js.
+  Le sticky recherche+onglets fonctionne déjà (racine sans overflow:hidden) : conservé.
+  Fonctionnel : persistance sessionStorage liv_state_v1 de la NAVIGATION uniquement
+  (onglet + recherche + cartes ouvertes) — conformément à « coches non enregistrées », les
+  coches des scores et les champs d'évaluation NE sont PAS persistés ; les poids restent
+  alimentés par le profil partagé. v:1 + horodatage / 12h / try/catch / debounce 250ms /
+  délégation ['input','change','click'] / pagehide + visibilitychange ; restoreState rejoue
+  le filtre si recherche non vide, sinon restaure l'onglet et les ouvertures manuelles ;
+  scroll doux à l'ouverture explicite d'une carte (les raccourcis gardent leur scroll) ;
+  Enter → ferme le clavier ; hook Android globalThis.setPatientData branché sur applyProfile.
+  Déjà présents (conservés verbatim) : init readyState, listeners par id, 8 onglets, recherche
+  globale, raccourcis accueil, ~60 fiches, scores & calculateurs, consommateur profil partagé
+  (résumé + propagation + rejeux 300/1200ms + filet 1500ms), entrée 'liv-patient-data',
+  0 class/onclick/window/classList/querySelectorAll/localStorage.
+  Contenu : scores (ASA, Lee, STOP-BANG, Apfel, Koivuranta, CHA₂DS₂-VASc, Child-Pugh, GOLD,
+  Dindo, Aldrete/Walder), tables SFAR/ESC/AHA, délais ALR, drogues, SVG et références :
+  STRICTEMENT inchangés.
+-->
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #F5F6FA; }
+#liv-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; width: 100%; }
+#liv-app button, #liv-app [role="button"] { touch-action: manipulation; }
+@media (max-width: 640px) {
+  #liv-app { border-radius: 0 !important; }
+  #liv-app > div:first-child { border-radius: 0 !important; }
+  #liv-app input, #liv-app select, #liv-app textarea { font-size: 16px !important; }
+}
+@media (max-width: 380px) {
+  #liv-app > div:first-child > div:nth-child(2) > div:first-child { font-size: 17px !important; line-height: 1.2 !important; }
+  #liv-app > div:first-child > div:nth-child(2) > span { font-size: 10px !important; }
+  #liv-app #liv-patient-card { padding: 8px 12px !important; font-size: 11.5px !important; gap: 10px !important; }
+  #liv-app [id^="liv-tabbtn-"] { padding: 7px 12px !important; font-size: 11.5px !important; }
+  #liv-app div[style*="font-size:18px"] { font-size: 16px !important; }
+  #liv-app [id$="-hdr"] { padding: 11px 13px !important; }
+  #liv-app [id$="-body"] { padding: 12px 13px 14px !important; font-size: 13px !important; }
+  #liv-app table { font-size: 11.5px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Livret de l'Interne — style Nalador® — Jimdo-safe -->
+<!-- Jimdo-safe: 0 <style> in widget, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+<!-- Tous les styles en ligne ; événements par addEventListener sur des id ; coches non enregistrées -->
+<!-- Profil patient partagé : sessionStorage 'hug_patient_v1' · événement 'hug-patient' · événement 'storage' · reprise au chargement -->
+<div id="liv-app" style=
+"max-width:640px;margin:0 auto;background:#F5F6FA;border-radius:16px;padding-bottom:24px;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,'Apple Color Emoji','Segoe UI Emoji',sans-serif;color:#1E2130;line-height:1.5;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">
+<!-- ── TOP BAR ── -->
+<div style=
+"background:linear-gradient(135deg,#0057A8,#003E7A);border-radius:16px 16px 0 0;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,0.1);box-sizing:border-box;">
+<div aria-hidden="true" style=
+"width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;color:#fff;">
+📘
+</div>
+<div style="flex:1;min-width:0;">
+<div style="font-family:inherit;font-size:20px;font-weight:500;line-height:28px;color:#FFFFFF;letter-spacing:0.15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+Livret de l'Interne<span style=
+"font-family:inherit;font-size:11px;font-weight:700;line-height:14px;background:#D6E4FF;color:#003E7A;padding:2px 10px;border-radius:9999px;letter-spacing:0.3px;margin-left:auto;">HUG</span>
+</div>
+<span style="font-family:inherit;font-size:12px;font-weight:400;line-height:16px;color:rgba(255,255,255,0.8);display:block;margin-top:2px;">Outil pédagogique · Anesthésiologie</span>
+</div>
+</div>
+<!-- ── SHARED PATIENT PROFILE SUMMARY (read-only consumer) ── -->
+<div id="liv-patient-card" style=
+"background:#FFFFFF;border-radius:12px;margin:10px 12px 0;padding:10px 14px;border:1px solid #E2E8F0;border-left:4px solid #0057A8;box-shadow:0 1px 3px rgba(0,0,0,0.08);display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-family:inherit;font-size:12.5px;box-sizing:border-box;">
+<div style="display:flex;align-items:center;gap:6px;">
+<span aria-hidden="true" style="font-size:14px;">👤</span> <strong id="liv-patient-name" style="color:#12234F;">—</strong>
+</div>
+<div style="display:flex;align-items:center;gap:6px;">
+<span style="color:#6B7185;">Sexe :</span> <strong id="liv-patient-sex" style="color:#12234F;">—</strong>
+</div>
+<div style="display:flex;align-items:center;gap:6px;">
+<span aria-hidden="true" style="font-size:14px;">⚖️</span> <strong id="liv-patient-weight" style="color:#12234F;">—</strong>
+</div>
+<div style="display:flex;align-items:center;gap:6px;">
+<span aria-hidden="true" style="font-size:14px;">🎂</span> <strong id="liv-patient-age" style="color:#12234F;">—</strong>
+</div>
+<div id="liv-patient-bmi-wrap" style="display:none;align-items:center;gap:6px;">
+<span style="color:#6B7185;">IMC :</span> <strong id="liv-patient-bmi" style="color:#12234F;">—</strong>
+</div>
+<span id="liv-patient-state" style=
+"margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9999px;background:#F1F5F9;border:1px solid #E2E8F0;color:#64748B;font-size:11px;font-weight:700;white-space:nowrap;box-sizing:border-box;"><span id="liv-patient-dot"
+aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#94A3B8;display:inline-block;"></span> <span id="liv-patient-state-txt">Aucun profil partagé</span></span>
+</div>
+<!-- ── STICKY : SEARCH + TABS ── -->
+<div style="position:sticky;top:0;z-index:30;background:#F5F6FA;box-shadow:0 2px 6px rgba(15,23,42,0.06);">
+<div style="padding:10px 12px 4px;position:relative;box-sizing:border-box;">
+<input id="liv-search-inp" type="text" placeholder="Rechercher un score, une table, un mot-clé…" aria-label="Rechercher" autocomplete="off" style=
+"width:100%;background:#FFFFFF;border:1.5px solid #E2E4EC;border-radius:16px;padding:11px 16px 11px 44px;font-family:inherit;font-size:14px;font-weight:400;line-height:20px;color:#1E2130;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;box-shadow:0 1px 3px rgba(0,0,0,0.06);" />
+<span id="liv-search-icon" aria-hidden="true" style="position:absolute;left:28px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;color:#6B7185;opacity:0.6;">🔍</span>
+</div>
+<div id="liv-tabstrip" style="display:flex;overflow-x:auto;gap:6px;padding:6px 12px 10px;scrollbar-width:none;box-sizing:border-box;">
+<button id="liv-tabbtn-home" type="button" style=
+"flex-shrink:0;border:1px solid #E2E8F0;background:#DDE6FB;color:#12234F;border-radius:9999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;">
+Accueil</button> <button id="liv-tabbtn-anam" type="button" style=
+"flex-shrink:0;border:1px solid #E2E8F0;background:#DDE6FB;color:#12234F;border-radius:9999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;">
+Anamnèse</button> <button id="liv-tabbtn-scores" type="button" style=
+"flex-shrink:0;border:1px solid #E2E8F0;background:#DDE6FB;color:#12234F;border-radius:9999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;">
+Scores</button> <button id="liv-tabbtn-chir" type="button" style=
+"flex-shrink:0;border:1px solid #E2E8F0;background:#DDE6FB;color:#12234F;border-radius:9999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;">
+Risque chir.</button> <button id="liv-tabbtn-meds" type="button" style=
+"flex-shrink:0;border:1px solid #E2E8F0;background:#DDE6FB;color:#12234F;border-radius:9999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;">
+Méds &amp; ALR</button> <button id="liv-tabbtn-poste" type="button" style=
+"flex-shrink:0;border:1px solid #E2E8F0;background:#DDE6FB;color:#12234F;border-radius:9999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;">
+Poste &amp; Drogues</button> <button id="liv-tabbtn-induc" type="button" style=
+"flex-shrink:0;border:1px solid #E2E8F0;background:#DDE6FB;color:#12234F;border-radius:9999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;">
+Induction &amp; Intubation</button> <button id="liv-tabbtn-postop" type="button" style=
+"flex-shrink:0;border:1px solid #E2E8F0;background:#DDE6FB;color:#12234F;border-radius:9999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;">
+Réveil &amp; Postop</button>
+</div>
+</div>
+<div id="liv-scroll">
+<!-- ── EMPTY STATE ── -->
+<div id="liv-empty-state" style="display:none;text-align:center;padding:32px 16px;color:#6B7185;font-family:inherit;font-size:14px;font-weight:400;line-height:20px;">
+<span style="font-size:40px;margin-bottom:8px;display:block;">🔎</span> Aucun contenu ne correspond à votre recherche.
+</div>
+<!-- ── EN BREF ── -->
+<div style="display:flex;gap:8px;padding:12px 12px 2px;box-sizing:border-box;">
+<div style="flex:1;background:#FFFFFF;border-radius:16px;padding:12px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+<div id="liv-stat-count" style="font-family:inherit;font-size:18px;font-weight:700;color:#0057A8;line-height:1.2;">
+—
+</div>
+<div style="font-family:inherit;font-size:11px;color:#6B7185;margin-top:2px;line-height:1.3;">
+fiches &amp; tables
+</div>
+</div>
+<div style="flex:1;background:#FFFFFF;border-radius:16px;padding:12px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+<div style="font-family:inherit;font-size:18px;font-weight:700;color:#0057A8;line-height:1.2;">
+8
+</div>
+<div style="font-family:inherit;font-size:11px;color:#6B7185;margin-top:2px;line-height:1.3;">
+sections
+</div>
+</div>
+<div style="flex:1;background:#FFFFFF;border-radius:16px;padding:12px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+<div style="font-family:inherit;font-size:18px;font-weight:700;color:#0057A8;line-height:1.2;">
+⚡
+</div>
+<div style="font-family:inherit;font-size:11px;color:#6B7185;margin-top:2px;line-height:1.3;">
+scores &amp; calculateurs
+</div>
+</div>
+</div>
+<!-- ── PANELS ── -->
+<div id="liv-panel-home" style="display:block;padding-bottom:24px;">
+</div>
+<div id="liv-panel-anam" style="display:none;padding-bottom:24px;">
+</div>
+<div id="liv-panel-scores" style="display:none;padding-bottom:24px;">
+</div>
+<div id="liv-panel-chir" style="display:none;padding-bottom:24px;">
+</div>
+<div id="liv-panel-meds" style="display:none;padding-bottom:24px;">
+</div>
+<div id="liv-panel-poste" style="display:none;padding-bottom:24px;">
+</div>
+<div id="liv-panel-induc" style="display:none;padding-bottom:24px;">
+</div>
+<div id="liv-panel-postop" style="display:none;padding-bottom:24px;">
+</div>
+<div style=
+"margin:12px 12px 0;background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;font-family:inherit;font-size:12px;color:#78350F;line-height:1.5;box-sizing:border-box;">
+⚠️ Outil pédagogique — HUG Anesthésiologie (SFAR / HUG / ESC-AHA). Ne remplace pas les protocoles institutionnels, le document source ni le jugement clinique.
+</div>
+<div style="text-align:center;font-family:inherit;font-size:11px;color:#6B7185;padding:14px;">
+D'autres sections seront ajoutées prochainement.
+</div>
+</div>
+</div>
+<!-- end #liv-app -->
+<script>
+/* <![CDATA[ */
+(function() {
+'use strict';
+function init() {
+var P = 'liv-';
+function el(id) { return document.getElementById(id); }
+/* ── Palette & onglets (valeurs literals, ex-variables CSS) ── */
+var TABS = ['home','anam','scores','chir','meds','poste','induc','postop'];
+var TC = { home:'#0057a8', anam:'#6750a4', scores:'#1b3b82', chir:'#b0003a', meds:'#1b6e3e', poste:'#9c4500', induc:'#006a6a', postop:'#821852' };
+var TT = { home:'#D6E4FF', anam:'#EDE7F6', scores:'#E3EAFC', chir:'#FBE2E0', meds:'#E3F2E3', poste:'#FCEBC6', induc:'#DFF3F5', postop:'#FBE0EE' };
+var TI = { home:'🏠', anam:'🩺', scores:'📊', chir:'⚠️', meds:'💊', poste:'🧰', induc:'🫁', postop:'😴' };
+var REG = [];
+var currentTab = 'home';
+/* ── Builders (100% styles en ligne) ── */
+function card(tab, id, title, bodyHtml, openDefault, badgeHtml) {
+var acc = TC[tab] || '#0057a8', tint = TT[tab] || '#D6E4FF';
+REG.push({ id:id, tab:tab, openDefault:!!openDefault, acc:acc, tint:tint });
+var disp = openDefault ? 'block' : 'none';
+var badge = badgeHtml ? '<span style="display:inline-block;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:700;background:#D6E4FF;color:#001C41;margin-left:8px;vertical-align:middle;">' + badgeHtml + '<\/span>' : '';
+return '<div id="' + id + '-wrap" style="background:#FFFFFF;border-radius:16px;margin:10px 12px;border:1px solid ' + (openDefault?acc:'#E2E8F0') + ';border-left:4px solid ' + acc + ';overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);box-sizing:border-box;scroll-margin-top:130px;">' +
+'<button id="' + id + '-hdr" type="button" aria-expanded="' + (openDefault?'true':'false') + '" style="width:100%;border:none;background:#FFFFFF;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:12px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">' +
+'<span aria-hidden="true" style="width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:' + tint + ';">' + TI[tab] + '<\/span>' +
+'<span style="flex:1;min-width:0;font-family:inherit;font-size:14.5px;font-weight:600;line-height:1.35;color:#1E293B;">' + title + badge + '<\/span>' +
+'<span id="' + id + '-chev" aria-hidden="true" style="font-size:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-weight:700;background:' + (openDefault?tint:'#F0F2F7') + ';border:1px solid ' + (openDefault?acc:'#E2E8F0') + ';color:' + (openDefault?acc:'#64748B') + ';box-sizing:border-box;">' + (openDefault?'▴':'▾') + '<\/span>' +
+'<\/button>' +
+'<div id="' + id + '-body" style="display:' + disp + ';background:#FAFBFD;border-top:1px solid #E2E8F0;padding:14px 16px 16px;font-family:inherit;font-size:13.5px;line-height:1.55;color:#1E293B;box-sizing:border-box;">' + bodyHtml + '<\/div>' +
+'<\/div>';
+}
+function setVis(e, open) {
+var w = el(e.id + '-wrap'), c = el(e.id + '-chev'), h = el(e.id + '-hdr');
+if (c) { c.textContent = open ? '▴' : '▾'; c.style.background = open ? e.tint : '#F0F2F7'; c.style.borderColor = open ? e.acc : '#E2E8F0'; c.style.color = open ? e.acc : '#64748B'; }
+if (w) { w.style.borderColor = open ? e.acc : '#E2E8F0'; w.style.borderLeftColor = e.acc; w.style.boxShadow = open ? '0 2px 6px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05)' : '0 1px 3px rgba(0,0,0,0.08)'; }
+if (h) h.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function tbl(headers, rows, widths) {
+var minW = Math.max(280, headers.length * 110), i, r, c;
+var h = '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0;border-radius:12px;border:1px solid #E2E8F0;">';
+h += '<table style="width:100%;min-width:' + minW + 'px;border-collapse:collapse;font-size:12px;table-layout:fixed;background:#FFFFFF;font-family:inherit;">';
+h += '<tr>';
+for (i = 0; i < headers.length; i++) {
+h += '<th style="text-align:left;background:#F1F5F9;color:#0057A8;padding:8px 10px;border-bottom:1px solid #E2E8F0;font-weight:700;word-wrap:break-word;overflow-wrap:break-word;' + (widths ? 'width:' + widths[i] + ';' : '') + '">' + headers[i] + '<\/th>';
+}
+h += '<\/tr>';
+for (r = 0; r < rows.length; r++) {
+h += '<tr style="border-bottom:1px solid #E2E8F0;">';
+for (c = 0; c < rows[r].length; c++) {
+h += '<td style="padding:8px 10px;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word;color:#1E293B;">' + rows[r][c] + '<\/td>';
+}
+h += '<\/tr>';
+}
+h += '<\/table><\/div>';
+if (headers.length >= 3) h += '<div style="font-size:10.5px;color:#64748B;margin-top:2px;">&#8592; faire glisser pour voir toutes les colonnes &#8594;<\/div>';
+return h;
+}
+function stack(headers, rows, titleColIndex) {
+var tIdx = (titleColIndex === undefined) ? 0 : titleColIndex, out = '', r, c;
+for (r = 0; r < rows.length; r++) {
+out += '<div style="background:#F1F5F9;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin-bottom:8px;box-sizing:border-box;">';
+out += '<div style="font-weight:700;color:#0057A8;font-size:13px;margin-bottom:6px;">' + rows[r][tIdx] + '<\/div>';
+for (c = 0; c < rows[r].length; c++) {
+if (c === tIdx) continue;
+out += '<div style="font-size:12.5px;color:#1E293B;margin-bottom:4px;line-height:1.4;"><span style="font-weight:600;color:#64748B;">' + headers[c] + ' : <\/span>' + rows[r][c] + '<\/div>';
+}
+out += '<\/div>';
+}
+return out;
+}
+function chk(id, label) {
+return '<div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid #E2E8F0;">' +
+'<input type="checkbox" id="' + id + '" style="width:19px;height:19px;accent-color:#0057A8;margin-right:10px;flex-shrink:0;">' +
+'<label for="' + id + '" style="font-size:13.5px;color:#1E293B;cursor:pointer;font-family:inherit;">' + label + '<\/label><\/div>';
+}
+function res(id) {
+return '<div id="' + id + '" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#F1F5F9;font-size:13.5px;font-weight:600;color:#1E293B;border:1px solid #E2E8F0;box-sizing:border-box;">En attente de saisie...<\/div>';
+}
+function riskColor(level) {
+if (level === 'low') return { bg:'#DDF3E1', fg:'#1E5B2C' };
+if (level === 'mid') return { bg:'#FCEBC6', fg:'#7A5300' };
+return { bg:'#FFDAD6', fg:'#8C1D14' };
+}
+function setRes(id, text, level) {
+var n = el(id); if (!n) return;
+var cc = riskColor(level);
+n.style.background = cc.bg; n.style.color = cc.fg; n.innerHTML = text;
+}
+function sel(id, inner, extra) {
+return '<select id="' + id + '" style="width:100%;padding:8px;border-radius:8px;border:1px solid #B7C4E8;font-size:13.5px;font-family:inherit;background:#FFFFFF;color:#1E2130;box-sizing:border-box;' + (extra || 'margin-bottom:10px;') + '">' + inner + '<\/select>';
+}
+function num(id, extra, ph) {
+return '<input type="number" id="' + id + '"' + (ph ? ' placeholder="' + ph + '"' : '') + ' style="width:100%;padding:8px;border-radius:8px;border:1px solid #B7C4E8;font-size:13.5px;font-family:inherit;background:#FFFFFF;color:#1E2130;box-sizing:border-box;' + (extra || '') + '">';
+}
+function dot(hex) { return '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + hex + ';vertical-align:middle;"><\/span>'; }
+/* Illustration œil/pupille — 4 stades de Guedel */
+function eyeIcon(stage) {
+var inner = '<ellipse cx="45" cy="25" rx="42" ry="20" fill="#FFFFFF" stroke="#26314A" stroke-width="1.8"/>';
+if (stage === 1 || stage === 3) {
+inner += '<circle cx="45" cy="25" r="15" fill="#3B82C4"/><circle cx="45" cy="25" r="6" fill="#0E1B33"/>';
+} else if (stage === 2) {
+inner += '<path d="M3,25 A42,20 0 0 1 45,5 A20,20 0 0 0 45,45 A42,20 0 0 1 3,25 Z" fill="#0E1B33"/><circle cx="63" cy="25" r="13" fill="#3B82C4"/><circle cx="63" cy="25" r="5.5" fill="#0E1B33"/>';
+} else if (stage === 4) {
+inner += '<circle cx="45" cy="25" r="17" fill="#0E1B33"/><circle cx="45" cy="25" r="17" fill="none" stroke="#3B82C4" stroke-width="1.5"/>';
+}
+return '<svg viewBox="0 0 90 50" style="width:76px;height:auto;flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">' + inner + '<\/svg>';
+}
+function fmtNum(n) {
+if (n < 10) return n.toFixed(2);
+if (n < 100) return n.toFixed(1);
+return Math.round(n).toString();
+}
+/* ============================================================
+HOME PANEL
+============================================================ */
+(function () {
+var html = '', allShortcuts = [], shortcutCounter = 0, j;
+html += '<div style="padding:16px 16px 4px 16px;">' +
+'<div style="font-size:14px;color:#26314A;line-height:1.5;">Consultation d\'anesthésie : évaluation du risque patient, du risque chirurgical et stratégie périopératoire (SFAR / HUG / ESC-AHA).<\/div>' +
+'<div style="font-size:12px;color:#5A6478;margin-top:4px;">Utilisez la recherche en haut, les onglets, ou les raccourcis ci-dessous.<\/div><\/div>';
+function homeSection(emoji, title, bg, fg, tab, items) {
+var h = '<div style="margin:16px 12px 6px 12px;display:flex;align-items:center;gap:8px;">' +
+'<span style="font-size:15px;">' + emoji + '<\/span>' +
+'<span style="font-size:12.5px;font-weight:700;color:' + fg + ';text-transform:uppercase;letter-spacing:0.3px;">' + title + '<\/span><\/div>';
+h += '<div style="display:flex;flex-wrap:wrap;padding:0 10px 2px 10px;">';
+for (var i = 0; i < items.length; i++) {
+var id = 'liv-shortcut-' + (shortcutCounter++);
+h += '<div role="button" tabindex="0" id="' + id + '" style="background:' + bg + ';color:' + fg + ';font-size:12.5px;font-weight:600;padding:9px 13px;border-radius:14px;margin:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;">' + items[i][0] + '<\/div>';
+allShortcuts.push({ id:id, tab:tab, card:items[i][1] });
+}
+h += '<\/div>';
+return h;
+}
+html += homeSection('&#128269;', 'Anamnèse', '#EDE7F6', '#4527A0', 'anam', [
+['Hémostase','liv-hemostase'],['Allergies (Ring &amp; Messmer)','liv-allergies'],['Jeûne préop','liv-jeune'],['Prédicteurs intubation difficile','liv-intub']]);
+html += homeSection('&#128202;', 'Scores de risque', '#E3EAFC', '#1B3B82', 'scores', [
+['ASA','liv-asa'],['Score de Lee','liv-lee'],['STOP-BANG','liv-stopbang'],['Apfel / Koivuranta','liv-apfel'],['CHA₂DS₂-VASc','liv-chavasc'],['Child-Pugh','liv-childpugh']]);
+html += homeSection('&#9888;&#65039;', 'Risque chirurgical', '#FBE2E0', '#8C1D14', 'chir', [
+['AHA/ACC 2014','liv-ahaacc'],['ESC 2014','liv-esc'],['Complications postop','liv-complications-postop']]);
+html += homeSection('&#128138;', 'Médicaments &amp; ALR', '#E3F2E3', '#1E5B2C', 'meds', [
+['Anticoagulants &amp; ALR','liv-alr-anticoag'],['Antiagrégants &amp; ALR','liv-alr-antiagg'],['Tableau ACOD','liv-acod'],['Stents','liv-stents']]);
+html += homeSection('&#129513;', 'Poste &amp; Drogues', '#FCEBC6', '#7A5300', 'poste', [
+['SOAP / Poste','liv-soap'],['Circuits d\'anesthésie','liv-circuits'],['Jaune — Inducteurs','liv-jaune'],['Rouge — Curares','liv-rouge'],['Bleu — Opiacés','liv-bleu'],['Anesthésiques locaux','liv-al']]);
+html += homeSection('&#129490;', 'Induction &amp; Intubation', '#DFF3F5', '#00636C', 'induc', [
+['Algorithme intubation difficile','liv-algo-intubation-diff'],['Chariot voies aériennes','liv-chariot-va'],['Cormack-Lehane','liv-cormack'],['ISR / Ventilation masque','liv-ventil-masque'],['Stades de Guedel','liv-stades-guedel'],['Signes oculaires (induction)','liv-signes-oculaires-induction'],['5 causes d\'hypoxémie','liv-hypoxemie']]);
+html += homeSection('&#128564;', 'Réveil &amp; Postop', '#FBE0EE', '#8A0F52', 'postop', [
+['Score d\'Aldrete / SSPI','liv-aldrete'],['Posologie opiacés','liv-posologie-opiaces-postop'],['NVPO','liv-nvpo-postop'],['Douleur postop','liv-douleur-postop']]);
+el(P + 'panel-home').innerHTML = html;
+for (j = 0; j < allShortcuts.length; j++) {
+(function (entry) {
+var n = el(entry.id); if (!n) return;
+n.addEventListener('click', function () { goToCard(entry.tab, entry.card); });
+n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToCard(entry.tab, entry.card); } });
+})(allShortcuts[j]);
+}
+})();
+/* ============================================================
+ANAMNÈSE PANEL
+============================================================ */
+(function () {
+var html = '';
+html += card('anam', 'liv-jeune', 'Jeûne préopératoire', '' +
+'<b>Adulte, acte électif :<\/b> pas d\'aliments/boissons (hors liquides clairs) dans les 6h précédant l\'anesthésie. Liquides clairs (eau, thé sans lait, jus sans pulpe) autorisés jusqu\'à 2h avant.<br><br>' +
+'<b>Femme enceinte :<\/b> jamais à jeun après 14 semaines d\'aménorrhée. En post-partum, règles habituelles dès 24-48h (sauf reflux persistant).<br><br>' +
+'<b>Nouveau-nés / nourrissons :<\/b> liquides clairs jusqu\'à 2h avant ; lait maternel jusqu\'à 4h avant ; autres laits et solides jusqu\'à 6h avant.<br><br>' +
+'<b>Urgence :<\/b> le patient n\'est par définition jamais à jeun. En urgence différée : rester prudent.', false);
+html += card('anam', 'liv-allergies', 'Allergies &amp; classification Ring &amp; Messmer', '' +
+'<div style="font-weight:600;margin-bottom:6px;">Sélectionner le grade observé :<\/div>' +
+sel('liv-ring-select', '<option value="">-- Choisir --<\/option><option value="1">Grade 1<\/option><option value="2">Grade 2<\/option><option value="3">Grade 3<\/option><option value="4">Grade 4<\/option>') +
+'<div id="liv-ring-desc" style="padding:10px;border-radius:10px;background:#E7ECFB;">Sélectionnez un grade.<\/div>' +
+'<div style="margin-top:12px;">' +
+'&bull; <b>Morphine :<\/b> le plus souvent rougeur au trajet d\'injection (histaminolibération non spécifique) ou nausées/vomissements (effet indésirable ≠ allergie).<br>' +
+'&bull; <b>Iode :<\/b> pas d\'allergie à l\'iode lui-même, mais aux protéines porteuses (produits de contraste iodés surtout). Pas d\'allergie croisée avec bétadine/crustacés-poissons.<br>' +
+'&bull; <b>Pénicilline :<\/b> allergie croisée &lt;2% avec céphalosporines ; utilisables en l\'absence de grade 3-4 avec la pénicilline, en perfusion lente.<br>' +
+'&bull; <b>Curares<\/b> responsables de 60% des réactions allergiques immédiates en anesthésie (1/6500 anesthésies avec curare), suivis du latex (19%), antibiotiques (13%), colloïdes (3.5%). (Laxenaire, Ann Fr Anesth Réanim 1999)<\/div>', false);
+html += card('anam', 'liv-habitudes', 'Habitudes', 'Tabagisme (UPA), alcoolisme (g/j), prise de toxiques (cocaïne, héroïne, cannabis, etc.), vie sociale (profession, environnement).', false);
+html += card('anam', 'liv-hemostase', 'Questionnaire hémostase', '' +
+'<div style="margin-bottom:8px;">Cocher les réponses positives :<\/div>' +
+chk('liv-hem-1', '1. Consultation/traitement pour saignement prolongé ou inhabituel (nez, petite coupure...)') +
+chk('liv-hem-2', '2. Bleus/hématomes &gt;2cm sans choc, ou très importants pour un choc mineur') +
+chk('liv-hem-3', '3. Saignement prolongé après extraction dentaire') +
+chk('liv-hem-4', '4. Saignement important après une chirurgie') +
+chk('liv-hem-5', '5. Membre de la famille proche avec maladie de la coagulation (Willebrand, hémophilie...)') +
+chk('liv-hem-6', '6. (Femme) Traitement pour règles trop abondantes') +
+chk('liv-hem-7', '7. (Femme) Saignement après un accouchement') +
+res('liv-hem-result'), false);
+html += card('anam', 'liv-neuro', 'Système nerveux central et périphérique', '' +
+'<b>Neuropsychique :<\/b> compréhension de la situation ? Un patient peut être « dément » mais savoir pourquoi il doit être opéré. Test final : « pouvez-vous me résumer ce dont nous avons parlé ? »<br><br>' +
+'<b>Organique :<\/b> ATCD AIT, AVC.<br><br>' +
+'<b>Autres :<\/b> maladies neuromusculaires ? Atteinte du système neurovégétatif ?', false);
+html += card('anam', 'liv-coeur-met', 'Le cœur &amp; tolérance à l\'effort (MET)', '' +
+'Antécédents de décompensation cardiaque, infarctus récent, angor, dyspnée, HTAP, valvulopathie (sténose aortique, régurgitation mitrale). L\'évaluation de la tolérance à l\'effort renseigne sur la réserve fonctionnelle. 1 MET = consommation d\'O₂ au repos = 3 ml/kg/min.' +
+tbl(['Activité','MET'], [
+['Dormir','0.9'],['Regarder la télévision','1.0'],['Écrire','1.8'],['Marche 2.7 km/h','2.3'],['Marche 4 km/h','2.9'],
+['Vélo stationnaire 50W, effort très léger','3.0'],['Marche 4.8 km/h','3.3'],['Exercices maison, léger/modéré','3.3'],['Marche 5.4 km/h','3.6'],['Vélo plaisance &lt;16 km/h','4.0'],['Vélo stationnaire 100W','5.5'],
+['Course à pied, général','7'],['Pompes / redressements assis, effort élevé','8'],['Course à pied sur place','8'],['Saut à la corde','10'],['Course à pied &gt;17.5 km/h','18']]), false);
+html += card('anam', 'liv-poumons', 'Les poumons', 'Asthme, BPCO, dépendance à l\'O₂, SAOS. Rechercher : crise d\'asthme ayant nécessité hospitalisation/soins intensifs ? Infection des voies aériennes supérieures &lt;3 semaines ?', false);
+html += card('anam', 'liv-reins', 'Les reins', '' +
+'Insuffisance rénale &rarr; diminution de l\'élimination des médicaments (morphine si GFR&lt;30ml/min) et du potassium.<br><br>' +
+'Patient dialysé : dernière dialyse ? kaliémie ? diurèse conservée ? Sinon apports liquidiens limités à 0.5 l/j.<br><br>' +
+'IEC + insuffisance rénale : risque d\'hyperkaliémie. IEC + âgé + AINS : risque d\'insuffisance rénale.', false);
+html += card('anam', 'liv-foie', 'Le foie', '' +
+'Insuffisance hépatocellulaire : interfère surtout à un stade avancé.<br><br>' +
+'Complications à rechercher : troubles de l\'hémostase, hyponatrémie (ADH), hypokaliémie (diurétiques), hypoalbuminémie, troubles de la conscience, atteinte rénale, ascite, signes d\'hypovolémie.', false);
+html += card('anam', 'liv-homeostasie', 'Homéostasie, électrolytes, hormones', '' +
+'&bull; Dysnatrémies &rarr; désorientation ; Dyskaliémies &rarr; troubles du rythme.<br>' +
+'&bull; Fièvre + signes inflammatoires systémiques / sepsis &rarr; risque d\'instabilité hémodynamique per-anesthésie.<br>' +
+'&bull; Diabète, dysthyroïdies.<br>' +
+'&bull; Insuffisance surrénalienne : risque d\'hypotensions sévères, voire ACR peropératoire &mdash; supplémentation par hémisuccinate d\'hydrocortisone en per et postopératoire.<br>' +
+'&bull; Diabétique : signes de dysautonomie neurovégétative ? signes d\'artériopathie ?<br>' +
+'&bull; Insuffisance artérielle des membres inférieurs &rarr; toujours suspecter cardiopathie et sténose carotidienne.', false);
+html += card('anam', 'liv-patients-risque', 'Patients à risque', '' +
+'&bull; Coronariens (infarctus péri-opératoire souvent silencieux)<br>' +
+'&bull; ATCD d\'AVC/AIT (risque de récidive périopératoire)<br>' +
+'&bull; Polyvasculaires<br>' +
+'&bull; Diabétiques (dysglycémies, déshydratation, atteintes vasculaires, dysautonomie &rarr; gastroparésie &rarr; risque de bronchoaspiration)<br>' +
+'&bull; BPCO sévère (défaillance cardiopulmonaire, intubation prolongée)<br>' +
+'&bull; Obèses morbides (défaillance cardiopulmonaire, intubation/ventilation difficile)<br>' +
+'&bull; Myopathies graves / paraplégie haute (difficultés respiratoires post-op)<br>' +
+'&bull; Patients à risque d\'intubation/ventilation difficile : pathologies ORL, brûlures face/cou, radiothérapie cervicale, traumatisme du rachis cervical', false);
+html += card('anam', 'liv-mask-diff', 'Prédicteurs de ventilation au masque difficile', '' +
+'<div style="margin-bottom:8px;">Cocher les facteurs présents :<\/div>' +
+chk('liv-mask-1', 'Âge &gt; 55 ans') +
+chk('liv-mask-2', 'IMC &gt; 26 kg/m²') +
+chk('liv-mask-3', 'Absence de dents') +
+chk('liv-mask-4', 'Présence d\'une barbe') +
+chk('liv-mask-5', 'Ronflement pendant le sommeil') +
+res('liv-mask-result'), false);
+html += card('anam', 'liv-intub', 'Prédicteurs d\'intubation difficile', '' +
+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
+'<div style="flex:1;min-width:120px;"><label style="font-size:12.5px;color:#26314A;">Ouverture bouche (mm)<\/label>' + num('liv-intub-ob') + '<\/div>' +
+'<div style="flex:1;min-width:120px;"><label style="font-size:12.5px;color:#26314A;">Distance thyromentonnière (mm)<\/label>' + num('liv-intub-dtm') + '<\/div><\/div>' +
+'<label style="font-size:12.5px;color:#26314A;">Classe de Mallampati<\/label>' +
+sel('liv-intub-mp', '<option value="">-- Choisir --<\/option><option value="1">Classe 1<\/option><option value="2">Classe 2<\/option><option value="3">Classe 3<\/option><option value="4">Classe 4<\/option>') +
+'<div style="font-size:12px;color:#5A6478;margin-bottom:6px;">Patient assis, bouche ouverte, langue tirée, sans faire « ahhh ». Autres signes : proéminence des incisives sup., mobilité mandibulaire/cervicale, lip test (impossibilité de mordre la lèvre sup. = attention), tour de cou au cartilage thyroïde &gt;60cm (ou &gt;45cm + SAOS = attention).<\/div>' +
+res('liv-intub-result'), false);
+el(P + 'panel-anam').innerHTML = html;
+var ringDesc = {
+'1':'Grade 1 : Réactions cutanéo-muqueuses généralisées.',
+'2':'Grade 2 : Atteinte multiviscérale modérée.',
+'3':'Grade 3 : Atteinte multiviscérale sévère menaçant la vie.',
+'4':'Grade 4 : Arrêt circulatoire et/ou respiratoire.'
+};
+el(P + 'ring-select').addEventListener('change', function () {
+var v = this.value;
+el(P + 'ring-desc').innerHTML = v ? ringDesc[v] : 'Sélectionnez un grade.';
+});
+function countChecked(ids) { var n = 0; for (var i = 0; i < ids.length; i++) { if (el(ids[i]).checked) n++; } return n; }
+function wireChecks(ids, fn) { ids.forEach(function (id) { el(id).addEventListener('change', fn); }); }
+var hemIds = ['liv-hem-1','liv-hem-2','liv-hem-3','liv-hem-4','liv-hem-5','liv-hem-6','liv-hem-7'];
+function updateHemostase() {
+var n = countChecked(hemIds);
+if (n >= 2) setRes('liv-hem-result', n + ' réponse(s) positive(s) &mdash; évoquer une possible anomalie congénitale ou acquise de l\'hémostase.', 'high');
+else setRes('liv-hem-result', n + ' réponse(s) positive(s) &mdash; pas d\'argument pour une anomalie de l\'hémostase.', 'low');
+}
+wireChecks(hemIds, updateHemostase);
+var maskIds = ['liv-mask-1','liv-mask-2','liv-mask-3','liv-mask-4','liv-mask-5'];
+function updateMask() {
+var n = countChecked(maskIds);
+if (n >= 2) setRes('liv-mask-result', n + ' facteur(s) présent(s) &mdash; risque accru de ventilation au masque difficile.', 'high');
+else setRes('liv-mask-result', n + ' facteur(s) présent(s) &mdash; peu de risque de ventilation au masque difficile.', 'low');
+}
+wireChecks(maskIds, updateMask);
+function updateIntub() {
+var ob = parseFloat(el('liv-intub-ob').value);
+var dtm = parseFloat(el('liv-intub-dtm').value);
+var mp = el('liv-intub-mp').value;
+var flags = [];
+if (!isNaN(ob) && ob < 35) flags.push('OB &lt; 35mm');
+if (!isNaN(dtm) && dtm < 65) flags.push('DTM &lt; 65mm');
+if (mp === '3' || mp === '4') flags.push('Mallampati ' + mp);
+if (isNaN(ob) && isNaN(dtm) && !mp) { setRes('liv-intub-result', 'Entrez les paramètres disponibles.', 'mid'); return; }
+if (flags.length > 0) setRes('liv-intub-result', 'Intubation difficile prévisible (' + flags.join(', ') + ').', 'high');
+else setRes('liv-intub-result', 'Intubation facile prévisible sur les critères saisis.', 'low');
+}
+el(P + 'intub-ob').addEventListener('input', updateIntub);
+el(P + 'intub-dtm').addEventListener('input', updateIntub);
+el(P + 'intub-mp').addEventListener('change', updateIntub);
+})();
+/* ============================================================
+SCORES PANEL
+============================================================ */
+(function () {
+var html = '';
+var asaDesc = {
+'1':'<b>ASA 1<\/b> — Personne normale en bonne santé. Ex : patient bien portant avec hernie inguinale, ou femme avec fibrome utérin.',
+'2':'<b>ASA 2<\/b> — Affection organique peu sévère, bien contrôlée, sans atteinte notable des organes cibles. Ex : diabète type II bien contrôlé, HTA, amnésie, âges extrêmes, obésité modérée, asthme bien contrôlé.',
+'3':'<b>ASA 3<\/b> — Maladie organique sévère limitant l\'activité, sans menace vitale à court terme. Ex : cardiopathies compensées, diabète avec atteinte modérée de 1-2 organes cibles, s/p infarctus, BPCO sans oxygénothérapie.',
+'4':'<b>ASA 4<\/b> — Maladie organique invalidante mettant constamment la vie en danger. Ex : insuffisance hépatocellulaire Child C, insuffisance pulmonaire/rénale/endocrinienne avancée.',
+'5':'<b>ASA 5<\/b> — Patient moribond, espérance de vie &lt;24h sans chirurgie. Ex : rupture d\'anévrisme abdominal en choc profond, embolie pulmonaire massive, traumatisme crânien avec HTIC.',
+'6':'<b>ASA 6<\/b> — Patient en état de mort cérébrale, donneur d\'organes.'
+};
+function countChecked(ids) { var n = 0; for (var i = 0; i < ids.length; i++) { if (el(ids[i]).checked) n++; } return n; }
+function wireChecks(ids, fn) { ids.forEach(function (id) { el(id).addEventListener('change', fn); }); }
+function childSelect(id, label, options) {
+var h = '<div style="margin-bottom:8px;"><label style="font-size:13px;font-weight:600;">' + label + '<\/label><br>';
+var inner = '<option value="">-- Choisir --<\/option>';
+for (var i = 0; i < options.length; i++) {
+var parts = options[i].split('|');
+inner += '<option value="' + parts[1] + '">' + parts[0] + '<\/option>';
+}
+h += sel(id, inner, 'margin-top:2px;') + '<\/div>';
+return h;
+}
+html += card('scores', 'liv-asa', 'Classification ASA', '' +
+sel('liv-asa-select', '<option value="">-- Choisir un grade --<\/option><option value="1">ASA 1<\/option><option value="2">ASA 2<\/option><option value="3">ASA 3<\/option><option value="4">ASA 4<\/option><option value="5">ASA 5<\/option><option value="6">ASA 6<\/option>') +
+'<div id="liv-asa-desc" style="padding:10px;border-radius:10px;background:#E7ECFB;">Sélectionnez un grade ASA.<\/div>', true);
+html += card('scores', 'liv-lee', 'Score de Lee (Revised Cardiac Risk Index)', '' +
+'<div style="font-size:12px;color:#5A6478;margin-bottom:8px;">Évaluation du risque de complications cardiaques en chirurgie non cardiaque.<\/div>' +
+chk('liv-lee-1', 'Chirurgie à risque cardiaque élevé (intrapéritonéale, intrathoracique, vasculaire supra-inguinale)') +
+chk('liv-lee-2', 'Cardiopathie ischémique') +
+chk('liv-lee-3', 'Insuffisance cardiaque') +
+chk('liv-lee-4', 'ATCD de pathologie cérébrovasculaire') +
+chk('liv-lee-5', 'Diabète insulinorequérant') +
+chk('liv-lee-6', 'Insuffisance rénale chronique (créatinine &gt; 180 µmol/l)') +
+res('liv-lee-result'), true);
+html += card('scores', 'liv-stopbang', 'STOP-BANG (dépistage SAOS)', '' +
+'<div style="margin-bottom:10px;"><span style="font-size:12.5px;font-weight:600;">Sexe : <\/span>' +
+sel('liv-sb-sex', '<option value="h">Homme<\/option><option value="f">Femme<\/option>', 'width:auto;padding:6px;font-size:13px;') + '<\/div>' +
+chk('liv-sb-s', 'S &mdash; Snoring : ronflement') +
+chk('liv-sb-t', 'T &mdash; Tired : fatigue diurne') +
+chk('liv-sb-o', 'O &mdash; Observed : apnées observées') +
+chk('liv-sb-p', 'P &mdash; Pressure : HTA') +
+chk('liv-sb-b', 'B &mdash; BMI &ge; 35 kg/m²') +
+chk('liv-sb-a', 'A &mdash; Age &gt; 50 ans') +
+chk('liv-sb-n', '<span id="liv-sb-n-label">N &mdash; Neck : tour de cou &ge; 43cm (Homme)<\/span>') +
+'<div style="padding:6px 0;font-size:13px;color:#5A6478;">G &mdash; Genre (homme) : point attribué automatiquement selon le sexe sélectionné.<\/div>' +
+res('liv-sb-result') +
+'<div style="margin-top:10px;"><div style="display:flex;gap:6px;">' +
+'<div style="flex:1;background:#DDF3E1;border-radius:8px;padding:8px 6px;text-align:center;"><div style="font-weight:700;font-size:12px;color:#1E5B2C;">Faible<\/div><div style="font-size:11.5px;color:#1E5B2C;">0 à 2 pts<\/div><\/div>' +
+'<div style="flex:1;background:#FCEBC6;border-radius:8px;padding:8px 6px;text-align:center;"><div style="font-weight:700;font-size:12px;color:#7A5300;">Moyen<\/div><div style="font-size:11.5px;color:#7A5300;">3 à 4 pts<\/div><\/div>' +
+'<div style="flex:1;background:#FFDAD6;border-radius:8px;padding:8px 6px;text-align:center;"><div style="font-weight:700;font-size:12px;color:#8C1D14;">Élevé<\/div><div style="font-size:11.5px;color:#8C1D14;">5-8 pts<\/div><\/div><\/div>' +
+'<div style="font-size:11px;color:#5A6478;margin-top:6px;">Élevé aussi si STOP &ge; 2 <i>et<\/i> (homme, ou BMI &ge; 35, ou tour de cou &ge; 43cm homme / 41cm femme).<\/div><\/div>', true);
+html += card('scores', 'liv-apfel', 'Score d\'Apfel &amp; Score de Koivuranta (NVPO)', '' +
+'<div style="font-weight:700;margin-bottom:6px;">Score d\'Apfel (0 à 4 points)<\/div>' +
+chk('liv-af-1', 'Sexe féminin') +
+chk('liv-af-2', 'ATCD de NVPO ou mal des transports') +
+chk('liv-af-3', 'Non fumeur') +
+chk('liv-af-4', 'Morphiniques postopératoires') +
+res('liv-af-result') +
+'<div style="font-weight:700;margin:16px 0 6px 0;">Score de Koivuranta (0 à 5 points)<\/div>' +
+chk('liv-kv-1', 'Sexe féminin') +
+chk('liv-kv-2', 'ATCD de NVPO') +
+chk('liv-kv-3', 'ATCD de mal des transports') +
+chk('liv-kv-4', 'Non fumeur') +
+chk('liv-kv-5', 'Durée d\'anesthésie &gt; 60 minutes') +
+res('liv-kv-result') +
+'<div style="margin-top:10px;">' + tbl(['Points','% NVPO Apfel','% NVPO Koivuranta'], [
+['0','&lt;10%','17%'],['1','21%','18%'],['2','39%','42%'],['3','61%','54%'],['4','79%','74%'],['5','&mdash;','87%']]) + '<\/div>', true);
+html += card('scores', 'liv-chavasc', 'Score CHA₂DS₂-VASc', '' +
+'<div style="font-size:12px;color:#5A6478;margin-bottom:8px;">Risque d\'AVC en cas de fibrillation atriale non valvulaire.<\/div>' +
+chk('liv-cv-c', 'C &mdash; Insuffisance cardiaque (1pt)') +
+chk('liv-cv-h', 'H &mdash; HTA (1pt)') +
+chk('liv-cv-d', 'D &mdash; Diabète (1pt)') +
+chk('liv-cv-s2', 'S2 &mdash; AVC / AIT (2pts)') +
+chk('liv-cv-v', 'V &mdash; Maladie vasculaire (1pt)') +
+chk('liv-cv-sc', 'Sc &mdash; Sexe féminin (1pt)') +
+'<div style="padding:8px 0;"><span style="font-size:13.5px;">Âge : <\/span>' +
+sel('liv-cv-age', '<option value="0">&lt; 65 ans (0pt)<\/option><option value="1">65-74 ans (1pt)<\/option><option value="2">&ge; 75 ans (2pts)<\/option>', 'width:auto;padding:6px;font-size:13px;') + '<\/div>' +
+res('liv-cv-result') +
+'<div style="margin-top:10px;">' + tbl(['Score','Taux AVC/an'], [
+['0','1%'],['1','1.3%'],['2','2.2%'],['3','3.2%'],['4','4%'],['5','6.7%'],['6','9.8%'],['7','n/d'],['8','n/d'],['9','15.2%']]) + '<\/div>', true);
+html += card('scores', 'liv-childpugh', 'Classification de Child-Pugh', '' +
+'<div style="font-size:12px;color:#5A6478;margin-bottom:8px;">Apprécie le degré d\'insuffisance hépatocellulaire.<\/div>' +
+childSelect('liv-cp-tp', 'TP %', ['&gt; 50% (1pt)|1','40-50% (2pts)|2','&lt; 40% (3pts)|3']) +
+childSelect('liv-cp-bili', 'Bilirubine µmol/l', ['&lt; 35 (1pt)|1','35-50 (2pts)|2','&gt; 50 (3pts)|3']) +
+childSelect('liv-cp-ascite', 'Ascite', ['Absente (1pt)|1','Minime (2pts)|2','Modérée (3pts)|3']) +
+childSelect('liv-cp-enceph', 'Encéphalopathie', ['Absente (1pt)|1','Grade I-II (2pts)|2','Grade III-IV (3pts)|3']) +
+childSelect('liv-cp-albu', 'Albumine g/l', ['&gt; 35 (1pt)|1','28-35 (2pts)|2','&lt; 28 (3pts)|3']) +
+res('liv-cp-result') +
+'<div style="margin-top:10px;">' + tbl(['Score Child','A','B','C'], [['Total des points','&le; 6','7-9','&ge; 10']]) + '<\/div>', true);
+html += card('scores', 'liv-gold', 'Classification de Gold (BPCO)', '' +
+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
+'<div style="flex:1;min-width:150px;"><label style="font-size:12.5px;">VEMS/CV &lt; 70% ?<\/label><br>' +
+sel('liv-gold-ratio', '<option value="no">Non (&ge; 70%)<\/option><option value="yes">Oui (&lt; 70%)<\/option>', '') + '<\/div>' +
+'<div style="flex:1;min-width:150px;"><label style="font-size:12.5px;">VEMS % prédit<\/label><br>' + num('liv-gold-vems') + '<\/div><\/div>' +
+res('liv-gold-result') +
+'<div style="margin-top:10px;">' + tbl(['Grade','Sévérité','Spirométrie'], [
+['0','Facteurs de risque, symptômes chroniques','Normale'],
+['I','BPCO discrète','VEMS/CV&lt;70%, VEMS&ge;80% préd.'],
+['II','BPCO modérée','VEMS/CV&lt;70%, VEMS 50-79% préd.'],
+['III','BPCO sévère','VEMS/CV&lt;70%, VEMS 30-49% préd.'],
+['IV','BPCO très sévère','VEMS/CV&lt;70%, VEMS&lt;30% préd. (ou &lt;50% + IR chronique/cœur pulmonaire)']]) + '<\/div>', true);
+var dindoDesc = {
+'I':'Grade I : toute déviation des suites post-opératoires sans nécessité de traitements autres que ceux listés, ni d\'actes interventionnels. Pas de menace vitale. Traitements autorisés : analgésiques, antipyrétiques, antiémétiques, diurétiques, électrolytes, physiothérapie, drainage d\'abcès au lit du malade.',
+'II':'Grade II : nécessité de traitement par médicaments (autres que grade I), nutrition parentérale intégrale, ou transfusion sanguine.',
+'IIIa':'Grade IIIa : nécessité d\'acte de radiologie interventionnelle, endoscopie ou geste chirurgical SANS anesthésie générale.',
+'IIIb':'Grade IIIb : nécessité d\'acte de radiologie interventionnelle, endoscopie ou geste chirurgical AVEC anesthésie générale.',
+'IVa':'Grade IVa : complication à risque vital nécessitant une prise en charge en soins intensifs/réanimation. Dysfonction mono-organique.',
+'IVb':'Grade IVb : complication à risque vital nécessitant soins intensifs/réanimation. Dysfonction multi-organique.',
+'V':'Grade V : décès suite à une complication.'
+};
+html += card('scores', 'liv-dindo', 'Classification de Dindo-Clavien', '' +
+sel('liv-dindo-select', '<option value="">-- Choisir un grade --<\/option><option value="I">Grade I<\/option><option value="II">Grade II<\/option><option value="IIIa">Grade IIIa<\/option><option value="IIIb">Grade IIIb<\/option><option value="IVa">Grade IVa<\/option><option value="IVb">Grade IVb<\/option><option value="V">Grade V<\/option>') +
+'<div id="liv-dindo-desc" style="padding:10px;border-radius:10px;background:#E7ECFB;">Sélectionnez un grade.<\/div>', true);
+html += card('scores', 'liv-autres-scores', 'Autres scores mentionnés (référence)', '' +
+'&bull; <b>Score de Fischer<\/b> : apprécie la sévérité d\'une hémorragie sous-arachnoïdienne.<br>' +
+'&bull; <b>MMS (Mini-Mental Status)<\/b> : dépistage de démence / fragilité en gériatrie.<br>' +
+'&bull; <b>Score de MELD<\/b> : basé sur bilirubinémie, créatininémie, INR — utilisé pour la liste de transplantation hépatique et son degré d\'urgence.<br>' +
+'&bull; <b>Score de Ranson<\/b> : apprécie la sévérité d\'une pancréatite aiguë.<br>' +
+'&bull; <b>ARISCAT<\/b> : évaluation du risque de complications pulmonaires postopératoires (Canet J, et al. Anesthesiology 2010;113:1338-50).<br>' +
+'&bull; <b>American College of Surgeons Surgical Risk Calculator<\/b> : risque de complications périopératoires, disponible sur riskcalculator.facs.org', false);
+el(P + 'panel-scores').innerHTML = html;
+el(P + 'asa-select').addEventListener('change', function () {
+el(P + 'asa-desc').innerHTML = this.value ? asaDesc[this.value] : 'Sélectionnez un grade ASA.';
+});
+var leeIds = ['liv-lee-1','liv-lee-2','liv-lee-3','liv-lee-4','liv-lee-5','liv-lee-6'];
+function updateLee() {
+var n = countChecked(leeIds), cls, pct, lvl;
+if (n === 0) { cls = 'I - très bas'; pct = '0.4%'; lvl = 'low'; }
+else if (n === 1) { cls = 'II - bas'; pct = '0.9%'; lvl = 'low'; }
+else if (n === 2) { cls = 'III - modéré'; pct = '6.6%'; lvl = 'mid'; }
+else { cls = 'IV - haut'; pct = '11%'; lvl = 'high'; }
+setRes('liv-lee-result', n + ' point(s) &mdash; Classe ' + cls + ' &mdash; risque de complications cardiaques : ' + pct, lvl);
+}
+wireChecks(leeIds, updateLee);
+var sbIds = ['liv-sb-s','liv-sb-t','liv-sb-o','liv-sb-p','liv-sb-b','liv-sb-a','liv-sb-n'];
+function updateStopBang() {
+var sex = el('liv-sb-sex').value;
+el(P + 'sb-n-label').innerHTML = sex === 'h' ? 'N &mdash; Neck : tour de cou &ge; 43cm (Homme)' : 'N &mdash; Neck : tour de cou &ge; 41cm (Femme)';
+var n = countChecked(sbIds);
+var gPoint = sex === 'h' ? 1 : 0;
+var total = n + gPoint;
+var stopSub = (el('liv-sb-s').checked?1:0) + (el('liv-sb-t').checked?1:0) + (el('liv-sb-o').checked?1:0) + (el('liv-sb-p').checked?1:0);
+var highCombo = stopSub >= 2 && (sex === 'h' || el('liv-sb-b').checked || el('liv-sb-n').checked);
+var risk, lvl;
+if (total >= 5 || highCombo) { risk = 'Élevé'; lvl = 'high'; }
+else if (total >= 3) { risk = 'Moyen'; lvl = 'mid'; }
+else { risk = 'Faible'; lvl = 'low'; }
+setRes('liv-sb-result', 'Total : ' + total + '/8 (dont genre : ' + gPoint + ') &mdash; Risque de SAOS : ' + risk, lvl);
+}
+wireChecks(sbIds, updateStopBang);
+el(P + 'sb-sex').addEventListener('change', updateStopBang);
+var apfelPct = ['&lt;10%','21%','39%','61%','79%'];
+var afIds = ['liv-af-1','liv-af-2','liv-af-3','liv-af-4'];
+function updateApfel() {
+var n = countChecked(afIds);
+var lvl = n <= 1 ? 'low' : (n === 2 ? 'mid' : 'high');
+setRes('liv-af-result', n + '/4 points &mdash; Risque de NVPO : ' + apfelPct[n], lvl);
+}
+wireChecks(afIds, updateApfel);
+var koivPct = ['17%','18%','42%','54%','74%','87%'];
+var kvIds = ['liv-kv-1','liv-kv-2','liv-kv-3','liv-kv-4','liv-kv-5'];
+function updateKoiv() {
+var n = countChecked(kvIds);
+var lvl = n <= 1 ? 'low' : (n <= 3 ? 'mid' : 'high');
+setRes('liv-kv-result', n + '/5 points &mdash; Risque de NVPO : ' + koivPct[n], lvl);
+}
+wireChecks(kvIds, updateKoiv);
+var chaPct = { 0:'1%', 1:'1.3%', 2:'2.2%', 3:'3.2%', 4:'4%', 5:'6.7%', 6:'9.8%', 7:'n/d', 8:'n/d', 9:'15.2%' };
+var cvIds = ['liv-cv-c','liv-cv-h','liv-cv-d','liv-cv-s2','liv-cv-v','liv-cv-sc'];
+function updateChaVasc() {
+var n = countChecked(['liv-cv-c','liv-cv-h','liv-cv-d','liv-cv-v','liv-cv-sc']);
+var s2 = el('liv-cv-s2').checked ? 2 : 0;
+var age = parseInt(el('liv-cv-age').value, 10);
+var total = n + s2 + age;
+var lvl = total === 0 ? 'low' : (total <= 2 ? 'mid' : 'high');
+setRes('liv-cv-result', 'Total : ' + total + '/9 &mdash; Taux d\'AVC/an estimé : ' + (chaPct[total] || 'n/d'), lvl);
+}
+wireChecks(cvIds, updateChaVasc);
+el(P + 'cv-age').addEventListener('change', updateChaVasc);
+var cpIds = ['liv-cp-tp','liv-cp-bili','liv-cp-ascite','liv-cp-enceph','liv-cp-albu'];
+function updateChildPugh() {
+var total = 0, filled = 0;
+for (var i = 0; i < cpIds.length; i++) {
+var v = el(cpIds[i]).value;
+if (v) { total += parseInt(v, 10); filled++; }
+}
+if (filled < 5) { setRes('liv-cp-result', 'Complétez les 5 paramètres (' + filled + '/5 renseignés).', 'mid'); return; }
+var cls, lvl;
+if (total <= 6) { cls = 'A'; lvl = 'low'; }
+else if (total <= 9) { cls = 'B'; lvl = 'mid'; }
+else { cls = 'C'; lvl = 'high'; }
+setRes('liv-cp-result', 'Total : ' + total + '/15 &mdash; Classe Child-Pugh ' + cls, lvl);
+}
+wireChecks(cpIds, updateChildPugh);
+function updateGold() {
+var ratio = el('liv-gold-ratio').value;
+var vems = parseFloat(el('liv-gold-vems').value);
+if (ratio === 'no') { setRes('liv-gold-result', 'VEMS/CV &ge; 70% &mdash; spirométrie normale (Grade 0 si symptômes malgré facteurs de risque).', 'low'); return; }
+if (isNaN(vems)) { setRes('liv-gold-result', 'Entrez le VEMS % prédit.', 'mid'); return; }
+var grade, lvl;
+if (vems >= 80) { grade = 'I - BPCO discrète'; lvl = 'low'; }
+else if (vems >= 50) { grade = 'II - BPCO modérée'; lvl = 'mid'; }
+else if (vems >= 30) { grade = 'III - BPCO sévère'; lvl = 'high'; }
+else { grade = 'IV - BPCO très sévère'; lvl = 'high'; }
+setRes('liv-gold-result', 'VEMS/CV &lt; 70%, VEMS ' + vems + '% &mdash; Grade ' + grade, lvl);
+}
+el(P + 'gold-ratio').addEventListener('change', updateGold);
+el(P + 'gold-vems').addEventListener('input', updateGold);
+el(P + 'dindo-select').addEventListener('change', function () {
+el(P + 'dindo-desc').innerHTML = this.value ? dindoDesc[this.value] : 'Sélectionnez un grade.';
+});
+})();
+/* ============================================================
+RISQUE CHIRURGICAL PANEL
+============================================================ */
+(function () {
+var html = '';
+html += card('chir', 'liv-ahaacc', 'Classification AHA/ACC 2014 (risque cardiaque)', '' +
+tbl(['Risque','Procédures'], [
+['Mineur &lt; 1%','Actes endoscopiques, chirurgie ambulatoire, chirurgie superficielle et de la poitrine, chirurgie ophtalmique, chirurgie plastique et reconstructrice'],
+['Intermédiaire 1-5%','Chirurgie vasculaire mineure (y compris carotidienne), chirurgie thoracique ou abdominale, neurochirurgie, chirurgie ORL, chirurgie orthopédique, prostatectomie'],
+['Majeur &gt; 5%','Chirurgie à risque intermédiaire en urgence, chirurgie vasculaire majeure et aortique, chirurgie de longue durée avec pertes sanguines importantes et grandes variations volémiques, situations hémodynamiques instables']
+], ['30%','70%']), false);
+html += card('chir', 'liv-esc', 'Classification ESC 2014 (risque cardiaque)', '' +
+tbl(['Risque','Procédures'], [
+['Mineur &lt; 1%','Chirurgie superficielle, du sein, dentaire, thyroïdienne, ophtalmique, reconstructrice, carotidienne asymptomatique, gynécologique mineure, orthopédique mineure (méniscectomie), urologique mineure (RTUP)'],
+['Intermédiaire 1-5%','Chirurgie intrapéritonéale (splénectomie, hernie hiatale, cholécystectomie), carotidienne symptomatique, angioplastie artérielle périphérique, cure endovasculaire d\'anévrysme, chirurgie du cou/tête, orthopédique majeure (PTH/PTG, rachis), neurochirurgie, urologique/gynécologique majeure, transplantation rénale, intrathoracique non majeure'],
+['Majeur &gt; 5%','Chirurgie aortique et vasculaire majeure, pontage artériel des membres inférieurs / amputation / thrombo-embolectomie, duodénopancréatique, résection hépatique / voies biliaires, oesophagectomie, perforation intestinale, chirurgie surrénalienne, cystectomie totale, pneumonectomie, transplantation pulmonaire ou hépatique']
+], ['30%','70%']), false);
+html += card('chir', 'liv-sfar-exams', 'Examens complémentaires préinterventionnels (SFAR 2012)', '' +
+stack(['Patient','Risque faible','Risque intermédiaire/élevé'], [
+['ASA I ou II','Pas d\'examens systématiques','Prescription selon le risque opératoire'],
+['ASA III ou IV','Pas d\'examens systématiques','Prescription selon la pathologie et le risque opératoire']
+], 0) +
+'<div style="margin-top:2px;font-size:12px;color:#5A6478;">Concerne : ECG, échographie cardiaque, RX thorax, gaz du sang, EFR, hémostase, hémogramme, groupe sanguin/RAI, biochimie, bilan femme enceinte/pré-partum, test de grossesse, dépistage infectieux urinaire. Le logiciel Bipo (HUG) aide à la prescription.<\/div>', false);
+html += card('chir', 'liv-complications-postop', 'Risque de complications postopératoires', '' +
+'&bull; 20% d\'ordre cardiovasculaire (associées à d\'autres complications dans 50% des cas ; responsables de 50% de la mortalité postopératoire)<br>' +
+'&bull; 20% d\'ordre respiratoire<br>' +
+'&bull; 60% d\'autre ordre (infection, insuffisance rénale, complications thromboemboliques...)<br>' +
+'<div style="font-size:11px;color:#8A93A6;margin-top:8px;">Fleischmann et al., Am J Med 2003 ; Boto et al., VISION, Anesthesiology 2014<\/div>', false);
+html += card('chir', 'liv-dindo-ref', 'Classification Dindo-Clavien (rappel complet)', tbl(['Grade','Définition'], [
+['I','Déviation des suites post-op sans traitement autre que analgésiques/antipyrétiques/antiémétiques/diurétiques/électrolytes/physiothérapie/drainage au lit. Pas de menace vitale.'],
+['II','Traitement médicamenteux (autre que I), nutrition parentérale intégrale, ou transfusion.'],
+['IIIa','Acte de radiologie interventionnelle / endoscopie / chirurgie SANS anesthésie générale.'],
+['IIIb','Idem AVEC anesthésie générale.'],
+['IVa','Risque vital, soins intensifs/réanimation, dysfonction mono-organique.'],
+['IVb','Risque vital, soins intensifs/réanimation, dysfonction multi-organique.'],
+['V','Décès suite à une complication.']
+]), false);
+el(P + 'panel-chir').innerHTML = html;
+})();
+/* ============================================================
+MÉDICAMENTS & ALR PANEL
+============================================================ */
+(function () {
+var html = '';
+html += card('meds', 'liv-traitements', 'Traitements en cours &amp; interférences', '' +
+'&bull; Toxiques (cocaïne, héroïne, cannabis...)<br>' +
+'&bull; Risque d\'allongement du QT (anti-arythmiques, ondansétron, antidépresseurs, macrolides, méthadone...)<br>' +
+'&bull; IEC / ARA : risque d\'hypotension à l\'induction &mdash; arrêter 12-24h avant si prescrits comme anti-HTA, si chirurgie majeure, ou risque d\'hypovolémie<br>' +
+'&bull; Diurétiques : hypovolémie, troubles électrolytiques<br>' +
+'&bull; Antidiabétiques oraux : risque d\'hypoglycémie, acidose lactique avec metformine (Glucophage&reg;)<br>' +
+'&bull; Antidépresseurs / neuroleptiques : à continuer en principe. Attention au Tramal&reg; avec les ISRS<br>' +
+'&bull; <b>Bêtabloquants et statines ne doivent JAMAIS être arrêtés : risque d\'infarctus !<\/b>', false);
+html += card('meds', 'liv-anticoag-proph', 'Anticoagulants — dose prophylactique (arrêt avant geste)', tbl(['Molécule','Délai d\'arrêt'], [
+['Héparine non fractionnée IV (Liquémine&reg;)','4h'],
+['Héparine non fractionnée SC (Calciparine&reg;)','12h'],
+['Enoxaparine SC (Clexane&reg;), si ClCr &gt; 60ml/min, hors obstétrique','12h'],
+['Idem, obstétrique','ALR réalisable 12h après dernière injection + vérif. activité anti-Xa à 37 SA'],
+['Idem, ClCr 30-60ml/min','Prudence : dosage anti-Xa avant ALR ou attendre 24h'],
+['Rivaroxaban / Apixaban / Edoxaban','24h'],
+['Dabigatran (Pradaxa&reg;)','36h']
+]), false);
+html += card('meds', 'liv-anticoag-ther', 'Antiagrégants &amp; anticoagulants — dose thérapeutique (arrêt avant geste)', tbl(['Molécule','Délai d\'arrêt'], [
+['Aspirine','Pas d\'arrêt (3 jours si neurochirurgie)'],
+['Clopidogrel (Plavix&reg;) / Ticagrelor (Brilique&reg;)','5 jours'],
+['Prasugrel (Efient&reg;)','7 jours'],
+['Héparine non fractionnée IV','4h'],
+['HBPM thérapeutique : 2 inj/j','24h'],
+['HBPM thérapeutique : 1 inj/j','36h'],
+['AVK Sintrom&reg;','Dernière prise à J-4'],
+['AVK Marcoumar&reg;','Dernière prise à J-7'],
+['Anticoagulants oraux directs (ACOD)','Pas de relais HBPM/HNF — voir tableau ACOD ci-dessous']
+]) + '<div style="font-size:12px;color:#5A6478;margin-top:8px;">AVK : relais par HBPM seulement si risque thromboembolique élevé (MTEV récente &lt;3 mois, FA + AIT/AVC &lt;3 mois, valve mécanique) ; HBPM 2x/j dès INR&lt;2.0 ; hospitalisation J-1 pour relais HNF IV. INR exigé avant ALR périmédullaire/blocs profonds : &lt;1.2. L\'INR fait foi sous AVK.<\/div>', false);
+html += card('meds', 'liv-acod', 'Tableau ACOD (anticoagulants oraux directs)', tbl(['Molécule','Condition','Dernière prise'], [
+['Rivaroxaban (Xarelto&reg;) 20/15mg 1x/j','ClCr &gt; 30 ml/min','J-3'],
+['Apixaban (Eliquis&reg;) 5/2.5mg 2x/j','ClCr &gt; 30 ml/min','J-3'],
+['Edoxaban (Lixiana&reg;) 60/30mg 1x/j','ClCr &gt; 30 ml/min','J-3'],
+['Dabigatran (Pradaxa&reg;) 110/150mg 2x/j','Clairance &gt; 80 ml/min','J-3'],
+['Idem','Clairance 50-79 ml/min','J-4'],
+['Idem','Clairance 30-49 ml/min','J-5']
+]) + '<div style="font-size:11px;color:#8A93A6;margin-top:6px;">Clairance calculée selon Cockroft &amp; Gault.<\/div>', false);
+html += card('meds', 'liv-stents', 'Cas particuliers : les stents', '' +
+'Stents actifs (DES) : ré-épithélialisation plus lente, haut risque de thrombose la 1<sup>ère<\/sup> année. Stents nus : mieux adaptés en périopératoire (risque de thrombose faible dès 1 mois). Rappel : la période périopératoire est hypercoagulable !<br><br>' +
+'DES 1<sup>ère<\/sup> génération : bithérapie antiplaquettaire 12 mois. DES nouvelle génération (2<sup>e<\/sup>/3<sup>e<\/sup>) : bithérapie peut être arrêtée (aspirine maintenue) après 6, voire 3 mois si risque hémorragique élevé.<br><br>' +
+'<b>Algorithme :<\/b><br>' +
+'&bull; Chirurgie à faible risque de saignement &rarr; continuer la bithérapie antiplaquettaire.<br>' +
+'&bull; Chirurgie à risque de saignement modéré/élevé, risque thrombotique modéré (stent nu&gt;4 sem., pharmaco-actif&gt;3-6 mois) OU élevé (stent nu&lt;4 sem., pharmaco-actif&lt;3-6 mois, ATCD thrombose de stent) &rarr; continuer aspirine (exception neurochirurgie : 3 jours), arrêter Prasugrel 7j / Clopidogrel 5j / Ticagrelor 5j, envisager relais par anti-GPIIbIIIa.<br>' +
+'&bull; En postopératoire : continuer aspirine, reprendre une molécule anti-P2Y12 dès que possible (souvent clopidogrel ; discuter dose de charge si risque thrombotique élevé).<br><br>' +
+tbl(['Risque hémorragique','Conduite'], [
+['Faible','Intervention réalisable sous ASA + anti-P2Y12 (clopidogrel, prasugrel, ticagrelor)'],
+['Modéré ou élevé','Intervention non réalisable sous bithérapie antiplaquettaire']
+]), false);
+var alrAnticoagRows = [
+['Héparine non frac. IV (Liquémine&reg;)','Proph/Thér : 4h','Sans bolus 1h / avec bolus 8h','Anti-Xa HNF / PTT / ACT'],
+['Héparine non frac. SC (Calciparine&reg;)','Proph/Thér : 12h','&mdash;','Monitoring &gt;3h après arrêt si thérapeutique'],
+['Enoxaparine SC (Clexane&reg;)','Proph 12h / Thér 24h(2x/j)-36h(1x/j)','4h','Monitoring si IR ; doser anti-Xa HBPM si IR ou grossesse'],
+['Nadroparine SC (Fraxiforte&reg;)','Thér : 36h','4h','Monitoring si IR'],
+['Fondaparinux SC (Arixtra&reg;)','Proph 36h / Thér : ALR CI','8h','Vérifier adéquation posologie'],
+['Rivaroxaban PO (Xarelto&reg;)','Proph 24h / Thér 72h','6h','ALR CI si IR sévère (ClCr&lt;30) ; envisager dosage spécifique'],
+['Apixaban PO (Eliquis&reg;)','Proph 24h / Thér 72h','6h','Idem'],
+['Edoxaban PO (Lixiana&reg;)','Proph 24h / Thér 72h','6h','Idem'],
+['Dabigatran PO (Pradaxa&reg;)','Proph 36h / Thér 72-120h selon ClCr','6h','ALR CI si IR sévère (ClCr&lt;30)'],
+['Lépirudine IV (Refludan&reg;)','4h','4h','Anti-IIa ; monitoring si IR'],
+['Danaparoïde SC (Orgaran&reg;)','Plusieurs jours (ALR à éviter/CI si thér.)','&mdash;','Anti-Xa Orgaran ; monitoring si IR'],
+['Coumarines PO (Sintrom&reg;/Marcoumar&reg;)','Plusieurs jours','&mdash;','INR ou TP — l\'INR fait foi']
+];
+html += card('meds', 'liv-alr-anticoag', 'ALR &amp; anticoagulation (révision 2015)', '' +
+'<div style="font-size:11px;color:#8A93A6;margin-bottom:8px;">Délai dose&rarr;ALR : intervalle min. entre dernière dose et ponction/cathéter. Délai ALR&rarr;reprise : délai min. après ponction/retrait avant de reprendre l\'anticoagulant.<\/div>' +
+stack(['Drogue','Délai dose&rarr;ALR','Délai ALR&rarr;reprise','Monitoring / commentaires'], alrAnticoagRows, 0), false);
+var alrAntiaggRows = [
+['Aspirine (Aspirine&reg;) PO','Aucun','Aucun'],
+['Ibuprofène (Irfen&reg;) PO (AINS)','Aucun','Aucun'],
+['Clopidogrel (Plavix&reg;) PO','7 jours','Après retrait du cathéter'],
+['Prasugrel (Efient&reg;) PO','10 jours','Après retrait du cathéter'],
+['Ticagrelor (Brilique&reg;) PO','5 jours','Après retrait du cathéter'],
+['Tirofiban (Aggrastat&reg;) IV','ALR contre-indiquée (délai 24h)','Si cathéter en place : retirer, attendre 10h après Tirofiban ; plaquettes à vérifier 1<sup>ères<\/sup> 24h (risque thrombopénie)'],
+['Abciximab (Reopro&reg;) IV','ALR contre-indiquée (délai 48h)','Idem, risque thrombopénie 1<sup>ères<\/sup> 24h']
+];
+html += card('meds', 'liv-alr-antiagg', 'ALR &amp; antiagrégation plaquettaire', '' +
+stack(['Drogue','Délai dose&rarr;ALR','Reprise après ALR'], alrAntiaggRows, 0) +
+'<div style="font-size:11px;color:#8A93A6;margin-top:2px;">Service d\'Anesthésiologie, HUG — Commission des bonnes pratiques cliniques, avril 2012.<\/div>', false);
+el(P + 'panel-meds').innerHTML = html;
+})();
+/* ============================================================
+POSTE & DROGUES PANEL
+============================================================ */
+(function () {
+var html = '';
+html += card('poste', 'liv-soap', 'Préparation du poste — SOAP', '' +
+'Vérification du matériel au moyen d\'une feuille d\'ouverture de salle. Moyen mnémotechnique : <b>SOAP<\/b><br><br>' +
+'<b>S<\/b> — Succion : aspiration (sonde de Yankhauer)<br>' +
+'<b>O<\/b> — Oxygène : ventilation, O₂ mural, ballon autogonflable à valve unidirectionnelle BAVU + masque facial, filtre-humidificateur anti-viral anti-bactérien<br>' +
+'<b>A<\/b> — Airway : laryngoscope et lames, canule de Guedel, sonde d\'intubation, seringue de 10ml pour le ballonnet, scotch/lacet pour fixer le tube<br>' +
+'<b>P<\/b> — Perfusion : perfusions, médicaments, venflons', false);
+html += card('poste', 'liv-plateau', 'Le plateau d\'intubation', '' +
+'Composition : sonde oro/nasotrachéale, laryngoscope, canules de Guedel, pince de McGill.' +
+tbl(['Sonde IOT','Taille','Profondeur d\'insertion'], [
+['Femme','N° 6.5','18-20 cm à l\'arcade dentaire'],
+['Homme','N° 7.5','20-22 cm à l\'arcade dentaire']
+]), false);
+html += card('poste', 'liv-circuits', 'Circuits d\'anesthésie', '' +
+'<b>Circuit ouvert (pièce en T)<\/b> — gaz mélangés à l\'air atmosphérique, pas de réinhalation possible, mais débit de gaz frais élevé nécessaire (gaspillage, pollution). Aucune résistance pour le patient. <i>Plus utilisé en anesthésie aujourd\'hui.<\/i><br><br>' +
+'<b>Circuit semi-ouvert (water-set, circuits Mapleson A-F)<\/b> — voies aériennes en rapport avec l\'air atmosphérique, mais un ballon réservoir (et parfois une valve) permet une réinhalation partielle. FG = arrivée gaz frais, P = patient : la position du FG et la présence/absence de valve/réservoir déterminent l\'efficacité selon le mode ventilatoire (spontanée vs contrôlée). Débit de gaz frais minimum 6 l/min. Présent sur chariots de réa, circuit accessoire des respirateurs, bouteilles O₂ de transport : permet de ventiler/oxygéner mais pas d\'administrer de gaz anesthésiants (sauf montage pédiatrique).<br><br>' +
+'<b>Circuit moderne adulte (sur respirateur)<\/b> — tubes annelés reliés en Y : 1 branche inspiratoire (respirateur&rarr;patient), 1 branche expiratoire (patient&rarr;respirateur), 1 branche vers le ballon réservoir. Valve expiratoire APL (Adjustable Pressure Limiting) pour ajuster la pression en ventilation manuelle. Canister/bac à chaux sodée pour l\'absorption du CO₂. Cuve d\'agents halogénés pour l\'anesthésie par inhalation.<br><br>' +
+'<b>Circuit semi-fermé<\/b> — gaz frais + gaz expirés réutilisés partiellement ; chaux sodée présente mais réinhalation de CO₂ possible malgré l\'absorbeur. Débit minimum 2 l/min pour éviter la réinhalation de CO₂. Éviter absolument les fuites (peu de compensation possible).<br><br>' +
+'<b>Circuit fermé<\/b> (ex : Aysis, Tiro, Zeus, iFlow) — réinhalation complète des gaz expirés, débarrassés de leur CO₂ par la chaux sodée. Aucune communication avec l\'air atmosphérique pendant tout le cycle. Permet de travailler avec des débits de gaz frais très bas (&lt; 1 l/min).', false);
+html += card('poste', 'liv-ventilation', 'Ventilation en pression positive', '' +
+'Fonctions du ventilateur : insufflation (active) / arrêt de l\'insufflation / temps expiratoire (passif) / reprise de l\'insufflation suivante.<br><br>' +
+'<b>Volume contrôlé<\/b> : on règle le volume courant (ex 500ml) et la fréquence respiratoire (ex 10), mais pas la pression d\'insufflation. Risque : dommages pulmonaires (barotraumatisme) si la pression devient élevée &rarr; <i>régler les alarmes de pression max<\/i>.<br><br>' +
+'<b>Pression contrôlée<\/b> : on règle une pression maximale d\'insufflation et la fréquence respiratoire. Risque : en cas de baisse de compliance (obstruction, spasme, OAP...) les volumes délivrés diminuent &rarr; <i>régler les alarmes de volume délivré<\/i>.<br><br>' +
+'<b>Ce qu\'on mesure :<\/b> capnographie (courbe de CO₂), courbe de volume, courbe de pression.<br>' +
+'<b>Ce qu\'on règle :<\/b> FiO₂, débit de gaz, Vt, FR, PEEP, etc.', false);
+html += card('poste', 'liv-halogenes', 'Les halogénés — généralités', '' +
+'Gaz actuellement utilisés : isoflurane (Isoflurane&reg;), sévoflurane (Sevorane&reg;), desflurane (Suprane&reg;). Anciens gaz non utilisés : enflurane, halothane, methoxyflurane.<br><br>' +
+'Forme liquide à température/pression ambiante (sauf desflurane, spontanément gazeux à 23.5°C) &mdash; transformés en vapeur respirable par un évaporateur.<br><br>' +
+'<b>Facteurs de volatilité :<\/b> pression de vapeur saturante ; température d\'ébullition (plus elle est basse, plus la pression de vapeur saturante est grande, plus on a de vapeur/gaz à inhaler).<br><br>' +
+'L\'effet hypnotique est lié à la concentration cérébrale. À l\'état d\'équilibre : concentration cérébrale &prop; concentration alvéolaire. Fraction réglée sur l\'évaporateur = concentration délivrée = fraction inspirée d\'halogéné. Concentration cérébrale = fraction expirée d\'halogéné, à comparer à la MAC.<br><br>' +
+'<b>Exemple SEVO :<\/b> induction à Fi 8%, intubation à Fe 4%, entretien à Fi 1-3% avec débit 2 l/min O₂/N₂O pour une MAC = 1.', false);
+html += card('poste', 'liv-cinetique-induction', 'Cinétique : pour l\'induction (vitesse)', '' +
+'On veut la vitesse, qui dépend de la solubilité dans le sang. La vitesse d\'élévation de la concentration cérébrale est <b>inversement proportionnelle<\/b> à la solubilité sanguine (coefficient de partage air-sang) : moins l\'halogéné est soluble, plus vite la concentration cérébrale augmente. Plus le coefficient est faible, plus le contrôle de la profondeur d\'anesthésie est précis et rapide.<br><br>' +
+'<b>Paramètres indépendants du gaz :<\/b><br>' +
+'&bull; <u>Concentration inspirée<\/u> : plus importante que la solubilité pour la vitesse d\'endormissement. À adapter à l\'effet voulu (MAC) et au retentissement hémodynamique.<br>' +
+'&bull; <u>Constante de temps circuit-patient<\/u> (alpha = volume/débit de gaz frais). Ex : volume 8l, débit 2l/min &rarr; alpha = 4 min. Circuit plus grand = induction plus lente ; débit plus grand = induction plus rapide.<br>' +
+'&bull; <u>Au niveau du patient<\/u> : le volume = la CRF. Respirer à capacité vitale forcée sature plus vite la CRF. CRF diminuée (enfant, obèse, patient âgé) = saturation et induction plus rapides.<br>' +
+'&bull; <u>Exemple isoflurane<\/u> : constante de temps à l\'entrée pulmonaire = 0.25 min. Élimination depuis : tissus richement vascularisés 3.6 min, muscle 2h, graisse 1.5 jour.<br>' +
+'&bull; <u>Ventilation alvéolaire (VA)<\/u> : alpha = CRF/VA. ↑VA accélère l\'équilibre, hypoVA le ralentit. Passage en ventilation machine après ventilation spontanée peut augmenter brutalement la VA et les concentrations alvéolaires/cérébrales &rarr; risque de surdosage.<br>' +
+'&bull; <u>Débit cardiaque<\/u> : élevé (anxiété, stress, douleur) &rarr; induction plus lente (distribution accrue aux tissus non cérébraux). Bas &rarr; risque d\'augmentation très rapide de la concentration alvéolaire, induction très rapide, effets hémodynamiques majorés (surdosage).', false);
+html += card('poste', 'liv-cinetique-entretien', 'Cinétique : pour l\'entretien &amp; la puissance (MAC)', '' +
+'On veut la stabilité et la réversibilité.<br><br>' +
+'<b>Coefficient de partage sang-tissus :<\/b> faible &rarr; moins d\'accumulation. Grand &rarr; stockage tissulaire important, élimination lente. La vitesse de réveil dépend de la solubilité du gaz dans les graisses.<br><br>' +
+'<b>La puissance<\/b> est fonction de la pression partielle alvéolaire, évaluée par la <b>MAC<\/b> : concentration alvéolaire à laquelle 50% des patients réagissent à l\'incision. Par extension : MAC95 = 1.2 MAC, MAC intubation, MAC réveil = 0.3 MAC. Plus la MAC est basse, plus la puissance est grande.' +
+tbl(['','ISO','SEVO','DES','N₂O'], [
+['MAC dans O₂ pur (%)','1.15','2','6','105'],
+['MAC dans O₂/N₂O 40/60% (%)','0.5','0.66','4','&mdash;'],
+['Coeff. partage air-sang','1.43','0.69','0.42','0.47'],
+['Coeff. partage sang-tissus','91','47','19','&mdash;'],
+['Métabolisme (%)','0.2','3','0.02','&mdash;']
+]) +
+'<b>MAC augmentée :<\/b> OH chronique, hyperthermie.<br>' +
+'<b>MAC diminuée :<\/b> hypothermie, grand âge, hypoxie, hypoTA, anémie, grossesse, administration d\'opiacés.', false);
+html += card('poste', 'liv-n2o', 'Le protoxyde d\'azote (N₂O)', '' +
+'MAC à 105% : on ne dort jamais sous N₂O seul. Ce n\'est pas un halogéné, c\'est un adjuvant / « 2<sup>ème<\/sup> gaz » : il augmente la concentration d\'halogéné moins diffusible que lui, permettant une diminution de la concentration délivrée et donc de la toxicité. Presque plus utilisé lors d\'anesthésies générales.<br><br>' +
+'Propriétés analgésiques (anti-NMDA) et euphorisantes (« gaz hilarant ») &rarr; utilisation en mélange équimolaire avec O₂ (MEOPA) pour des actes peu douloureux en ventilation spontanée, ou comme alternative (moins efficace que la péridurale) pour l\'analgésie obstétricale.<br><br>' +
+'4<sup>ème<\/sup> gaz à effet de serre le plus important. Classifié comme polluant par le protocole de Kyoto.', false);
+html += card('poste', 'liv-toxicite-halogenes', 'Toxicité des halogénés', '' +
+'Dépend du métabolisme : moins le gaz est métabolisé, moins il y a de toxicité (hépatique ou rénale).<br><br>' +
+'&bull; <b>Toxicité rénale :<\/b> liée aux ions fluorures et au composé A (produit du métabolisme, interaction chaux sodée + sévoflurane).<br>' +
+'&bull; <b>Desflurane :<\/b> risque d\'intoxication au CO (produit par la chaux sodée déshydratée — peut survenir si un débit de gaz est laissé ouvert toute la nuit).<br>' +
+'&bull; Hépatites immunoallergiques.<br>' +
+'&bull; Irritation des voies aériennes : sauf avec le sévoflurane, produit de choix pour l\'induction au masque.', false);
+html += card('poste', 'liv-pharmacodyn-halogenes', 'Effets pharmacodynamiques des halogénés', '' +
+'<b>Système nerveux central :<\/b> ↑ débit sanguin cérébral ; ↑ pression intra-crânienne et ↓ TA cave ; Sevoflurane : pointes-ondes (1.5 MAC, ATCD d\'épilepsie, hyperventilation prolongée) ; ↓ pression intra-oculaire.<br><br>' +
+'<b>Système cardiovasculaire :<\/b> pas d\'effet dépresseur myocardique (contrairement aux anciens halogénés halothane-enflurane) ; effet vasodilatateur périphérique ; effet vasodilatateur coronarien (isoflurane, peut entraîner un vol coronarien) ; effet protecteur myocardique (préconditionnement du myocarde à l\'ischémie).<br><br>' +
+'<b>Système respiratoire :<\/b> dépression respiratoire centrale, hypoventilation alvéolaire, dépression de la réponse ventilatoire au CO₂ et à l\'O₂, inhibition de la vasoconstriction hypoxique, bronchodilatation.<br><br>' +
+'<b>Autres effets :<\/b> utéromyorelaxants, potentialisation des myorelaxants, augmentation des NVPO, hyperthermie maligne, gaz à effet de serre / polluants.<br><br>' +
+'<b>En résumé :<\/b><br>' +
+'&bull; <b>ISO<\/b> : le plus stable, assez puissant, effets hémodynamiques modérés, pas d\'induction au masque (irritant).<br>' +
+'&bull; <b>DES<\/b> : réveil rapide, peu puissant (conc. élevée, consommation élevée), pas d\'induction au masque.<br>' +
+'&bull; <b>SEVO<\/b> : induction au masque rapide et agréable, effets hémodynamiques modérés, CI si ATCD épilepsie, CI si IR à débit de gaz frais &lt; 2 l/min.<br><br>' +
+'<div style="font-size:11px;color:#8A93A6;">Simulation pharmacocinétique : www.gasmanweb.com<\/div>', false);
+html += card('poste', 'liv-civas', 'Étiquetage CIVAS des seringues', '' +
+'Tous les médicaments injectés par voie intraveineuse sont préparés dans des seringues étiquetées (code couleur international par classe). L\'étiquette comporte : nom du médicament, concentration, date et heure de préparation, nom de la personne qui a préparé la seringue.<br><br>' +
+'Les médicaments d\'urgence sont souvent conditionnés en seringue prête à l\'emploi, à la dilution choisie par le service (CIVAS).<br><br>' +
+'<b>Dilutions — règle universelle :<\/b> 1% = 1 g/100 ml.<br>' +
+'Ex : Adrénaline 1:1000 = 1g/1000ml = 1 mg/ml. Bupivacaïne 0.5% = 0.5g/100ml = 5 mg/ml.<br><br>' +
+'<div style="font-size:11px;color:#8A93A6;">Réf. seringues CIVAS : pharmacie.hug-ge.ch<\/div>', false);
+html += card('poste', 'liv-calc-doses', 'Calculateur de doses (selon poids)', '' +
+'<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">' +
+'<label style="font-size:13px;font-weight:600;color:#26314A;">Poids du patient (kg)<\/label>' +
+num('liv-dw-weight', 'width:90px;font-size:14px;', 'ex. 70') + '<\/div>' +
+'<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">' +
+'<input type="checkbox" id="liv-dw-isr" style="width:19px;height:19px;accent-color:#7A5300;">' +
+'<label for="liv-dw-isr" style="font-size:12.5px;color:#26314A;cursor:pointer;">Induction à séquence rapide (ISR) — double la dose de rocuronium<\/label><\/div>' +
+'<div style="font-weight:700;font-size:12.5px;color:#7A5300;margin:10px 0 4px 0;">JAUNE — Inducteurs<\/div>' +
+'<div id="liv-dw-jaune-rows"><\/div>' +
+'<div style="font-weight:700;font-size:12.5px;color:#B3261E;margin:14px 0 4px 0;">ROUGE — Curares<\/div>' +
+'<div id="liv-dw-rouge-rows"><\/div>' +
+'<div style="font-weight:700;font-size:12.5px;color:#1E5AA8;margin:14px 0 4px 0;">BLEU — Opiacés (dose d\'intubation)<\/div>' +
+'<div id="liv-dw-bleu-rows"><\/div>' +
+'<div style="font-weight:700;font-size:12.5px;color:#2E7D32;margin:14px 0 4px 0;">VERT — Atropine<\/div>' +
+'<div id="liv-dw-vert-rows"><\/div>' +
+'<div style="font-size:11px;color:#8A93A6;margin-top:10px;">Valeurs indicatives (moyenne de l\'intervalle affiché), à vérifier cliniquement. Curares : dose sur poids idéal, succinylcholine sur poids réel.<\/div>', true);
+html += card('poste', 'liv-jaune', 'Jaune : inducteurs, hypnotiques', '' +
+'Endormissement rapide (env. 30 sec) et réveil en 5-10 min.' +
+tbl(['Molécule','Dose'], [
+['Pentothal (Thiopental&reg;)','5-7 mg/kg'],
+['Propofol (Propofol&reg;, Disoprivan&reg;)','2-3 mg/kg'],
+['Etomidate (Hypnomidate&reg;)','0.25-0.4 mg/kg'],
+['Kétamine (Kétalar&reg;) — autre hypnotique','1-3 mg/kg'],
+['Midazolam (Dormicum&reg;) — autre hypnotique','0.2-0.3 mg/kg']
+]) +
+'<div style="font-size:12px;color:#5A6478;margin-top:6px;">Après l\'induction, l\'anesthésie est maintenue par administration continue d\'hypnotiques IV (propofol ou midazolam) ou par inhalation (agents halogénés).<\/div>', false, dot('#F2C230'));
+html += card('poste', 'liv-rouge', 'Rouge : curares', '' +
+'<b>Dépolarisant — Succinylcholine (suxaméthonium, Scoline&reg;)<\/b> — seringue CIVAS 10mg/ml. Curare d\'action la plus rapide, le plus utilisé aux urgences. Effet en 30-60 sec, durée brève &lt; 10 min. Élimination par pseudocholinestérases plasmatiques.<br><br>' +
+'<u>Contre-indications absolues :<\/u> allergie ; hyperkaliémie &gt; 5.5 mmol/l ; grand brûlé, paraplégie, hémiplégie, tétanos (après 48-72h) ; ATCD personnel/familial d\'hyperthermie maligne ou décès inexpliqué en famille lors d\'une anesthésie ; déficit en pseudocholinestérases ; myopathie, myotonie.<br>' +
+'<u>Contre-indications relatives :<\/u> terrain atopique ; insuffisance cardiaque, troubles du rythme ; plaie du globe oculaire.<br><br>' +
+'<b>Non dépolarisants :<\/b><br>' +
+'&bull; <b>Rocuronium (Esmeron&reg;)<\/b> : durée 20-25 min, métabolisme hépatique, élimination rénale, délai d\'action 3 min. Curare le plus utilisé en pratique.<br>' +
+'&bull; <b>Atracurium (Tracrium&reg;)<\/b> : durée 20-35 min, élimination par voie de Hoffmann (1/3) + estérases plasmatiques (2/3). Curare de choix chez l\'insuffisant rénal.<br>' +
+'&bull; <b>Mivacurium (Mivacron&reg;)<\/b> : durée 15-20 min, élimination par cholinestérases plasmatiques.<br><br>' +
+'<b>Doses initiales (intubation) :<\/b><br>' +
+'&bull; Succinylcholine : 1 à 1.5 mg/kg (poids réel)<br>' +
+'&bull; Rocuronium : 0.6 mg/kg (poids idéal)<br>' +
+'&bull; Atracurium : 0.5 mg/kg (poids idéal)<br>' +
+'&bull; Mivacurium : 0.15 mg/kg (5-15 sec) ou 0.2 mg/kg (30 sec) ou 0.25 mg/kg (0.15 puis 0.1 mg/kg en 30 sec) (poids idéal)<br><br>' +
+'<div style="padding:8px 10px;background:#FFDAD6;border-radius:8px;font-size:12.5px;color:#8C1D14;">Note ISR/crush induction : dose de rocuronium doublée &mdash; 1.2 mg/kg (poids idéal).<\/div>', false, dot('#D32F2F'));
+html += card('poste', 'liv-bleu', 'Bleu : opiacés', '' +
+tbl(['','Concentration µg/ml','Puissance (équiv. morphine)','Délai (sec)','Durée (min)'], [
+['Fentanyl','50','50 à 100','30','20-30'],
+['Sufentanil (Sufenta&reg;)','5','250 à 500','45','30-45'],
+['Alfentanil (Rapifen&reg;)','500','5 à 10','10','10'],
+['Rémifentanil (Ultiva&reg;)','20 ou 50','50 à 100','&mdash;','&mdash;']
+]) +
+'<div style="margin-top:10px;font-weight:700;font-size:13px;">Posologie<\/div>' +
+tbl(['','Intubation µg/kg','Entretien µg/kg/h'], [
+['Fentanyl','1-3','1-4'],
+['Sufentanil','0.1-0.3','0.1-0.5'],
+['Alfentanil','20-40','&mdash;'],
+['Rémifentanil','0.5-1','0.05-0.50']
+]) +
+'<div style="margin-top:10px;font-size:12.5px;color:#26314A;"><b>Demi-vie contextuelle<\/b> (décroissance de 50% de la concentration plasmatique après perfusion) :<br>' +
+'&bull; <b>Rémifentanil<\/b> : quasi indépendante de la durée de perfusion &mdash; récupération rapide même après perfusion prolongée.<br>' +
+'&bull; <b>Fentanyl<\/b> : augmente très rapidement avec la durée de perfusion &mdash; accumulation marquée.<br>' +
+'&bull; <b>Alfentanil / Sufentanil<\/b> : profils intermédiaires ; le sufentanil reste préférable à l\'alfentanil pour les perfusions longues.<\/div>' +
+'<div style="margin-top:10px;background:#FFFFFF;border-radius:12px;padding:10px;">' +
+'<svg viewBox="0 0 320 235" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">' +
+'<line x1="40" y1="170" x2="305" y2="170" stroke="#8A93A6" stroke-width="1.5"/>' +
+'<line x1="40" y1="170" x2="40" y2="15" stroke="#8A93A6" stroke-width="1.5"/>' +
+'<text x="40" y="184" font-size="8" fill="#5A6478" text-anchor="middle">0<\/text>' +
+'<text x="83" y="184" font-size="8" fill="#5A6478" text-anchor="middle">100<\/text>' +
+'<text x="127" y="184" font-size="8" fill="#5A6478" text-anchor="middle">200<\/text>' +
+'<text x="170" y="184" font-size="8" fill="#5A6478" text-anchor="middle">300<\/text>' +
+'<text x="213" y="184" font-size="8" fill="#5A6478" text-anchor="middle">400<\/text>' +
+'<text x="257" y="184" font-size="8" fill="#5A6478" text-anchor="middle">500<\/text>' +
+'<text x="300" y="184" font-size="8" fill="#5A6478" text-anchor="middle">600<\/text>' +
+'<text x="172" y="197" font-size="9.5" fill="#26314A" text-anchor="middle">Durée de perfusion (min)<\/text>' +
+'<text x="34" y="173" font-size="8" fill="#5A6478" text-anchor="end">0<\/text>' +
+'<text x="34" y="136" font-size="8" fill="#5A6478" text-anchor="end">25<\/text>' +
+'<text x="34" y="98" font-size="8" fill="#5A6478" text-anchor="end">50<\/text>' +
+'<text x="34" y="61" font-size="8" fill="#5A6478" text-anchor="end">75<\/text>' +
+'<text x="34" y="23" font-size="8" fill="#5A6478" text-anchor="end">100<\/text>' +
+'<text x="10" y="95" font-size="8.5" fill="#26314A" text-anchor="middle" transform="rotate(-90 10 95)">T&#8320;.&#8325; (min)<\/text>' +
+'<path d="M40,170 L61.7,147.5 L83.3,117.5 L105,95 L126.7,83 L170,80 L300,77" fill="none" stroke="#1B3B82" stroke-width="2" stroke-dasharray="6,3"/>' +
+'<path d="M40,170 L83.3,147.5 L126.7,132.5 L170,117.5 L213.3,102.5 L256.7,87.5 L300,75.5" fill="none" stroke="#1E5B2C" stroke-width="2"/>' +
+'<path d="M40,170 L48.7,155 L57.3,132.5 L66,102.5 L74.7,72.5 L83.3,42.5 L96.3,27.5 L300,24.5" fill="none" stroke="#8C1D14" stroke-width="2" stroke-dasharray="2,2"/>' +
+'<path d="M40,170 L300,162.5" fill="none" stroke="#6A1B9A" stroke-width="2.5"/>' +
+'<\/svg>' +
+'<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px;">' +
+'<span style="font-size:10.5px;color:#8C1D14;">&#9679; Fentanyl<\/span>' +
+'<span style="font-size:10.5px;color:#1B3B82;">&#9679; Alfentanil<\/span>' +
+'<span style="font-size:10.5px;color:#1E5B2C;">&#9679; Sufentanil<\/span>' +
+'<span style="font-size:10.5px;color:#6A1B9A;">&#9679; Rémifentanil<\/span><\/div>' +
+'<div style="font-size:11px;color:#8A93A6;margin-top:4px;text-align:center;">Représentation schématique de la demi-vie contextuelle.<\/div><\/div>', false, dot('#1E88E5'));
+html += card('poste', 'liv-vert', 'Vert : anticholinergiques', '' +
+'<b>Atropine<\/b><br>Seringue CIVAS de 5ml, 0.2 mg/ml.<br>Dose : 0.020 mg/kg.<br>' +
+'<u>Contre-indications :<\/u> glaucome à angle fermé, prostatisme, mucoviscidose.', false, dot('#2E7D32'));
+html += card('poste', 'liv-rose', 'Rose : amines', '' +
+'<b>Éphédrine<\/b><br>Seringue CIVAS de 10ml, 3 mg/ml.<br>Vasopresseur avec effet béta (chronotrope, inotrope) et alpha (vasoconstricteur) indirect.<br>Indication : hypotension. Dose : bolus de 5-10 mg.<br><br>' +
+'<b>Phényléphrine<\/b><br>Seringue CIVAS de 5ml, 0.100 mg/ml.<br>Effet alpha pur, vasoconstricteur direct.<br>Indication : hypotension. Dose : bolus de 1 ou 2 ml. Peut entraîner une bradycardie.<br><br>' +
+'<b>Adrénaline (épinéphrine)<\/b><br>Ampoule de 5mg/5ml ; ampoule de 10ml, 0.100 mg/ml.<br>Médicament de l\'ACR et du choc anaphylactique. <b>Présence obligatoire.<\/b><br><br>' +
+'<b>Noradrénaline (norépinéphrine)<\/b><br>Flacon de 100 µg/ml.', false, dot('#D6336C'));
+html += card('poste', 'liv-al', 'Anesthésiques locaux', '' +
+'<b>Lidocaïne<\/b> (Xylocaïne&reg; 1 ou 2%) — bloc moteur et sensitif. Durée d\'action courte (1.5h). Dose max : 5 mg/kg sans adrénaline, 7 mg/kg avec. Ne s\'administre plus en rachianesthésie. Propriétés analgésiques, anti-inflammatoires, anti-hyperalgésiques et d\'épargne morphinique en IV (1%, bolus initial 1.5 mg/kg puis 1.2 mg/kg/h jusqu\'à la 4<sup>ème<\/sup> heure post-op).<br><br>' +
+'<b>Prilocaïne<\/b> — bloc moteur et sensitif. Durée d\'action courte (1.5h). Intérêt : rachianesthésie (2%), ALRIV (0.5%).<br><br>' +
+'<b>Chloroprocaïne<\/b> (Ivracaïne&reg;) — bloc moteur et sensitif. Durée d\'action très courte, élimination très rapide par les pseudocholinestérases plasmatiques. Intérêt : ALRIV (0.5%).<br><br>' +
+'<b>Ropivacaïne<\/b> (Naropine&reg; 0.5%) — bloc sensitif &gt; moteur. Début d\'action lent, durée d\'action longue. Toxicité cardiaque moindre. Dose max : 3 mg/kg. Particulièrement utilisée en administration continue à faible concentration (0.2%) pour les blocs nerveux périphériques à visée antalgique et l\'analgésie péridurale obstétricale.<br><br>' +
+'<b>Bupivacaïne<\/b> (Carbostésine&reg;), <b>L-bupivacaïne<\/b> (Lévobupivacaïne&reg;) — bloc sensitif &gt; moteur. Début d\'action lent, durée d\'action longue. Toxicité cardiaque. Dose max : 2 mg/kg. Utilisée : en intrathécale (forme hypo/hyperbare 0.5%) ; en continue pour l\'analgésie (y compris obstétricale) par voie péridurale à plus basse concentration (0.125%-0.1%-0.0625%) associée à un opiacé (fentanyl 2 µg/ml) ; pour les blocs nerveux périphériques en dose unique (sauf si analgésie continue par cathéter indiquée).<br><br>' +
+'<div style="font-size:11px;color:#8A93A6;">La lidocaïne IV : Marret E, et al. Meta-analysis of intravenous lidocaine and postoperative recovery after abdominal surgery. Br J Surg 2008;95:1331-8.<\/div>' +
+'<div style="margin-top:14px;padding-top:12px;border-top:1px solid #E1E2EC;">' +
+'<div style="font-weight:700;font-size:13px;color:#12234F;margin-bottom:8px;">&#129514; Vérificateur de dose maximale<\/div>' +
+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+'<div style="flex:1;min-width:130px;"><label style="font-size:11.5px;color:#5A6478;">Poids (kg)<\/label>' + num('liv-al-weight') + '<\/div>' +
+'<div style="flex:1;min-width:130px;"><label style="font-size:11.5px;color:#5A6478;">Molécule<\/label>' +
+sel('liv-al-molecule', '<option value="lido-sans">Lidocaïne sans adré (5mg/kg)<\/option><option value="lido-avec">Lidocaïne avec adré (7mg/kg)<\/option><option value="ropi">Ropivacaïne (3mg/kg)<\/option><option value="bupi">Bupivacaïne / L-bupivacaïne (2mg/kg)<\/option>', '') + '<\/div><\/div>' +
+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+'<div style="flex:1;min-width:130px;"><label style="font-size:11.5px;color:#5A6478;">Concentration prévue (%)<\/label>' +
+'<input type="number" step="0.01" id="liv-al-conc" placeholder="ex. 0.5" style="width:100%;padding:8px;border-radius:8px;border:1px solid #B7C4E8;font-size:13.5px;font-family:inherit;background:#FFFFFF;color:#1E2130;box-sizing:border-box;"><\/div>' +
+'<div style="flex:1;min-width:130px;"><label style="font-size:11.5px;color:#5A6478;">Volume prévu (ml)<\/label>' + num('liv-al-vol', '', 'ex. 20') + '<\/div><\/div>' +
+res('liv-al-result') + '<\/div>', false);
+el(P + 'panel-poste').innerHTML = html;
+var doseDrugs = {
+jaune: [['Pentothal',5,7,'mg'],['Propofol',2,3,'mg'],['Étomidate',0.25,0.4,'mg'],['Kétamine',1,3,'mg'],['Midazolam',0.2,0.3,'mg']],
+rouge: [['Succinylcholine (poids réel)',1,1.5,'mg'],['Rocuronium',0.6,0.6,'mg'],['Atracurium',0.5,0.5,'mg'],['Mivacurium',0.15,0.25,'mg']],
+bleu: [['Fentanyl',1,3,'µg'],['Sufentanil',0.1,0.3,'µg'],['Alfentanil',20,40,'µg'],['Rémifentanil',0.5,1,'µg']],
+vert: [['Atropine',0.02,0.02,'mg']]
+};
+function renderDoseRows(containerId, drugs, weight, isr) {
+var n = el(containerId); if (!n) return;
+var out = '';
+for (var i = 0; i < drugs.length; i++) {
+var label = drugs[i][0], low = drugs[i][1], high = drugs[i][2], unit = drugs[i][3];
+if (label.indexOf('Rocuronium') === 0 && isr) { low = 1.2; high = 1.2; label = 'Rocuronium (ISR)'; }
+var text;
+if (weight && weight > 0) {
+var loD = fmtNum(low * weight), hiD = fmtNum(high * weight);
+text = (low === high) ? (loD + ' ' + unit) : (loD + ' &ndash; ' + hiD + ' ' + unit);
+} else { text = '&mdash;'; }
+out += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #E7ECFB;font-size:13px;">' +
+'<span style="color:#26314A;">' + label + ' <span style="color:#8A93A6;font-size:11px;">(' + low + (low === high ? '' : '-' + high) + ' ' + unit + '/kg)<\/span><\/span>' +
+'<span style="font-weight:700;color:#12234F;">' + text + '<\/span><\/div>';
+}
+n.innerHTML = out;
+}
+function updateDoseCalc() {
+var w = parseFloat(el('liv-dw-weight').value);
+var isr = el('liv-dw-isr').checked;
+renderDoseRows('liv-dw-jaune-rows', doseDrugs.jaune, w, isr);
+renderDoseRows('liv-dw-rouge-rows', doseDrugs.rouge, w, isr);
+renderDoseRows('liv-dw-bleu-rows', doseDrugs.bleu, w, isr);
+renderDoseRows('liv-dw-vert-rows', doseDrugs.vert, w, isr);
+}
+el(P + 'dw-weight').addEventListener('input', updateDoseCalc);
+el(P + 'dw-isr').addEventListener('change', updateDoseCalc);
+updateDoseCalc();
+var alMax = {
+'lido-sans': { label:'Lidocaïne sans adré', max:5 },
+'lido-avec': { label:'Lidocaïne avec adré', max:7 },
+'ropi': { label:'Ropivacaïne', max:3 },
+'bupi': { label:'Bupivacaïne / L-bupivacaïne', max:2 }
+};
+function updateAl() {
+var w = parseFloat(el('liv-al-weight').value);
+var mol = alMax[el('liv-al-molecule').value];
+var conc = parseFloat(el('liv-al-conc').value);
+var vol = parseFloat(el('liv-al-vol').value);
+if (!w || w <= 0) { setRes('liv-al-result', 'Entrez le poids du patient.', 'mid'); return; }
+var maxDose = mol.max * w;
+if (!conc || !vol) {
+setRes('liv-al-result', 'Dose maximale autorisée pour ' + mol.label + ' : <b>' + fmtNum(maxDose) + ' mg<\/b> (' + mol.max + ' mg/kg). Entrez concentration et volume pour vérifier la dose prévue.', 'mid');
+return;
+}
+var plannedDose = conc * 10 * vol;
+if (plannedDose > maxDose) {
+setRes('liv-al-result', 'Dose prévue : <b>' + fmtNum(plannedDose) + ' mg<\/b> &mdash; DÉPASSE la dose maximale de ' + fmtNum(maxDose) + ' mg (' + mol.max + ' mg/kg) pour ' + mol.label + ' !', 'high');
+} else {
+setRes('liv-al-result', 'Dose prévue : <b>' + fmtNum(plannedDose) + ' mg<\/b> &mdash; sous la dose maximale de ' + fmtNum(maxDose) + ' mg (' + mol.max + ' mg/kg) pour ' + mol.label + '.', 'low');
+}
+}
+['liv-al-weight','liv-al-molecule','liv-al-conc','liv-al-vol'].forEach(function (id) {
+var n = el(id);
+n.addEventListener('input', updateAl);
+n.addEventListener('change', updateAl);
+});
+})();
+/* ============================================================
+INDUCTION & INTUBATION PANEL
+============================================================ */
+(function () {
+var html = '';
+html += card('induc', 'liv-preoxy-equation', 'Préoxygénation — équation des gaz alvéolaires', '' +
+'C\'est la 1<sup>ère<\/sup> phase de l\'induction : on préoxygène toujours le patient.<br><br>' +
+'(I : inspiré, A : alvéolaire, a : artériel)<br>' +
+'<b>PIO₂<\/b> = (Pbarométrique &minus; PH₂O) &times; FIO₂, à notre altitude : (760&minus;47) &times; 0.21 = <b>150 mmHg<\/b> (19.95 kPa)<br>' +
+'<b>PAO₂<\/b> = PIO₂ &minus; PaCO₂/R. Soit 150 &minus; 40/0.8 = <b>100 mmHg<\/b> (13.3 kPa)<br>' +
+'<b>PaO₂<\/b> = PAO₂ &minus; 5 = <b>95 mmHg<\/b> (12.6 kPa) en l\'absence de troubles de diffusion<br><br>' +
+'En préoxygénant (FIO₂ 100%), on augmente la PIO₂ à (760&minus;47) &times; 1 = <b>713 mmHg<\/b> (95 kPa).', false);
+html += card('induc', 'liv-crf-apnee', 'La CRF et la tolérance à l\'apnée', '' +
+'La capacité résiduelle fonctionnelle (CRF) est le volume d\'air présent dans les poumons après une expiration normale : environ <b>2.5 l<\/b> chez l\'adulte sain. C\'est le réservoir principal d\'oxygène administré au patient.<br><br>' +
+'En air ambiant (FIO₂ 21%), réserve pulmonaire d\'O₂ après expiration spontanée : 2.5 l &times; 0.21 = <b>0.5 l<\/b>.<br><br>' +
+'Consommation d\'O₂ au repos : 3 ml/kg/min (200-250 ml O₂/min) &rarr; temps de tolérance d\'une apnée avant désaturation : <b>2-3 minutes<\/b> (variable selon taille, poids, capacités physiques).<br><br>' +
+'La préoxygénation prolonge ce temps en remplaçant l\'azote par de l\'O₂ : FIO₂ à 100% (CRF saturée en O₂) &rarr; tolérance à l\'apnée &times;4-5, soit théoriquement <b>~8 minutes<\/b>.<br><br>' +
+'<div style="padding:8px 10px;background:#FFDAD6;border-radius:8px;font-size:12.5px;color:#8C1D14;">CRF diminuée (position horizontale, obésité, grossesse, ascite) &rarr; réserve en O₂ réduite, temps avant désaturation parfois &lt; 1 min (BMI &gt; 55 par ex.).<\/div>', false);
+html += card('induc', 'liv-preoxy-methodes', 'Comment préoxygéner ?', '' +
+'But : obtenir une fraction expirée en O₂ FEO₂ &gt; 90%. Dans tous les cas : FIO₂ 100% et masque facial étanche. Position idéale : semi-assise à 20-30°.<br><br>' +
+'<b>Méthodes :<\/b><br>' +
+'&bull; Ventilation spontanée à volume courant pendant 3 à 5 minutes.<br>' +
+'&bull; Ventilation spontanée à capacité vitale forcée, 4 à 8 fois de suite.<br>' +
+'&bull; Ventilation non invasive avec aide inspiratoire et PEEP (la meilleure méthode pour les obèses par ex.).<br><br>' +
+'<b>Courbe de dissociation de l\'Hb :<\/b> quand la SaO₂ chute en dessous de 80%, c\'est la chute libre, avec une remontée très lente (forme de la courbe de dissociation de l\'Hb) &mdash; d\'où l\'importance d\'une préoxygénation optimale avant toute apnée.' +
+'<div style="margin-top:10px;background:#FFFFFF;border-radius:12px;padding:10px;">' +
+'<svg viewBox="0 0 320 205" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">' +
+'<line x1="40" y1="170" x2="303" y2="170" stroke="#8A93A6" stroke-width="1.5"/>' +
+'<polygon points="300,166 307,170 300,174" fill="#8A93A6"/>' +
+'<line x1="40" y1="170" x2="40" y2="18" stroke="#8A93A6" stroke-width="1.5"/>' +
+'<polygon points="36,21 40,12 44,21" fill="#8A93A6"/>' +
+'<text x="40" y="185" font-size="9" fill="#5A6478" text-anchor="middle">0<\/text>' +
+'<text x="92" y="185" font-size="9" fill="#5A6478" text-anchor="middle">20<\/text>' +
+'<text x="144" y="185" font-size="9" fill="#5A6478" text-anchor="middle">40<\/text>' +
+'<text x="196" y="185" font-size="9" fill="#5A6478" text-anchor="middle">60<\/text>' +
+'<text x="248" y="185" font-size="9" fill="#5A6478" text-anchor="middle">80<\/text>' +
+'<text x="300" y="185" font-size="9" fill="#5A6478" text-anchor="middle">100<\/text>' +
+'<text x="172" y="199" font-size="10" fill="#26314A" text-anchor="middle">PO&#8322; (mmHg)<\/text>' +
+'<text x="34" y="173" font-size="9" fill="#5A6478" text-anchor="end">0<\/text>' +
+'<text x="34" y="143" font-size="9" fill="#5A6478" text-anchor="end">20<\/text>' +
+'<text x="34" y="113" font-size="9" fill="#5A6478" text-anchor="end">40<\/text>' +
+'<text x="34" y="83" font-size="9" fill="#5A6478" text-anchor="end">60<\/text>' +
+'<text x="34" y="53" font-size="9" fill="#5A6478" text-anchor="end">80<\/text>' +
+'<text x="34" y="23" font-size="9" fill="#5A6478" text-anchor="end">100<\/text>' +
+'<text x="12" y="95" font-size="10" fill="#26314A" text-anchor="middle" transform="rotate(-90 12 95)">% Saturation Hb<\/text>' +
+'<line x1="40" y1="95" x2="110" y2="95" stroke="#8A93A6" stroke-width="1" stroke-dasharray="4,3"/>' +
+'<line x1="110" y1="95" x2="110" y2="170" stroke="#8A93A6" stroke-width="1" stroke-dasharray="4,3"/>' +
+'<circle cx="110" cy="95" r="2.8" fill="#26314A"/>' +
+'<text x="44" y="91" font-size="8.5" fill="#26314A">50%<\/text>' +
+'<text x="110" y="182" font-size="8" fill="#26314A" text-anchor="middle">P50&#8776;27<\/text>' +
+'<line x1="40" y1="50" x2="154" y2="50" stroke="#B3261E" stroke-width="1" stroke-dasharray="4,3"/>' +
+'<line x1="154" y1="50" x2="154" y2="170" stroke="#B3261E" stroke-width="1" stroke-dasharray="4,3"/>' +
+'<circle cx="154" cy="50" r="2.8" fill="#B3261E"/>' +
+'<text x="158" y="46" font-size="9" fill="#B3261E" font-weight="bold">80%<\/text>' +
+'<path d="M40,170 C60,170 70,160 80,145 C95,125 100,110 110,95 C120,80 130,65 145,50 C165,35 190,27 220,24 C250,22 275,21 300,20" fill="none" stroke="#00636C" stroke-width="2.5"/>' +
+'<\/svg>' +
+'<div style="font-size:11px;color:#8A93A6;margin-top:4px;text-align:center;">Représentation schématique &mdash; en dessous de 80% de SaO&#8322; (PO&#8322;&#8776;45mmHg), la désaturation s\'accélère fortement.<\/div><\/div>', false);
+html += card('induc', 'liv-induction-iv', 'L\'induction de l\'anesthésie par voie IV', '' +
+'On commence en général par un opiacé puissant et de délai d\'action court, administré lors de la préoxygénation en prévoyant que le pic d\'action protégera du stimulus très nociceptif qu\'est l\'intubation trachéale. Vient ensuite la phase décisive : l\'endormissement.<br><br>' +
+'<b>Médicaments d\'action rapide (~1 min) :<\/b><br>' +
+'&bull; <b>Propofol<\/b><br>' +
+'&bull; <b>Pentothal<\/b> — très alcalin : injection accidentelle intra-artérielle &rarr; nécrose. Allergie très rare. Contre-indiqué en cas de porphyrie.<br>' +
+'&bull; <b>Étomidate<\/b> — intérêt si instabilité hémodynamique, <i>mais<\/i> : non recommandé pour l\'induction en cas de choc septique ou d\'instabilité hémodynamique chez le polytraumatisé (inhibition de l\'axe cortico-surrénalien). <span style="font-size:11px;color:#8A93A6;">(de la Grandville B, et al. Eur J Anaesthesiol 2012;29:511-4)<\/span><br>' +
+'&bull; <b>Kétamine<\/b> — très bonne stabilité hémodynamique.<br>' +
+'&bull; <b>Midazolam<\/b> — moins utilisé comme inducteur que comme agent d\'entretien.<br><br>' +
+'L\'injection de propofol est parfois douloureuse : lidocaïne 1% (0.5-1 mg/kg) avant (garrot veineux) ou simultanément peut diminuer cet effet.<br><br>' +
+'L\'induction peut aussi se faire par inhalation de gaz halogénés, essentiellement en anesthésie pédiatrique et dans certains cas particuliers chez l\'adulte.', false);
+html += card('induc', 'liv-stades-guedel', 'Les stades de l\'anesthésie (Guedel)', '' +
+'Snow a défini 5 stades pour les anesthésies à l\'éther (19<sup>e<\/sup> siècle). Guedel (stades I à IV) selon l\'aspect des pupilles et le centrage de l\'iris :' +
+'<div style="display:flex;align-items:center;gap:12px;margin:14px 0 4px 0;">' + eyeIcon(1) +
+'<div><b>I. Stade éveillé ou semi-conscient<\/b><br><span style="font-size:12.5px;">Patient sédaté mais répond aux questions.<\/span><\/div><\/div>' +
+'<div style="display:flex;align-items:center;gap:12px;margin:14px 0 4px 0;">' + eyeIcon(2) +
+'<div><b>II. Stade d\'excitation<\/b><br><span style="font-size:12.5px;">Patient endormi mais agité, salivation+++, mydriase, mouvements parfois tonico-cloniques, enroulement...<\/span><\/div><\/div>' +
+'<div style="font-size:11.5px;color:#8C1D14;margin:2px 0 4px 88px;">Ne pas stimuler le patient à ce stade : risque de réactions parfois graves (bronchospasme, laryngospasme, brady/tachycardie).<\/div>' +
+'<div style="display:flex;align-items:center;gap:12px;margin:14px 0 4px 0;">' + eyeIcon(3) +
+'<div><b>III. Stade chirurgical<\/b><br><span style="font-size:12.5px;">Le patient tolère l\'incision sans réagir.<\/span><\/div><\/div>' +
+'<div style="display:flex;align-items:center;gap:12px;margin:14px 0 4px 0;">' + eyeIcon(4) +
+'<div><b>IV. Stade pré-mortem, surdosage<\/b><br><span style="font-size:12.5px;">Pupille en mydriase fixe ; penser à un évaporateur de gaz ouvert en grand.<\/span><\/div><\/div>', false);
+html += card('induc', 'liv-signes-oculaires-induction', 'Signes oculaires lors de l\'induction — mécanismes', '' +
+'Les mouvements oculaires observés lors de l\'induction anesthésique résultent d\'une dépression progressive des centres corticaux et du tronc cérébral responsables du contrôle oculomoteur par les agents hypnotiques, avec des patterns caractéristiques reflétant la profondeur de l\'anesthésie et des effets neuroanatomiques spécifiques.<br><br>' +
+'<b>Séquence clinique des modifications oculaires<\/b><br>' +
+'Lors de l\'installation de l\'inconscience, la poursuite oculaire s\'arrête, un nystagmus peut apparaître, et le clignement s\'intensifie. La perte de la poursuite oculaire volontaire reflète la suppression corticale, tandis que l\'apparition du nystagmus puis la perte des réflexes du tronc cérébral indiquent une dépression progressive de celui-ci. Les réflexes oculo-céphalique, cilié et cornéen sont perdus, alors que le <b>réflexe photomoteur pupillaire reste préservé<\/b>.<br><br>' +
+'<b>Mécanismes au niveau du tronc cérébral<\/b><br>' +
+'Les agents hypnotiques administrés lors de l\'induction atteignent rapidement les centres d\'éveil du tronc cérébral, où ils contribuent à l\'installation de l\'inconscience. La perte des réflexes oculo-céphalique et cornéen constitue un indicateur non spécifique d\'une altération de la fonction du tronc cérébral, liée à l\'action de l\'agent hypnotique sur les noyaux des nerfs oculomoteur (III), trochléaire (IV), abducens (VI), trijumeau (V) et facial (VII), au niveau du mésencéphale et de la protubérance.<br><br>' +
+'Le tronc cérébral contient les circuits d\'intégration neuronale responsables du maintien des positions oculaires excentriques. Lorsque ces circuits, situés dans la formation réticulée pontique et bulbaire, sont déprimés par les agents anesthésiques, les yeux ne peuvent plus maintenir une position excentrique et dérivent vers la ligne médiane.<br><br>' +
+'<b>Profils spécifiques selon l\'agent<\/b><br>' +
+'&bull; <b>Agents GABAergiques<\/b> (propofol, barbituriques, étomidate) : agissant sur les récepteurs GABA-A, ils entraînent une dépression progressive de la poursuite corticale, suivie d\'une perte des réflexes du tronc cérébral.<br>' +
+'&bull; <b>Sévoflurane<\/b> : chez l\'enfant, une profondeur anesthésique plus importante (MAC 2.19 &plusmn; 0.43) produit une déviation oculaire tonique vers le bas (position excentrique inférieure), qui se recentre à des profondeurs plus légères (MAC 1.39 &plusmn; 0.26) ; cette dérive descendante peut être précédée d\'un mouvement ascendant. Une corrélation négative forte existe entre la profondeur de l\'anesthésie et la position excentrique des yeux.<br>' +
+'&bull; <b>Kétamine<\/b> : produit un comportement nystagmiforme avec des dérives oculaires lentes unidirectionnelles associées à des mouvements saccadiques surajoutés, en lien avec des effets différentiels sur les générateurs saccadiques corticaux et les circuits d\'intégration neuronale du tronc cérébral.<br><br>' +
+'<b>Évaluation de la profondeur anesthésique<\/b><br>' +
+'Les observations historiques de John Snow (1847) notaient que l\'arrêt du mouvement volontaire, avec fixation du regard vers le haut lors de l\'induction, indiquait que le patient était protégé contre le risque de réveil peropératoire (awareness). Les études modernes confirment que le point de cessation définitive des mouvements oculaires (position oculaire 5) survient significativement plus tard que le stade 4 de sommeil à l\'EEG (médiane 9 minutes vs 6 minutes sous sévoflurane 8%), ce qui soutient l\'intérêt du suivi des mouvements oculaires comme moniteur potentiel de la profondeur anesthésique.<br><br>' +
+'La préservation du réflexe photomoteur pupillaire malgré la perte des autres réflexes du tronc cérébral reflète la résistance relative des voies pupillaires mésencéphaliques à la dépression anesthésique, comparée aux autres circuits oculomoteurs.<br><br>' +
+'<div style="font-size:10.5px;color:#8A93A6;line-height:1.5;border-top:1px solid #E1E2EC;padding-top:8px;margin-top:6px;">' +
+'1. Brown EN, Lydic R, Schiff ND. General Anesthesia, Sleep, and Coma. N Engl J Med. 2010;363(27):2638-50.<br>' +
+'2. Tarnutzer AA, Shaikh AG, Zee DS. Ocular Motor and Vestibular Examination in the Unconscious Patient. Front Neurol. 2026;17:1790158.<br>' +
+'3. Chaurasia S, Soni SL, Ganesh V, et al. Tonic Down-Rolling and Eccentric Down-Positioning of Eyes Under Sevoflurane Anesthesia. Front Med. 2023;10:1029952.<br>' +
+'4. Porro CA, Biral GP, Benassi C, et al. Neural Circuits Underlying Ketamine-Induced Oculomotor Behavior in the Rat. Exp Brain Res. 1999;124(1):8-16.<br>' +
+'5. Power C, Crowe C, Higgins P, Moriarty DC. Anaesthetic Depth at Induction. Anaesthesia. 1998;53(8):736-43.<\/div>', false);
+html += card('induc', 'liv-ventil-masque', 'Ventilation manuelle au masque facial', '' +
+'Une fois le patient monitoré, perfusé, préoxygéné, endormi, il faut le ventiler ; la ventilation manuelle au masque facial précède l\'intubation, <b>sauf<\/b> : urgence, reflux gastro-oesophagien, grossesse, risque de régurgitation (estomac plein) etc., où l\'on pratique une <b>induction à séquence rapide (ISR / crush induction)<\/b> : injection hypnotique-curare d\'action rapide et intubation dans la minute, sans ventilation préalable, pour éviter une broncho-inhalation.<br><br>' +
+'Outre les mouvements du thorax et la couleur de la peau/muqueuses, l\'efficacité de la ventilation est vérifiée par :<br><br>' +
+'<b>La saturométrie pulsée<\/b> — rayon infrarouge, mesure la SaO₂, la fréquence cardiaque, l\'amplitude du pouls. Renseigne sur l\'oxygénation tissulaire périphérique. Si mal ventilé : l\'Hb oxygénée diminue, la saturation diminue.<br><br>' +
+'<b>La capnographie<\/b> — mesure le CO₂ expiré tout au long du cycle respiratoire. Forme caractéristique de courbe + valeur entre 3.5 et 4.5% témoignent d\'une bonne ventilation <i>et<\/i> d\'un débit cardiaque efficace. Analyse surtout graphique en ventilation manuelle au masque (fréquentes fuites/manque d\'étanchéité).', false);
+html += card('induc', 'liv-curarisation-meca', 'La curarisation — mécanisme', '' +
+'Le curare agit au niveau de la plaque motrice sur les récepteurs à l\'acétylcholine (ACE) :<br>' +
+'&bull; soit en les <b>activant<\/b>, entraînant une dépolarisation et des fasciculations musculaires, et en les rendant insensibles à des stimulations ultérieures (succinylcholine, bloc <i>non compétitif<\/i>)<br>' +
+'&bull; soit en les <b>bloquant sans les activer<\/b> (pas de fasciculations) : curares non dépolarisants ou pachycurares, bloc <i>compétitif<\/i>.<br><br>' +
+'<b>Antagonisation des curares à bloc compétitif :<\/b><br>' +
+'&bull; En augmentant la concentration d\'ACE au niveau de la plaque motrice par un inhibiteur de l\'acétylcholinestérase (décurarisation médicamenteuse) : <b>néostigmine 40 µg/kg IV<\/b> associée à un parasympatholytique (atropine ou glycopyrrolate).<br>' +
+'&bull; Par le <b>sugammadex (Bridion&reg;)<\/b>, une cyclodextrine qui « trappe » le rocuronium ou le vécuronium dans la circulation sanguine, faisant chuter très rapidement leur concentration libre plasmatique et les déplaçant de la jonction neuromusculaire (mode d\'action proche d\'un chélateur).', false);
+html += card('induc', 'liv-monitoring-curare', 'Monitoring de la curarisation (TOF)', '' +
+'Permet de :<br>' +
+'&bull; s\'assurer d\'une paralysie musculaire suffisamment profonde pour la réalisation d\'actes dans les meilleures conditions (intubation, chirurgie intra-abdominale, etc.)<br>' +
+'&bull; s\'assurer en fin d\'intervention d\'une décurarisation subtotale voire totale et de l\'absence de curarisation résiduelle, source de morbi-mortalité postopératoire.<br><br>' +
+'Aux HUG : monitoring par accélérométrie NMT&reg; (Philips), nécessite une calibration initiale (patient endormi). Repose sur l\'analyse du <b>train de quatre (TOF)<\/b> : réponse musculaire (adduction du pouce) à 4 stimulations électriques du nerf ulnaire (0.2 msec, 2 Hz).<br><br>' +
+'&bull; Nombre de réponses (0 à 4) apprécie la profondeur de curarisation : <b>absence de réponse (0) = curarisation profonde<\/b> permettant d\'intuber.<br>' +
+'&bull; Rapport T4/T1 apprécie la décurarisation : <b>T4/T1 &gt; 0.9 = absence de curarisation résiduelle<\/b>.<br><br>' +
+'<div style="font-size:11px;color:#8A93A6;">Réf : anandic.com — QuickGuide neuromuscular monitoring<\/div>', false);
+html += card('induc', 'liv-technique-laryngoscopie', 'Technique d\'intubation par laryngoscopie directe', '' +
+'Prendre le laryngoscope de la main gauche, ouvrir la bouche avec le pouce et l\'index de la main droite, glisser la lame (Mc Intosh, courbe) à droite et repousser la langue vers la gauche en descendant, en faisant attention de ne pas blesser le pilier antérieur de l\'amygdale. Visualiser l\'épiglotte, descendre la pointe de la lame dans le sillon glosso-épiglottique et « faire basculer l\'épiglotte » par un mouvement de traction vers l\'avant et le haut (déplace la base de langue, soulève l\'épiglotte par bascule de l\'os hyoïde). <b>Ne pas faire de mouvement de levier<\/b> (risque de bris dentaires).<br><br>' +
+'Épiglotte basculée, on visualise la base des cordes vocales, les aryténoïdes, les cordes vocales (doivent être ouvertes pour voir l\'orifice glottique).<br><br>' +
+'<b>Manœuvre BURP<\/b> (Backwards, Upwards and Rightwards Pressure) : pression externe sur le larynx au cartilage thyroïde, peut améliorer la visualisation.<br><br>' +
+'<b>Lame droite :<\/b> même manœuvre, mais la lame glisse sous l\'épiglotte qu\'elle relève : « on charge l\'épiglotte ». Manœuvre plus réflexogène (stimulation de la face laryngée de l\'épiglotte, innervée par le X). Utile chez le nouveau-né/nourrisson ou en cas d\'épiglotte « tombante ».<br><br>' +
+'<b>Manœuvre de Sellick<\/b> — appui externe sur le cartilage cricoïde pour empêcher les régurgitations (comprime l\'oesophage contre le rachis cervical). Controversée : rend l\'intubation plus difficile, efficacité non démontrée.', false);
+html += card('induc', 'liv-cormack', 'Classification de Cormack-Lehane', tbl(['Grade','Visualisation'], [
+['I','Glotte visible complètement : commissures antérieure et postérieure'],
+['II','Glotte visible seulement dans sa partie postérieure'],
+['III','Seule l\'épiglotte est visible, glotte non visible'],
+['IV','L\'épiglotte n\'est pas visible']
+]), false);
+html += card('induc', 'liv-position-patient', 'Position du patient — sniffing position', '' +
+'<b>Position amendée de Jackson (« sniffing position »)<\/b> : vise à aligner les axes buccal, pharyngé et laryngé (ou à en diminuer l\'angulation) pour améliorer l\'exposition du larynx.<br><br>' +
+'Technique : surélever la tête d\'environ 5 cm (coussin ou champs pliés). La flexion antérieure du cou sur le thorax aligne les axes pharyngé et laryngé ; l\'extension de la tête sur le cou aligne l\'axe buccal avec l\'axe pharyngo-laryngé.<br><br>' +
+'<b>Repères sonde nasotrachéale :<\/b> narine &rarr; pharynx ~12-15 cm ; pharynx &rarr; trachée ~10-15 cm.<br><br>' +
+'<div style="padding:8px 10px;background:#FCEBC6;border-radius:8px;font-size:12.5px;color:#7A5300;"><b>Validation :<\/b> cette posture n\'a jamais été validée scientifiquement — l\'alignement des 3 axes a été infirmé en IRM (Adnet F et al., Anesthesiology 2001;94:83-6), et son utilisation en routine n\'apporte pas d\'avantage démontré vs simple extension de la tête (Adnet F et al., Anesthesiology 2001;95:836-41). Elle semble néanmoins optimiser l\'exposition glottique chez les patients obèses (BMI&gt;30) et ceux avec mouvements de flexion-extension du cou limités (&lt;80°).<\/div>', false);
+html += card('induc', 'liv-verif-sonde', 'Vérification de la bonne position de la sonde', '' +
+'<b>Auscultation pulmonaire<\/b> — on commence par le creux épigastrique pour s\'assurer de l\'absence d\'intubation oesophagienne (et stopper toute ventilation si c\'est le cas !). On s\'assure de l\'absence d\'intubation sélective en vérifiant la symétrie gauche/droite aux 4 cadrans, en particulier du lobe supérieur droit (variation anatomique).<br><br>' +
+'<b>Capnographie<\/b> — la présence de CO₂ expiré confirme que la sonde est bien dans les voies aériennes sous-glottiques. L\'analyse de la courbe de CO₂ renseigne sur la ventilation, le débit cardiaque, l\'absence de déconnexion, une obstruction, la curarisation, etc. <span style="font-size:11px;color:#8A93A6;">(www.capnography.com)<\/span><br><br>' +
+'<b>Effet espace mort :<\/b> très fréquent, responsable d\'une différence entre la FeCO₂ et la PaCO₂ (cette dernière plus élevée). Gradient faible (1.5 kPa) = normal ; plus élevé, signe une hétérogénéité de la vidange alvéolaire (BPCO, emphysème) &rarr; courbe de capnographie de type ascensionnel.', false);
+html += card('induc', 'liv-spirometrie', 'Physiopathologie respiratoire — spirométrie', '' +
+'Volumes pulmonaires : capacité totale = capacité inspiratoire (volume de réserve inspiratoire + volume courant VT) + capacité résiduelle fonctionnelle CRF (volume de réserve expiratoire + volume résiduel VR). Capacité vitale = tout sauf le volume résiduel.<br><br>' +
+'<b>Volume courant (VT)<\/b> : à administrer à chaque cycle inspiratoire, en général <b>6-7 ml/kg<\/b> chez un patient curarisé.' +
+'<div style="margin-top:10px;background:#FFFFFF;border-radius:12px;padding:10px;">' +
+'<svg viewBox="0 0 320 235" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">' +
+'<line x1="108" y1="15" x2="300" y2="15" stroke="#B7C4E8" stroke-width="1" stroke-dasharray="3,2"/>' +
+'<line x1="108" y1="70" x2="300" y2="70" stroke="#B7C4E8" stroke-width="1" stroke-dasharray="3,2"/>' +
+'<line x1="108" y1="95" x2="300" y2="95" stroke="#B7C4E8" stroke-width="1" stroke-dasharray="3,2"/>' +
+'<line x1="108" y1="145" x2="300" y2="145" stroke="#B7C4E8" stroke-width="1" stroke-dasharray="3,2"/>' +
+'<line x1="108" y1="195" x2="300" y2="195" stroke="#B7C4E8" stroke-width="1" stroke-dasharray="3,2"/>' +
+'<path d="M115,82 L127,72 L139,92 L151,72 L163,145 L175,82 L187,72 L199,92 L211,72 L223,92 L235,15 L247,82 L259,72 L271,92 L283,72 L295,82" fill="none" stroke="#00636C" stroke-width="2.2" stroke-linejoin="round"/>' +
+'<text x="304" y="46" font-size="10" font-weight="bold" fill="#00636C">VRI<\/text>' +
+'<text x="304" y="86" font-size="9" fill="#7A5300">VT<\/text>' +
+'<text x="304" y="124" font-size="10" font-weight="bold" fill="#1B3B82">VRE<\/text>' +
+'<text x="304" y="174" font-size="10" font-weight="bold" fill="#8C1D14">VR<\/text>' +
+'<line x1="100" y1="15" x2="100" y2="195" stroke="#5A6478" stroke-width="1"/>' +
+'<line x1="96" y1="15" x2="104" y2="15" stroke="#5A6478" stroke-width="1"/>' +
+'<line x1="96" y1="95" x2="104" y2="95" stroke="#5A6478" stroke-width="1"/>' +
+'<line x1="96" y1="195" x2="104" y2="195" stroke="#5A6478" stroke-width="1"/>' +
+'<text x="90" y="52" font-size="7.5" fill="#26314A" text-anchor="middle" transform="rotate(-90 90 52)">Cap. inspiratoire<\/text>' +
+'<text x="90" y="152" font-size="7.5" fill="#26314A" text-anchor="middle" transform="rotate(-90 90 152)">CRF<\/text>' +
+'<line x1="72" y1="15" x2="72" y2="145" stroke="#5A6478" stroke-width="1"/>' +
+'<line x1="68" y1="15" x2="76" y2="15" stroke="#5A6478" stroke-width="1"/>' +
+'<line x1="68" y1="145" x2="76" y2="145" stroke="#5A6478" stroke-width="1"/>' +
+'<text x="62" y="76" font-size="7.5" fill="#26314A" text-anchor="middle" transform="rotate(-90 62 76)">Capacité vitale<\/text>' +
+'<line x1="42" y1="15" x2="42" y2="195" stroke="#5A6478" stroke-width="1.2"/>' +
+'<line x1="38" y1="15" x2="46" y2="15" stroke="#5A6478" stroke-width="1.2"/>' +
+'<line x1="38" y1="195" x2="46" y2="195" stroke="#5A6478" stroke-width="1.2"/>' +
+'<text x="30" y="102" font-size="8" font-weight="bold" fill="#26314A" text-anchor="middle" transform="rotate(-90 30 102)">Capacité totale<\/text>' +
+'<\/svg>' +
+'<div style="font-size:11px;color:#8A93A6;margin-top:4px;text-align:center;">Tracé spirographique schématique : respiration courante (VT), avec une expiration forcée (creux, utilise la VRE) puis une inspiration forcée (pic, utilise le VRI) &mdash; volume résiduel (VR) non mobilisable.<\/div><\/div>', false);
+html += card('induc', 'liv-hypoxemie', 'Les 5 causes d\'hypoxémie périopératoire', '' +
+'<b>1. Hypoventilation<\/b> — PaCO₂ élevée, gradient alvéolo-artériel d\'O₂ normal ; se corrige avec O₂ 100%. En post-op, souvent secondaire à l\'AG : curarisation résiduelle des muscles respiratoires ou effet dépresseur résiduel des médicaments.<br><br>' +
+'<b>2. Shunt absolu<\/b> — V/Q = 0 ; PaCO₂ normale, gradient alvéolo-artériel élevé ; <b>aucune amélioration<\/b> sous O₂. Shunt physiologique ~5% du débit cardiaque (bien toléré). Hypoxémie sévère possible si sepsis, insuffisance hépatique (shunts pulmonaires++), malformations artério-veineuses, embolie pulmonaire, shunt cardiaque D-G.<br><br>' +
+'<b>3. V/Q mismatch (effet shunt)<\/b> — PaCO₂ normale, gradient élevé ; amélioration après O₂ 100%. Très fréquent en anesthésie, aggravé par chirurgie thoraco-abdominale, ventilation unipulmonaire, pathologies avec sécrétions bronchiques/atélectasies (tabagisme, BPCO).<br><br>' +
+'<b>4. Problème de diffusion<\/b> — PaCO₂ normale, gradient élevé ; amélioration après O₂ 100%.<br><br>' +
+'<b>5. Diminution FIO₂<\/b> — PaCO₂ normale, gradient normal ; amélioration après O₂ 100%.' +
+'<div style="margin-top:10px;background:#FFFFFF;border-radius:12px;padding:10px;">' +
+'<svg viewBox="0 0 330 200" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">' +
+'<rect x="10" y="15" width="95" height="60" rx="6" fill="#FBE2E0" stroke="#8C1D14" stroke-width="1.2"/>' +
+'<text x="57" y="30" font-size="10" font-weight="bold" fill="#8C1D14" text-anchor="middle">B &mdash; Shunt<\/text>' +
+'<text x="57" y="47" font-size="9" fill="#26314A" text-anchor="middle">O&#8322;=40<\/text>' +
+'<text x="57" y="60" font-size="9" fill="#26314A" text-anchor="middle">CO&#8322;=45<\/text>' +
+'<text x="57" y="90" font-size="7.5" fill="#5A6478" text-anchor="middle">(bronchiole obstruée,<\/text>' +
+'<text x="57" y="99" font-size="7.5" fill="#5A6478" text-anchor="middle">pas de ventilation)<\/text>' +
+'<rect x="117" y="15" width="95" height="60" rx="6" fill="#E3EAFC" stroke="#1B3B82" stroke-width="1.2"/>' +
+'<text x="164" y="30" font-size="10" font-weight="bold" fill="#1B3B82" text-anchor="middle">A &mdash; Normal<\/text>' +
+'<text x="164" y="47" font-size="9" fill="#26314A" text-anchor="middle">O&#8322;=100<\/text>' +
+'<text x="164" y="60" font-size="9" fill="#26314A" text-anchor="middle">CO&#8322;=40<\/text>' +
+'<text x="164" y="90" font-size="7.5" fill="#5A6478" text-anchor="middle">(ventilation =<\/text>' +
+'<text x="164" y="99" font-size="7.5" fill="#5A6478" text-anchor="middle">perfusion)<\/text>' +
+'<rect x="224" y="15" width="95" height="60" rx="6" fill="#FCEBC6" stroke="#7A5300" stroke-width="1.2"/>' +
+'<text x="271" y="30" font-size="9.5" font-weight="bold" fill="#7A5300" text-anchor="middle">C &mdash; Espace mort<\/text>' +
+'<text x="271" y="47" font-size="9" fill="#26314A" text-anchor="middle">O&#8322;=150<\/text>' +
+'<text x="271" y="60" font-size="9" fill="#26314A" text-anchor="middle">CO&#8322;=0<\/text>' +
+'<text x="271" y="90" font-size="7.5" fill="#5A6478" text-anchor="middle">(vaisseau obstrué,<\/text>' +
+'<text x="271" y="99" font-size="7.5" fill="#5A6478" text-anchor="middle">pas de perfusion)<\/text>' +
+'<line x1="57" y1="75" x2="57" y2="148" stroke="#8C1D14" stroke-width="1" stroke-dasharray="3,2"/>' +
+'<circle cx="57" cy="150" r="3" fill="#8C1D14"/>' +
+'<line x1="164" y1="75" x2="164" y2="148" stroke="#1B3B82" stroke-width="1" stroke-dasharray="3,2"/>' +
+'<circle cx="164" cy="150" r="3" fill="#1B3B82"/>' +
+'<line x1="271" y1="75" x2="271" y2="148" stroke="#7A5300" stroke-width="1" stroke-dasharray="3,2"/>' +
+'<circle cx="271" cy="150" r="3" fill="#7A5300"/>' +
+'<line x1="15" y1="150" x2="315" y2="150" stroke="#5A6478" stroke-width="1.2"/>' +
+'<text x="15" y="163" font-size="9" fill="#26314A" text-anchor="middle">0<\/text>' +
+'<text x="164" y="140" font-size="8.5" font-weight="bold" fill="#26314A" text-anchor="middle">NORMAL<\/text>' +
+'<text x="315" y="163" font-size="11" fill="#26314A" text-anchor="middle">&#945;<\/text>' +
+'<text x="15" y="178" font-size="8" fill="#5A6478" text-anchor="start">&#8592; DIMINUTION V&#775;A/Q&#775;<\/text>' +
+'<text x="315" y="178" font-size="8" fill="#5A6478" text-anchor="end">AUGMENTATION V&#775;A/Q&#775; &#8594;<\/text>' +
+'<\/svg>' +
+'<div style="font-size:11px;color:#8A93A6;margin-top:4px;text-align:center;">Schéma des troubles ventilation-perfusion (valeurs en mmHg).<\/div><\/div>', false);
+html += card('induc', 'liv-masques-larynges', 'Les masques laryngés', '' +
+'Il n\'est pas toujours nécessaire d\'intuber. On peut réaliser une AG et ventiler au masque facial ou par masque laryngé (mains libres). Plusieurs modèles : avec ou sans ballonnet, double canal, etc.<br><br>' +
+'<div style="padding:8px 10px;background:#FFDAD6;border-radius:8px;font-size:12.5px;color:#8C1D14;">Les voies aériennes ne sont <b>pas sécurisées<\/b> avec un masque laryngé (pas de protection contre la régurgitation), contrairement à l\'intubation trachéale. Respecter les contre-indications : ne pas dépasser une pression d\'insufflation de 20 cm H₂O (utilisation aléatoire si compliance thoracique diminuée, ex. obésité).<\/div><br>' +
+'<b>Le FastTrach&reg;<\/b> — en cas de ventilation au masque facial impossible (patient endormi), les masques laryngés peuvent permettre de ventiler. Le FastTrach&reg; est un masque laryngé particulier qui permet l\'intubation en plus de la ventilation.', false);
+html += card('induc', 'liv-videolaryngoscopes', 'Les vidéolaryngoscopes', '' +
+'Les vidéo-laryngoscopes ou « glottiscopes » remplacent la vision directe des structures laryngées par une vision indirecte (oculaire ou écran). Contrairement à la laryngoscopie conventionnelle, l\'alignement des axes oraux, pharyngés et laryngés n\'est plus nécessaire pour visualiser l\'orifice glottique.<br><br>' +
+'Modèles : C-MAC&reg;, Airtraq&reg;, McGrath&reg;, Glidescope&reg;, Pentax-AWS&reg;, etc. &mdash; le C-MAC&reg; (lame Macintosh ou D-blade hyper-angulée) équipe le chariot de voies aériennes difficiles des HUG. Leur place reste à définir : utilisation de routine, ou en 2<sup>ème<\/sup> intention lors d\'une intubation difficile en laryngoscopie directe.', false);
+html += card('induc', 'liv-chariot-va', 'Chariot voies aériennes difficiles — checklist', '' +
+'Chariot de prise en charge des voies aériennes : le code couleur de chaque tiroir correspond aux 4 étapes de l\'algorithme HUG / FLAVA (Latin Airways Foundation).' +
+'<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#5A9216;color:#FFFFFF;"><b>Tiroir intubation directe<\/b><br>Laryngoscope (court + long) &bull; Lame Macintosh 3 &amp; 4 (x1) &bull; Lames C-Mac Macintosh 3 &amp; 4 (x1) &bull; Sondes IOT : 6 à 7.5 (x1) &bull; Sondes Rush&reg; (28cm) 5-5.5 (x1) &bull; Seringue 10ml (x2) &bull; Stylet d\'intubation (x1) &bull; Filtre antibactérien (x1) &bull; Masque facial 4 &amp; 5 (x1) &bull; Canule de Guedel 3 &amp; 4 (x1) &bull; Gel (x2) &bull; Lacet de fixation (x1) &bull; Scotch petit &amp; gros (x1)<\/div>' +
+'<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#D9A400;color:#3A2E00;"><b>Tiroir intubation indirecte<\/b><br>Manche C-Mac (x1) &bull; Lames C-Mac D-blade (x3) &bull; Airtraq small (vert) + regular (bleu) (x1)<\/div>' +
+'<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#C77A1E;color:#FFFFFF;"><b>Tiroir ventilation<\/b><br>Canule de Wendel taille 6, 7 &amp; 8 (x1) &bull; iGel 3, 4 &amp; 5 (x1) &bull; Ambu AuraGain taille 3, 4 &amp; 5 (x1)<\/div>' +
+'<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#B3261E;color:#FFFFFF;"><b>Tiroir oxygénation<\/b><br>ScalpelCric VBN (x1) &bull; Ventrain&reg; (x1) + système d\'adaptation &bull; Stylo dermographique (x1)<\/div>' +
+'<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#8A93A6;color:#FFFFFF;"><b>Suspendu (hors tiroir)<\/b><br>BAVU (x1) &bull; Introducteur S-Guide (15fr) (x1) &bull; Cook Staged Extubation Set (x1)<\/div>' +
+'<div style="font-size:11px;color:#8A93A6;margin-top:8px;">HUG / FLAVA (Latin Airways Foundation) — Version 2, octobre 2022.<\/div>', false);
+html += card('induc', 'liv-algo-intubation-diff', 'Algorithme voies aériennes difficiles — FLAVA / HUG', '' +
+'<div style="padding:8px 10px;border-radius:10px;background:#E3EAFC;color:#1B3B82;font-size:12px;font-weight:600;margin-bottom:10px;">À chaque étape : anticiper un plan de secours et garder à l\'esprit la possibilité de réveiller le patient.<\/div>' +
+'<div style="background:linear-gradient(135deg,#8BC34A,#4E7D14);border-radius:12px;padding:12px 14px;margin-bottom:6px;color:#FFFFFF;">' +
+'<div style="font-weight:800;font-size:13.5px;">INTUBATION DIRECTE<\/div>' +
+'<div style="font-size:12px;margin-top:3px;">Lame Macintosh ou vidéo-assistée<\/div><\/div>' +
+'<div style="background:linear-gradient(135deg,#F2C230,#C79A00);border-radius:12px;padding:12px 14px;margin-bottom:6px;color:#3A2E00;">' +
+'<div style="font-weight:800;font-size:13.5px;">INTUBATION INDIRECTE<\/div>' +
+'<div style="font-size:12px;margin-top:3px;">Lame hyper-angulée vidéo-assistée (avec ou sans canal guide)<br>Fibroscopie<br>Combinée = vidéo-assistée + fibroscopie<\/div><\/div>' +
+'<div style="background:linear-gradient(135deg,#E8954A,#B3591E);border-radius:12px;padding:12px 14px;margin-bottom:6px;color:#FFFFFF;">' +
+'<div style="font-weight:800;font-size:13.5px;">VENTILATION<\/div>' +
+'<div style="font-size:12px;margin-top:3px;">Ventilation au masque facial<br>Dispositifs extraglottiques de 2<sup>e<\/sup> génération<\/div><\/div>' +
+'<div style="background:linear-gradient(135deg,#E05A4E,#B3261E);border-radius:12px;padding:12px 14px;margin-bottom:4px;color:#FFFFFF;">' +
+'<div style="font-weight:800;font-size:13.5px;">OXYGÉNATION<\/div>' +
+'<div style="font-size:12px;margin-top:3px;">Accès trans-trachéal antérieur : technique chirurgicale, ou à l\'aiguille si la membrane crico-thyroïdienne (CMT) est identifiée<\/div><\/div>' +
+'<div style="font-size:11px;color:#8A93A6;margin-top:8px;">Moyen mnémotechnique FLAVA : <b>O&#8322; P T I M &#8226; S O S<\/b> &mdash; l\'oxygénation du patient reste la priorité à chaque étape.<\/div>' +
+'<div style="padding:10px 12px;border-radius:10px;background:#FFDAD6;color:#8C1D14;font-size:12.5px;font-weight:600;margin-top:10px;">&#9888; Ne pas oublier de remplir une carte d\'intubation difficile.<\/div>' +
+'<div style="font-size:11px;color:#8A93A6;margin-top:6px;">Adapté de : FLAVA (Latin Airways Foundation), Algorithm for Unexpected Difficult Intubation ; HUG.<\/div>' +
+'<div style="margin-top:14px;padding-top:10px;border-top:1px solid #E1E2EC;font-size:13px;color:#26314A;">' +
+'<b>Règles générales :<\/b><br>' +
+'&bull; Une intubation nécessitant plus de 10 minutes et/ou plus de 2 laryngoscopies dans des conditions idéales est considérée difficile.<br>' +
+'&bull; <span style="color:#8C1D14;font-weight:700;">Il ne faut JAMAIS multiplier les tentatives d\'intubation (pas plus de 3)<\/span> tant qu\'on arrive encore à ventiler le patient, sous peine d\'arriver à une situation où il ne sera plus ventilable non plus.<\/div>', false);
+el(P + 'panel-induc').innerHTML = html;
+})();
+/* ============================================================
+RÉVEIL & POSTOPÉRATOIRE PANEL
+============================================================ */
+(function () {
+var html = '';
+html += card('postop', 'liv-installation-surveillance', 'Installation du patient &amp; surveillance peropératoire', '' +
+'Une fois anesthésié, le patient est installé selon l\'acte chirurgical (décubitus dorsal, latéral, ventral, position assise...). L\'anesthésiste doit rester vigilant à préserver l\'intégrité physique du patient endormi : mouvements du rachis cervical, risque d\'extubation accidentelle, atteinte du plexus brachial par étirement, lésion nerveuse par compression aux points d\'appui.<br><br>' +
+'<b>Surveillance<\/b> du début à la fin de l\'acte : oxygénation, ventilation, circulation, profondeur de l\'anesthésie/sédation (ou extension de l\'ALR), curarisation le cas échéant — adaptée aux temps spécifiques de l\'acte chirurgical (ex. cimentage d\'une prothèse de hanche).', false);
+html += card('postop', 'liv-hypothermie-perop', 'Prévention de l\'hypothermie peropératoire', '' +
+'Pertes thermiques importantes : radiation, convection, conduction. Une hypothermie modérée (34-36°C) s\'observe chez <b>50%<\/b> des patients de chirurgie générale sous AG ou rachianesthésie.<br><br>' +
+'Causes : vasodilatation périphérique et redistribution de la température, abaissement du seuil de déclenchement des réponses physiologiques à l\'hypothermie, abolition des mouvements volontaires et du frisson, température ambiante trop froide, apports liquidiens massifs à température ambiante (1l de cristalloïdes en 1h à température ambiante fait perdre <b>1°C<\/b>).<br><br>' +
+'L\'hypothermie : augmente le saignement et la transfusion ; est un facteur d\'infection pariétale accrue et de durée d\'hospitalisation augmentée.', false);
+html += card('postop', 'liv-sspi-intro', 'Réveil et période postopératoire', '' +
+'La période de réveil est une phase <b>critique<\/b> : près de la <b>moitié des accidents<\/b> imputables à l\'anesthésie y surviennent. En raison des risques liés aux effets résiduels de l\'anesthésie, aux conséquences de l\'acte et à la pathologie préexistante, une surveillance continue postinterventionnelle (SSPI) est recommandée.', false);
+html += card('postop', 'liv-complications-respi-reveil', 'Complications respiratoires au réveil', '' +
+'Tous les patients doivent avoir un apport supplémentaire d\'O₂ en raison du risque de :<br>' +
+'&bull; Hypoventilation (effet résiduel des médicaments d\'anesthésie)<br>' +
+'&bull; Hypoxémie<br>' +
+'&bull; Obstruction des voies aériennes<br>' +
+'&bull; Inhalation bronchique de liquide gastrique<br><br>' +
+'<b>Masques à réserve<\/b> — FIO₂ 100% possible. Les plus efficaces : sac réservoir + orifices latéraux (évitent la ré-inhalation). Débit de gaz frais minimum <b>8 l/min<\/b> pour éviter la ré-inhalation de CO₂.', false);
+html += card('postop', 'liv-oxygenotherapie', 'Dispositifs d\'oxygénothérapie', '' +
+'<b>Masques à système Venturi<\/b> — FIO₂ max 50%. O₂ à faible concentration sans ré-inhalation de CO₂ (utile chez le BPCO).' +
+tbl(['Couleur','FiO₂','Débit à régler'], [
+['Bleu','24%','4 l/min'],['Jaune','28%','4 l/min'],['Blanc','31%','6 l/min'],
+['Vert','35%','8 l/min'],['Rouge','40%','8 l/min'],['Orange','50%','8 l/min']
+]) +
+'<br><b>Masques simples<\/b> — FIO₂ 40-60%. Débit de gaz frais minimum 4 l/min (éviter ré-inhalation CO₂).<br><br>' +
+'<b>Lunettes<\/b> — FIO₂ 23-44%. Très bien tolérées. Débit maximum : 3 l/min.<br><br>' +
+'<b>Sonde nasale<\/b> — FIO₂ max 50%.', false);
+html += card('postop', 'liv-hypercapnie', 'Hypercapnie', '' +
+'Quantité excessive de CO₂ artériel, principalement due aux effets résiduels des médicaments (hypnotiques, curares, opiacés, halogénés) qui diminuent fréquence et amplitude respiratoire &rarr; hypoventilation alvéolaire, fréquente en postopératoire au réveil.<br><br>' +
+'<b>Effets délétères :<\/b><br>' +
+'&bull; Baisse du pH — Henderson-Hasselbach : pH = 6.1 + log10 (HCO₃⁻/PaCO₂)<br>' +
+'&bull; Diminution de l\'O₂ alvéolaire — équation des gaz alvéolaires : PAO₂ = PiO₂ &minus; PaCO₂/0.8<br>' +
+'&bull; Tachycardie, HTA par activation du système sympathique<br>' +
+'&bull; Si PaCO₂ &gt; 10 kPa : coma, arrêt respiratoire, arrêt cardiaque', false);
+html += card('postop', 'liv-complications-cv-reveil', 'Complications cardiovasculaires au réveil', '' +
+'Le réveil constitue une <b>épreuve d\'effort pour le myocarde<\/b> : agitation, frissons, hypercatécholaminémie augmentent la consommation d\'O₂, la fréquence cardiaque, le travail du VG, les besoins en O₂ du myocarde. La précharge est augmentée (levée de l\'effet vasoplégique des anesthésiques, arrêt de la ventilation en pression positive, veinoconstriction périphérique).<br><br>' +
+'<b>Principales complications :<\/b><br>' +
+'&bull; HypoTA : hypovolémie, SIRS<br>' +
+'&bull; HTA : douleur, hypoxie, hypercapnie<br>' +
+'&bull; Troubles du rythme : tachycardie, bradycardie, ESV...<br>' +
+'&bull; Ischémie myocardique : en chirurgie non cardiaque, <b>11.6%<\/b> des 15\'133 patients étudiés ont eu une élévation des troponines associée à une augmentation de la mortalité à 30 jours. <span style="font-size:11px;color:#8A93A6;">(Étude VISION, JAMA 2012;307:2295-2304)<\/span>', false);
+html += card('postop', 'liv-douleur-postop', 'La douleur postopératoire', '' +
+'La douleur aiguë postopératoire a de nombreux effets adverses : respiratoires, cardiovasculaires, gastro-intestinaux, neuro-endocriniens, métaboliques, psychologiques, transformation en douleur chronique.<br><br>' +
+'Mesure : échelle visuelle analogique (EVA) de 0 à 10, au repos ou à la mobilisation. Cible d\'un traitement efficace : <b>EVA &lt; 3<\/b>.<br><br>' +
+'<b>Antalgie multimodale<\/b> : différents médicaments à sites d\'action différents, qui se potentialisent. Souvent débutée en peropératoire, avant le réveil (anticipation).<br><br>' +
+'&bull; <b>Analgésiques centraux<\/b> : paracétamol/acétaminophène (Dafalgan&reg;) 4&times;1g/j IV ou PO, max 100 mg/kg/j, toxicité hépatique.<br>' +
+'&bull; <b>Analgésiques périphériques / AINS<\/b> : nombreuses contre-indications (allergie, âges extrêmes, insuffisance rénale, ulcères gastroduodénaux, MICI, risque de saignement). Kétorolac (Toradol&reg;) 30mg IV 3&times;/j max 48-72h, suivi d\'ibuprofène (Brufen&reg;) 400-600mg PO 3&times;/j pendant 3-5 jours.<br>' +
+'&bull; <b>Opiacés<\/b> : titration de morphine IV à l\'arrivée en SSPI, 0.05 mg/kg/dose à répéter aux 5 min, maximum 0.25 mg/kg.', false);
+html += card('postop', 'liv-calc-titration', 'Calculateur — titration morphine &amp; paracétamol', '' +
+'<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">' +
+'<label style="font-size:13px;font-weight:600;color:#26314A;">Poids du patient (kg)<\/label>' +
+num('liv-tp-weight', 'width:90px;font-size:14px;', 'ex. 70') + '<\/div>' +
+'<div style="font-weight:700;font-size:12.5px;color:#8A0F52;margin-bottom:4px;">Titration morphine IV (SSPI)<\/div>' +
+res('liv-tp-morphine-result') +
+'<div style="font-weight:700;font-size:12.5px;color:#8A0F52;margin:14px 0 4px 0;">Paracétamol IV/PO<\/div>' +
+res('liv-tp-paracetamol-result'), true);
+html += card('postop', 'liv-posologie-opiaces-postop', 'Posologie des opiacés (postop)', tbl(['','Titration IV','SC','PO','SL'], [
+['Morphine','0.05 mg/kg/5min, max 0.25 mg/kg/4h','0.1 mg/kg 6x/j','3&times; la dose SC','&mdash;'],
+['Hydromorphone (Palladon&reg;)','0.5 mg/5min, max 2 mg/4h','1-2 mg 6x/j','2-4 mg 6x/j','&mdash;'],
+['Buprénorphine (Temgésic&reg;)','0.3 mg/6-8h','0.3 mg 3x/j','&mdash;','0.2-0.4 mg 3x/j*'],
+['Oxycodone (Oxycontin&reg;)','&mdash;','&mdash;','5-10 mg 2x/j','&mdash;']
+]) +
+'<div style="font-size:11px;color:#8A93A6;margin-top:6px;">* 0.4mg chez le jeune, 0.2mg chez la personne âgée (&gt;65 ans) ou débilitée.<\/div><br>' +
+'<b>Règle de conversion IV/SC &rarr; PO :<\/b> multiplier la dose par <b>3 pour la morphine<\/b>, par <b>2 pour les autres<\/b>. Raison : biodisponibilité 100% en IV, mais seulement ~30% PO pour la morphine (mauvaise absorption entérale, effet de premier passage hépatique).<br><br>' +
+'<div style="padding:8px 10px;background:#FFDAD6;border-radius:8px;font-size:12.5px;color:#8C1D14;">Morphine et hydromorphone <b>contre-indiquées<\/b> si insuffisance rénale sévère (ClCr Cockroft &lt; 30 ml/min). Recours à la buprénorphine (Temgésic&reg;) SL : patient jeune/douleurs fortes 0.4mg 4&times;/j ; patient âgé, débuter à 0.2mg 3&times;/j — toujours 2 doses de réserve de 0.2mg/24h.<\/div><br>' +
+'Effets secondaires des morphiniques : sédation, dépression respiratoire, nausées-vomissements, iléus, constipation, hyperalgésie. Stratégies d\'épargne morphinique : paracétamol/AINS, techniques d\'ALR (péridurale, infiltrations, blocs périphériques), protocoles particuliers (lidocaïne IV, kétamine IV, MgSO₄, clonidine).', false);
+html += card('postop', 'liv-autres-medic-postop', 'Autres médicaments de l\'analgésie', '' +
+'<b>Corticoïdes<\/b> (dexaméthasone 4-8mg IV per-op) — propriétés analgésiques, anti-inflammatoires, d\'épargne morphinique, anti-NVPO (potentialise les sétrons).<br><br>' +
+'<b>Kétamine<\/b> (0.1-0.2 mg/kg en per-op) — propriétés analgésiques, anti-NMDA.<br><br>' +
+'<b>Clonidine<\/b> — propriétés analgésiques (effet central), hypoTA, sédation, bradycardie.<br><br>' +
+'<b>Anesthésiques locaux<\/b> — propriétés analgésiques, anti-inflammatoires, anti-hyperalgésiques, d\'épargne morphinique.<br><br>' +
+'<b>Anxiolytiques<\/b> — potentialisent les analgésiques, risque d\'augmentation de la sédation et de la dépression respiratoire des morphiniques.<br><br>' +
+'<b>Neuroleptiques<\/b> — utiles dans certains états d\'agitation postopératoire, potentialisent aussi sédation et dépression respiratoire des morphiniques.', false);
+html += card('postop', 'liv-nvpo-postop', 'Nausées et vomissements postopératoires (NVPO)', '' +
+'Peuvent être responsables d\'inhalation ou compromettre le résultat chirurgical (déhiscence de sutures). 1<sup>ère<\/sup> cause d\'hospitalisation imprévue en chirurgie ambulatoire.<br><br>' +
+'Facteurs de risque : sexe féminin, ATCD de mal des transports ou de NVPO, absence de tabagisme, morphiniques postopératoires (cf. score d\'Apfel). L\'anxiété préopératoire et la douleur postopératoire sont aussi favorisantes.<br><br>' +
+'<b>Traitement préventif<\/b> (patients à risque élevé) :<br>' +
+'&bull; Privilégier les ALR<br>' +
+'&bull; En cas d\'AG, éviter le N₂O et les halogénés<br>' +
+'&bull; Dexaméthasone 4-8mg IV en début de procédure<br>' +
+'&bull; Ondansétron 4mg IV en fin de procédure<br><br>' +
+'<b>Traitement curatif :<\/b> antagonistes spécifiques des récepteurs 5-HT3 de la sérotonine (sétrons), agonistes dopaminergiques (dropéridol).', false);
+html += card('postop', 'liv-confusion-agitation', 'Confusion mentale et agitation postopératoires', '' +
+'L\'AG induit, par les effets pharmacodynamiques des agents utilisés, un dysfonctionnement cérébral majeur transitoire (récupération plus ou moins rapide selon le patient).<br><br>' +
+'<b>Confusion mentale<\/b> — syndrome cérébral organique transitoire, survenue brutale, évolution fluctuante : baisse de la vigilance, troubles mnésiques, désorientation temporospatiale, troubles du comportement/sommeil. Peut apparaître dès la récupération de conscience, mais le plus souvent dans les jours suivants.<br><br>' +
+'<b>Agitation postopératoire<\/b> — urgence médicale pouvant compromettre le pronostic vital/fonctionnel : hyperactivité motrice spontanée ou réactionnelle, sans cause apparente, souvent avec confusion mentale. Éliminer les causes évidentes (globe vésical, douleur violente).<br><br>' +
+'Autres étiologies à exclure rapidement (examen clinique, TA, température, gazométrie complète avec glycémie/ionogramme) : respiratoires (hypoxie), circulatoires (choc septique en cours d\'installation), métaboliques (hypoglycémie, dysnatrémies). Un sevrage (OH, benzodiazépines, tabac) peut aussi se manifester par une agitation postopératoire.', false);
+html += card('postop', 'liv-hypothermie-frissons', 'Hypothermie et frissons au réveil', '' +
+'L\'hypothermie retarde le réveil (abaisse la MAC des halogénés) et fait apparaître une curarisation résiduelle.<br><br>' +
+'Au réveil, elle induit : frissons, hypoventilation alvéolaire potentielle (diminution du métabolisme des médicaments), augmentation de la durée de séjour en salle de réveil, ischémie myocardique (vasoconstriction, HTA, tachycardie, consommation d\'O₂ augmentée).<br><br>' +
+'Le frisson répond bien aux morphiniques et aux alpha-2 agonistes.', false);
+html += card('postop', 'liv-retard-reveil', 'Retard de réveil', '' +
+'Le plus souvent dû à un surdosage absolu ou relatif en anesthésiques, en rapport avec un approfondissement excessif de l\'anesthésie devant des manifestations cardiovasculaires. Autres causes :<br>' +
+'&bull; Interactions médicamenteuses (potentialisation des hypnotiques par les morphiniques, prise antérieure de psychotropes, prémédication par benzodiazépine de demi-vie longue)<br>' +
+'&bull; Désordres métaboliques (hypoglycémie, hyponatrémie)<br>' +
+'&bull; Insuffisance hépatique<br>' +
+'&bull; Désordres neurologiques peropératoires, notamment AVC après neurochirurgie, chirurgie carotidienne ou cardiaque', false);
+html += card('postop', 'liv-complications-urinaires', 'Complications urinaires postopératoires', '' +
+'La rétention urinaire est fréquente après anesthésie rachidienne. En cas de doute, une échographie vésicale visualise un éventuel globe vésical — sondage indiqué si &gt; 400 ml chez l\'adulte.<br><br>' +
+'L\'insuffisance rénale postopératoire est souvent multifactorielle :<br>' +
+'&bull; Hypovolémie peropératoire<br>' +
+'&bull; Ischémie rénale (chirurgie par laparoscopie par ex.)<br>' +
+'&bull; Produits potentiellement néphrotoxiques (anti-inflammatoires, aminosides, produits de contraste, IEC-ARA)<br>' +
+'&bull; Âge', false);
+html += card('postop', 'liv-aldrete', 'Critères de sortie de SSPI — Score d\'Aldrete modifié', '' +
+'Le patient peut quitter la SSPI quand il est bien réveillé, que son état est stable, et qu\'il bénéficie d\'une antalgie efficace. Les complications postopératoires éventuelles (ex. NVPO) doivent être traitées.' +
+tbl(['Critère','Points','Signes cliniques'], [
+['Activité motrice','2 / 1 / 0','Mobilise 4 membres / 2 membres / aucun mouvement'],
+['Respiration','2 / 1 / 0','Grands mouvements respiratoires / efforts limités ou dyspnée / &mdash;'],
+['Activité circulatoire','2 / 1 / 0','PA systolique &plusmn;20% valeur préop / 20-50% / &plusmn;50%'],
+['Conscience','2 / 1 / 0','Complètement réveillé / réveillé à l\'appel du nom / aucun réveil à l\'appel'],
+['SpO₂','2 / 1 / 0','&gt;92% à l\'air / complément O₂ nécessaire pour &gt;90% / &lt;92% avec complément O₂']
+]) +
+'<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#DDF3E1;color:#1E5B2C;font-size:13px;font-weight:600;">Score d\'Aldrete modifié &ge; 9 &rarr; autorise la sortie de SSPI.<\/div><br>' +
+'Aux HUG, le <b>score de Walder<\/b> ajoute 2 paramètres :<br>' +
+'&bull; <b>État confusionnel :<\/b> 2 = absent, 1 = suspicion, 0 = présence<br>' +
+'&bull; <b>Température :<\/b> 2 = 36-38.5°C, 1 = 35-&lt;36°C ou &gt;38.5-39°C, 0 = &lt;35°C ou &gt;39°C<br><br>' +
+'<div style="padding:10px 12px;border-radius:10px;background:#DDF3E1;color:#1E5B2C;font-size:13px;font-weight:600;">Un total &ge; 12 (score de Walder) permet la sortie de SSPI.<\/div><br>' +
+'<div style="font-size:12px;color:#5A6478;margin-top:8px;">Ces scores ne tiennent pas compte de facteurs également importants comme la douleur, les nausées ou les vomissements, contrairement à un « score d\'aptitude à la rue » utilisé en chirurgie ambulatoire.<\/div>', false);
+el(P + 'panel-postop').innerHTML = html;
+function updateTitration() {
+var w = parseFloat(el('liv-tp-weight').value);
+if (!w || w <= 0) {
+setRes('liv-tp-morphine-result', 'Entrez le poids du patient.', 'mid');
+setRes('liv-tp-paracetamol-result', 'Entrez le poids du patient.', 'mid');
+return;
+}
+var bolus = (0.05 * w).toFixed(2);
+var maxCum = (0.25 * w).toFixed(2);
+setRes('liv-tp-morphine-result', 'Bolus : <b>' + bolus + ' mg<\/b> IV, à répéter aux 5 min &mdash; maximum cumulé : <b>' + maxCum + ' mg<\/b> / 4h.', 'low');
+var maxPara = 100 * w;
+var cappedNote = maxPara > 4000 ? ' &mdash; en pratique adulte, on plafonne généralement à <b>4g/j<\/b> (vérifier fonction hépatique au-delà).' : '.';
+setRes('liv-tp-paracetamol-result', 'Dose maximale : <b>' + Math.round(maxPara) + ' mg/j<\/b> (100 mg/kg/j)' + cappedNote + ' Schéma usuel : 4&times;1g/j IV ou PO.', maxPara > 4000 ? 'mid' : 'low');
+}
+el(P + 'tp-weight').addEventListener('input', updateTitration);
+updateTitration();
+})();
+/* ============================================================
+ACCORDÉONS (addEventListener sur id, boutons natifs)
+============================================================ */
+// [Template AL] showResult : scroll doux à l'ouverture explicite
+function showResult(r) {
+if (!r) return;
+try { r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+var ci;
+for (ci = 0; ci < REG.length; ci++) {
+(function (e) {
+var hdr = el(e.id + '-hdr'), body = el(e.id + '-body');
+if (!hdr || !body) return;
+hdr.addEventListener('click', function () {
+var open = body.style.display !== 'block';
+body.style.display = open ? 'block' : 'none';
+setVis(e, open);
+if (open) showResult(el(e.id + '-wrap'));
+});
+})(REG[ci]);
+}
+/* ============================================================
+NAVIGATION PAR ONGLETS
+============================================================ */
+function showTab(tab) {
+currentTab = tab;
+for (var i = 0; i < TABS.length; i++) {
+var t = TABS[i];
+var panel = el(P + 'panel-' + t), btn = el(P + 'tabbtn-' + t);
+if (panel) panel.style.display = (t === tab) ? 'block' : 'none';
+if (btn) {
+btn.style.background = (t === tab) ? TC[t] : '#DDE6FB';
+btn.style.color = (t === tab) ? '#FFFFFF' : '#12234F';
+btn.style.borderColor = (t === tab) ? TC[t] : '#E2E8F0';
+}
+}
+}
+function restoreAllCards() {
+for (var i = 0; i < REG.length; i++) {
+var e = REG[i];
+var wrap = el(e.id + '-wrap'), body = el(e.id + '-body');
+if (wrap) wrap.style.display = 'block';
+if (body) body.style.display = e.openDefault ? 'block' : 'none';
+setVis(e, e.openDefault);
+}
+}
+function goToCard(tab, cardId) {
+el(P + 'search-inp').value = '';
+el(P + 'empty-state').style.display = 'none';
+restoreAllCards();
+showTab(tab);
+var body = el(cardId + '-body'), wrap = el(cardId + '-wrap');
+if (body) body.style.display = 'block';
+for (var i = 0; i < REG.length; i++) { if (REG[i].id === cardId) { setVis(REG[i], true); break; } }
+if (wrap) setTimeout(function () { wrap.scrollIntoView({ behavior:'smooth', block:'start' }); }, 60);
+}
+for (var ti = 0; ti < TABS.length; ti++) {
+(function (t) {
+var btn = el(P + 'tabbtn-' + t);
+if (!btn) return;
+btn.addEventListener('click', function () {
+el(P + 'search-inp').value = '';
+el(P + 'empty-state').style.display = 'none';
+restoreAllCards();
+showTab(t);
+});
+})(TABS[ti]);
+}
+/* ============================================================
+RECHERCHE GLOBALE (filtre + ouvre les matchs) — factorisée pour le restore
+============================================================ */
+function applyFilter() {
+var q = el(P + 'search-inp').value.replace(/^\s+|\s+$/g, '').toLowerCase();
+var empty = el(P + 'empty-state');
+if (q === '') {
+restoreAllCards();
+showTab(currentTab);
+if (empty) empty.style.display = 'none';
+return;
+}
+for (var i = 0; i < TABS.length; i++) {
+var panel = el(P + 'panel-' + TABS[i]);
+if (panel) panel.style.display = (TABS[i] === 'home') ? 'none' : 'block';
+}
+var any = false;
+for (var j = 0; j < REG.length; j++) {
+var e = REG[j];
+var wrap = el(e.id + '-wrap'), hdr = el(e.id + '-hdr'), body = el(e.id + '-body');
+if (!wrap || !hdr || !body) continue;
+var text = (hdr.textContent + ' ' + body.textContent).toLowerCase();
+if (text.indexOf(q) !== -1) {
+wrap.style.display = 'block';
+body.style.display = 'block';
+setVis(e, true);
+any = true;
+} else {
+wrap.style.display = 'none';
+}
+}
+if (empty) empty.style.display = any ? 'none' : 'block';
+}
+el(P + 'search-inp').addEventListener('input', applyFilter);
+el(P + 'search-inp').addEventListener('focus', function () {
+var ico = el(P + 'search-icon');
+if (ico) { ico.style.opacity = '1'; ico.style.color = '#0057A8'; }
+});
+el(P + 'search-inp').addEventListener('blur', function () {
+var ico = el(P + 'search-icon');
+if (ico) { ico.style.opacity = '0.6'; ico.style.color = '#6B7185'; }
+});
+/* ── Init ── */
+showTab('home');
+var stat = el(P + 'stat-count');
+if (stat) stat.textContent = String(REG.length);
+if (el(P + 'empty-state')) el(P + 'empty-state').style.display = 'none';
+/* ============================================================
+[Template AL] PERSISTANCE (sessionStorage) — NAVIGATION uniquement
+(conformément à « coches non enregistrées », les coches des scores
+et les champs d'évaluation NE sont PAS persistés)
+============================================================ */
+var STORE_KEY = 'liv_state_v1', saveT = null;
+function collectOpen() {
+var o = [];
+for (var i = 0; i < REG.length; i++) {
+var e = REG[i], w = el(e.id + '-wrap'), b = el(e.id + '-body');
+if (w && b && w.style.display !== 'none' && b.style.display === 'block') o.push(e.id);
+}
+return o;
+}
+function saveState() {
+try {
+sessionStorage.setItem(STORE_KEY, JSON.stringify({
+v: 1, t: Date.now(), tab: currentTab, q: el(P + 'search-inp').value, cards: collectOpen()
+}));
+} catch (e) {}
+}
+function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveState, 250); }
+function restoreState() {
+var raw = null, s;
+try { raw = sessionStorage.getItem(STORE_KEY); } catch (e) { return; }
+if (!raw) return;
+try { s = JSON.parse(raw); } catch (e) { return; }
+if (!s || s.v !== 1 || Date.now() - s.t > 12 * 3600 * 1000) return;
+restoreAllCards();
+var q = (typeof s.q === 'string') ? s.q : '';
+el(P + 'search-inp').value = q;
+if (q !== '') { applyFilter(); return; } // ouvertures pilotées par les matchs
+if (s.tab && TABS.indexOf(s.tab) !== -1) showTab(s.tab);
+var cards = Array.isArray(s.cards) ? s.cards : [];
+for (var i = 0; i < cards.length; i++) {
+var b = el(cards[i] + '-body');
+if (!b) continue;
+b.style.display = 'block';
+for (var j = 0; j < REG.length; j++) { if (REG[j].id === cards[i]) { setVis(REG[j], true); break; } }
+}
+}
+restoreState();
+/* ============================================================
+PATIENT DATA SYNC — Jimdo-safe (sans window.)
+Point d'entrée unique : applyPatientData(data)
+Appel externe : document.dispatchEvent(new CustomEvent('liv-patient-data',
+{ detail: { weight:70, height:170, sex:'female', ageYears:60 } }));
+============================================================ */
+function applyPatientData(data) {
+if (!data) return;
+var bmi = (data.weight && data.height) ? (data.weight / Math.pow(data.height / 100, 2)) : null;
+function updateField(id, val, isCheckbox) {
+var n = el(id); if (!n) return;
+if (n === document.activeElement) return;
+if (isCheckbox) n.checked = !!val; else n.value = val;
+n.dispatchEvent(new Event('input', { bubbles:true }));
+n.dispatchEvent(new Event('change', { bubbles:true }));
+}
+if (data.weight != null) {
+updateField('liv-dw-weight', data.weight);
+updateField('liv-al-weight', data.weight);
+updateField('liv-tp-weight', data.weight);
+}
+if (data.sex != null) {
+var isFemale = (data.sex === 'female');
+updateField('liv-sb-sex', isFemale ? 'f' : 'h');
+updateField('liv-af-1', isFemale, true);
+updateField('liv-kv-1', isFemale, true);
+updateField('liv-cv-sc', isFemale, true);
+}
+if (data.ageYears != null) {
+updateField('liv-mask-1', data.ageYears > 55, true);
+updateField('liv-sb-a', data.ageYears > 50, true);
+updateField('liv-cv-age', (data.ageYears >= 75) ? 2 : (data.ageYears >= 65 ? 1 : 0));
+}
+if (bmi != null) {
+updateField('liv-mask-2', bmi > 26, true);
+updateField('liv-sb-b', bmi >= 35, true);
+}
+}
+document.addEventListener('liv-patient-data', function (evt) {
+applyPatientData(evt ? evt.detail : null);
+});
+/* ============================================================
+SHARED PATIENT PROFILE (read-only consumer)
+Même contrat que les widgets Antibiotiques / Préparation :
+- clé sessionStorage 'hug_patient_v1'
+- événement 'hug-patient' (même page, live)
+- événement 'storage' (autre contexte de session)
+- reprise au chargement (page précédente / plus tôt)
+NB : sessionStorage est propre à l'onglet ; le relais live est
+assuré par l'événement 'hug-patient' émis par le widget profil.
+============================================================ */
+var HUG_KEY = 'hug_patient_v1';
+var hugLastRaw = '';
+var hugLastSig = '';
+function hugGet() {
+try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+catch (e) { return null; }
+}
+function hugRaw() {
+try { return sessionStorage.getItem(HUG_KEY) || ''; }
+catch (e) { return ''; }
+}
+function hugPos(v) {
+var n = parseFloat(v);
+return (isFinite(n) && n > 0) ? n : null;
+}
+function hugSex(s) {
+if (s === 'm' || s === 'M' || s === 'h' || s === 'male') return 'm';
+if (s === 'f' || s === 'F' || s === 'female') return 'f';
+return null;
+}
+function hugTxt(id, v) { var n = el(id); if (n) n.textContent = v; }
+function hugState(on) {
+var pill = el(P + 'patient-state'), dotEl = el(P + 'patient-dot'), txt = el(P + 'patient-state-txt');
+if (pill) {
+pill.style.background = on ? '#DCFCE7' : '#F1F5F9';
+pill.style.borderColor = on ? '#86EFAC' : '#E2E8F0';
+pill.style.color = on ? '#14532D' : '#64748B';
+}
+if (dotEl) dotEl.style.background = on ? '#16A34A' : '#94A3B8';
+if (txt) txt.textContent = on ? 'Profil partagé · à jour' : 'Aucun profil partagé';
+}
+function applyProfile(p, force) {
+var bw = el(P + 'patient-bmi-wrap');
+if (!p) {
+hugTxt(P + 'patient-name', '—');
+hugTxt(P + 'patient-sex', '—');
+hugTxt(P + 'patient-weight', '—');
+hugTxt(P + 'patient-age', '—');
+hugTxt(P + 'patient-bmi', '—');
+if (bw) bw.style.display = 'none';
+hugState(false);
+hugLastSig = '';
+return;
+}
+var w = hugPos(p.weight);
+var h = hugPos(p.height);
+var sx = hugSex(p.sex);
+var a = (p.age !== undefined && p.age !== null && p.age !== '') ? parseFloat(p.age)
+: (p.ageYears !== undefined && p.ageYears !== null && p.ageYears !== '') ? parseFloat(p.ageYears)
+: NaN;
+hugTxt(P + 'patient-name', p.name || '—');
+hugTxt(P + 'patient-sex', sx === 'm' ? '♂ Masculin' : sx === 'f' ? '♀ Féminin' : '—');
+hugTxt(P + 'patient-weight', w ? (Math.round(w * 10) / 10) + ' kg' : '—');
+hugTxt(P + 'patient-age', isFinite(a) ? (Math.round(a * 10) / 10) + ' ans' : '—');
+var bmi = (w && h) ? (w / Math.pow(h / 100, 2)) : null;
+if (bw) bw.style.display = bmi ? 'flex' : 'none';
+if (bmi) hugTxt(P + 'patient-bmi', bmi.toFixed(1) + ' kg/m²');
+hugState(true);
+/* Propagation vers tous les scores & calculateurs du Livret */
+var detail = {};
+if (w) detail.weight = w;
+if (h) detail.height = h;
+if (sx) detail.sex = (sx === 'f') ? 'female' : 'male';
+if (isFinite(a)) detail.ageYears = a;
+var sig = JSON.stringify(detail);
+if (!force && sig === hugLastSig) return;
+hugLastSig = sig;
+applyPatientData(detail);
+}
+/* 1) Même page : mise à jour live depuis le widget « Profil patient » */
+addEventListener('hug-patient', function (e) {
+if (e && e.detail) applyProfile(e.detail, true);
+else applyProfile(hugGet(), true);
+});
+/* 2) Le profil a changé dans un autre contexte de session */
+addEventListener('storage', function (e) {
+if (e && e.key === HUG_KEY) applyProfile(hugGet(), true);
+});
+/* 3) Au chargement : reprise du profil déjà saisi */
+hugLastRaw = hugRaw();
+applyProfile(hugGet(), true);
+/* Rejeu court : couvre un ordre de chargement défavorable des blocs Jimdo */
+setTimeout(function () { applyProfile(hugGet(), true); }, 300);
+setTimeout(function () { applyProfile(hugGet(), true); }, 1200);
+/* Filet de sécurité : écriture sessionStorage sans événement émis */
+setInterval(function () {
+var r = hugRaw();
+if (r !== hugLastRaw) { hugLastRaw = r; applyProfile(hugGet(), false); }
+}, 1500);
+/* ── [Template urg] hook Android setPatientData — globalThis, 0 window. ── */
+globalThis.setPatientData = function (data) {
+if (!data) return false;
+var d = {}, k;
+for (k in data) { if (Object.prototype.hasOwnProperty.call(data, k)) d[k] = data[k]; }
+if (d.weight === undefined && d.weightKg !== undefined) d.weight = d.weightKg;
+applyProfile(d, true);
+scheduleSave();
+return true;
+};
+/* ── [Template AL] confort : Enter ferme le clavier, sauvegarde + flush ── */
+var root = el('liv-app');
+if (root) {
+root.addEventListener('keydown', function (e) {
+if (e.key !== 'Enter' || !e.target) return;
+var tn = e.target.tagName;
+if (tn === 'INPUT' || tn === 'SELECT') { e.preventDefault(); e.target.blur(); }
+});
+['input', 'change', 'click'].forEach(function (ev) { root.addEventListener(ev, scheduleSave); });
+}
+addEventListener('pagehide', saveState);
+document.addEventListener('visibilitychange', function () { if (document.hidden) saveState(); });
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', init);
+} else {
+init();
+}
+})();
+/*]]>*/
+</script>
+
+<!-- Floating navigation (repo-shared asset) — la pilule Accueil/Retour des templates -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+
+</body>
+</html>
