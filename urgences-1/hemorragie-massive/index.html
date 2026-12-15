@@ -1,1 +1,1060 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hémorragie massive — à compléter</title><body><h1>Hémorragie massive</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>HPP · Hémorragie Massive — HUG</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Google Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #app, #hm-app { max-width: 100% !important; border-radius: 0 !important; }
+    #app input, #app select, #app textarea,
+    #hm-app input, #hm-app select, #hm-app textarea { font-size: 16px !important; }
+    #app button, #hm-app button { touch-action: manipulation; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app" style=
+"max-width:640px;margin:0 auto;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#201A19;background:#FCECEA;line-height:1.5;min-height:100vh;border-radius:16px;overflow:hidden;box-sizing:border-box;">
+    <!-- TOP BAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(103,80,164,0.3);">
+        <div style="width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            🩸
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#fff;letter-spacing:0.15px;line-height:1.2;">
+                HPP · Hémorragie Massive
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                HUG · PPH 2022 DGGG/OEGGG/SGGG S2k · AWMF 015/063
+            </div>
+        </div>
+    </div>
+    <!-- MINOR WARNING -->
+
+    <div id="hpp-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:0 8px 8px 0;padding:10px 13px;margin:10px 14px 0;font-size:12px;color:#842029;line-height:1.55;"></div>
+    <!-- TAB BAR -->
+
+    <div style="display:flex;background:#fff;border-bottom:1px solid #E7E0EB;">
+        <button id="tab-1" onclick="showTab(1)" style=
+        "flex:1;padding:14px 8px;border:none;border-bottom:3px solid #1B5E20;background:transparent;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;cursor:pointer;color:#1B5E20;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <span>📋</span><span>PPH 2022 — Protocole</span></button> <button id="tab-2" onclick="showTab(2)" style=
+        "flex:1;padding:14px 8px;border:none;border-bottom:3px solid transparent;background:transparent;font-family:'Google Sans',Roboto,sans-serif;font-size:13px;font-weight:700;cursor:pointer;color:#79747E;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <span>🔴</span><span>Hémorragie Massive</span></button>
+    </div>
+
+    <div id="scrollBody" style="overflow-y:auto;-webkit-overflow-scrolling:touch;">
+        <!-- PANEL 1 -->
+
+        <div id="panel-1">
+            <div style="display:flex;gap:6px;padding:12px 14px 0;overflow-x:auto;">
+                <button id="stage-btn-1" onclick="selectStage(1)" style=
+                "flex:1;min-width:72px;padding:10px 6px;border:2px solid #1B5E20;border-radius:16px;font-family:'Google Sans',Roboto,sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-align:center;line-height:1.35;background:#1B5E20;color:#fff;box-shadow:0 2px 6px rgba(27,94,32,0.3);">
+                🟢 Saignement<br />
+                persistant</button> <button id="stage-btn-2" onclick="selectStage(2)" style=
+                "flex:1;min-width:72px;padding:10px 6px;border:2px solid transparent;border-radius:16px;font-family:'Google Sans',Roboto,sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-align:center;line-height:1.35;background:#E8D0CD;color:#534341;">
+                🟠 &gt;1000 ml</button> <button id="stage-btn-3" onclick="selectStage(3)" style=
+                "flex:1;min-width:72px;padding:10px 6px;border:2px solid transparent;border-radius:16px;font-family:'Google Sans',Roboto,sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-align:center;line-height:1.35;background:#E8D0CD;color:#534341;">
+                🔴 &gt;1500 ml</button> <button id="stage-btn-4" onclick="selectStage(4)" style=
+                "flex:1;min-width:72px;padding:10px 6px;border:2px solid transparent;border-radius:16px;font-family:'Google Sans',Roboto,sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-align:center;line-height:1.35;background:#E8D0CD;color:#534341;">
+                ⚫ &gt;2000 ml</button>
+            </div>
+
+            <div id="stage-content">
+            </div>
+
+            <div style="background:#0D2744;border-radius:16px;padding:16px 18px;margin:10px 14px;">
+                <div style="font-size:11px;font-weight:800;color:#FCD34D;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:10px;">
+                    🎯 Objectifs du traitement
+                </div>
+
+                <div style="font-size:12px;color:#E2E8F0;font-weight:600;line-height:1.5;">
+                    Arrêt hémorragie · Stabilisation hémodynamique · Optimisation coagulation
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+                    <span style="background:#1E3A6E;color:#93C5FD;border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;">Hb 7–9 g/dl</span> <span style=
+                    "background:#1E3A6E;color:#93C5FD;border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;">Plaquettes ≥70–100 Gpt/l</span> <span style=
+                    "background:#1E3A6E;color:#93C5FD;border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;">PAM ≥55–65 mmHg</span> <span style=
+                    "background:#1E3A6E;color:#93C5FD;border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;">pH ≥7,2</span> <span style=
+                    "background:#1E3A6E;color:#93C5FD;border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;">T° ≥34°C</span> <span style=
+                    "background:#1E3A6E;color:#93C5FD;border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;">Ca ≥0,9 mmol/l</span> <span style=
+                    "background:#1E3A6E;color:#93C5FD;border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;">UB &gt;-6 mEq/l</span> <span style=
+                    "background:#1E3A6E;color:#93C5FD;border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;">Lactate &lt;4 mmol/l</span>
+                </div>
+
+                <div style="font-size:10.5px;color:#60A5FA;margin-top:10px;line-height:1.5;">
+                    GDS · ATS (Cell Saver®) · TVE (ROTEM®, TEG®, ClotPro®, Quantra®)
+                </div>
+            </div>
+
+            <div style="height:24px;">
+            </div>
+        </div>
+        <!-- PANEL 2 -->
+
+        <div id="panel-2" style="display:none;">
+            <div style="margin:12px 14px 0;background:#FFDAD6;border:2px solid #B71C1C;border-radius:16px;padding:16px;text-align:center;">
+                <div style="font-size:18px;font-weight:800;color:#B71C1C;">
+                    🆘 HÉMORRAGIE MASSIVE
+                </div>
+
+                <div style="font-size:12px;color:#410002;margin-top:4px;">
+                    Activer simultanément les 4 piliers
+                </div>
+            </div>
+            <!-- Pillar 1 -->
+
+            <div style="background:#fff;border-radius:16px;margin:10px 14px 0;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;border-left:4px solid #0D47A1;">
+                <div onclick="toggleHM(1)" style="width:100%;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:13.5px;font-weight:700;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="width:36px;height:36px;border-radius:50px;background:#D6E4FF;color:#0D47A1;display:flex;align-items:center;justify-content:center;font-size:17px;">
+                            🔵
+                        </div>
+                        <span style="color:#0D47A1;">Contrôle Lésionnel</span>
+                    </div>
+
+                    <div id="hm-chev-1" style="color:#6750A4;">
+                        ▼
+                    </div>
+                </div>
+
+                <div id="hm-body-1" style="display:none;padding:0 16px 16px;">
+                    <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#0D47A1;margin:12px 0 6px;">
+                        Mesures initiales
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Compression / Tamponnement
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Brassard-garrot / Ceinture pelvienne
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Suture
+                    </div>
+
+                    <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#0D47A1;margin:12px 0 6px;">
+                        Identification de la cause
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Contexte clinique · Échographie FAST
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Radiographies thorax-bassin · CT scan
+                    </div>
+
+                    <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#0D47A1;margin:12px 0 6px;">
+                        Contrôle lésionnel précoce
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Chirurgie · Radiologie interventionnelle · Endoscopie
+                    </div>
+
+                    <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#0D47A1;margin:12px 0 6px;">
+                        Protocoles spécifiques
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Packing · Occlusion aortique par ballonnet · Embolisation
+                    </div>
+                </div>
+            </div>
+            <!-- Pillar 2 -->
+
+            <div style="background:#fff;border-radius:16px;margin:10px 14px 0;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;border-left:4px solid #E65100;">
+                <div onclick="toggleHM(2)" style="width:100%;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:13.5px;font-weight:700;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="width:36px;height:36px;border-radius:50px;background:#FFE0B2;color:#E65100;display:flex;align-items:center;justify-content:center;font-size:17px;">
+                            🟠
+                        </div>
+                        <span style="color:#E65100;">Réanimation &amp; Transfusion</span>
+                    </div>
+
+                    <div id="hm-chev-2" style="color:#6750A4;">
+                        ▼
+                    </div>
+                </div>
+
+                <div id="hm-body-2" style="display:none;padding:0 16px 16px;">
+                    <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#E65100;margin:12px 0 6px;">
+                        Accès &amp; Oxygénation
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Accès IV gros calibre (≥14–16G) · O₂
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Cath. Shaldon / mesure tension artérielle
+                    </div>
+
+                    <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#E65100;margin:12px 0 6px;">
+                        Produits sanguins
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Ratio CE:PFC:CP = 4:4:1
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Fibrinogène 30–60 mg/kg · objectif ≥2–2,5 g/l
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • FXIII 20 UI/kg · objectif &gt;60%
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Acide tranexamique 1 g (répéter si besoin)
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • ATS (Cell Saver®) si volume &gt;1000 ml
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Facteur VIIa 60–90 µg/kg (conditions strictes)
+                    </div>
+                </div>
+            </div>
+            <!-- Pillar 3 -->
+
+            <div style="background:#fff;border-radius:16px;margin:10px 14px 0;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;border-left:4px solid #1B5E20;">
+                <div onclick="toggleHM(3)" style="width:100%;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:13.5px;font-weight:700;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="width:36px;height:36px;border-radius:50px;background:#C8E6C9;color:#1B5E20;display:flex;align-items:center;justify-content:center;font-size:17px;">
+                            🟢
+                        </div>
+                        <span style="color:#1B5E20;">Coagulation</span>
+                    </div>
+
+                    <div id="hm-chev-3" style="color:#6750A4;">
+                        ▼
+                    </div>
+                </div>
+
+                <div id="hm-body-3" style="display:none;padding:0 16px 16px;">
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • TVE (ROTEM® / TEG®) pour guidage
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Objectif fibrinogène ≥2–2,5 g/l (A5na &gt;12 mm)
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Objectif FXIII &gt;60%
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • DDAVP 0,3 µg/kg (après coupe du cordon)
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Facteur VIIa seulement si T°≥35°C + fibrinogène &gt;1,5 g/l + plaquettes &gt;50
+                    </div>
+                </div>
+            </div>
+            <!-- Pillar 4 -->
+
+            <div style="background:#fff;border-radius:16px;margin:10px 14px 0;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;border-left:4px solid #B71C1C;">
+                <div onclick="toggleHM(4)" style="width:100%;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:13.5px;font-weight:700;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="width:36px;height:36px;border-radius:50px;background:#FFDAD6;color:#B71C1C;display:flex;align-items:center;justify-content:center;font-size:17px;">
+                            🔴
+                        </div>
+                        <span style="color:#B71C1C;">Damage Control</span>
+                    </div>
+
+                    <div id="hm-chev-4" style="color:#6750A4;">
+                        ▼
+                    </div>
+                </div>
+
+                <div id="hm-body-4" style="display:none;padding:0 16px 16px;">
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Hypotension permissive
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Packing · Occlusion aortique par ballonnet
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Embolisation (radiologie)
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Hystérectomie si nécessaire
+                    </div>
+
+                    <div style="font-size:12.5px;line-height:1.65;padding:2px 0 2px 16px;color:#49454F;">
+                        • Après arrêt : stabilisation · SI · retrait ballon à 24h
+                    </div>
+                </div>
+            </div>
+
+            <div style="height:24px;">
+            </div>
+        </div>
+        <!-- ═══════════════ HM TRACKING ACCORDION (widget 2 integrated) ═══════════════ -->
+
+        <div id="hm-section" style="margin:10px 14px 0;">
+            <button id="hm-toggle" type="button" style=
+            "width:100%;border:1px solid #E7E0EB;border-left:4px solid #B71C1C;background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;text-align:left;box-shadow:0 1px 3px rgba(0,0,0,0.08);box-sizing:border-box;">
+            <span style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+                <span style="width:36px;height:36px;border-radius:50px;background:#FFDAD6;color:#B71C1C;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">📊</span>
+                <span style="font-size:14px;font-weight:700;color:#B71C1C;line-height:1.35;">Suivi des produits sanguins</span>
+            </span>
+            <span id="hm-toggle-arr" style="font-size:12px;color:#6750A4;flex-shrink:0;">▾</span></button>
+            <div id="hm-wrapper" style="display:none;margin-top:10px;">
+                <!-- Widget 2 — Hémorragie massive — suivi des produits sanguins -->
+                <!-- Jimdo-safe: 0 <style>, 0 class=, 0 onclick=, 0 window., 0 classList, 0 querySelectorAll, 0 localStorage -->
+
+                <div id="hm-app" style=
+                "max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:14px;overflow:hidden;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1B2B40;box-shadow:0 1px 4px rgba(0,0,0,0.15);box-sizing:border-box;-webkit-tap-highlight-color:transparent;">
+                    <!-- ── EN-TÊTE ── -->
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 4px;">
+                        <div style="font-size:26px;font-weight:800;color:#D93B3B;line-height:1.1;letter-spacing:-0.3px;">
+                            Hémorragie Massive
+                        </div>
+
+                        <div style="text-align:right;flex-shrink:0;">
+                            <div style="font-size:34px;font-weight:900;line-height:1;letter-spacing:-1px;">
+                                <span style="color:#8CC59B;">H</span><span style="color:#2BA9E0;">U</span><span style="color:#2A9D8F;">G</span>
+                            </div>
+
+                            <div style="font-size:9px;color:#5B6678;line-height:1.2;">
+                                Hôpitaux<br />
+                                Universitaires<br />
+                                Genève
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px 8px;">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div style="width:38px;height:38px;border-radius:50px;background:#D93B3B;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">
+                                📞
+                            </div>
+
+                            <div style="font-size:24px;font-weight:800;color:#D93B3B;">
+                                22100*
+                            </div>
+                        </div>
+
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div style="font-size:15px;font-weight:800;color:#D93B3B;text-align:right;line-height:1.25;">
+                                Protocole de transfusion<br />
+                                massive activé*?
+                                <div id="hm-actt" style="font-size:11px;font-weight:700;color:#5B6678;margin-top:2px;">
+                                </div>
+                            </div>
+                            <button id="hm-act" type="button" aria-pressed="false" aria-label="Protocole de transfusion massive activé" style=
+                            "width:48px;height:48px;border-radius:8px;border:3px solid #2D3E5A;background:#fff;color:#fff;font-size:28px;font-weight:900;cursor:pointer;padding:0;flex-shrink:0;box-sizing:border-box;"></button>
+                        </div>
+                    </div>
+                    <!-- ── PRODUITS COMMANDÉS ── -->
+
+                    <div style="font-size:17px;font-weight:800;color:#2D3E5A;padding:6px 14px 6px;">
+                        Produits sanguins <span style="text-decoration:underline;">commandés</span>*:
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:6px;background:#2D3E5A;color:#fff;padding:9px 6px;font-size:12px;font-weight:700;text-align:center;">
+                        <div style="flex:1.5;">
+                            Type de produit
+                        </div>
+
+                        <div style="flex:0.8;">
+                            Nombre
+                        </div>
+
+                        <div style="flex:1.5;">
+                            Heure de commande
+                        </div>
+
+                        <div style="flex:0.6;">
+                            Reçus&#160;?
+                        </div>
+                    </div>
+                    <datalist id="hm-types">
+                        <option value="CE">
+                        </option>
+                        <option value="PFC">
+                        </option>
+                        <option value="Plaquettes">
+                        </option>
+                        <option value="Fibrinogène">
+                        </option>
+                        <option value="Ac. tranexamique">
+                        </option>
+                        <option value="Facteur XIII">
+                        </option>
+                        <option value="Autre">
+                        </option>
+                    </datalist>
+                    <!-- 5 commanded rows -->
+
+                    <div style="display:flex;align-items:center;gap:6px;background:#BCD3EA;border-top:2px solid #fff;padding:6px 6px;">
+                        <div style="flex:1.5;min-width:0;"><input id="hm-c0-t" type="text" list="hm-types" placeholder="CE, PFC…" autocomplete="off" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                        <div style="flex:0.8;min-width:0;"><input id="hm-c0-n" type="text" inputmode="numeric" maxlength="3" placeholder="n" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;text-align:center;" /></div>
+                        <div style="flex:1.5;min-width:0;display:flex;gap:4px;"><input id="hm-c0-h" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;text-align:center;" /><button id="hm-c0-hb" type="button" aria-label="Heure actuelle" style="flex-shrink:0;border:none;background:#2D3E5A;color:#fff;border-radius:8px;width:34px;font-size:15px;cursor:pointer;">⏱</button></div>
+                        <div style="flex:0.6;min-width:0;display:flex;justify-content:center;"><button id="hm-c0-r" type="button" aria-pressed="false" aria-label="Reçu" style="width:38px;height:38px;border-radius:6px;border:2px solid rgba(0,0,0,0.3);background:#F7F5F0;color:#fff;font-size:20px;font-weight:900;cursor:pointer;padding:0;box-sizing:border-box;"></button></div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:6px;background:#A8C5E2;border-top:2px solid #fff;padding:6px 6px;">
+                        <div style="flex:1.5;min-width:0;"><input id="hm-c1-t" type="text" list="hm-types" placeholder="CE, PFC…" autocomplete="off" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                        <div style="flex:0.8;min-width:0;"><input id="hm-c1-n" type="text" inputmode="numeric" maxlength="3" placeholder="n" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;text-align:center;" /></div>
+                        <div style="flex:1.5;min-width:0;display:flex;gap:4px;"><input id="hm-c1-h" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;text-align:center;" /><button id="hm-c1-hb" type="button" aria-label="Heure actuelle" style="flex-shrink:0;border:none;background:#2D3E5A;color:#fff;border-radius:8px;width:34px;font-size:15px;cursor:pointer;">⏱</button></div>
+                        <div style="flex:0.6;min-width:0;display:flex;justify-content:center;"><button id="hm-c1-r" type="button" aria-pressed="false" aria-label="Reçu" style="width:38px;height:38px;border-radius:6px;border:2px solid rgba(0,0,0,0.3);background:#F7F5F0;color:#fff;font-size:20px;font-weight:900;cursor:pointer;padding:0;box-sizing:border-box;"></button></div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:6px;background:#BCD3EA;border-top:2px solid #fff;padding:6px 6px;">
+                        <div style="flex:1.5;min-width:0;"><input id="hm-c2-t" type="text" list="hm-types" placeholder="CE, PFC…" autocomplete="off" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                        <div style="flex:0.8;min-width:0;"><input id="hm-c2-n" type="text" inputmode="numeric" maxlength="3" placeholder="n" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;text-align:center;" /></div>
+                        <div style="flex:1.5;min-width:0;display:flex;gap:4px;"><input id="hm-c2-h" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;text-align:center;" /><button id="hm-c2-hb" type="button" aria-label="Heure actuelle" style="flex-shrink:0;border:none;background:#2D3E5A;color:#fff;border-radius:8px;width:34px;font-size:15px;cursor:pointer;">⏱</button></div>
+                        <div style="flex:0.6;min-width:0;display:flex;justify-content:center;"><button id="hm-c2-r" type="button" aria-pressed="false" aria-label="Reçu" style="width:38px;height:38px;border-radius:6px;border:2px solid rgba(0,0,0,0.3);background:#F7F5F0;color:#fff;font-size:20px;font-weight:900;cursor:pointer;padding:0;box-sizing:border-box;"></button></div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:6px;background:#A8C5E2;border-top:2px solid #fff;padding:6px 6px;">
+                        <div style="flex:1.5;min-width:0;"><input id="hm-c3-t" type="text" list="hm-types" placeholder="CE, PFC…" autocomplete="off" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                        <div style="flex:0.8;min-width:0;"><input id="hm-c3-n" type="text" inputmode="numeric" maxlength="3" placeholder="n" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;text-align:center;" /></div>
+                        <div style="flex:1.5;min-width:0;display:flex;gap:4px;"><input id="hm-c3-h" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;text-align:center;" /><button id="hm-c3-hb" type="button" aria-label="Heure actuelle" style="flex-shrink:0;border:none;background:#2D3E5A;color:#fff;border-radius:8px;width:34px;font-size:15px;cursor:pointer;">⏱</button></div>
+                        <div style="flex:0.6;min-width:0;display:flex;justify-content:center;"><button id="hm-c3-r" type="button" aria-pressed="false" aria-label="Reçu" style="width:38px;height:38px;border-radius:6px;border:2px solid rgba(0,0,0,0.3);background:#F7F5F0;color:#fff;font-size:20px;font-weight:900;cursor:pointer;padding:0;box-sizing:border-box;"></button></div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:6px;background:#BCD3EA;border-top:2px solid #fff;padding:6px 6px;">
+                        <div style="flex:1.5;min-width:0;"><input id="hm-c4-t" type="text" list="hm-types" placeholder="CE, PFC…" autocomplete="off" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                        <div style="flex:0.8;min-width:0;"><input id="hm-c4-n" type="text" inputmode="numeric" maxlength="3" placeholder="n" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;text-align:center;" /></div>
+                        <div style="flex:1.5;min-width:0;display:flex;gap:4px;"><input id="hm-c4-h" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,62,90,0.35);border-radius:8px;padding:8px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:#1B2B40;outline:none;-webkit-appearance:none;appearance:none;text-align:center;" /><button id="hm-c4-hb" type="button" aria-label="Heure actuelle" style="flex-shrink:0;border:none;background:#2D3E5A;color:#fff;border-radius:8px;width:34px;font-size:15px;cursor:pointer;">⏱</button></div>
+                        <div style="flex:0.6;min-width:0;display:flex;justify-content:center;"><button id="hm-c4-r" type="button" aria-pressed="false" aria-label="Reçu" style="width:38px;height:38px;border-radius:6px;border:2px solid rgba(0,0,0,0.3);background:#F7F5F0;color:#fff;font-size:20px;font-weight:900;cursor:pointer;padding:0;box-sizing:border-box;"></button></div>
+                    </div>
+                    <!-- ── PERTES SANGUINES ── -->
+
+                    <div style="margin:12px 10px 4px;border:2px solid #D93B3B;border-radius:4px;padding:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                        <div style="font-size:15px;font-weight:800;color:#D93B3B;flex:1 1 140px;">
+                            Pertes sanguines estimées
+                        </div>
+                        <input id="hm-loss" type="text" inputmode="numeric" placeholder="ex : 1500 ml" autocomplete="off" style=
+                        "flex:1 1 110px;min-width:0;box-sizing:border-box;border:2px solid #D93B3B;border-radius:6px;padding:8px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:700;color:#1B2B40;outline:none;background:#fff;" />
+                        <div style="flex:1 1 130px;display:flex;align-items:center;gap:4px;border:2px solid #D93B3B;border-radius:6px;padding:4px 6px;box-sizing:border-box;">
+                            <span style="font-size:13px;color:#5B6678;font-weight:600;">hh:mm</span> <input id="hm-losst" type="text" inputmode="numeric" maxlength="5" placeholder="__:__" autocomplete="off" style=
+                            "flex:1;min-width:0;box-sizing:border-box;border:none;border-bottom:1.5px solid #5B6678;padding:4px 2px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:700;color:#1B2B40;outline:none;text-align:center;background:transparent;" /> <button id="hm-lossb" type="button" aria-label="Heure actuelle" style=
+                            "flex-shrink:0;border:none;background:#2D3E5A;color:#fff;border-radius:6px;width:32px;height:30px;font-size:14px;cursor:pointer;">⏱</button>
+                        </div>
+                    </div>
+                    <!-- ── PRODUITS DONNÉS ── -->
+
+                    <div style="font-size:17px;font-weight:800;color:#2D3E5A;padding:12px 14px 4px;">
+                        Produits sanguins <span style="text-decoration:underline;">donnés</span>:
+                    </div>
+
+                    <div id="hm-summary" style="padding:0 14px 8px;font-size:12px;font-weight:700;color:#5B6678;">
+                    </div>
+
+                    <div style="border:2px solid #fff;">
+                        <!-- CE row -->
+                        <div style="display:flex;border-top:2px solid #fff;">
+                            <div style="width:78px;flex-shrink:0;background:linear-gradient(180deg,#C9DCEE,#9CBBD8);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;box-sizing:border-box;text-align:center;">
+                                <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:34px;font-weight:800;color:#2D3E5A;line-height:1.1;">CE</div>
+                                <div id="hm-n-ce" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:11px;font-weight:700;color:#2D3E5A;margin-top:4px;opacity:0.85;">0</div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#A9C6E2;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:auto;box-sizing:border-box;border-left:2px solid #fff;">
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                                    <div style="display:flex;gap:6px;">
+                                        <button id="hm-b-ce-1" type="button" aria-pressed="false" aria-label="CE 1" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">1</button>
+                                        <button id="hm-b-ce-2" type="button" aria-pressed="false" aria-label="CE 2" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">2</button>
+                                    </div>
+                                    <div style="display:flex;gap:6px;">
+                                        <button id="hm-b-ce-3" type="button" aria-pressed="false" aria-label="CE 3" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">3</button>
+                                        <button id="hm-b-ce-4" type="button" aria-pressed="false" aria-label="CE 4" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">4</button>
+                                    </div>
+                                    <div style="display:flex;">
+                                        <button id="hm-b-ce-5" type="button" aria-pressed="false" aria-label="CE 5" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">5</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#6B9DC8;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:auto;box-sizing:border-box;border-left:2px solid #fff;">
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                                    <div style="display:flex;gap:6px;">
+                                        <button id="hm-b-ce-6" type="button" aria-pressed="false" aria-label="CE 6" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">6</button>
+                                        <button id="hm-b-ce-7" type="button" aria-pressed="false" aria-label="CE 7" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">7</button>
+                                    </div>
+                                    <div style="display:flex;gap:6px;">
+                                        <button id="hm-b-ce-8" type="button" aria-pressed="false" aria-label="CE 8" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">8</button>
+                                        <button id="hm-b-ce-9" type="button" aria-pressed="false" aria-label="CE 9" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">9</button>
+                                    </div>
+                                    <div style="display:flex;">
+                                        <button id="hm-b-ce-10" type="button" aria-pressed="false" aria-label="CE 10" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">10</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#1F4E7C;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:auto;box-sizing:border-box;border-left:2px solid #fff;">
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                                    <div style="display:flex;gap:6px;">
+                                        <button id="hm-b-ce-11" type="button" aria-pressed="false" aria-label="CE 11" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">11</button>
+                                        <button id="hm-b-ce-12" type="button" aria-pressed="false" aria-label="CE 12" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">12</button>
+                                    </div>
+                                    <div style="display:flex;gap:6px;">
+                                        <button id="hm-b-ce-13" type="button" aria-pressed="false" aria-label="CE 13" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">13</button>
+                                        <button id="hm-b-ce-14" type="button" aria-pressed="false" aria-label="CE 14" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">14</button>
+                                    </div>
+                                    <div style="display:flex;">
+                                        <button id="hm-b-ce-15" type="button" aria-pressed="false" aria-label="CE 15" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">15</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#1B2B40;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:auto;box-sizing:border-box;border-left:2px solid #fff;">
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                                    <div style="display:flex;gap:6px;">
+                                        <button id="hm-b-ce-16" type="button" aria-pressed="false" aria-label="CE 16" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">16</button>
+                                        <button id="hm-b-ce-17" type="button" aria-pressed="false" aria-label="CE 17" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">17</button>
+                                    </div>
+                                    <div style="display:flex;gap:6px;">
+                                        <button id="hm-b-ce-18" type="button" aria-pressed="false" aria-label="CE 18" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">18</button>
+                                        <button id="hm-b-ce-19" type="button" aria-pressed="false" aria-label="CE 19" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">19</button>
+                                    </div>
+                                    <div style="display:flex;">
+                                        <button id="hm-b-ce-20" type="button" aria-pressed="false" aria-label="CE 20" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">20</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- PFC row (same structure) -->
+                        <div style="display:flex;border-top:2px solid #fff;">
+                            <div style="width:78px;flex-shrink:0;background:linear-gradient(180deg,#C9DCEE,#9CBBD8);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;box-sizing:border-box;text-align:center;">
+                                <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:34px;font-weight:800;color:#2D3E5A;line-height:1.1;">PFC</div>
+                                <div id="hm-n-pfc" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:11px;font-weight:700;color:#2D3E5A;margin-top:4px;opacity:0.85;">0</div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#A9C6E2;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:auto;box-sizing:border-box;border-left:2px solid #fff;">
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                                    <div style="display:flex;gap:6px;"><button id="hm-b-pfc-1" type="button" aria-pressed="false" aria-label="PFC 1" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">1</button><button id="hm-b-pfc-2" type="button" aria-pressed="false" aria-label="PFC 2" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">2</button></div>
+                                    <div style="display:flex;gap:6px;"><button id="hm-b-pfc-3" type="button" aria-pressed="false" aria-label="PFC 3" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">3</button><button id="hm-b-pfc-4" type="button" aria-pressed="false" aria-label="PFC 4" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">4</button></div>
+                                    <div style="display:flex;"><button id="hm-b-pfc-5" type="button" aria-pressed="false" aria-label="PFC 5" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">5</button></div>
+                                </div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#6B9DC8;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:auto;box-sizing:border-box;border-left:2px solid #fff;">
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                                    <div style="display:flex;gap:6px;"><button id="hm-b-pfc-6" type="button" aria-pressed="false" aria-label="PFC 6" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">6</button><button id="hm-b-pfc-7" type="button" aria-pressed="false" aria-label="PFC 7" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">7</button></div>
+                                    <div style="display:flex;gap:6px;"><button id="hm-b-pfc-8" type="button" aria-pressed="false" aria-label="PFC 8" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">8</button><button id="hm-b-pfc-9" type="button" aria-pressed="false" aria-label="PFC 9" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">9</button></div>
+                                    <div style="display:flex;"><button id="hm-b-pfc-10" type="button" aria-pressed="false" aria-label="PFC 10" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">10</button></div>
+                                </div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#1F4E7C;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:auto;box-sizing:border-box;border-left:2px solid #fff;">
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                                    <div style="display:flex;gap:6px;"><button id="hm-b-pfc-11" type="button" aria-pressed="false" aria-label="PFC 11" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">11</button><button id="hm-b-pfc-12" type="button" aria-pressed="false" aria-label="PFC 12" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">12</button></div>
+                                    <div style="display:flex;gap:6px;"><button id="hm-b-pfc-13" type="button" aria-pressed="false" aria-label="PFC 13" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">13</button><button id="hm-b-pfc-14" type="button" aria-pressed="false" aria-label="PFC 14" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">14</button></div>
+                                    <div style="display:flex;"><button id="hm-b-pfc-15" type="button" aria-pressed="false" aria-label="PFC 15" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">15</button></div>
+                                </div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#1B2B40;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:auto;box-sizing:border-box;border-left:2px solid #fff;">
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                                    <div style="display:flex;gap:6px;"><button id="hm-b-pfc-16" type="button" aria-pressed="false" aria-label="PFC 16" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">16</button><button id="hm-b-pfc-17" type="button" aria-pressed="false" aria-label="PFC 17" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">17</button></div>
+                                    <div style="display:flex;gap:6px;"><button id="hm-b-pfc-18" type="button" aria-pressed="false" aria-label="PFC 18" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">18</button><button id="hm-b-pfc-19" type="button" aria-pressed="false" aria-label="PFC 19" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">19</button></div>
+                                    <div style="display:flex;"><button id="hm-b-pfc-20" type="button" aria-pressed="false" aria-label="PFC 20" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">20</button></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Plaquettes row -->
+                        <div style="display:flex;border-top:2px solid #fff;">
+                            <div style="width:78px;flex-shrink:0;background:linear-gradient(180deg,#C9DCEE,#9CBBD8);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;box-sizing:border-box;text-align:center;">
+                                <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:800;color:#2D3E5A;line-height:1.1;">Plaquettes</div>
+                                <div id="hm-n-plq" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:11px;font-weight:700;color:#2D3E5A;margin-top:4px;opacity:0.85;">0</div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#A9C6E2;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:46px;box-sizing:border-box;border-left:2px solid #fff;"><button id="hm-b-plq-1" type="button" aria-pressed="false" aria-label="Plaquettes 1" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">1</button></div>
+                            <div style="flex:1 1 0;min-width:0;background:#6B9DC8;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:46px;box-sizing:border-box;border-left:2px solid #fff;"><button id="hm-b-plq-2" type="button" aria-pressed="false" aria-label="Plaquettes 2" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">2</button></div>
+                            <div style="flex:1 1 0;min-width:0;background:#1F4E7C;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:46px;box-sizing:border-box;border-left:2px solid #fff;"><button id="hm-b-plq-3" type="button" aria-pressed="false" aria-label="Plaquettes 3" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">3</button></div>
+                            <div style="flex:1 1 0;min-width:0;background:#1B2B40;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:46px;box-sizing:border-box;border-left:2px solid #fff;"><button id="hm-b-plq-4" type="button" aria-pressed="false" aria-label="Plaquettes 4" style="width:30px;height:30px;border-radius:5px;border:2px solid rgba(0,0,0,0.28);background:#F7F5F0;color:#1B2B40;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;box-sizing:border-box;">4</button></div>
+                        </div>
+                    </div>
+                    <!-- ── DOSAGES ── -->
+
+                    <div style="font-size:17px;font-weight:800;color:#2D3E5A;padding:14px 14px 4px;">
+                        Dosages <span style="text-decoration:underline;">appliqués</span>:
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:8px;padding:2px 14px 8px;flex-wrap:wrap;">
+                        <div style="font-size:13px;font-weight:700;color:#2D3E5A;">Poids (kg)</div>
+                        <input id="hm-w" type="text" inputmode="decimal" placeholder="ex : 70" autocomplete="off" style="width:84px;box-sizing:border-box;border:2px solid #9CBBD8;border-radius:8px;padding:7px 6px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:700;color:#1B2B40;text-align:center;outline:none;background:#fff;" />
+                        <div style="font-size:11px;color:#5B6678;flex:1;min-width:150px;line-height:1.35;">pour afficher la dose recommandée en g / UI (indicatif). Noter dans chaque case la dose réellement donnée.</div>
+                    </div>
+
+                    <div style="border:2px solid #fff;">
+                        <!-- Fibrinogène row -->
+                        <div style="display:flex;border-top:2px solid #fff;">
+                            <div style="width:78px;flex-shrink:0;background:linear-gradient(180deg,#C9DCEE,#9CBBD8);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;box-sizing:border-box;text-align:center;">
+                                <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12.5px;font-weight:800;color:#2D3E5A;line-height:1.15;">Fibrinogène</div>
+                                <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10.5px;font-weight:700;color:#B3261E;margin-top:3px;line-height:1.2;">30–60 mg/kg</div>
+                                <div id="hm-rc-fib" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:700;color:#2D3E5A;margin-top:2px;line-height:1.2;"></div>
+                                <div id="hm-n-fib" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10.5px;font-weight:700;color:#2D3E5A;margin-top:3px;opacity:0.85;">0</div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#A9C6E2;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"><input id="hm-d-fib-1" type="text" inputmode="decimal" autocomplete="off" placeholder="g" aria-label="Fibrinogène dose 1" style="width:100%;max-width:92px;box-sizing:border-box;background:rgba(255,255,255,0.92);border:2px solid rgba(0,0,0,0.28);border-radius:6px;padding:8px 4px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:700;color:#1B2B40;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                            <div style="flex:1 1 0;min-width:0;background:#6B9DC8;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"><input id="hm-d-fib-2" type="text" inputmode="decimal" autocomplete="off" placeholder="g" aria-label="Fibrinogène dose 2" style="width:100%;max-width:92px;box-sizing:border-box;background:rgba(255,255,255,0.92);border:2px solid rgba(0,0,0,0.28);border-radius:6px;padding:8px 4px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:700;color:#1B2B40;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                            <div style="flex:1 1 0;min-width:0;background:#1F4E7C;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"><input id="hm-d-fib-3" type="text" inputmode="decimal" autocomplete="off" placeholder="g" aria-label="Fibrinogène dose 3" style="width:100%;max-width:92px;box-sizing:border-box;background:rgba(255,255,255,0.92);border:2px solid rgba(0,0,0,0.28);border-radius:6px;padding:8px 4px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:700;color:#1B2B40;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                            <div style="flex:1 1 0;min-width:0;background:#1B2B40;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"><input id="hm-d-fib-4" type="text" inputmode="decimal" autocomplete="off" placeholder="g" aria-label="Fibrinogène dose 4" style="width:100%;max-width:92px;box-sizing:border-box;background:rgba(255,255,255,0.92);border:2px solid rgba(0,0,0,0.28);border-radius:6px;padding:8px 4px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:700;color:#1B2B40;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                        </div>
+                        <!-- Ac. tranexamique row -->
+                        <div style="display:flex;border-top:2px solid #fff;">
+                            <div style="width:78px;flex-shrink:0;background:linear-gradient(180deg,#C9DCEE,#9CBBD8);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;box-sizing:border-box;text-align:center;">
+                                <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12.5px;font-weight:800;color:#2D3E5A;line-height:1.15;">Ac. tranexamique</div>
+                                <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10.5px;font-weight:700;color:#B3261E;margin-top:3px;line-height:1.2;">1 g</div>
+                                <div id="hm-rc-tra" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:700;color:#2D3E5A;margin-top:2px;line-height:1.2;"></div>
+                                <div id="hm-n-tra" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10.5px;font-weight:700;color:#2D3E5A;margin-top:3px;opacity:0.85;">0</div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#A9C6E2;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"><input id="hm-d-tra-1" type="text" inputmode="decimal" autocomplete="off" placeholder="g" aria-label="Ac. tranexamique dose 1" style="width:100%;max-width:92px;box-sizing:border-box;background:rgba(255,255,255,0.92);border:2px solid rgba(0,0,0,0.28);border-radius:6px;padding:8px 4px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:700;color:#1B2B40;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                            <div style="flex:1 1 0;min-width:0;background:#6B9DC8;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"><input id="hm-d-tra-2" type="text" inputmode="decimal" autocomplete="off" placeholder="g" aria-label="Ac. tranexamique dose 2" style="width:100%;max-width:92px;box-sizing:border-box;background:rgba(255,255,255,0.92);border:2px solid rgba(0,0,0,0.28);border-radius:6px;padding:8px 4px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:700;color:#1B2B40;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                            <div style="flex:1 1 0;min-width:0;background:#1F4E7C;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"><input id="hm-d-tra-3" type="text" inputmode="decimal" autocomplete="off" placeholder="g" aria-label="Ac. tranexamique dose 3" style="width:100%;max-width:92px;box-sizing:border-box;background:rgba(255,255,255,0.92);border:2px solid rgba(0,0,0,0.28);border-radius:6px;padding:8px 4px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:700;color:#1B2B40;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                            <div style="flex:1 1 0;min-width:0;background:#1B2B40;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"></div>
+                        </div>
+                        <!-- FXIII row -->
+                        <div style="display:flex;border-top:2px solid #fff;">
+                            <div style="width:78px;flex-shrink:0;background:linear-gradient(180deg,#C9DCEE,#9CBBD8);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;box-sizing:border-box;text-align:center;">
+                                <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12.5px;font-weight:800;color:#2D3E5A;line-height:1.15;">Facteur XIII</div>
+                                <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10.5px;font-weight:700;color:#B3261E;margin-top:3px;line-height:1.2;">15–20 UI/kg</div>
+                                <div id="hm-rc-f13" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:700;color:#2D3E5A;margin-top:2px;line-height:1.2;"></div>
+                                <div id="hm-n-f13" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10.5px;font-weight:700;color:#2D3E5A;margin-top:3px;opacity:0.85;">0</div>
+                            </div>
+                            <div style="flex:1 1 0;min-width:0;background:#A9C6E2;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"><input id="hm-d-f13-1" type="text" inputmode="decimal" autocomplete="off" placeholder="UI" aria-label="Facteur XIII dose 1" style="width:100%;max-width:92px;box-sizing:border-box;background:rgba(255,255,255,0.92);border:2px solid rgba(0,0,0,0.28);border-radius:6px;padding:8px 4px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:700;color:#1B2B40;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                            <div style="flex:1 1 0;min-width:0;background:#6B9DC8;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"><input id="hm-d-f13-2" type="text" inputmode="decimal" autocomplete="off" placeholder="UI" aria-label="Facteur XIII dose 2" style="width:100%;max-width:92px;box-sizing:border-box;background:rgba(255,255,255,0.92);border:2px solid rgba(0,0,0,0.28);border-radius:6px;padding:8px 4px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:700;color:#1B2B40;text-align:center;outline:none;-webkit-appearance:none;appearance:none;" /></div>
+                            <div style="flex:1 1 0;min-width:0;background:#1F4E7C;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"></div>
+                            <div style="flex:1 1 0;min-width:0;background:#1B2B40;display:flex;align-items:center;justify-content:center;padding:7px 4px;min-height:56px;box-sizing:border-box;border-left:2px solid #fff;"></div>
+                        </div>
+                    </div>
+                    <!-- ── AUTRE ── -->
+
+                    <div style="display:flex;align-items:center;gap:8px;padding:10px 14px 6px;">
+                        <div style="font-size:15px;font-weight:800;color:#2D3E5A;">Autre&#160;:</div>
+                        <input id="hm-autre" type="text" placeholder="Autre produit / remarque" autocomplete="off" style="flex:1;min-width:0;box-sizing:border-box;border:none;border-bottom:2px solid #9CBBD8;padding:8px 4px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;color:#1B2B40;outline:none;background:transparent;" />
+                    </div>
+                    <!-- ── PIED ── -->
+
+                    <div style="padding:8px 14px 14px;">
+                        <button id="hm-reset" type="button" style=
+                        "width:100%;border:none;border-radius:50px;padding:12px 16px;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:800;cursor:pointer;background:#F9DEDC;color:#410E0B;">
+                        🗑️ Nouveau patient (tout effacer)</button>
+                        <div style="font-size:10.5px;color:#5B6678;margin-top:8px;line-height:1.45;text-align:center;">
+                            Appuyer sur une case pour la cocher / décocher ; noter les dosages dans les cases du bas. Les données restent dans cet onglet et s’effacent à sa fermeture. Aide au suivi : ne remplace pas
+                            le tableau ni le dossier du patient.
+                        </div>
+                    </div>
+                </div>
+                <!-- end #hm-app -->
+            </div>
+        </div>
+        <div style="height:24px;"></div>
+    </div>
+</div>
+
+<script>
+/* ===== Widget 1 (HPP) — HPP protocol + HM pillars + accordion ===== */
+(function(){
+  var activeTab=1, activeStage=1, checks={};
+  var COLORS=[{bg:'#1B5E20',border:'#A5D6A7'},{bg:'#BF360C',border:'#FFCCBC'},{bg:'#B71C1C',border:'#FFCDD2'},{bg:'#4A0000',border:'#FF8A80'}];
+
+  /* ── Persistence ── */
+  var STATE_KEY='hpp_app_state_v1', STATE_TTL=12*60*60*1000, saveTimer=null;
+  function isHmOpen(){
+    var w = document.getElementById('hm-wrapper');
+    return !!(w && w.style.display === 'block');
+  }
+  function saveState(){
+    try{
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({
+        ts: Date.now(), tab: activeTab, stage: activeStage,
+        checks: checks, hmOpen: isHmOpen()
+      }));
+    }catch(e){}
+  }
+  function debouncedSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(saveState, 250); }
+  function loadState(){
+    try{
+      var raw=sessionStorage.getItem(STATE_KEY); if(!raw)return null;
+      var st=JSON.parse(raw);
+      if(!st||!st.ts||(Date.now()-st.ts)>STATE_TTL){ sessionStorage.removeItem(STATE_KEY); return null; }
+      return st;
+    }catch(e){ return null; }
+  }
+
+  var STAGES=[
+    {label:'Saignement persistant',header:'Surveillance rapprochée · Appeler renforts si nécessaire',sections:[
+      {title:'📍 Symptômes cliniques',items:[{id:'s1c1',text:'Saignement vaginal persistant après délivrance'},{id:'s1c2',text:'Utérus mal contracté (atonie)'}]},
+      {title:'🏥 Obstétrique',items:[
+        {id:'s1o1',text:'Massage utérin bimanuel'},{id:'s1o2',text:'Vérifier vacuité utérine (reste placentaire?)'},
+        {id:'s1o3',text:'Accès veineux (gros calibre)'},{id:'s1o4',text:'EDC / biologie d\'urgence : formule, GDS, aPTT, Quick/INR, fibrinogène, FXIII, TVE — préparer CE'},
+        {id:'s1o5',text:'Substitution volémique adaptée (cristalloïdes)'},{id:'s1o6',text:'Pose d\'une sonde urinaire'},
+        {id:'s1o7',text:'Examen interdisciplinaire 4T :<br>• <strong>Tonus<\/strong> (atonie?)<br>• <strong>Tissu<\/strong> (reste placentaire?)<br>• <strong>Traumatisme<\/strong> (canal génital?)<br>• <strong>Thrombine<\/strong> (coagulation / TVE?)'},
+        {id:'s1o8',text:'Compression utérine — échographie'}
+      ]},
+      {title:'💊 Coagulation / Médicaments',items:[
+        {id:'s1m1',text:'<strong>OXYTOCINE<\/strong> : 3–5 UI en perfusion courte<br>Le cas échéant 10–40 UI dans 500–1000 ml en perfusion longue'},
+        {id:'s1m2',text:'<strong>ACIDE TRANEXAMIQUE<\/strong> — 1 g IV'},
+        {id:'s1m3',text:'Le cas échéant <strong>MISOPROSTOL<\/strong> 800–1000 µg rectal ou 600 µg oral — <em>Off-label!<\/em>'}
+      ]}
+    ]},
+    {label:'Perte de sang >1000 ml',header:'APPELER le médecin-chef en obstétrique & anesthésiologie · Envisager un TRANSFERT dans un centre',sections:[
+      {title:'📍 Symptômes cliniques',items:[{id:'s2c1',text:'Circulation de la patiente stable'},{id:'s2c2',text:'Saignement important persistant'}]},
+      {title:'🏥 Obstétrique',items:[
+        {id:'s2o1',text:'<strong>PRÉVENIR l\'équipe opératoire<\/strong>'},{id:'s2o2',text:'Exclure une rupture utérine — Palpation / Échographie'},
+        {id:'s2o3',text:'Reste placentaire : palpation manuelle · le cas échéant curettage (contrôle échog.)'},
+        {id:'s2o4',text:'Manœuvre de <strong>HAMILTON<\/strong> / envisager compression de l\'aorte'},
+        {id:'s2o5',text:'Le cas échéant tamponnement'},{id:'s2o6',text:'Appeler du personnel en renfort!'}
+      ]},
+      {title:'💊 Coagulation / Médicaments',items:[
+        {id:'s2m1',text:'Préparation de <strong>4 PFC / 4 CE / 1 CP<\/strong> (faire livrer en salle d\'accouchement ou au bloc)'},
+        {id:'s2m2',sulprostone:true},
+        {id:'s2m3',text:'Administration d\'O₂ · Accès IV de gros calibre (≥14–16 G)'},
+        {id:'s2m4',text:'Administration adaptée de produits sanguins / substitution volémique'},
+        {id:'s2m5',text:'Envisager système ATS & appareil de transfusion massive'}
+      ]}
+    ]},
+    {label:'Perte de sang >1500 ml',header:'Personnel et expertise suffisants (médecin-chef obst. & anesth.) · Board hématologique / radiologique?',sections:[
+      {title:'📍 Symptômes cliniques',items:[{id:'s3c1',warn:true,text:'Circulation instable (indice de choc [FC/PAsys] >0,9) avec saignement persistant<br>⚠️ Signaux d\'alarme : UB <6 mmol/l et lactate >4 mmol/l'}]},
+      {title:'🏥 Obstétrique',items:[
+        {id:'s3o1',text:'<strong>ARRÊT DU SAIGNEMENT<\/strong><br>• Laparotomie / clampage vasculaire / compression<br>• Suture de compression / ligature'},
+        {id:'s3o2',text:'<strong>TAMPONNEMENT<\/strong> — hémostyptiques (Celox®, off-label!) / tamponnement par mèches'},
+        {id:'s3o3',text:'<strong>TAMPONNEMENT PAR BALLON intra-utérin<\/strong><br>• Introduction sous contrôle échographique<br>• Remplir suffisamment, poursuivre Sulprostone 50 ml/h (2ème ampoule)<br>• Tirer légèrement · Déblocage/retrait après 24h'}
+      ]},
+      {title:'💊 Coagulation / Réanimation',items:[
+        {id:'s3m1',text:'Assurer O₂, envisager intubation endotrachéale'},
+        {id:'s3m2',text:'Préparer cath. de Shaldon (si nécessaire échog.) / mesure pression artérielle'},
+        {id:'s3m3',text:'Installer et raccorder ATS & appareil de transfusion massive'},
+        {id:'s3m4',text:'Le cas échéant VASOPRESSEURS (NORADRÉNALINE / PHÉNYLÉPHRINE)'},
+        {id:'s3m5',text:'Début du traitement anticoagulant selon les conditions de la clinique'},
+        {id:'s3m6',text:'<strong>FIBRINOGÈNE<\/strong> 30–60 mg/kg PC ; objectif ≥2–2,5 g/l (A5na >12 mm)'},
+        {id:'s3m7',text:'<strong>FXIII<\/strong> 20 UI/kg PC ; objectif activité FXIII >60%'},
+        {id:'s3m8',text:'<strong>PFC<\/strong> ≥30 ml/kg PC (CE:PFC:CP = 4:4:1)'},
+        {id:'s3m9',text:'Répéter <strong>ACIDE TRANEXAMIQUE<\/strong> 1 g si nécessaire'},
+        {id:'s3m10',text:'<strong>DDAVP<\/strong> 0,3 µg/kg PC pendant 30 min — éventuellement si thrombocytopathie acquise (seulement après coupe du cordon)'}
+      ]}
+    ]},
+    {label:'Perte de sang >2000 ml',header:'Suffisamment de personnel et d\'expertise? · Board hématologique? · Embolisation disponible?',sections:[
+      {title:'📍 Symptômes cliniques',items:[{id:'s4c1',warn:true,text:'⚠️ <strong>CHOC HÉMORRAGIQUE<\/strong>'}]},
+      {title:'🏥 Obstétrique',items:[
+        {id:'s4o1',text:'Envisager de manière interdisciplinaire : <strong>HYSTÉRECTOMIE<\/strong>'},
+        {id:'s4o2',text:'<strong>SAIGNEMENT PERSISTANT ou RÉCIDIVANT<\/strong><br>• Nouveau tamponnement par ballonnet («bridging»)<br>• Packing<br>• Occlusion aortique par ballonnet<br>• Embolisation (radiologie)'},
+        {id:'s4o3',text:'<strong>APRÈS L\'ARRÊT DU SAIGNEMENT<\/strong><br>• Stabilisation · Surveillance en soins intensifs<br>• Retrait du ballonnet après 24h (le cas échéant après transfert au centre)'}
+      ]},
+      {title:'💊 Coagulation / Réanimation avancée',items:[
+        {id:'s4m1',text:'Intubation trachéale'},
+        {id:'s4m2',text:'Poser cath. Shaldon (échographie si nécessaire) / mesure tension artérielle'},
+        {id:'s4m3',text:'Préparer système ATS si volume recueilli >1000 ml'},
+        {id:'s4m4',text:'«<strong>Hybrid approach<\/strong>» si possible (initial CE:PFC:CP = 4:4:1, puis ciblage rapide selon TVE)'},
+        {id:'s4m5',text:'«<strong>Damage control<\/strong>» avec hypotension permissive'},
+        {id:'s4m6',text:'<strong>FACTEUR RECOMBINANT VIIa<\/strong> 60–90 µg/kg PC (bolus)<br>Seulement si : T° ≥35°C & fibrinogène >1,5 g/l & plaquettes >50 Gpt/l<br>Répétition possible si saignement persistant après 30 min'}
+      ]}
+    ]}
+  ];
+
+  function showTab(n){
+    activeTab=n;
+    document.getElementById('panel-1').style.display=n===1?'block':'none';
+    document.getElementById('panel-2').style.display=n===2?'block':'none';
+    var t1=document.getElementById('tab-1'), t2=document.getElementById('tab-2');
+    if(n===1){t1.style.color='#1B5E20';t1.style.borderBottomColor='#1B5E20';t2.style.color='#79747E';t2.style.borderBottomColor='transparent';}
+    else{t2.style.color='#B71C1C';t2.style.borderBottomColor='#B71C1C';t1.style.color='#79747E';t1.style.borderBottomColor='transparent';}
+    debouncedSave();
+  }
+
+  function selectStage(n){
+    activeStage=n;
+    for(var i=1;i<=4;i++){
+      var btn=document.getElementById('stage-btn-'+i);
+      if(!btn)continue;
+      var col=COLORS[i-1];
+      if(i===n){btn.style.background=col.bg;btn.style.color='#fff';btn.style.borderColor=col.bg;btn.style.boxShadow='0 2px 6px rgba(0,0,0,0.2)';}
+      else{btn.style.background='#E8D0CD';btn.style.color='#534341';btn.style.borderColor='transparent';btn.style.boxShadow='none';}
+    }
+    renderStage(n);
+    debouncedSave();
+  }
+
+  function renderStage(n){
+    var s=STAGES[n-1], col=COLORS[n-1];
+    var html='<div style="background:#fff;border-radius:16px;margin:10px 14px 0;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;">';
+    html+='<div style="background:'+col.bg+';padding:14px 16px;"><div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:3px;">'+s.label+'<\/div><div style="font-size:11.5px;color:rgba(255,255,255,0.85);line-height:1.45;">'+s.header+'<\/div><\/div>';
+    html+='<div style="display:flex;justify-content:flex-end;padding:10px 16px 0;"><button onclick="resetStage('+n+')" style="background:#E8D0CD;border:1px solid #D8C2BF;border-radius:50px;padding:6px 14px;font-family:\'Google Sans\',Roboto,sans-serif;font-size:11px;font-weight:600;color:#534341;cursor:pointer;">↺ Réinitialiser<\/button><\/div>';
+    for(var si=0;si<s.sections.length;si++){
+      var sec=s.sections[si];
+      html+='<div style="padding:12px 16px;"><div style="font-size:10.5px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:'+col.bg+';display:flex;align-items:center;gap:8px;margin-bottom:10px;">'+sec.title+'<span style="flex:1;height:1px;background:'+col.border+';"><\/span><\/div>';
+      for(var ii=0;ii<sec.items.length;ii++){
+        var item=sec.items[ii];
+        if(item.warn){html+='<div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:9px 12px;margin-bottom:7px;font-size:12px;color:#78350F;line-height:1.5;">'+item.text+'<\/div>';}
+        else if(item.sulprostone){
+          html+='<div style="border-bottom:1px solid #E7E0EB;padding:9px 0;margin-bottom:4px;">';
+          html+='<div style="font-size:12.5px;line-height:1.6;color:#1D1B20;margin-bottom:8px;">Si >25 UI d\'oxytocine → passer à la <strong>SULPROSTONE (Nalador®)<\/strong> — arrêter l\'oxytocine, IV sur infusomat exclusivement<\/div>';
+          html+='<div style="background:#FEF3C7;border-radius:12px;padding:12px;">';
+          html+='<div style="font-size:11px;font-weight:700;color:#BF360C;margin-bottom:8px;">1ère ampoule · 500 mcg (2ml) dans 250 ml NaCl 0,9%<\/div>';
+          html+='<div style="display:flex;gap:6px;margin-bottom:10px;">';
+          html+='<div style="flex:1;background:#fff;border-radius:12px;padding:10px;text-align:center;border:1px solid #FDE68A;"><div style="font-size:10px;font-weight:700;color:#BF360C;margin-bottom:3px;">250 mcg — 20 min<\/div><div style="font-size:22px;font-weight:800;color:#BF360C;">375 ml/h<\/div><\/div>';
+          html+='<div style="flex:1;background:#fff;border-radius:12px;padding:10px;text-align:center;border:1px solid #FDE68A;"><div style="font-size:10px;font-weight:700;color:#BF360C;margin-bottom:3px;">250 mcg — 40 min<\/div><div style="font-size:22px;font-weight:800;color:#BF360C;">188 ml/h<\/div><\/div>';
+          html+='<\/div>';
+          html+='<div style="font-size:11px;font-weight:700;color:#BF360C;margin-bottom:8px;">2ème ampoule · 500 mcg (2ml) dans 250 ml NaCl 0,9%<\/div>';
+          html+='<div style="background:#fff;border-radius:12px;padding:10px;text-align:center;border:1px solid #FDE68A;margin-bottom:10px;"><div style="font-size:10px;font-weight:700;color:#BF360C;margin-bottom:3px;">Perfusion sur 5h<\/div><div style="font-size:22px;font-weight:800;color:#BF360C;">50 ml/h<\/div><\/div>';
+          html+='<div style="font-size:11px;font-weight:700;color:#BF360C;margin-bottom:6px;">3ème ampoule · selon OM obstétricien si tonus utérin le nécessite<\/div>';
+          html+='<div style="background:#fff;border-radius:12px;padding:10px;text-align:center;border:1px solid #FDE68A;margin-bottom:8px;"><div style="font-size:10px;font-weight:700;color:#BF360C;margin-bottom:3px;">500 mcg dans 250 ml NaCl · sur 12h<\/div><div style="font-size:22px;font-weight:800;color:#BF360C;">21 ml/h<\/div><\/div>';
+          html+='<div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:8px 10px;font-size:11px;color:#78350F;margin-bottom:6px;">⚠️ Dose max : <strong>3 ampoules / 24h (1500 mcg/24h)<\/strong><\/div>';
+          html+='<div style="font-size:10.5px;color:#534341;">🚫 CI : asthme sévère · HTA sévère · cardiopathies · glaucome · troubles hépatiques ou rénaux graves · diabète décompensé<\/div>';
+          html+='<\/div><\/div>';
+        }
+        else{
+          var done=checks[item.id]?true:false;
+          html+='<label style="display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #E7E0EB;cursor:pointer;user-select:none;">';
+          html+='<input type="checkbox" id="'+item.id+'" '+(done?'checked':'')+' onchange="toggleCheck(\''+item.id+'\')" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;cursor:pointer;accent-color:'+col.bg+';">';
+          html+='<span id="txt-'+item.id+'" style="font-size:12.5px;line-height:1.6;color:#1D1B20;'+(done?'opacity:0.4;text-decoration:line-through;':'')+'">'+item.text+'<\/span><\/label>';
+        }
+      }
+      html+='<\/div>';
+      if(si<s.sections.length-1)html+='<div style="height:1px;background:#E7E0EB;margin:0 16px;"><\/div>';
+    }
+    html+='<\/div>';
+    document.getElementById('stage-content').innerHTML=html;
+  }
+
+  function toggleCheck(id){var el=document.getElementById(id);checks[id]=el.checked;var txt=document.getElementById('txt-'+id);if(txt){txt.style.opacity=el.checked?'0.4':'1';txt.style.textDecoration=el.checked?'line-through':'none';} debouncedSave();}
+  function resetStage(n){var stg=STAGES[n-1];for(var si=0;si<stg.sections.length;si++){for(var ii=0;ii<stg.sections[si].items.length;ii++){checks[stg.sections[si].items[ii].id]=false;}}renderStage(n); debouncedSave();}
+  function toggleHM(n){var body=document.getElementById('hm-body-'+n);var chev=document.getElementById('hm-chev-'+n);if(!body)return;var open=body.style.display==='block';body.style.display=open?'none':'block';if(chev)chev.textContent=open?'▼':'▲';}
+
+  /* ── Accordion toggle ── */
+  var hmToggleBtn=document.getElementById('hm-toggle');
+  if(hmToggleBtn){
+    hmToggleBtn.addEventListener('click', function(){
+      var w=document.getElementById('hm-wrapper');
+      var a=document.getElementById('hm-toggle-arr');
+      if(!w)return;
+      var open=w.style.display==='block';
+      w.style.display=open?'none':'block';
+      if(a)a.textContent=open?'▾':'▴';
+      debouncedSave();
+    });
+  }
+
+  /* ── Expose global functions (used by inline onclick) ── */
+  window.setPatientData=function(data){return true;}; /* overridden by widget 2 */
+  window.showTab=showTab; window.selectStage=selectStage; window.toggleCheck=toggleCheck;
+  window.resetStage=resetStage; window.toggleHM=toggleHM;
+
+  /* ── Restore or init ── */
+  var saved=loadState();
+  if(saved){
+    if(saved.checks && typeof saved.checks==='object') checks=saved.checks;
+    if(saved.tab===1||saved.tab===2) showTab(saved.tab); else showTab(1);
+    if(typeof saved.stage==='number' && saved.stage>=1 && saved.stage<=4) selectStage(saved.stage); else selectStage(1);
+    if(saved.hmOpen){
+      var w=document.getElementById('hm-wrapper');
+      var a=document.getElementById('hm-toggle-arr');
+      if(w)w.style.display='block'; if(a)a.textContent='▴';
+    }
+  } else {
+    selectStage(1);
+  }
+
+  /* ── Persistence listeners ── */
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', debouncedSave);
+  document.addEventListener('click', debouncedSave);
+  window.addEventListener('pagehide', saveState);
+})();
+</script>
+
+<script>
+/* ===== Widget 2 (HM tracking) — reconstructed script ===== */
+(function(){
+  'use strict';
+  function init(){
+    function el(id){ return document.getElementById(id); }
+    var KEY='hug_hm_v2', HUG_KEY='hug_patient_v1';
+    var ROWS=[{k:'ce',n:20},{k:'pfc',n:20},{k:'plq',n:4}];
+    var DOSES=[{k:'fib',n:4},{k:'tra',n:3},{k:'f13',n:2}];
+    var NCMD=5;
+
+    function blank(){
+      var s={act:false,actT:'',loss:'',lossT:'',autre:'',w:'',cmd:[],b:{},d:{}},i,r;
+      for(i=0;i<NCMD;i++) s.cmd.push({t:'',n:'',h:'',r:false});
+      for(r=0;r<ROWS.length;r++){ s.b[ROWS[r].k]=[]; for(i=0;i<ROWS[r].n;i++) s.b[ROWS[r].k].push(false); }
+      for(r=0;r<DOSES.length;r++){ s.d[DOSES[r].k]=[]; for(i=0;i<DOSES[r].n;i++) s.d[DOSES[r].k].push(''); }
+      return s;
+    }
+
+    var mem=null, S=blank();
+    function load(){
+      var raw=null;
+      try{ raw=sessionStorage.getItem(KEY); }catch(e){}
+      if(!raw) raw=mem; if(!raw) return;
+      try{
+        var d=JSON.parse(raw),i,r;
+        if(typeof d.act==='boolean') S.act=d.act;
+        S.actT=d.actT||''; S.w=d.w||''; S.loss=d.loss||''; S.lossT=d.lossT||''; S.autre=d.autre||'';
+        if(d.cmd && d.cmd.length===NCMD) S.cmd=d.cmd;
+        for(r=0;r<ROWS.length;r++){ if(d.b && d.b[ROWS[r].k] && d.b[ROWS[r].k].length===ROWS[r].n) S.b[ROWS[r].k]=d.b[ROWS[r].k]; }
+        for(r=0;r<DOSES.length;r++){ if(d.d && d.d[DOSES[r].k] && d.d[DOSES[r].k].length===DOSES[r].n) S.d[DOSES[r].k]=d.d[DOSES[r].k]; }
+      }catch(e2){}
+    }
+    function save(){
+      var j=JSON.stringify(S); mem=j;
+      try{ sessionStorage.setItem(KEY,j); }catch(e){}
+    }
+
+    function pad(n){ return (n<10?'0':'')+n; }
+    function nowHM(){ var d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+    function fmtTime(v){ var d=v.replace(/\D/g,'').slice(0,4); return d.length>2?d.slice(0,2)+':'+d.slice(2):d; }
+
+    function paintCheck(btn,on){
+      btn.style.background=on?'#16A34A':'#F7F5F0';
+      btn.style.borderColor=on?'#15803D':'rgba(0,0,0,0.3)';
+      btn.style.color='#fff';
+      btn.setAttribute('aria-pressed',on?'true':'false');
+      btn.textContent=on?'✓':'';
+    }
+    function paintBox(k,i){
+      var b=el('hm-b-'+k+'-'+(i+1)); if(!b)return;
+      var on=S.b[k][i];
+      b.style.background=on?'#16A34A':'#F7F5F0';
+      b.style.borderColor=on?'#15803D':'rgba(0,0,0,0.28)';
+      b.style.color=on?'#fff':'#1B2B40';
+      b.setAttribute('aria-pressed',on?'true':'false');
+    }
+    function updateCounts(){
+      if(el('hm-n-ce')) el('hm-n-ce').textContent=S.b.ce.filter(Boolean).length;
+      if(el('hm-n-pfc')) el('hm-n-pfc').textContent=S.b.pfc.filter(Boolean).length;
+      if(el('hm-n-plq')) el('hm-n-plq').textContent=S.b.plq.filter(Boolean).length;
+      if(el('hm-n-fib')) el('hm-n-fib').textContent=S.d.fib.filter(function(v){return v.trim()!=='';}).length;
+      if(el('hm-n-tra')) el('hm-n-tra').textContent=S.d.tra.filter(function(v){return v.trim()!=='';}).length;
+      if(el('hm-n-f13')) el('hm-n-f13').textContent=S.d.f13.filter(function(v){return v.trim()!=='';}).length;
+    }
+    function updateSummary(){
+      var ce=S.b.ce.filter(Boolean).length, pfc=S.b.pfc.filter(Boolean).length, plq=S.b.plq.filter(Boolean).length;
+      var parts=[]; if(ce)parts.push(ce+' CE'); if(pfc)parts.push(pfc+' PFC'); if(plq)parts.push(plq+' Plaquettes');
+      if(el('hm-summary')) el('hm-summary').textContent=parts.join(' · ');
+    }
+    function updateRecs(){
+      var w=parseFloat(S.w);
+      if(isNaN(w)||w<=0){
+        if(el('hm-rc-fib'))el('hm-rc-fib').textContent='';
+        if(el('hm-rc-tra'))el('hm-rc-tra').textContent='';
+        if(el('hm-rc-f13'))el('hm-rc-f13').textContent='';
+        return;
+      }
+      if(el('hm-rc-fib'))el('hm-rc-fib').textContent=(w*0.030).toFixed(1)+'–'+(w*0.060).toFixed(1)+' g';
+      if(el('hm-rc-tra'))el('hm-rc-tra').textContent='1 g';
+      if(el('hm-rc-f13'))el('hm-rc-f13').textContent=Math.round(w*15)+'–'+Math.round(w*20)+' UI';
+    }
+    function renderAct(){
+      var b=el('hm-act'); if(!b)return;
+      b.style.background=S.act?'#16A34A':'#fff';
+      b.style.borderColor=S.act?'#15803D':'#2D3E5A';
+      b.style.color='#fff';
+      b.textContent=S.act?'✓':'';
+      b.setAttribute('aria-pressed',S.act?'true':'false');
+      if(el('hm-actt')) el('hm-actt').textContent=S.actT?('Activé à '+S.actT):'';
+    }
+    function renderAll(){
+      for(var i=0;i<NCMD;i++){
+        if(el('hm-c'+i+'-t'))el('hm-c'+i+'-t').value=S.cmd[i].t;
+        if(el('hm-c'+i+'-n'))el('hm-c'+i+'-n').value=S.cmd[i].n;
+        if(el('hm-c'+i+'-h'))el('hm-c'+i+'-h').value=S.cmd[i].h;
+        if(el('hm-c'+i+'-r'))paintCheck(el('hm-c'+i+'-r'),S.cmd[i].r);
+      }
+      if(el('hm-loss'))el('hm-loss').value=S.loss;
+      if(el('hm-losst'))el('hm-losst').value=S.lossT;
+      if(el('hm-autre'))el('hm-autre').value=S.autre;
+      if(el('hm-w'))el('hm-w').value=S.w;
+      for(var k in S.b){ for(var j=0;j<S.b[k].length;j++) paintBox(k,j); }
+      for(var k2 in S.d){ for(var j2=0;j2<S.d[k2].length;j2++){ if(el('hm-d-'+k2+'-'+(j2+1)))el('hm-d-'+k2+'-'+(j2+1)).value=S.d[k2][j2]; } }
+      renderAct(); updateCounts(); updateRecs(); updateSummary();
+    }
+
+    function bindCmd(i){
+      var t=el('hm-c'+i+'-t'), n=el('hm-c'+i+'-n'), h=el('hm-c'+i+'-h'), hb=el('hm-c'+i+'-hb'), r=el('hm-c'+i+'-r');
+      if(t)t.addEventListener('input',function(){S.cmd[i].t=this.value;save();});
+      if(n)n.addEventListener('input',function(){S.cmd[i].n=this.value;save();});
+      if(h)h.addEventListener('input',function(){this.value=fmtTime(this.value);S.cmd[i].h=this.value;save();});
+      if(hb)hb.addEventListener('click',function(){S.cmd[i].h=nowHM();if(h)h.value=S.cmd[i].h;save();});
+      if(r)r.addEventListener('click',function(){S.cmd[i].r=!S.cmd[i].r;paintCheck(this,S.cmd[i].r);save();});
+    }
+    function bindBox(k,i){
+      var b=el('hm-b-'+k+'-'+(i+1));
+      if(b)b.addEventListener('click',function(){S.b[k][i]=!S.b[k][i];paintBox(k,i);updateCounts();updateSummary();save();});
+    }
+    function bindDose(k,i){
+      var inp=el('hm-d-'+k+'-'+(i+1));
+      if(inp)inp.addEventListener('input',function(){S.d[k][i]=this.value;updateCounts();save();});
+    }
+
+    function bindAll(){
+      for(var i=0;i<NCMD;i++)bindCmd(i);
+      for(var r=0;r<ROWS.length;r++){ for(var j=0;j<ROWS[r].n;j++) bindBox(ROWS[r].k,j); }
+      for(var r2=0;r2<DOSES.length;r2++){ for(var j2=0;j2<DOSES[r2].n;j2++) bindDose(DOSES[r2].k,j2); }
+      if(el('hm-w'))el('hm-w').addEventListener('input',function(){S.w=this.value;updateRecs();save();});
+      if(el('hm-loss'))el('hm-loss').addEventListener('input',function(){S.loss=this.value;save();});
+      if(el('hm-losst'))el('hm-losst').addEventListener('input',function(){this.value=fmtTime(this.value);S.lossT=this.value;save();});
+      if(el('hm-lossb'))el('hm-lossb').addEventListener('click',function(){S.lossT=nowHM();if(el('hm-losst'))el('hm-losst').value=S.lossT;save();});
+      if(el('hm-autre'))el('hm-autre').addEventListener('input',function(){S.autre=this.value;save();});
+      if(el('hm-act'))el('hm-act').addEventListener('click',function(){S.act=!S.act;S.actT=S.act?nowHM():'';renderAct();save();});
+      if(el('hm-reset')){
+        el('hm-reset').addEventListener('click',function(){
+          if(this.getAttribute('data-confirm')==='1'){
+            S=blank(); renderAll(); save();
+            this.setAttribute('data-confirm','0');
+            this.textContent='🗑️ Nouveau patient (tout effacer)';
+          } else {
+            this.setAttribute('data-confirm','1');
+            this.textContent='⚠️ Appuyer à nouveau pour confirmer';
+            var btn=this;
+            setTimeout(function(){ btn.setAttribute('data-confirm','0'); btn.textContent='🗑️ Nouveau patient (tout effacer)'; }, 5000);
+          }
+        });
+      }
+    }
+
+    function applyProfile(p){
+      if(!p) return;
+      var pw=parseFloat(p.weight);
+      if(!isNaN(pw)&&pw>0){
+        S.w=String(pw);
+        if(el('hm-w'))el('hm-w').value=S.w;
+        updateRecs(); save();
+      }
+    }
+    function hugGet(){ try{ return JSON.parse(sessionStorage.getItem(HUG_KEY))||null; }catch(e){ return null; } }
+
+    /* Override setPatientData + hug-patient + storage */
+    window.setPatientData=function(data){
+      if(!data) return false;
+      applyProfile(data);
+      return true;
+    };
+    addEventListener('hug-patient',function(e){ if(e&&e.detail) applyProfile(e.detail); });
+    addEventListener('storage',function(e){ if(e.key===HUG_KEY) applyProfile(hugGet()); });
+
+    load(); bindAll(); renderAll();
+    applyProfile(hugGet());
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+  else init();
+})();
+</script>
+
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
