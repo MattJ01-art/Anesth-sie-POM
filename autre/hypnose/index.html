@@ -1,1 +1,391 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hypnose — à compléter</title><body><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Hypnose clinique — Aide-mémoire formation de base</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Google Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #hy-app { max-width: 100% !important; border-radius: 0 !important; }
+    #hy-app input,
+    #hy-app select,
+    #hy-app textarea { font-size: 16px !important; }
+    #hy-app button { touch-action: manipulation; }
+  }
+</style>
+</head>
+<body>
+
+<div id="hy-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.55;color:#1D1B20;max-width:560px;margin:0 auto;background:#F7F2FA;box-sizing:border-box;border-radius:16px;overflow:hidden;">
+    <!-- TOP BAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(103,80,164,0.25);">
+        <div style="flex-shrink:0;width:48px;height:48px;border-radius:50px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;">
+            🌀
+        </div>
+
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:500;color:#fff;letter-spacing:0.15px;line-height:1.2;">
+                Hypnose clinique
+            </div>
+
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                Aide-mémoire · formation de base
+            </div>
+        </div>
+    </div>
+    <!-- MINOR WARNING -->
+
+    <div id="hy-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 12px 4px;font-size:12px;color:#842029;line-height:1.55;"></div>
+    <!-- TABS -->
+
+    <div id="hy-tabs" style="display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid #E7E0EB;">
+    </div>
+    <!-- SEARCH -->
+    <input id="hy-q" type="search" placeholder="Rechercher (pleurs, escalier, douleur…)" aria-label="Rechercher" style=
+    "display:block;width:calc(100% - 24px);box-sizing:border-box;margin:10px 12px 4px;padding:11px 14px;border:2px solid #CAC4D0;border-radius:50px;font-size:13px;font-family:'Google Sans',Roboto,sans-serif;font-weight:600;background:#fff;color:#6750A4;outline:none;" />
+    <!-- MAIN -->
+
+    <div id="hy-main" style="padding:8px 12px 32px;">
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+  try { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700;900&display=swap'; document.head.appendChild(lk); } catch (err) {}
+  var SANS = "'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif", MONO = "'DM Mono',ui-monospace,Consolas,monospace";
+  function $(id) { return document.getElementById(id); }
+  function f(s) { return s.replace(/^([^§]*)§/, '<b>$1<\/b>'); }
+  function nz(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  var st = { tab:0, q:'', open:{}, vk:'Visuel', pace:{ run:false, a:4, e:6, txt:'Prêt', sc:0.6, dur:0.3 } };
+  var tm = null;
+
+  /* ===== Persistence ===== */
+  var STATE_KEY = 'hy_state_v1';
+  var STATE_TTL = 12 * 60 * 60 * 1000;
+  var saveTimer = null;
+
+  function saveState() {
+    try {
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({
+        ts: Date.now(),
+        tab: st.tab,
+        q: st.q,
+        open: st.open,
+        vk: st.vk
+      }));
+    } catch (e) { /* quota / privacy */ }
+  }
+  function debouncedSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 250); }
+  function loadState() {
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !s.ts || (Date.now() - s.ts) > STATE_TTL) {
+        sessionStorage.removeItem(STATE_KEY);
+        return null;
+      }
+      return s;
+    } catch (e) { return null; }
+  }
+
+  // ═══ MINUTEUR RESPIRATOIRE ═══
+  function pacer() {
+    var p = st.pace, t = T[0], m = t[5], c = t[2];
+    function sel(id, o, v) {
+      var h = '<select id="' + id + '" style="padding:6px 10px;border-radius:50px;border:2px solid #CAC4D0;background:#fff;color:#6750A4;font-size:12px;font-weight:600;font-family:' + SANS + ';outline:none;cursor:pointer;">';
+      o.forEach(function(x) { h += '<option' + (x === v ? ' selected' : '') + '>' + x + '<\/option>'; });
+      return h + '<\/select>';
+    }
+    return '<div id="hy-orb" style="width:120px;height:120px;margin:10px auto 12px;border-radius:50%;background:' + t[3] + ';border:3px solid ' + m + ';display:flex;align-items:center;justify-content:center;font-weight:800;color:' + c + ';transition:transform ' + p.dur + 's ease-in-out;transform:scale(' + p.sc + ');">' + p.txt + '<\/div>' +
+      '<div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:12px;"><label>Inspirer ' + sel('hy-ti', [3,4,5], p.a) + ' s<\/label><label>Expirer ' + sel('hy-te', [4,5,6,8], p.e) + ' s<\/label>' +
+      '<button data-a="go" style="border:none;background:' + (p.run ? m : '#EADDFF') + ';color:' + (p.run ? '#fff' : '#21005D') + ';border-radius:50px;padding:8px 16px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">' + (p.run ? 'Arrêter' : 'Démarrer') + '<\/button><\/div>' +
+      '<div style="margin:8px 0;font-size:12.5px;font-style:italic;color:#79747E;">Expiration plus longue que l\'inspiration. Pour un soin douloureux : demander d\'expirer pendant le geste. Variantes : comptage, respiration abdominale.<\/div>';
+  }
+  function paceApply() {
+    var o = $('hy-orb'), p = st.pace;
+    if (o) { o.textContent = p.txt; o.style.transition = 'transform ' + p.dur + 's ease-in-out'; o.style.transform = 'scale(' + p.sc + ')'; }
+  }
+  function paceCyc() {
+    var p = st.pace;
+    if (!p.run) return;
+    p.txt = 'Inspirez'; p.sc = 1; p.dur = p.a; paceApply();
+    tm = setTimeout(function() {
+      if (!p.run) return;
+      p.txt = 'Soufflez'; p.sc = 0.6; p.dur = p.e; paceApply();
+      tm = setTimeout(paceCyc, p.e * 1000);
+    }, p.a * 1000);
+  }
+  function paceGo() {
+    var p = st.pace;
+    p.run = !p.run; clearTimeout(tm);
+    p.txt = 'Prêt'; p.sc = 0.6;
+    if (p.run) { p.dur = 0.01; tm = setTimeout(paceCyc, 60); } else { p.dur = 0.3; }
+  }
+
+  // ═══ VAKOG ═══
+  var VK={"Visuel":["regard, vue, couleur, panorama, image, lumière, luminosité, ombre, illusion, œil, perspective","imaginer, regarder, voir, scruter, observer, visualiser, percevoir, éclairer, contempler, montrer","lumineux, illuminé, obscur, opaque, transparent, terne, superbe, beau, somptueux"],
+"Auditif":["écoute, oreille, son, musique, ton, silence, bruit, mélodie, accord, parole","écouter, entendre, dire, parler, chanter, expliquer, raconter, murmurer, tinter, retentir","mélodieux, muet, rythmé, sourd, silencieux, strident, bruyant, harmonieux"],
+"Kinesthésique":["tiédeur, froideur, chaleur, douceur, rugosité, émotion, poids, légèreté, sensation","ressentir, sentir, toucher, palper, envelopper, détacher, peser, vibrer","léger, lourd, chaleureux, doux, froid, chaud, rugueux, lisse, moelleux, velouté"],
+"Olfactif-gustatif":["odeur, goût, parfum, senteur, flair, amertume, saveur, faim","flairer, humer, goûter, savourer, déguster, se régaler, exhaler","amer, sucré, salé, épicé, juteux, fade, piquant, délicieux"]};
+
+  function vakog() {
+    var t = T[4], h = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">', L = ['Noms', 'Verbes', 'Adjectifs'], i;
+    Object.keys(VK).forEach(function(n) {
+      var on = st.vk === n;
+      h += '<button data-a="vk" data-v="' + n + '" style="border:none;background:' + (on ? t[5] : '#EADDFF') + ';color:' + (on ? '#fff' : '#21005D') + ';border-radius:50px;padding:8px 14px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">' + n + '<\/button>';
+    });
+    h += '<\/div>';
+    for (i = 0; i < 3; i++) h += blk(['h', L[i]], t) + blk(['c', VK[st.vk][i].split(', ')], t);
+    return h;
+  }
+
+  // ═══ CONTENU ═══
+  var T=[
+["Séance","🌀","#1E40AF","#EFF6FF","#BFDBFE","#1D4ED8",["Source","Scripts reformulés et condensés. L'induction d'origine (Schekter et Oswald, 2018) est réservée à usage personnel."],[
+["Induction vers la safe place",[["ol",["Explication préalable§ : relaxation = état naturel, le patient garde le contrôle.","Yes-set§ : questions auxquelles il répond « oui » (alliance).","Détente§ : souffler dehors les tensions, inspirer de l'air plein d'énergie.","Ordre des sensibilités§ : vision, sensation, ouïe. Utiliser ce canal en premier.","Yeux fermés, position confortable§ : rappeler qu'il peut ouvrir les yeux, bouger ou parler à tout moment sans interrompre l'exercice.","Relaxation progressive§ : front, visage, menton et base de la langue, nuque, épaules, bras, avant-bras, mains, dos, fessiers, cuisses, mollets, pieds. Image : une pluie agréable de la tête aux orteils.","Signal d'accord§ (doigt, hochement, voix) avant d'approfondir. L'inconscient poursuit sans que le patient ait à savoir comment.","Escalier de 5 marches§ : il le décrit à sa façon, monte ou descend. Compter lentement en baissant la voix à chaque marche.","Porte, chemin sûr, croisement§ : l'inconscient choisit le lieu. Proposer sans imposer (montagne, mer, clairière, maison, lieu connu ou inconnu, nuages, ailleurs). Attendre le signal d'arrivée.","Séjour§ d'environ 2 minutes, lieu à lui, accessible à tout moment, de plus en plus vite.","Retour§ à son rythme : bouffée d'air, ouverture des yeux, échange sur ce qui s'est passé."]]],true],
+["Induction courte par la respiration",[["ol",["Le corps trouve seul une position adéquate pendant que le souffle entre et sort.","Sentir l'air entrer par les narines et se réchauffer doucement.","À chaque expiration, laisser sortir ce qui encombre, connu ou non.","L'air circule de façon fluide, de plus en plus profond, de plus en plus léger. Une lourdeur agréable peut apparaître.","Pendant que respiration et corps font leur travail : se rendre dans un lieu où l'on se sent en sécurité."]]]],
+["Guide respiratoire (minuteur)",[["f",pacer]]],
+["Être là : posture du soignant",[["ul",["Observer, s'ajuster (mirroring, proxémie) pour l'alliance thérapeutique.","Scanner le corps : inviter à observer l'installation sur la chaise, les points d'appui, accueillir les sensations à sa manière.","Laisser la respiration respirer à son rythme.","Langage positif, ratification (« voilà, très bien »), laisser du temps."]]]],
+["Hypnose formelle ou conversationnelle",[["t",[["","Formelle","Conversationnelle"],["Alliance","Oui","Oui"],["Objectif","Déterminé et recadré entre soigné et soignant, formulé par le patient et accepté par le praticien","Pas d'objectif fixé par le patient"],["Cadre","Protocole","Transition graduelle d'une conversation banale à une conversation hypnotique"]]],["h","Étapes de l'hypnose formelle"],["ol",["Prise de contact§ : posture, mirroring, proxémie, VAKOG.","Objectif§ : lien, accord pour l'accompagnement, formulation et recadrage vers un objectif possible.","Induction.","Accompagnement§ : safe place, suggestions liées à l'objectif, ancrage.","Suggestion post-hypnotique."]],["h","Hypnose conversationnelle"],["ul",["Capter l'attention, adapter rythme et ton de la voix, s'accorder (respiration, posture).","Évoquer des souvenirs agréables, faire « comme si ».","Yes-set, valider le ressenti (« Je vois, j'entends que… ai-je bien compris ? »), laisser le patient reformuler.","Rejoindre le patient dans son expérience, utiliser ses ressources."]]]],
+["Induction : moyens et types",[["p","L'induction est la porte d'entrée de la transe : elle facilite la focalisation de l'attention et diminue celle portée à l'environnement."],["p","Moyens§ : climat de confiance, ajustement au patient (mirroring), stimulus (point fixe, rythme de la voix)."],["t",[["Type","Exemples"],["Visuelle","Fixation d'un point ou du pouce, regard, objet brillant, mire, couleurs, arc-en-ciel"],["Auditive","Son simple, bruit monotone, métronome, voix, musique"],["Cénesthésique","Technique de la pince, lévitation de la main, catalepsie du bras, poing serré"],["Narrative","Hypnose conversationnelle, contes, discours fleuve"]]],["p","Temps de l'hypnose§ : objectif de transe, induction (fascination, stimulus monotone, saturation sensorielle), transe (évocation, suggestion, injonction, imagination, appropriation, métaphore, imagerie), retour."]]],
+["Retour dans l'ici et maintenant",[["ul",["Bouger sur la chaise, proposer de s'étirer, de bâiller.","Rétablir mobilité, équilibre et énergie.","Parler avec dynamisme (plus fort et plus vite)."]]]],
+["Respiration abdominale",[["p","En stress aigu, l'esprit agite la respiration comme le vent la surface d'un océan, alors que quelques mètres plus bas règne un calme relatif. Se connecter à la respiration abdominale éloigne de la tête et de l'agitation mentale, et rétablit le calme intérieur."]]],
+["Auto-hypnose",[["p","Entrer soi-même en état de conscience modifiée, avec une intention."],["ul",["S'entraîner avant d'aborder des problèmes ; environnement confortable et sécurisé ; le plus souvent possible, avec régularité ; 10 minutes maximum.","Objectif personnel§ (on ne change pas la charge de travail), possible§ (un examen ne se réussit pas sans avoir travaillé), positif§ (le cerveau n'entend pas la négation), formulé avec un verbe d'action plutôt que « vouloir ».","Objectifs simples§ : accéder à un sentiment de sécurité, porter attention à une partie du corps et observer ce qui change, s'accorder un moment de ressourcement."]],["x","Ne jamais pratiquer l'auto-hypnose pour gérer une douleur non diagnostiquée."]]],
+["Fin de séance",[["ul",["« Vous n'avez pas pu m'hypnotiser »§ : le patient a toujours raison. Relever qu'il a pourtant fait une transe, proposer une autre séance.","Quoi qu'il arrive§ : le féliciter. C'est bien, l'inconscient est prêt."]]]]]],
+["Fondements","🧭","#3730A3","#EEF2FF","#C7D2FE","#4338CA",["Principe","L'hypnose est avant tout une relation d'attention à l'autre. Les techniques n'ont aucune valeur sans cette relation. Patient et soignant définissent ensemble l'objectif de la séance."],[
+["Qu'est-ce que l'hypnose ?",[["ul",["Communication§ : un mode de relation.","Expérience§ : attention particulière, état modifié de conscience (transe).","Techniques§ : induction et suggestion pour modifier des symptômes (gestion du stress, hypno-antalgie)."]],["h","Relation hypnotique"],["ul",["Attention portée à l'existence de l'autre, dans l'intention de soigner.","Le praticien porte son attention sur le patient et le conduit à porter la sienne sur autre chose.","Alliance thérapeutique, collaboration, objectifs communs.","Écoute très attentive et adaptation régulière au patient."]]],true],
+["Approches et différence avec la méditation",[["ul",["Erickson§ : relation de compagnon sans dépendance ; le soignant en position basse d'accompagnateur ; le patient détient ses solutions ; suggestions indirectes et ouvertes.","Roustang§ : l'hypnose met en état d'être vivant ; le symptôme produit un arrêt, une résistance ; remettre en mouvement sans chercher à comprendre."]],["t",[["","Hypnose","Méditation"],["Sensations et informations","Hyper-réceptivité aux suggestions","Accueillies et observées avec neutralité"],["Objectif","Thérapeutique, changement rapide","Libération, éveil, action progressive"],["Ancrage","Aucun ancrage religieux","Tradition spirituelle (sauf Kabat-Zinn)"],["Posture","Relâchement","Maintien de la conscience du corps"]]]]],
+["Transe positive et négative",[["p","Entre veille et sommeil, la transe associe absorption dans le monde intérieur, dissociation du monde extérieur, perte de pensée critique, distorsion temporelle, hypersuggestibilité et baisse de la vigilance périphérique. Elle peut être spontanée (rêverie, « être dans la lune ») ou induite."],["t",[["Signe","Positive","Négative"],["Mouvement","Immobilité paisible","Immobilité rigide ou agitation"],["Muscles","Détendus","Tendus"],["Visage","Lisse, détendu, sourire possible","Ridé, contracté, crispé"],["Respiration","Calme","Accélérée"],["Fréquence cardiaque","Ralentie","Accélérée"],["Regard","Flou, paisible ou pétillant","Fixe, tendu, anxieux, apeuré ou absent"],["Attention","Éléments plaisants, messages positifs","Éléments anxiogènes, informations négatives"],["Signes ambigus","Interprétés positivement","Interprétés négativement"]]],["p","Causes de transe négative§ : accident, maladie, opération, agression, erreur de communication verbale ou non, suggestions négatives, ruminations."],["n","Transe induite par un thérapeute ou par le patient (auto-hypnose) : même mécanisme que la transe d'un événement. Imagerie (Laureys) : la transe réduit la force des connexions entre territoires du cortex."]],true],
+["Transformer une transe négative",[["ol",["Lien§ : capter l'attention, accepter la crise.","Émotions§ : ratifier la négativité.","Intuition§ : contact avec les croyances du patient.","Créativité§ : imaginaire, transformation.","Rôle§ : lui donner un rôle dans l'évolution, curiosité.","« Comme si »§ : proposer une autre perspective."]],["n","Posture : sentir et valider les émotions, sans se mettre à la place du patient ni les vivre soi-même."]]],
+["Degrés de profondeur",[["h","Transe légère"],["p","Battement des paupières, légers mouvements, augmentation de la salivation, baisse de la fréquence respiratoire, respiration plus ample, relaxation de la tête et du visage, menton affaissé, lèvres congestionnées."],["h","Transe moyenne"],["p","Relaxation accrue, adaptation respiratoire et cardiovasculaire selon le thème, mouvements oculaires rapides, réponse concrète aux suggestions."],["h","Transe profonde"],["p","Lévitation spontanée du bras, activité physique diminuée, réponse ralentie aux suggestions, difficulté à parler sans stimulation externe."]]],
+["Indices de transe",[["h","Physiologiques"],["ul",["Catalepsie, léthargie, détente","Inhibition de la déglutition, légère dysarthrie, débit verbal réduit","Mouvements automatiques, rythmés ou saccadés ; lévitation spontanée de membres","Neurovégétatifs : larmoiement, rhinorrhée, salivation, péristaltisme, baisse de la fréquence cardiaque et de la PA, vasodilatation périphérique","Perceptifs : lourdeur ou légèreté, chaleur ou fraîcheur, schéma corporel modifié, hyper-, hypo- ou anesthésie"]],["h","Psychologiques"],["ul",["Relâchement des associations, pensée analogique plutôt que critique","Interprétation littérale, logique particulière, distorsion temporelle","Production d'images, expression facilitée des émotions","Souvenirs vécus ou imaginés facilités, projection dans le passé ou le futur"]]]]]],
+["Imprévus","⚠️","#92400E","#FFFBEB","#FDE68A","#B45309",["Principe","Calibrer les micro- et macro-comportements, commenter ce que l'on voit, demander si l'on n'est pas sûr. C'est la relation qui porte."],[
+["Yes-set (communication suggestive)",[["p","Une suggestion est plus souvent acceptée si le patient a déjà dit oui."],["q","« Vous êtes venu trouver une solution, n'est-ce pas ? » → « Êtes-vous d'accord de vous en occuper ? » → « D'accord de le faire maintenant ? »"]],true],
+["Il refuse toute proposition",[["p","Clarifier la demande, explorer les croyances limitantes sur l'hypnose, vérifier la relation."],["q","Si ambivalent : « Voulez-vous faire une expérience que vous pouvez interrompre quand vous voulez ? »"]]],
+["Il sort de transe en cours d'exercice",[["p","S'assurer que tout va bien. S'il est d'accord, le raccompagner en transe, puis le guider vers la safe place avant la sortie définitive."]]],
+["« Je ne vois rien »",[["p","Laisser venir à son rythme. Quand ce sera bon, il le saura sous forme de VAKOG."],["q","« Dans ce rien, qu'y a-t-il ? »"]]],
+["Il pleure ou sanglote en transe",[["ol",["Demander ce qu'il est en train de vivre.","Demander s'il veut continuer.","S'il veut sortir : le guider vers la safe place.","Quand il va mieux, lui demander s'il veut y retourner."]]]],
+["Techniques de stabilisation",[["c",["Respiration","Jumelles","Fenêtre du train","La main","« De quoi avez-vous besoin ? »"]]]]]],
+["Douleur","🩹","#991B1B","#FEF2F2","#FECACA","#B91C1C",["Définition IASP","Expérience sensorielle et émotionnelle désagréable associée à une lésion tissulaire réelle ou potentielle, ou décrite en ces termes."],[
+["Modèle, types et intérêt de l'hypnose",[["p","Modèle bio-psycho-socioculturel§ : bio (muscles, nerfs, hormones, articulations), psycho (pensées, émotions, comportements, croyances), socioculturel (travail, famille, loisirs, contacts)."],["t",[["","Aiguë","Chronique"],["Statut","Symptôme, signal d'alarme utile","Maladie, inutile, destructrice"],["Évolution","Transitoire","Permanente ou récurrente"],["Mécanisme","Unifactoriel","Plurifactoriel"],["Végétatif","Tachycardie, sueurs, tachypnée","Entretien, cercle vicieux"],["Psychique","Anxiété","Dépression"],["Objectif","Curatif","Pluridimensionnel"]]],["p","Pourquoi l'hypnose§ : la douleur induit une transe négative et l'inconscient y joue un rôle. Imagerie fonctionnelle : implication du cortex cingulaire antérieur et préfrontal (Faymonville). Protocole avec hypnose chez les grands brûlés (Berger, CHUV). Revue sur la douleur chronique (Jensen et Patterson)."]],true],
+["Deux stratégies : IN ou OUT",[["h","Aller DANS la douleur (IN)"],["ul",["Décrire (martèlement, serrement, pincement, battement, torsion), explorer, demander des précisions.","Réification puis transformation.","Métaphores, par ex. boîte à outils.","Chercher un endroit agréable et le diffuser jusqu'à la zone douloureuse (créer un pont).","Couleurs qui changent, s'intensifient, s'atténuent."]],["h","Aller AILLEURS (OUT)"],["ul",["Safe place, souvenir ou endroit agréable, histoire hypnotique, feuille blanche."]],["h","Autres stratégies"],["ul",["Respiration (comptage, expirer pendant le soin, abdominale), gant magique, distraction, occuper le patient."]]]],
+["Réification",[["p","Du latin res, chose : transformer une sensation en quelque chose de concret. Faire décrire :"],["c",["Localisation","Forme","Dimension","Poids","Consistance","Température","Surface","Épaisseur","Odeur"]],["q","Puis demander comment la modifier (couleur, taille, température, distance)."]]],
+["Indications en milieu hospitalier",[["ul",["Douleurs aiguës (post-op, céphalées, tumorales)","Douleurs chroniques (centre d'antalgie)","Appréhension d'un soin mal vécu ou inconnu","Geste douloureux : ponction, biopsie, pansement, pose de VVP","Certaines interventions sous anesthésie locale"]]]]]],
+["Langage","🗣️","#115E59","#F0FDFA","#99F6E4","#0F766E",["Repère","Identifier le canal sensoriel du patient, le suivre, puis élargir aux autres."],[
+["Rhétorique hypnotique",[["h","Adverbes"],["c",["profondément","tranquillement","calmement","paisiblement","doucement","simplement","parfaitement","gentiment","facilement"]],["h","Expressions d'introduction"],["c",["Je vous propose","Je vous suggère","Si vous êtes d'accord","À votre rythme","Je vous laisse…","Quand ce sera juste pour vous"]],["h","Formulations et questions"],["c",["Et je me demande quand XX va arriver…","Peut-être","J'observe que…","Vous pouvez être surpris de…"]]],true],
+["Principes du langage hypnotique",[["ul",["Langage positif.","Langage du patient, respect de son monde.","Yes-set.","Formulations ouvertes ; laisser du temps et du silence.","Rhétorique du corps-sujet.","Réassociation dans l'ici et maintenant pour se reconnecter à son corps.","Métaphores comme langage facilitateur."]]],true],
+["VAKOG : vocabulaire par canal",[["f",vakog]]],
+["Stratégies de communication",[["c",["Questionner","Recontextualiser (discours flou)","Reformuler","Résumer","Renforcer"]]]]]],
+["Métaphores","📖","#5B21B6","#F5F3FF","#DDD6FE","#6D28D9",["Définition","Substituer par analogie un élément abstrait par un élément concret (grec méta, au-dessus ; phorein, transporter). Elle s'adresse à la partie imaginative, associative et créative, et contourne les blocages."],[
+["Construction d'une métaphore",[["p","Mécanisme§ : le patient s'identifie à une image externe qui lui convient, puis l'associe à lui. Communication indirecte qui permet une dissociation, une distance avec sa réalité."],["p","Utilité§ : flexibilité, franchir les résistances, tirer des conclusions, mémorisation, révéler les causes et générer des solutions."],["ol",["Rassembler§ : où le problème se développe, comment la personne évite le résultat, état présent, état désiré, ressources, acteurs et relations, VAKOG, observations.","Inventer§ : contexte choisi, isomorphe au problème, avec une solution (autre stratégie, recadrage, nouvelles ressources internes ou externes), possible et plausible.","Raconter§ : VAKOG, voix marquant les passages, suggestions, contenus vagues, résolution ambiguë."]],["p","Ouverte§ : fin vague (« on lui apprend à pêcher »). Fermée§ : fin désignée (« on lui donne le poisson »)."],["p","Types§ : non verbales (jeux, mises en scène, mime), isomorphes (structure du problème, de l'état désiré et des ressources similaire), verbales (contes, légendes, fables, mythes, livrets d'opéra)."]],true],
+["Le bulbe de tulipe",[["p","Thème§ : peur du changement, transformation. Un bulbe refuse d'être planté, traverse l'obscurité et la douleur, puis fleurit."],["p","Indication§ : peur d'un traitement ou d'une intervention."]]],
+["Le bateau",[["p","Thème§ : fatigue après une épreuve, confiance en l'équipe. Un voilier abîmé par la tempête est confié à des spécialistes."],["p","Indication§ : épuisement, remise de contrôle avant hospitalisation ou chirurgie."]]],
+["Le marcheur à la montagne",[["p","Thème§ : pause, énergie, traverser la tempête, atteindre le sommet."],["p","Indication§ : avant chimio ou radiothérapie ; plusieurs séances ou autohypnose régulière."]]],
+["Le chien gardien et le chien dormeur",[["p","Thème§ : hypervigilance qui empêche de dormir. Le gardien veille à la porte, le chien dormeur reste près du lit."],["p","Indication§ : insomnie, tension d'alerte."]]],
+["Le jardinier, la princesse et le porc-épic",[["p","Thème§ : le jardinier répare la relation avec ses plantes ; la princesse se plaint pour se rappeler de faire des efforts ; le porc-épic s'excuse et apprend à se défendre sans blesser."],["p","Indication§ : relations, adolescence, irritabilité."]]],
+["La femme squelette (conte inuit)",[["p","Thème§ : ce qui a été rejeté ou enfoui est délivré par la compassion et retrouve vie."],["w","Récit intense : à utiliser en connaissant le patient."]]],
+["L'ours et le livre de la vie",[["p","Thème§ : le pouvoir de ce qu'on demande. Trois animaux apprennent qu'ils sont inscrits et meurent ; le moineau demande à être rayé."],["x","Fort risque de suggestion négative : à éviter chez un patient fragile ou en fin de vie sans précaution."]]],
+["Note sur les indications",[["q","Indications proposées d'après le contenu des récits, à adapter au patient."]]]]],
+["Émotions","💭","#8C0032","#FFEDEE","#F5B5C4","#B0003A",["À retenir","Une émotion n'est pas une entité psychologique unique : c'est un terme générique couvrant des processus variés (Philippot, 2007)."],[
+["Émotions de base et utilité",[["t",[["Émotion","Utilité"],["Peur","Incite à fuir"],["Tristesse","Gagner de l'expérience, progresser"],["Joie","Intégration sociale"],["Surprise","Rend curieux, aide à apprendre"],["Colère","Énergie pour réagir"],["Dégoût","Évite d'ingérer l'avarié"]]],["p","Secondaires§ : honte, envie, anxiété, amour, fierté."]],true],
+["Peur, anxiété, angoisse",[["t",[["","Caractéristiques"],["Peur","Danger réel. Fuite, combat ou sidération (flight, fight, freeze). Le sang va au cerveau et aux muscles."],["Anxiété","Peur sans substrat. Nervosité, appréhension, insécurité ; respiration difficile, tremblements, tension, pensées anxieuses."],["Angoisse","Composante somatique. Capacités cognitives diminuées, évolution possible vers la panique ; oppression thoracique, sueurs, tachycardie, vertiges."]]]]],
+["Vocabulaire",[["ul",["Anhédonie§ : incapacité à ressentir des émotions positives.","Alexithymie§ : pas de mots pour les émotions.","Empathie§ : capacité à s'identifier aux émotions d'autrui.","Affect§ : émotions et humeurs ; aussi émotion spontanée et forte, peu contrôlée cognitivement."]]]],
+["Stratégies selon le niveau",[["h","Communication et hypnotiques"],["p","Questionner, recontextualiser, reformuler, résumer, renforcer."],["h","Comportementales"],["p","Relaxation du corps, lieu confortable, safe place, respiration, ici et maintenant."],["h","Corporelles"],["p","Body scan, une partie du corps qui aide une autre, réification, respiration."],["h","Cognitives"],["p","Questionner pensées et anticipations, travailler schémas de pensée et biais cognitifs."],["q","Dicton persan : on ne peut empêcher les oiseaux funestes de survoler notre tête, mais on peut les empêcher d'y faire leur nid."]]],
+["Repères développementaux et médicaments",[["ul",["7 mois§ : distingue la plupart des émotions primaires.","2 ans§ : certaines émotions secondaires, catégorisation positif/négatif.","10-19 ans§ : 1 sur 10 avec trouble anxieux ; bouleversement hormonal.","Parentalité§ : « bombe émotionnelle », baby-blues chez 80 % des femmes.","Vieillissement§ : baisse de la capacité à identifier les états émotionnels d'autrui.","Médicaments agissant sur les émotions§ : antidépresseurs, neuroleptiques, pilule contraceptive, anxiolytiques, isotrétinoïne."]]]]]],
+["Cadre","🏥","#166534","#F0FDF4","#BBF7D0","#15803D",["Rappel","L'hypnose se pratique avec une demande et un accord du patient, un diagnostic posé et une relation d'attention."],[
+["Indications générales",[["ul",["Peur, anxiété","Douleur","Troubles somatiques fonctionnels","Troubles des représentations et perceptions : image de soi, confiance en soi","Troubles fonctionnels de la mémoire","Troubles liés aux variations de l'état de conscience : sommeil, addiction, attention, concentration"]],["t",[["Domaine","Exemples"],["Psychiatrie","Dépression, phobies, névroses d'angoisse, état de stress post-traumatique, troubles de l'adaptation, accoutumances"],["Psychosomatique","Douleurs rebelles, migraines, gastrites, ulcères gastro-duodénaux, angor, dyspnées fonctionnelles"],["Médecine interne","Troubles allergiques, pathologies du stress"],["Oncologie","Douleur, effets secondaires de la chimiothérapie ou de la radiothérapie (nausées, vomissements, stomatites), accompagnement psychologique"]]]],true],
+["Techniques hypnotiques en soins",[["ul",["Accueil du patient, anamnèse dans un parcours de soins","Pose de voies veineuses, de drains ; ponctions","Radiologie interventionnelle, IRM","Pansements complexes (VAC, ulcères) ; ablation d'agrafes ou de drains","Dyspnées : extubations difficiles, VNI mal tolérée","Induction d'anesthésie, réveil postopératoire","Physiothérapie : peur du premier lever"]]]],
+["Contre-indications",[["x","Ne pas utiliser l'hypnose dans ces situations :"],["ul",["Absence de diagnostic et de traitement adéquat","Absence d'attention relationnelle","Décompensation psychotique","Incompétence du soignant dans l'usage de l'hypnose","Absence de demande et d'accord du patient"]]]],
+["Références (sélection)",[["h","Scientifiques"],["ul",["Panda, Gosseries, Vanhaudenhuyse et al. (2018) : corrélats neuronaux de l'état modifié de conscience par hypnose (EEG).","Marie, Faymonville et al. (2022) : neurophysiologie de l'hypnose et bénéfices cliniques.","Grégoire, Faymonville et al. (2021) : hypnose, fatigue, sommeil et détresse en oncologie."]],["h","Ouvrages"],["ul",["Salem et Bonvin (2023), Soigner par l'hypnose.","Garden-Brèche et Desanneaux-Guillou (2014), L'hypnose médicale en situation difficile.","Célestin-Lhopiteau et Wanquet-Thibault (2018), Hypnose et pratique paramédicale.","Bernard et Musellec (2020), La communication dans le soin.","Roustang (2002), Qu'est-ce que l'hypnose ?"]]]]]],
+["Lexique", "💬", "#155E75", "#ECFEFF", "#A5F3FC", "#0E7490", ["Communication thérapeutique", "Tout ce qui présente des vertus thérapeutiques dans la communication entre la personne soignée et le ou la professionnel·le de santé. En situation de soin, la personne est particulièrement suggestible : selon les mots choisis, les suggestions sont aidantes ou pénalisantes."], [["Points à retenir", [["ul", ["Affirmations positives§ : privilégier les suggestions positives, notamment les mots associés à la sécurité, au confort et aux ressources.", "Suggestions négatives§ : les éviter. La simple évocation de la douleur peut favoriser la douleur, comme pour les nausées ou le froid.", "Attention§ : l'orienter vers des choses agréables (vacances, passions, loisirs, famille).", "Autonomie§ : favoriser des formulations qui soutiennent l'autonomie et la coopération plutôt que des formulations impératives."]], ["q", "Exemple : « Pour votre sécurité, je vais vérifier votre identité et votre date de naissance » favorise plus facilement la coopération."], ["h", "Environnement"], ["p", "Bruit, lumière et froid peuvent contribuer à l'inconfort du ou de la patient·e. Vous pouvez alors :"], ["ul", ["Baisser la lumière des scialytiques.", "Favoriser le calme, la chaleur et le confort."]], ["n", "Les exemples des tableaux reprennent des formulations courantes. Ils ne sont pas exhaustifs : ce sont des alternatives proposées à des expressions du quotidien."]], true], ["Vocabulaire courant", [["t", [["Inconfort, insécurité", "Confort, sécurité"], ["Potence, pistolet, pince, électrodes<br>Piquer, shooter, couper<br>Peur, mal, froid, bruit<br>Profond, tranchant", "Challenge, opportunité<br>Capacité, courage, ressources, volonté, dépassement, confiance, chaleur<br>Bien-être, énergie, apaisement, détente"]]]]], ["Symptômes, sensations et durée", [["t", [["Inconfort, insécurité", "Confort, sécurité"], ["Avez-vous envie de vomir ? Avez-vous la tête qui tourne ?", "Comment vous sentez-vous ? Dites-nous si vous n'êtes pas confortable."], ["Ça va être froid.", "Vous allez sentir une sensation de fraîcheur."], ["Ça ne va pas être long !", "Cela va être rapide.<br>Cela va prendre le temps qu'il faut pour être soigneusement réalisé."], ["Ça ne va pas faire mal !", "Vous allez rester confortable !<br>Nous sommes là pour assurer votre confort.<br>Nous sommes les garant·e·s de votre confort."], ["Est-ce que vous avez mal ? Êtes-vous encore douloureux·se ?", "Est-ce que vous êtes confortable et suffisamment soulagé·e ?"], ["Ça va brûler dans le bras / au niveau de la vulve (lidocaïne, diprivan, etc.).", "Vous allez peut-être ressentir une sensation de chaleur, c'est cette chaleur qui vous endort."]]]]], ["Autonomie et coopération", [["t", [["Inconfort, insécurité", "Confort, sécurité"], ["Ne faites rien, laissez-vous faire !", "Vous pouvez m'aider à…, en faisant…<br>Vous pouvez en profiter pour vous laisser aller, vous détendre…"], ["Ne bougez pas !", "Vous pouvez rester allongé·e, vous serez plus confortable.<br>C'est important de garder cette position pour votre confort et votre sécurité."], ["Vous n'allez pas tomber !", "Je vous aide, je vous accompagne pour votre installation."], ["On vous a expliqué en quoi consiste l'examen ?", "Que savez-vous de l'examen ?"], ["Vous n'avez pas trop peur de cette ponction ?", "Que voulez-vous savoir de cette ponction ?"], ["Pliez la jambe, passez sur le lit, tournez-vous !", "Je vous invite à…<br>Je vous propose de…<br>Pouvez-vous nous aider à…"]]]]], ["Anxiété et attention détournée", [["t", [["Inconfort, insécurité", "Confort, sécurité"], ["Que faites-vous quand vous êtes angoissé·e comme ça ?", "Comment faites-vous habituellement pour vous détendre ?<br>Y a-t-il une activité, un sport, une chanson, un film qui vous détend / vous fait plaisir ?<br>Êtes-vous d'accord de partager cela avec nous ?"], ["Attention, je vous pique !", "Respirez profondément, je passe la peau.<br>Vous allez simplement sentir que l'on vous touche."]]]]], ["Dispositifs et gestes techniques", [["t", [["Inconfort, insécurité", "Confort, sécurité"], ["Vous êtes bien à jeun ?", "Qu'avez-vous mangé depuis hier soir ?<br>À quelle heure avez-vous mangé pour la dernière fois ?<br>De quand date votre dernier repas ?"], ["Je vous attache.", "Je vous mets une ceinture de sécurité / de maintien / de surveillance."], ["Je vous branche.", "Je vous installe un dispositif de surveillance."], ["Je vous mets le garrot, ça va serrer !", "Je vais poser une perfusion pour votre confort et votre sécurité.<br>Éventuellement : avec l'aide de ce dispositif de caoutchouc."], ["Je vais vous aspirer, ça va vous faire tousser !", "Je vais vous aider à tousser en aspirant les sécrétions dans votre trachée et votre respiration sera plus confortable."]]]]], ["Respiration", [["t", [["Inconfort, insécurité", "Confort, sécurité"], ["Ne bloquez pas votre respiration !", "Continuez à respirer tranquillement comme vous le faites déjà."], ["Gonflez bien les poumons !", "Suivez le rythme de votre respiration, le rythme de votre cœur.<br>Naturellement, profondément…"]]]]], ["Césarienne : vocabulaire", [["t", [["Inconfort, insécurité", "Confort, sécurité"], ["Césarienne", "Accouchement en voie haute"], ["Incision", "On commence"], ["Bistouri, scalpel, lame", "La « bleue » ?"], ["Ciseaux", "Les Mayo"], ["Ça ne coupe pas !", "Est-ce que je peux avoir un autre instrument du même type ?"], ["Utérotomie, Kocher, Péan, pinces en cœur", "Utérotomie, Kocher, Péan, un cœur"]]]]], ["Accouchement par voie haute : expressions", [["t", [["Inconfort, insécurité", "Confort, sécurité"], ["Le bébé est bloqué.", "Nous allons favoriser la progression de votre bébé."], ["Ne bloquez pas le nez de votre bébé.", "Vous pouvez favoriser la sécurité et la bonne oxygénation de votre bébé en libérant son nez pendant le peau-à-peau."], ["Couper le cordon.", "Clamper le cordon, après l'avoir laissé battre pour que votre bébé récupère le maximum de votre sang."], ["Ça saigne !", "Les pertes sont estimées à…"], ["On a une plaie de l'artère utérine !", "Nous avons touché l'artère utérine."], ["Vous avez une chute de tension.", "La tension baisse, nous allons vous procurer un remplissage adéquat."]]]]], ["Repères pour la pratique (obstétrique)", [["p", "Certaines sensations peuvent être accompagnées par des formulations rassurantes et des représentations mentales adaptées :"], ["ul", ["« Vous allez sentir qu'on vous touche, que ça bouge, ça peut être bizarrement agréable et nouveau… vous allez être confortable. »", "« Il est possible de sentir un appui vers l'estomac au moment de sortir bébé. Vous pouvez à ce moment prendre une grande respiration, ce qui va favoriser la naissance de votre bébé. »"]], ["p", "Atonie utérine§ : faire évoquer à la patiente la contraction utérine par quelque chose de dur, pour soutenir la représentation mentale."], ["p", "Manœuvres obstétricales§ : inviter la patiente à relâcher ses muscles et à se représenter la manœuvre afin de la faciliter."]]], ["Source", [["p", "Lexique de la formation à la communication thérapeutique, HUG, Centre de formation et de développement."], ["p", "Piquard, L. (2019, 31 octobre). Comment les mots aident à soulager les maux. ActuSoins."]]]]]];
+
+  // ═══ RENDU ═══
+  function blk(b, t) {
+    var k = b[0], d = b[1], c = t[2], m = t[5], h, i, j;
+    if (k === 'f') return d();
+    if (k === 'p') return '<div style="margin:6px 0;font-size:12.5px;color:#49454F;">' + f(d) + '<\/div>';
+    if (k === 'q') return '<div style="margin:6px 0;font-size:12.5px;font-style:italic;color:#79747E;">' + d + '<\/div>';
+    if (k === 'h') return '<div style="display:flex;align-items:center;gap:8px;padding:10px 0 5px;font-size:10.5px;font-weight:800;font-family:' + MONO + ';letter-spacing:1.5px;text-transform:uppercase;color:' + c + ';"><span>' + d + '<\/span><span style="flex:1;height:1px;background:#E7E0EB;"><\/span><\/div>';
+    if (k === 'ul') {
+      h = '<ul style="margin:4px 0 4px 18px;padding:0;font-size:12.5px;color:#49454F;">';
+      for (i = 0; i < d.length; i++) h += '<li style="margin:3px 0;">' + f(d[i]) + '<\/li>';
+      return h + '<\/ul>';
+    }
+    if (k === 'ol') {
+      h = '';
+      for (i = 0; i < d.length; i++) h += '<div style="display:flex;gap:9px;padding:10px 12px;background:#fff;border:1px solid #E7E0EB;border-radius:12px;margin-bottom:6px;font-size:12.5px;color:#49454F;"><div style="flex-shrink:0;width:24px;height:24px;border-radius:50px;background:' + m + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;margin-top:1px;">' + (i + 1) + '<\/div><div>' + f(d[i]) + '<\/div><\/div>';
+      return h;
+    }
+    if (k === 'c') {
+      h = '<div style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0;">';
+      for (i = 0; i < d.length; i++) h += '<span style="background:' + t[3] + ';border:1px solid ' + t[4] + ';color:' + c + ';border-radius:50px;padding:5px 12px;font-size:11.5px;font-weight:600;">' + d[i] + '<\/span>';
+      return h + '<\/div>';
+    }
+    if (k === 'n') return '<div style="background:#DCFCE7;border-left:4px solid #16A34A;border-radius:0 12px 12px 0;padding:10px 13px;margin:6px 0;font-size:12px;color:#14532D;line-height:1.5;">' + d + '<\/div>';
+    if (k === 'w') return '<div style="background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 13px;margin:6px 0;font-size:12px;color:#78350F;line-height:1.5;">' + d + '<\/div>';
+    if (k === 'x') return '<div style="background:#FFDAD6;border-left:4px solid #B3261E;border-radius:0 12px 12px 0;padding:10px 13px;margin:6px 0;font-size:12px;color:#7F1D1D;font-weight:700;line-height:1.5;">' + d + '<\/div>';
+    if (k === 't') {
+      h = '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;border-radius:12px;overflow:hidden;">';
+      for (i = 0; i < d.length; i++) {
+        h += '<tr>';
+        for (j = 0; j < d[i].length; j++) {
+          h += i === 0
+            ? '<th style="padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #E7E0EB;background:' + t[3] + ';color:' + c + ';font-size:10.5px;font-weight:800;font-family:' + MONO + ';">' + d[i][j] + '<\/th>'
+            : '<td style="padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #E7E0EB;color:#49454F;' + (j === 0 ? 'font-weight:700;' : '') + '">' + d[i][j] + '<\/td>';
+        }
+        h += '<\/tr>';
+      }
+      return h + '<\/table><\/div>';
+    }
+    return '';
+  }
+  function card(ti, ii, force) {
+    var t = T[ti], it = t[7][ii], id = ti + '-' + ii, open = force || st.open[id], h;
+    h = '<div style="background:#fff;border:1px solid #E7E0EB;border-radius:16px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);">' +
+      '<button data-a="tg" data-i="' + id + '" style="width:100%;border:0;background:none;border-left:4px solid ' + t[5] + ';padding:12px 14px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:left;cursor:pointer;color:#1D1B20;">' +
+      '<span style="flex-shrink:0;width:38px;height:38px;border-radius:12px;background:' + t[3] + ';display:flex;align-items:center;justify-content:center;font-size:16px;">' + t[1] + '<\/span>' +
+      '<span style="flex:1;font-size:13.5px;font-weight:700;color:' + t[2] + ';line-height:1.35;">' + it[0] + '<\/span>' +
+      '<span style="flex-shrink:0;width:28px;height:28px;background:#F7F2FA;border:1px solid #E7E0EB;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6750A4;">' + (open ? '▴' : '▾') + '<\/span><\/button>';
+    if (open) {
+      h += '<div style="padding:2px 14px 14px;background:#FEF7FF;">';
+      for (var i = 0; i < it[1].length; i++) h += blk(it[1][i], t);
+      h += '<\/div>';
+    }
+    return h + '<\/div>';
+  }
+  function txt(it) {
+    if (!it.tx) it.tx = nz(it[0] + ' ' + JSON.stringify(it[1]) + (it[0].indexOf('VAKOG') > -1 ? JSON.stringify(VK) : ''));
+    return it.tx;
+  }
+  function renderTabs() {
+    var h = '';
+    for (var i = 0; i < T.length; i++) {
+      var on = !st.q && st.tab === i;
+      h += '<button data-a="tab" data-i="' + i + '" style="flex:1 0 auto;min-width:66px;border:0;background:' + (on ? '#EADDFF' : 'transparent') + ';cursor:pointer;padding:10px 8px;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;color:' + (on ? '#21005D' : '#79747E') + ';border-bottom:3px solid ' + (on ? T[i][5] : 'transparent') + ';display:flex;flex-direction:column;align-items:center;gap:2px;"><span style="font-size:15px;line-height:1.2;">' + T[i][1] + '<\/span>' + T[i][0] + '<\/button>';
+    }
+    $('hy-tabs').innerHTML = h;
+  }
+  function renderMain() {
+    var h = '', n = 0, i, j, t;
+    if (st.q) {
+      var q = nz(st.q);
+      for (i = 0; i < T.length; i++) for (j = 0; j < T[i][7].length; j++) { if (txt(T[i][7][j]).indexOf(q) > -1) { n++; h += card(i, j, true); } }
+      if (!n) h = '<div style="text-align:center;color:#79747E;padding:20px;">Aucun résultat.<\/div>';
+    } else {
+      t = T[st.tab];
+      h = '<div style="background:' + t[3] + ';border:1px solid ' + t[4] + ';border-left:4px solid ' + t[5] + ';border-radius:12px;padding:11px 13px;margin-bottom:10px;"><div style="font-size:10.5px;font-weight:800;font-family:' + MONO + ';letter-spacing:1.5px;text-transform:uppercase;color:' + t[2] + ';margin-bottom:4px;">' + t[6][0] + '<\/div><div style="font-size:12.5px;color:#49454F;">' + t[6][1] + '<\/div><\/div>';
+      for (j = 0; j < t[7].length; j++) h += card(st.tab, j, false);
+    }
+    $('hy-main').innerHTML = h;
+  }
+  function renderAll() { renderTabs(); renderMain(); }
+
+  // ═══ ÉVÉNEMENTS ═══
+  function btnOf(e, root) {
+    var b = e.target;
+    while (b && b !== root && b.tagName !== 'BUTTON') b = b.parentNode;
+    return (b && b.tagName === 'BUTTON') ? b : null;
+  }
+  $('hy-tabs').addEventListener('click', function(e) {
+    var b = btnOf(e, this);
+    if (!b) return;
+    st.tab = parseInt(b.getAttribute('data-i'), 10); st.q = ''; $('hy-q').value = '';
+    renderAll();
+    debouncedSave();
+  });
+  $('hy-main').addEventListener('click', function(e) {
+    var b = btnOf(e, this);
+    if (!b) return;
+    var a = b.getAttribute('data-a');
+    if (a === 'tg') { var id = b.getAttribute('data-i'); st.open[id] = !st.open[id]; }
+    else if (a === 'vk') st.vk = b.getAttribute('data-v');
+    else if (a === 'go') paceGo();
+    renderMain();
+    debouncedSave();
+  });
+  $('hy-main').addEventListener('change', function(e) {
+    var el = e.target;
+    if (el.id === 'hy-ti') st.pace.a = parseInt(el.value, 10);
+    if (el.id === 'hy-te') st.pace.e = parseInt(el.value, 10);
+    debouncedSave();
+  });
+  $('hy-q').addEventListener('input', function() { st.q = this.value.trim(); renderAll(); debouncedSave(); });
+
+  /* ===== Minor warning ===== */
+  function updateMinorWarning(profile) {
+    var w = $('hy-minor-warning');
+    if (!w) return;
+    if (!profile) { w.style.display = 'none'; return; }
+    var y = parseInt(profile.ageYears, 10) || 0;
+    var m = parseInt(profile.ageMonths, 10) || 0;
+    if (y === 0 && m === 0) { w.style.display = 'none'; return; }
+    if (y + m / 12 < 18) {
+      w.textContent = '⚠️ Patient mineur (< 18 ans) — vérifier le consentement du représentant légal et l\'indication clinique avant toute séance d\'hypnose.';
+      w.style.display = 'block';
+    } else {
+      w.style.display = 'none';
+    }
+  }
+
+  /* ===== Shared profile ===== */
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) { updateMinorWarning(null); return; }
+    updateMinorWarning(p);
+  }
+  addEventListener('hug-patient', function(e) { if (e && e.detail) applyProfile(e.detail); });
+  addEventListener('storage', function(e) { if (e.key === HUG_KEY) applyProfile(hugGet()); });
+  globalThis.setPatientData = function(data) { if (!data) return false; applyProfile(data); return true; };
+
+  /* ===== Restore state BEFORE applying profile ===== */
+  var saved = loadState();
+  if (saved) {
+    if (typeof saved.tab === 'number' && saved.tab >= 0 && saved.tab < T.length) st.tab = saved.tab;
+    if (typeof saved.q === 'string') { st.q = saved.q; if ($('hy-q')) $('hy-q').value = saved.q; }
+    if (saved.open && typeof saved.open === 'object') st.open = saved.open;
+    if (typeof saved.vk === 'string' && VK[saved.vk]) st.vk = saved.vk;
+  }
+
+  /* ===== Persistence listeners ===== */
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', debouncedSave);
+  document.addEventListener('click', debouncedSave);
+  addEventListener('pagehide', saveState);
+
+  /* ===== Enter validates search ===== */
+  $('hy-q').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); st.q = this.value.trim(); renderAll(); debouncedSave(); }
+  });
+
+  for (var ti = 0; ti < T.length; ti++) for (var ci = 0; ci < T[ti][7].length; ci++) { if (T[ti][7][ci][2]) st.open[ti + '-' + ci] = true; }
+  renderAll();
+
+  /* ===== Apply profile (profile wins) ===== */
+  applyProfile(hugGet());
+
+});
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
