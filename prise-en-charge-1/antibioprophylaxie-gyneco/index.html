@@ -1,1 +1,548 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Antibioprophylaxie gynéco — à compléter</title><body><h1>Antibioprophylaxie gynéco</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
+<title>Antibioprophylaxie — Gynécologie HUG</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Google Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #atb-app { border-radius: 0 !important; }
+    #atb-app input,
+    #atb-app select,
+    #atb-app textarea { font-size: 16px !important; }
+    #atb-app button { touch-action: manipulation; }
+  }
+</style>
+</head>
+<body>
+
+<div id="atb-app" style=
+"font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;background-color:#F7F2FA;color:#1D1B20;line-height:1.5;padding-bottom:24px;box-sizing:border-box;border-radius:16px;overflow:hidden;">
+    <!-- TOP BAR -->
+
+    <div style="background:#6750A4;padding:16px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 4px rgba(0,0,0,0.1);box-sizing:border-box;">
+        <div style="width:48px;height:48px;background:rgba(255,255,255,0.2);color:#FFFFFF;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">
+            🏥
+        </div>
+
+        <div style="flex:1;">
+            <div id="atb-title" style="font-size:20px;font-weight:500;color:#FFFFFF;letter-spacing:0.15px;line-height:1.2;">
+                Antibioprophylaxie
+            </div>
+
+            <div id="atb-sub" style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                Gynécologie — HUG
+            </div>
+        </div>
+
+        <div style="display:flex;background:rgba(255,255,255,0.15);border-radius:50px;padding:3px;">
+            <button id="atb-lang-fr" type="button" style=
+            "border:none;background:#FFFFFF;color:#6750A4;padding:6px 14px;font-size:12px;font-weight:600;border-radius:50px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">FR</button>
+            <button id="atb-lang-en" type="button" style=
+            "border:none;background:transparent;color:rgba(255,255,255,0.7);padding:6px 14px;font-size:12px;font-weight:600;border-radius:50px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">
+            EN</button>
+        </div>
+    </div>
+    <!-- MINOR WARNING -->
+
+    <div id="atb-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 16px 0;font-size:12px;color:#842029;line-height:1.55;"></div>
+
+    <div style="padding:16px;max-width:600px;margin:0 auto;box-sizing:border-box;">
+        <!-- SEX ROW -->
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 16px;">
+            <span id="atb-sex-label" style="font-size:11px;font-weight:700;color:#6750A4;text-transform:uppercase;letter-spacing:0.5px;">Sexe du patient</span>
+            <div style="display:flex;background:#F7F2FA;border-radius:50px;padding:3px;border:1px solid #E7E0EB;">
+                <button id="atb-sex-m" type="button" style=
+                "border:none;background:transparent;color:#79747E;padding:6px 14px;font-size:12px;font-weight:700;border-radius:50px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">♂
+                M</button> <button id="atb-sex-f" type="button" style=
+                "border:none;background:transparent;color:#79747E;padding:6px 14px;font-size:12px;font-weight:700;border-radius:50px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;">♀
+                F</button>
+            </div>
+        </div>
+        <!-- ALLERGY TOGGLE -->
+
+        <div id="atb-allergy-label" style="font-size:11px;font-weight:700;color:#6750A4;text-transform:uppercase;letter-spacing:0.5px;margin:16px 4px 8px;">
+            ⚠️ Allergie Bêta-lactamines / Céphalosporines ?
+        </div>
+
+        <div style="display:flex;width:100%;border:1px solid #E7E0EB;border-radius:50px;overflow:hidden;margin-bottom:20px;box-sizing:border-box;">
+            <button id="atb-allergy-no" type="button" style=
+            "flex:1;border:none;border-right:1px solid #E7E0EB;background:#EADDFF;padding:12px;font-size:13px;font-weight:600;cursor:pointer;color:#21005D;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Google Sans',Roboto,sans-serif;box-sizing:border-box;">
+            ✅ <span id="atb-no-lbl">Pas d'allergie</span></button> <button id="atb-allergy-yes" type="button" style=
+            "flex:1;border:none;background:#fff;padding:12px;font-size:13px;font-weight:600;cursor:pointer;color:#79747E;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Google Sans',Roboto,sans-serif;box-sizing:border-box;">
+            🚫 <span id="atb-yes-lbl">Allergie grave</span></button>
+        </div>
+
+        <div id="atb-step2-label" style="font-size:10.5px;font-weight:800;color:#6750A4;text-transform:uppercase;letter-spacing:1.2px;margin:16px 4px 8px;">
+            — Type d'intervention —
+        </div>
+        <!-- ACCORDIONS -->
+
+        <div id="atb-accordion">
+            <div id="card-1" style=
+            "background:#fff;border-radius:16px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;border-left:4px solid #6750A4;">
+                <button id="atb-btn-1" type="button" style=
+                "width:100%;border:none;background:transparent;padding:16px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;box-sizing:border-box;">
+                <span id="atb-lbl-1" style="font-size:14px;font-weight:700;color:#1D1B20;flex:1;">Chirurgie propre · sans prothèses<span style=
+                "font-size:11px;color:#79747E;font-weight:400;margin-top:2px;display:block;">HSC diag · Curetages · IVG chlamydia négatifs</span></span> <span id="atb-arr-1" style=
+                "font-size:12px;color:#6750A4;transition:transform 0.3s;transform:rotate(0deg);">▼</span></button>
+                <div id="atb-pan-1" style="display:none;padding:0 16px 16px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                    <div id="atb-det-1">
+                    </div>
+                </div>
+            </div>
+
+            <div id="card-2" style=
+            "background:#fff;border-radius:16px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;border-left:4px solid #6750A4;">
+                <button id="atb-btn-2" type="button" style=
+                "width:100%;border:none;background:transparent;padding:16px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;box-sizing:border-box;">
+                <span id="atb-lbl-2" style="font-size:14px;font-weight:700;color:#1D1B20;flex:1;">Chirurgie sénologique</span> <span id="atb-arr-2" style=
+                "font-size:12px;color:#6750A4;transition:transform 0.3s;transform:rotate(0deg);">▼</span></button>
+                <div id="atb-pan-2" style="display:none;padding:0 16px 16px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                    <div id="atb-det-2">
+                    </div>
+                </div>
+            </div>
+
+            <div id="card-3" style=
+            "background:#fff;border-radius:16px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;border-left:4px solid #6750A4;">
+                <button id="atb-btn-3" type="button" style=
+                "width:100%;border:none;background:transparent;padding:16px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;box-sizing:border-box;">
+                <span id="atb-lbl-3" style="font-size:14px;font-weight:700;color:#1D1B20;flex:1;">Chirurgie propre-contaminée<span style=
+                "font-size:11px;color:#79747E;font-weight:400;margin-top:2px;display:block;">Hystérectomies · Annexectomies · Césariennes...</span></span> <span id="atb-arr-3" style=
+                "font-size:12px;color:#6750A4;transition:transform 0.3s;transform:rotate(0deg);">▼</span></button>
+                <div id="atb-pan-3" style="display:none;padding:0 16px 16px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                    <div id="atb-det-3">
+                    </div>
+                </div>
+            </div>
+
+            <div id="card-4" style=
+            "background:#fff;border-radius:16px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;border-left:4px solid #6750A4;">
+                <button id="atb-btn-4" type="button" style=
+                "width:100%;border:none;background:transparent;padding:16px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;box-sizing:border-box;">
+                <span id="atb-lbl-4" style="font-size:14px;font-weight:700;color:#1D1B20;flex:1;">Prophylaxie endocardite<span style=
+                "font-size:11px;color:#79747E;font-weight:400;margin-top:2px;display:block;">Hauts risques uniquement (valves méca)</span></span> <span id="atb-arr-4" style=
+                "font-size:12px;color:#6750A4;transition:transform 0.3s;transform:rotate(0deg);">▼</span></button>
+                <div id="atb-pan-4" style="display:none;padding:0 16px 16px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                    <div id="atb-det-4">
+                    </div>
+                </div>
+            </div>
+
+            <div id="card-5" style=
+            "background:#fff;border-radius:16px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;border-left:4px solid #6750A4;">
+                <button id="atb-btn-5" type="button" style=
+                "width:100%;border:none;background:transparent;padding:16px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;box-sizing:border-box;">
+                <span id="atb-lbl-5" style="font-size:14px;font-weight:700;color:#1D1B20;flex:1;">Colonisation / infection MRSA</span> <span id="atb-arr-5" style=
+                "font-size:12px;color:#6750A4;transition:transform 0.3s;transform:rotate(0deg);">▼</span></button>
+                <div id="atb-pan-5" style="display:none;padding:0 16px 16px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                    <div id="atb-det-5">
+                    </div>
+                </div>
+            </div>
+
+            <div id="card-6" style=
+            "background:#fff;border-radius:16px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;border:1px solid #E7E0EB;box-sizing:border-box;border-left:4px solid #B3261E;">
+                <button id="atb-btn-6" type="button" style=
+                "width:100%;border:none;background:transparent;padding:16px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-family:'Google Sans',Roboto,sans-serif;box-sizing:border-box;">
+                <span id="atb-lbl-6" style="font-size:14px;font-weight:700;color:#B3261E;flex:1;">ℹ️ Allergie croisée Péni / Céphalos</span> <span id="atb-arr-6" style=
+                "font-size:12px;color:#B3261E;transition:transform 0.3s;transform:rotate(0deg);">▼</span></button>
+                <div id="atb-pan-6" style="display:none;padding:0 16px 16px;border-top:1px solid #E7E0EB;background:#FEF7FF;">
+                    <div id="atb-det-6" style="font-size:12px;color:#1D1B20;padding-top:12px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- TABLE 2 -->
+
+        <div id="atb-tbl-title-label" style="font-size:10.5px;font-weight:800;color:#6750A4;text-transform:uppercase;letter-spacing:1.2px;margin:16px 4px 8px;">
+            📊 Tableau 2 — Doses &amp; Intervalles
+        </div>
+
+        <div style="background:#fff;border-radius:16px;padding:18px;margin:16px 0;border:1px solid #E7E0EB;box-shadow:0 1px 3px rgba(0,0,0,0.08);box-sizing:border-box;">
+            <div id="atb-weight-lbl" style="font-size:12px;font-weight:700;color:#6750A4;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">
+                ⚖️ Poids (kg)
+            </div>
+
+            <div style="position:relative;display:flex;align-items:center;">
+                <input id="atb-tbl-weight" type="number" min="30" max="250" placeholder="70" inputmode="decimal" style=
+                "width:100%;padding:14px 16px;border:2px solid #CAC4D0;border-radius:12px;font-size:22px;font-weight:600;color:#6750A4;background:#F7F2FA;outline:none;box-sizing:border-box;font-family:'Google Sans',Roboto,sans-serif;-webkit-appearance:none;appearance:none;text-align:center;" />
+                <span style="position:absolute;right:16px;font-size:14px;font-weight:600;color:#79747E;pointer-events:none;">kg</span>
+            </div>
+
+            <div id="atb-genta-result" style="display:none;margin-top:16px;">
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:8px 4px 16px;">
+            <div style="text-align:center;padding:8px 4px;border-radius:8px;font-size:11px;font-weight:700;background:#DCFCE7;color:#14532D;">
+                CrCl &gt;50
+            </div>
+
+            <div style="text-align:center;padding:8px 4px;border-radius:8px;font-size:11px;font-weight:700;background:#FEF3C7;color:#78350F;">
+                CrCl 20–50
+            </div>
+
+            <div style="text-align:center;padding:8px 4px;border-radius:8px;font-size:11px;font-weight:700;background:#FFDAD6;color:#B3261E;">
+                CrCl &lt;20
+            </div>
+        </div>
+
+        <div id="atb-tbl-cards" style="display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px;">
+        </div>
+
+        <div id="atb-tbl-footnote" style="font-size:10px;color:#79747E;margin-top:12px;font-style:italic;">
+            <sup>a</sup> Intervalle à partir de l'initiation de la dose préopératoire.
+        </div>
+
+        <div style="background:#FFDAD6;color:#B3261E;padding:12px 14px;border-radius:12px;font-size:11px;margin-top:24px;display:flex;gap:10px;align-items:flex-start;border-left:4px solid #B3261E;">
+            <span>⚠️</span> <span id="atb-disclaimer">HUG · Livret Anesthésie — Protocole indicatif. Adapter à la clinique. Vérifier les allergies avant administration.</span>
+        </div>
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+'use strict';
+
+function init() {
+
+function el(id) { return document.getElementById(id); }
+
+var lang = 'fr';
+var allergy = false;
+var sex = null;
+var TOTAL = 6;
+
+/* ===== Persistence ===== */
+var STATE_KEY = 'atb_state_v1';
+var STATE_TTL = 12 * 60 * 60 * 1000;
+var saveTimer = null;
+
+function saveState() {
+  try {
+    var openAcc = 0;
+    for (var i = 1; i <= TOTAL; i++) {
+      var p = el('atb-pan-' + i);
+      if (p && p.style.display === 'block') { openAcc = i; break; }
+    }
+    var wInput = el('atb-tbl-weight');
+    sessionStorage.setItem(STATE_KEY, JSON.stringify({
+      ts: Date.now(),
+      lang: lang,
+      allergy: allergy,
+      sex: sex,
+      weight: wInput ? wInput.value : '',
+      openAcc: openAcc
+    }));
+  } catch(e) { /* quota / privacy */ }
+}
+
+function debouncedSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 250);
+}
+
+function loadState() {
+  try {
+    var raw = sessionStorage.getItem(STATE_KEY);
+    if (!raw) return null;
+    var st = JSON.parse(raw);
+    if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) {
+      sessionStorage.removeItem(STATE_KEY);
+      return null;
+    }
+    return st;
+  } catch(e) { return null; }
+}
+
+function updateSexButtons() {
+var mBtn = el('atb-sex-m');
+var fBtn = el('atb-sex-f');
+if (mBtn) {
+var isM = (sex === 'm');
+mBtn.style.background = isM ? '#6750A4' : 'transparent';
+mBtn.style.color = isM ? '#FFFFFF' : '#79747E';
+}
+if (fBtn) {
+var isF = (sex === 'f');
+fBtn.style.background = isF ? '#6750A4' : 'transparent';
+fBtn.style.color = isF ? '#FFFFFF' : '#79747E';
+}
+}
+
+var DATA = {
+1: { noAllergy: { atb_fr: 'AUCUN antibiotique', atb_en: 'NO antibiotic', note_fr: 'IVG à chlamydia positif :<br><strong>DOXYCYCLINE (VIBRAVEINEUSE®) 100 mg IV · au frigo<\/strong>', note_en: 'Chlamydia-positive TOP:<br><strong>DOXYCYCLINE (VIBRAVEINEUSE®) 100 mg IV · keep refrigerated<\/strong>' }, allergy: { atb_fr: 'AUCUN antibiotique', atb_en: 'NO antibiotic', note_fr: 'IVG à chlamydia positif :<br><strong>DOXYCYCLINE (VIBRAVEINEUSE®) 100 mg IV · au frigo<\/strong>', note_en: 'Chlamydia-positive TOP:<br><strong>DOXYCYCLINE (VIBRAVEINEUSE®) 100 mg IV · keep refrigerated<\/strong>' } },
+2: { noAllergy: { atb_fr: 'CÉFUROXIME (ZINACEF®) 1,5 g IV', atb_en: 'CEFUROXIME (ZINACEF®) 1.5 g IV', note_fr: '• 30 min avant incision<br>• 2ème dose <strong>750 mg après 4h<\/strong> si op encore en cours', note_en: '• 30 min before incision<br>• 2nd dose <strong>750 mg after 4h<\/strong> if still operating' }, allergy: { atb_fr: 'VANCOMYCINE 1 G IV', atb_en: 'VANCOMYCIN 1 G IV', note_fr: '• Si allergie grave aux céphalosporines<br>• Cf. modalités sous MRSA (infusion lente sur 60 min)', note_en: '• If severe cephalosporin allergy<br>• See MRSA modalities (slow infusion over 60 min)' } },
+3: { noAllergy: { atb_fr: 'CÉFAZOLINE (KEFZOL®) 2 g IV', atb_en: 'CEFAZOLIN (KEFZOL®) 2 g IV', note_fr: '• 30 min avant incision<br>• 2ème dose <strong>1 g après 4h<\/strong> si op encore en cours<br>• Selon complexité : ajouter doses de <strong>2 g toutes les 8h<\/strong><br>• Pour CS : après clampage cordon', note_en: '• 30 min before incision<br>• 2nd dose <strong>1 g after 4h<\/strong> if still operating<br>• Depending on complexity: add doses <strong>2 g every 8h<\/strong><br>• For CS: after cord clamping' }, allergy: { atb_fr: 'CLINDAMYCINE (DALACIN®) 600 mg IV<br>+ GENTAMYCINE (GARAMYCINE®) 120 mg IV', atb_en: 'CLINDAMYCIN (DALACIN®) 600 mg IV<br>+ GENTAMYCIN (GARAMYCIN®) 120 mg IV', note_fr: '• Si allergie grave aux céphalosporines<br>• <strong>60 min avant incision<\/strong>', note_en: '• If severe cephalosporin allergy<br>• <strong>60 min before incision<\/strong>' } },
+4: { noAllergy: { atb_fr: 'AUGMENTIN® 2,2 g IV · dose unique', atb_en: 'AUGMENTIN® 2.2 g IV · single dose', note_fr: '• Seulement pour cas à <strong>très hauts risques (valves mécaniques)<\/strong>', note_en: '• Only for <strong>very high-risk cases (mechanical valves)<\/strong>' }, allergy: { atb_fr: 'VANCOMYCINE (VANCOCIN®) 1 g IV', atb_en: 'VANCOMYCIN (VANCOCIN®) 1 g IV', note_fr: '• Si allergie pénicilline / céphalosporine<br>• Infusion <strong>lente sur 60 min<\/strong> dans NaCl 0,9% 100 mL<br>• À finir avant incision', note_en: '• If penicillin / cephalosporin allergy<br>• <strong>Slow infusion over 60 min<\/strong> in NaCl 0.9% 100 mL<br>• To be completed before incision' } },
+5: { noAllergy: { atb_fr: 'VANCOMYCINE (VANCOCIN®) 1 g IV', atb_en: 'VANCOMYCIN (VANCOCIN®) 1 g IV', note_fr: '• Infusion <strong>lente sur 60 min<\/strong> dans NaCl 0,9% 100 mL<br>• À finir <strong>avant incision<\/strong>', note_en: '• <strong>Slow infusion over 60 min<\/strong> in NaCl 0.9% 100 mL<br>• To be completed <strong>before incision<\/strong>' }, allergy: { atb_fr: 'VANCOMYCINE (VANCOCIN®) 1 g IV', atb_en: 'VANCOMYCIN (VANCOCIN®) 1 g IV', note_fr: '• Infusion <strong>lente sur 60 min<\/strong> dans NaCl 0,9% 100 mL<br>• À finir <strong>avant incision<\/strong>', note_en: '• <strong>Slow infusion over 60 min<\/strong> in NaCl 0.9% 100 mL<br>• To be completed <strong>before incision<\/strong>' } }
+};
+
+var ALLERGY_NOTE = {
+fr: '<strong>Réactions courantes :<\/strong> éruptions, urticaire, rash, prurit.<br><br>• Taux de réactions croisées : <strong>1 à 2%<\/strong>.<br><strong style="color:#B3261E;">Risque × 4 à 10 supérieur si allergie prouvée à la pénicilline.<\/strong><br><br>→ La grande majorité des patients allergiques à la pénicilline toléreront les céphalosporines (sauf anaphylaxie ou signes IgE-médiés clairs).',
+en: '<strong>Common reactions:<\/strong> rash, urticaria, pruritus.<br><br>• Cross-reaction rate: <strong>1 to 2%<\/strong>.<br><strong style="color:#B3261E;">Risk 4-10× higher if proven penicillin allergy.<\/strong><br><br>→ Most penicillin-allergic patients will tolerate cephalosporins (unless anaphylaxis or clear IgE-mediated signs).'
+};
+
+var ATB_TABLE = [
+['Amoxicilline', '2 g IV', '', 'idem', 1.5, '2\u20133h', '4h (1g)', '4h (1,2g)', false],
+['Amoxicilline / ac. clav.', '2,2 g IV', '', 'idem', 1.5, '2\u20133h', '4h (1,2g)', '4h (1,2g)', false],
+['Céfazoline', '2 g IV', 'obésité: 3g (>120 kg)', '3 g\n>120 kg', 2, '3\u20134h', '8h', '16h', true],
+['Céfuroxime', '1,5 g IV', 'obésité: 3g (>120 kg)', '3 g\n>120 kg', 1.5, '3\u20134h', '6h', '12h', true],
+['Ceftriaxone', '2 g IV', '', 'idem', 8, 'Dose unique', 'Dose unique', 'Dose unique', false],
+['Clindamycine', '600 mg IV', 'obésité: 900 mg (>80 kg)', '900 mg\n>80 kg', 3, '6h', '6h', '6h', false],
+['Co-trimoxazole', '160 TMP / 800 SMX', '', 'idem', 8, 'Dose unique', 'Dose unique', 'Dose unique', false],
+['Ertapenem', '1 g IV', '', 'idem', 4, 'Dose unique', 'Dose unique', 'Dose unique', false],
+['Gentamicine', '5 mg/kg', 'max 540 mg', 'idem', 3, 'Dose unique', 'Dose unique', 'Dose unique', false],
+['Metronidazole', '500 mg IV', '', 'idem', 6, '8h', '8h', '8h', false],
+['Vancomycine', '1 g IV (1h)', '15 mg/kg min 1g', '15 mg/kg', 6, '8h', '16h', 'Dose unique', false]
+];
+
+function renderPanel(n) {
+var container = el('atb-det-' + n);
+if (!container) return;
+if (n === 6) {
+container.innerHTML = '<div style="background:#FFDAD6;color:#7F1D1D;padding:12px;border-radius:12px;">' + ALLERGY_NOTE[lang] + '<\/div>';
+return;
+}
+var d = DATA[n]; if (!d) return;
+var rec = allergy ? d.allergy : d.noAllergy;
+var atbText = lang === 'fr' ? rec.atb_fr : rec.atb_en;
+var noteText = lang === 'fr' ? rec.note_fr : rec.note_en;
+var doseLabel = lang === 'fr' ? 'Antibiotique' : 'Antibiotic';
+var noteLabel = lang === 'fr' ? 'Remarques' : 'Notes';
+var badge = allergy
+? '<div style="display:inline-block;background:#B3261E;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:50px;margin-bottom:8px;">ALLERGIE GRAVE<\/div>'
+: '<div style="display:inline-block;background:#15803D;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:50px;margin-bottom:8px;">SANS ALLERGIE<\/div>';
+container.innerHTML =
+'<div style="padding-top:12px;">' + badge +
+'<div style="background:#EADDFF;color:#21005D;border-radius:12px;padding:12px;margin-top:12px;">' +
+'<div style="font-size:10px;font-weight:800;text-transform:uppercase;opacity:0.7;margin-bottom:4px;letter-spacing:0.5px;">' + doseLabel + '<\/div>' +
+'<div style="font-size:15px;font-weight:700;">' + atbText + '<\/div>' +
+'<div style="font-size:12px;margin-top:8px;line-height:1.5;border-top:1px solid rgba(0,0,0,0.08);padding-top:8px;">' +
+'<div style="font-size:10px;font-weight:800;text-transform:uppercase;opacity:0.6;margin-bottom:2px;letter-spacing:0.5px;">' + noteLabel + '<\/div>' + noteText +
+'<\/div>' +
+'<\/div>' +
+'<\/div>';
+}
+
+function bindAccordion(n) {
+var card = el('card-' + n), btn = el('atb-btn-' + n), pan = el('atb-pan-' + n), arr = el('atb-arr-' + n);
+if (!btn || !pan || !card) return;
+btn.addEventListener('click', function() {
+var isOpen = pan.style.display === 'block';
+for (var i = 1; i <= TOTAL; i++) {
+var ci = el('card-' + i), pi = el('atb-pan-' + i), ai = el('atb-arr-' + i);
+if (ci) ci.style.borderColor = '#E7E0EB';
+if (pi) pi.style.display = 'none';
+if (ai) ai.style.transform = 'rotate(0deg)';
+}
+if (!isOpen) {
+renderPanel(n);
+card.style.borderColor = '#6750A4';
+pan.style.display = 'block';
+if (arr) arr.style.transform = 'rotate(180deg)';
+}
+});
+}
+for (var i = 1; i <= TOTAL; i++) { bindAccordion(i); }
+
+function setAllergy(val) {
+allergy = val;
+var noBtn = el('atb-allergy-no'), yesBtn = el('atb-allergy-yes');
+if (noBtn) { noBtn.style.background = val ? '#fff' : '#EADDFF'; noBtn.style.color = val ? '#79747E' : '#21005D'; }
+if (yesBtn) { yesBtn.style.background = val ? '#FFDAD6' : '#fff'; yesBtn.style.color = val ? '#B3261E' : '#79747E'; }
+for (var k = 1; k <= TOTAL; k++) { var p = el('atb-pan-' + k); if (p && p.style.display === 'block') renderPanel(k); }
+}
+
+function setLang(l) {
+lang = l;
+var frBtn = el('atb-lang-fr'), enBtn = el('atb-lang-en');
+if (frBtn) { frBtn.style.background = l === 'fr' ? '#FFFFFF' : 'transparent'; frBtn.style.color = l === 'fr' ? '#6750A4' : 'rgba(255,255,255,0.7)'; }
+if (enBtn) { enBtn.style.background = l === 'en' ? '#FFFFFF' : 'transparent'; enBtn.style.color = l === 'en' ? '#6750A4' : 'rgba(255,255,255,0.7)'; }
+
+var T = {
+fr: { title:'Antibioprophylaxie', sub:'Gynécologie — HUG', sex:'Sexe du patient', allergy:'⚠️ Allergie Bêta-lactamines / Céphalosporines ?', no:"Pas d'allergie", yes:"Allergie grave", step2:"— Type d'intervention —", lbl1:'Chirurgie propre · sans prothèses<span style="font-size:11px;color:#79747E;font-weight:400;margin-top:2px;display:block;">HSC diag · Curetages · IVG chlamydia négatifs<\/span>', lbl2:"Chirurgie sénologique", lbl3:'Chirurgie propre-contaminée<span style="font-size:11px;color:#79747E;font-weight:400;margin-top:2px;display:block;">Hystérectomies · Annexectomies · Césariennes...<\/span>', lbl4:'Prophylaxie endocardite<span style="font-size:11px;color:#79747E;font-weight:400;margin-top:2px;display:block;">Hauts risques uniquement (valves méca)<\/span>', lbl5:"Colonisation / infection MRSA", lbl6:"ℹ️ Allergie croisée Péni / Céphalos", tblTitle:"📊 Tableau 2 — Doses & Intervalles", weight:"⚖️ Poids (kg)", footnote:"<sup>a<\/sup> Intervalle à partir de l'initiation de la dose préopératoire.", disclaimer:"HUG · Livret Anesthésie — Protocole indicatif. Adapter à la clinique. Vérifier les allergies avant administration.", std:"Dose standard", obese:"Obésité ▲" },
+en: { title:'Antibioprophylaxis', sub:'Gynecology — HUG', sex:'Patient sex', allergy:'⚠️ Allergy to Beta-lactams / Cephalosporins?', no:"No allergy", yes:"Severe allergy", step2:"— Procedure Type —", lbl1:'Clean surgery · without prostheses<span style="font-size:11px;color:#79747E;font-weight:400;margin-top:2px;display:block;">Diag HSC · Curettage · Chlamydia neg TOP<\/span>', lbl2:"Breast surgery", lbl3:'Clean-contaminated surgery<span style="font-size:11px;color:#79747E;font-weight:400;margin-top:2px;display:block;">Hysterectomies · C-sections · Prolapse...<\/span>', lbl4:'Endocarditis prophylaxis<span style="font-size:11px;color:#79747E;font-weight:400;margin-top:2px;display:block;">High risk cases only (mech valves)<\/span>', lbl5:"Confirmed MRSA colonisation", lbl6:"ℹ️ Cross-allergy Peni / Cephalos", tblTitle:"📊 Table 2 — Dosing & Intervals", weight:"⚖️ Weight (kg)", footnote:"<sup>a<\/sup> Interval from the start of the preoperative dose.", disclaimer:"HUG · Anaesthesia Guide — Indicative protocol. Adapt clinically. Check allergies before administration.", std:"Standard Dose", obese:"Obesity ▲" }
+};
+var cur = T[l];
+el('atb-title').textContent = cur.title;
+el('atb-sub').textContent = cur.sub;
+el('atb-sex-label').textContent = cur.sex;
+el('atb-allergy-label').textContent = cur.allergy;
+el('atb-no-lbl').textContent = cur.no;
+el('atb-yes-lbl').textContent = cur.yes;
+el('atb-step2-label').textContent = cur.step2;
+el('atb-lbl-1').innerHTML = cur.lbl1;
+el('atb-lbl-2').textContent = cur.lbl2;
+el('atb-lbl-3').innerHTML = cur.lbl3;
+el('atb-lbl-4').innerHTML = cur.lbl4;
+el('atb-lbl-5').textContent = cur.lbl5;
+el('atb-lbl-6').textContent = cur.lbl6;
+el('atb-tbl-title-label').textContent = cur.tblTitle;
+el('atb-weight-lbl').textContent = cur.weight;
+el('atb-tbl-footnote').innerHTML = cur.footnote;
+el('atb-disclaimer').textContent = cur.disclaimer;
+renderTable();
+for (var k = 1; k <= TOTAL; k++) { var p = el('atb-pan-' + k); if (p && p.style.display === 'block') renderPanel(k); }
+}
+
+function renderTable() {
+var grid = el('atb-tbl-cards'); if (!grid) return;
+var html = '';
+var stdLbl = lang === 'fr' ? 'Dose standard' : 'Std Dose';
+var obeseLbl = lang === 'fr' ? 'Obésité ▲' : 'Obesity ▲';
+for (var i = 0; i < ATB_TABLE.length; i++) {
+var r = ATB_TABLE[i], hl = r[8];
+var cardBorder = hl ? '#6750A4' : '#E7E0EB';
+var headerBg = hl ? '#EADDFF' : '#F7F2FA';
+html += '<div style="background:#fff;border-radius:16px;border:1px solid ' + cardBorder + ';overflow:hidden;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,0.05);">';
+html += '<div style="background:' + headerBg + ';padding:12px 14px;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;font-weight:700;color:#1D1B20;">' + r[0] + '<\/span><span style="font-size:10px;background:rgba(103,80,164,0.15);padding:3px 10px;border-radius:50px;color:#6750A4;font-weight:700;">½ vie : ' + r[4] + 'h<\/span><\/div>';
+html += '<div style="padding:12px;"><div style="display:flex;gap:8px;margin-bottom:12px;">';
+html += '<div style="flex:1;background:#F7F2FA;padding:10px;border-radius:12px;"><div style="font-size:9px;font-weight:800;color:#6750A4;text-transform:uppercase;margin-bottom:3px;letter-spacing:0.5px;">' + stdLbl + '<\/div><div style="font-size:13px;font-weight:700;color:#1D1B20;">' + r[1] + '<\/div><\/div>';
+if (r[3] !== 'idem') { html += '<div style="flex:1;background:#FEF3C7;border:1px solid #FDE68A;padding:10px;border-radius:12px;"><div style="font-size:9px;font-weight:800;color:#B45309;text-transform:uppercase;margin-bottom:3px;letter-spacing:0.5px;">' + obeseLbl + '<\/div><div style="font-size:13px;font-weight:700;color:#1D1B20;">' + r[3] + '<\/div><\/div>'; }
+html += '<\/div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">';
+html += '<div style="text-align:center;padding:8px 4px;border-radius:8px;font-size:11px;font-weight:700;background:#DCFCE7;color:#14532D;">' + r[5] + '<\/div>';
+html += '<div style="text-align:center;padding:8px 4px;border-radius:8px;font-size:11px;font-weight:700;background:#FEF3C7;color:#78350F;">' + r[6] + '<\/div>';
+html += '<div style="text-align:center;padding:8px 4px;border-radius:8px;font-size:11px;font-weight:700;background:#FFDAD6;color:#B3261E;">' + r[7] + '<\/div>';
+html += '<\/div><\/div><\/div>';
+}
+grid.innerHTML = html;
+}
+
+function updateGentaCalc() {
+var inp = el('atb-tbl-weight'), res = el('atb-genta-result');
+if (!inp || !res) return;
+var w = parseFloat(inp.value);
+if (isNaN(w) || w <= 0) { res.style.display = 'none'; return; }
+res.style.display = 'block';
+var gDose = Math.round(Math.min(w * 5, 540)), vDose = Math.round(w * 15), vFinal = Math.max(vDose, 1000);
+var gTitle = lang === 'fr' ? 'GENTAMICINE (5 mg/kg)' : 'GENTAMICIN (5 mg/kg)';
+var vTitle = lang === 'fr' ? 'VANCOMYCINE (15 mg/kg)' : 'VANCOMYCIN (15 mg/kg)';
+var capMsg = lang === 'fr' ? 'Dose plafonnée à 540 mg' : 'Capped at 540 mg';
+var minMsg = lang === 'fr' ? 'Dose minimum 1 g' : 'Minimum dose 1 g';
+var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">';
+html += '<div style="background:#6750A4;color:#FFFFFF;border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;">';
+html += '<div style="font-size:10px;font-weight:800;text-transform:uppercase;opacity:0.9;margin-bottom:3px;letter-spacing:0.5px;">' + gTitle + '<\/div>';
+html += '<div style="font-size:22px;font-weight:800;">' + gDose + ' <span style="font-size:12px;">mg<\/span><\/div>';
+if (w * 5 >= 540) html += '<div style="font-size:11px;opacity:0.8;margin-top:2px;">' + capMsg + '<\/div>';
+html += '<\/div><div style="background:#49454F;color:#FFFFFF;border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;">';
+html += '<div style="font-size:10px;font-weight:800;text-transform:uppercase;opacity:0.9;margin-bottom:3px;letter-spacing:0.5px;">' + vTitle + '<\/div>';
+html += '<div style="font-size:22px;font-weight:800;">' + vFinal + ' <span style="font-size:12px;">mg<\/span><\/div>';
+if (vDose < 1000) html += '<div style="font-size:11px;opacity:0.8;margin-top:2px;">' + minMsg + '<\/div>';
+html += '<\/div><\/div>';
+res.innerHTML = html;
+}
+
+/* ===== Minor warning ===== */
+function updateMinorWarning(profile) {
+  var w = el('atb-minor-warning');
+  if (!w) return;
+  if (!profile) { w.style.display = 'none'; return; }
+  var y = parseInt(profile.ageYears, 10) || 0;
+  var m = parseInt(profile.ageMonths, 10) || 0;
+  if (y === 0 && m === 0) { w.style.display = 'none'; return; }
+  if (y + m / 12 < 18) {
+    w.textContent = '⚠️ Patient mineur (< 18 ans) — vérifier les contre-indications et le contexte clinique avant antibioprophylaxie.';
+    w.style.display = 'block';
+  } else {
+    w.style.display = 'none';
+  }
+}
+
+el('atb-allergy-no').addEventListener('click', function() { setAllergy(false); debouncedSave(); });
+el('atb-allergy-yes').addEventListener('click', function() { setAllergy(true); debouncedSave(); });
+el('atb-lang-fr').addEventListener('click', function() { setLang('fr'); debouncedSave(); });
+el('atb-lang-en').addEventListener('click', function() { setLang('en'); debouncedSave(); });
+el('atb-sex-m').addEventListener('click', function() { sex = 'm'; updateSexButtons(); debouncedSave(); });
+el('atb-sex-f').addEventListener('click', function() { sex = 'f'; updateSexButtons(); debouncedSave(); });
+
+var tblWInput = el('atb-tbl-weight');
+if (tblWInput) tblWInput.addEventListener('input', function() { updateGentaCalc(); debouncedSave(); });
+if (tblWInput) tblWInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') { e.preventDefault(); updateGentaCalc(); debouncedSave(); }
+});
+
+var HUG_KEY = 'hug_patient_v1';
+function hugGet() {
+try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+catch (e) { return null; }
+}
+function applyProfile(p) {
+if (!p) { updateMinorWarning(null); return; }
+if (p.sex === 'm' || p.sex === 'f' || p.sex === null) { sex = p.sex; updateSexButtons(); }
+var weight = (p.weight !== undefined) ? p.weight : p.weightKg;
+if (weight !== undefined && tblWInput) {
+var w = parseFloat(weight);
+tblWInput.value = (!isNaN(w) && w > 0) ? Math.round(w) : '';
+updateGentaCalc();
+}
+updateMinorWarning(p);
+debouncedSave();
+}
+
+addEventListener('hug-patient', function(e) { if (e && e.detail) applyProfile(e.detail); });
+addEventListener('storage', function(e) { if (e.key === HUG_KEY) applyProfile(hugGet()); });
+globalThis.setPatientData = function(data) { if (!data) return false; applyProfile(data); return true; };
+
+/* ===== Restore state BEFORE applying profile ===== */
+var st = loadState();
+if (st) {
+  if (st.lang === 'fr' || st.lang === 'en') lang = st.lang;
+  if (typeof st.allergy === 'boolean') allergy = st.allergy;
+  if (st.sex === 'm' || st.sex === 'f' || st.sex === null) sex = st.sex;
+  if (st.weight && tblWInput) tblWInput.value = st.weight;
+}
+
+/* ===== Initialize UI ===== */
+setLang(lang);
+setAllergy(allergy);
+updateSexButtons();
+if (tblWInput && tblWInput.value) updateGentaCalc();
+
+/* ===== Restore open accordion ===== */
+if (st && st.openAcc >= 1 && st.openAcc <= TOTAL) {
+  var n = st.openAcc;
+  var card = el('card-' + n), pan = el('atb-pan-' + n), arr = el('atb-arr-' + n);
+  if (card && pan) {
+    renderPanel(n);
+    card.style.borderColor = '#6750A4';
+    pan.style.display = 'block';
+    if (arr) arr.style.transform = 'rotate(180deg)';
+  }
+}
+
+/* ===== Apply profile (profile wins over restored state) ===== */
+applyProfile(hugGet());
+
+/* ===== Persistence listeners ===== */
+document.addEventListener('input', debouncedSave);
+document.addEventListener('change', debouncedSave);
+document.addEventListener('click', debouncedSave);
+window.addEventListener('pagehide', saveState);
+
+}
+
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', init);
+} else {
+init();
+}
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
