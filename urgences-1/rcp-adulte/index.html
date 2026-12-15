@@ -1,1 +1,773 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,1,initial-scale=1"><title>RCP adulte — à compléter</title><body><h1>RCP adulte</h1><p>Remplacez ce fichier par le contenu HTML de cette page.</p><p><a href="/Anesth-sie-POM/">Retour à l’accueil</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dc2626">
+<title>RCP chez l'adulte — Guidelines ERC 2025 · HUG</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    font-family: Arial, sans-serif;
+  }
+  @media (max-width: 640px) {
+    #rcp-app { max-width: 100% !important; border-radius: 0 !important; }
+    #rcp-app input,
+    #rcp-app select,
+    #rcp-app textarea { font-size: 16px !important; }
+    #rcp-app button { touch-action: manipulation; }
+  }
+</style>
+</head>
+<body>
+
+<!-- RCP chez l'adulte - Guidelines ERC 2025 - HUG Service d'Anesthesiologie D-MA -->
+<!-- Jimdo-safe: 0 <style>, 0 class=, 0 onclick=, 0 classList, 0 querySelectorAll, 0 localStorage -->
+
+<div id="rcp-app" style=
+"font-family:Arial,sans-serif;max-width:640px;margin:0 auto;background:#f5f7fa;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);color:#333;line-height:1.6;box-sizing:border-box;">
+    <!-- HEADER -->
+
+    <div style="background:#dc2626;color:white;padding:15px 18px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">
+            🫀
+        </div>
+
+        <div style="flex:1;">
+            <div style="font-size:16px;font-weight:bold;color:white;">
+                RCP chez l'adulte
+            </div>
+
+            <div style="font-size:11px;opacity:0.85;color:white;">
+                Guidelines ERC 2025 · HUG Anesthesiologie D-MA · 12.02.2026
+            </div>
+        </div>
+    </div>
+    <!-- MINOR WARNING -->
+
+    <div id="rcp-minor-warning" style="display:none;background:#fff3cd;border-left:4px solid #dc3545;border-radius:0 8px 8px 0;padding:10px 13px;margin-bottom:14px;font-size:12px;color:#842029;line-height:1.55;"></div>
+    <!-- ALERT BANNER: CHECK / CALL / COMPRESS -->
+
+    <div style="background:#fef2f2;border:2px solid #dc2626;border-radius:10px;padding:14px 16px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+            <div style="background:#dc2626;color:white;border-radius:6px;padding:5px 12px;font-size:13px;font-weight:bold;">
+                CHECK
+            </div>
+
+            <div style="font-size:13px;line-height:1.5;flex:1;">
+                Evaluer etat de conscience et respiration — <strong>Pas de recommandation sur la recherche de pouls</strong>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+            <div style="background:#dc2626;color:white;border-radius:6px;padding:5px 14px;font-size:13px;font-weight:bold;">
+                CALL
+            </div>
+
+            <div style="font-size:13px;line-height:1.5;flex:1;">
+                <strong>144</strong> et mise en place du defibrillateur
+            </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div style="background:#dc2626;color:white;border-radius:6px;padding:5px 6px;font-size:13px;font-weight:bold;">
+                COMPRESS
+            </div>
+
+            <div style="font-size:13px;line-height:1.5;flex:1;">
+                Commencer immediatement le massage <strong>30:2</strong>
+            </div>
+        </div>
+    </div>
+    <!-- 1. QUALITE DES COMPRESSIONS -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="rcp-btn-1" style=
+        "width:100%;background:#dc2626;color:white;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">1. Qualite des compressions thoraciques</span><span id="rcp-arr-1" style="font-size:11px;flex-shrink:0;">▲</span></button>
+        <div id="rcp-pan-1" style="display:block;padding:14px 16px;border-top:2px solid #fecaca;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div style="background:#fef2f2;border-radius:8px;padding:12px;text-align:center;">
+                    <div style="font-size:11px;font-weight:bold;color:#dc2626;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                        Frequence
+                    </div>
+
+                    <div style="font-size:26px;font-weight:bold;color:#dc2626;">
+                        100–120
+                    </div>
+
+                    <div style="font-size:12px;color:#666;">
+                        /min
+                    </div>
+                </div>
+
+                <div style="background:#fef2f2;border-radius:8px;padding:12px;text-align:center;">
+                    <div style="font-size:11px;font-weight:bold;color:#dc2626;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                        Profondeur
+                    </div>
+
+                    <div style="font-size:26px;font-weight:bold;color:#dc2626;">
+                        5–6
+                    </div>
+
+                    <div style="font-size:12px;color:#666;">
+                        cm
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:10px;background:#fff7ed;border-left:4px solid #f59e0b;border-radius:0 8px 8px 0;padding:10px 13px;">
+                <ul style="margin:0;padding-left:16px;">
+                    <li style="font-size:13px;margin-bottom:4px;">Relachement <strong>complet</strong> des compressions thoraciques
+                    </li>
+
+                    <li style="font-size:13px;margin-bottom:4px;">Interruptions <strong>&lt; 5 secondes</strong>
+                    </li>
+
+                    <li style="font-size:13px;">Changement de masseur : <strong>toutes les 2 min</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- 2. DEFIBRILLATION -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="rcp-btn-2" style=
+        "width:100%;background:white;color:#dc2626;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">2. Defibrillation (VF / TV sans pouls)</span><span id="rcp-arr-2" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="rcp-pan-2" style="display:none;padding:14px 16px;border-top:2px solid #fecaca;">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
+                <div style="background:#eff6ff;border-radius:8px;padding:11px;text-align:center;">
+                    <div style="font-size:11px;font-weight:bold;color:#1d4ed8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                        Strategie
+                    </div>
+
+                    <div style="font-size:12px;color:#333;line-height:1.5;">
+                        1 choc<br />
+                        → CPR 2 min<br />
+                        Pauses minimales
+                    </div>
+                </div>
+
+                <div style="background:#eff6ff;border-radius:8px;padding:11px;text-align:center;">
+                    <div style="font-size:11px;font-weight:bold;color:#1d4ed8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                        Energie
+                    </div>
+
+                    <div style="font-size:20px;font-weight:bold;color:#1d4ed8;">
+                        ≥150 J
+                    </div>
+
+                    <div style="font-size:11px;color:#555;">
+                        Biphasique (1er choc)<br />
+                        Augmenter si echec<br />
+                        Obese : dose standard
+                    </div>
+                </div>
+
+                <div style="background:#eff6ff;border-radius:8px;padding:11px;text-align:center;">
+                    <div style="font-size:11px;font-weight:bold;color:#1d4ed8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                        Timing
+                    </div>
+
+                    <div style="font-size:12px;color:#333;line-height:1.5;">
+                        Charge pendant compressions<br />
+                        Reprise immediate post-choc
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#fef2f2;border-left:4px solid #dc2626;border-radius:0 8px 8px 0;padding:10px 13px;">
+                <div style="font-size:12px;font-weight:bold;color:#dc2626;margin-bottom:4px;">
+                    Rythmes refractaires
+                </div>
+
+                <ul style="margin:0;padding-left:16px;">
+                    <li style="font-size:13px;margin-bottom:3px;">Changement en vecteur <strong>antero-posterieur</strong>
+                    </li>
+
+                    <li style="font-size:13px;margin-bottom:3px;">Patchs neufs
+                    </li>
+
+                    <li style="font-size:13px;">Double defibrillation <strong>NON recommandee</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- 3. MEDICAMENTS -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="rcp-btn-3" style=
+        "width:100%;background:white;color:#dc2626;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">3. Medicaments</span><span id="rcp-arr-3" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="rcp-pan-3" style="display:none;padding:14px 16px;border-top:2px solid #fecaca;">
+            <!-- Adrenaline table -->
+
+            <div style="font-size:13px;font-weight:bold;color:#dc2626;margin-bottom:8px;">
+                💊 Adrenaline
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;">
+                <tr style="background:#dc2626;color:white;">
+                    <th style="padding:8px 10px;text-align:left;border-radius:6px 0 0 0;">
+                        Situation
+                    </th>
+                    <th style="padding:8px 10px;text-align:left;border-radius:0 6px 0 0;">
+                        Posologie
+                    </th>
+                </tr>
+
+                <tr style="background:#fef2f2;">
+                    <td style="border:1px solid #fecaca;padding:8px 10px;">
+                        Non-choquable (AESP / Asystolie)
+                    </td>
+                    <td style="border:1px solid #fecaca;padding:8px 10px;font-weight:bold;">
+                        1 mg des que possible
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #fecaca;padding:8px 10px;">
+                        Choquable (VF / TV sans pouls)
+                    </td>
+                    <td style="border:1px solid #fecaca;padding:8px 10px;font-weight:bold;">
+                        Apres le 3e choc
+                    </td>
+                </tr>
+
+                <tr style="background:#fef2f2;">
+                    <td style="border:1px solid #fecaca;padding:8px 10px;">
+                        Repetition
+                    </td>
+                    <td style="border:1px solid #fecaca;padding:8px 10px;font-weight:bold;">
+                        Toutes les 3–5 minutes
+                    </td>
+                </tr>
+            </table>
+            <!-- Antiarythmiques table -->
+
+            <div style="font-size:13px;font-weight:bold;color:#dc2626;margin-bottom:8px;">
+                💊 Antiarythmiques
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;">
+                <tr style="background:#dc2626;color:white;">
+                    <th style="padding:8px 10px;text-align:left;">
+                        Medicament
+                    </th>
+                    <th style="padding:8px 10px;text-align:left;">
+                        Indication
+                    </th>
+                </tr>
+
+                <tr style="background:#fef2f2;">
+                    <td style="border:1px solid #fecaca;padding:8px 10px;font-weight:bold;">
+                        Amiodarone 300 mg
+                    </td>
+                    <td style="border:1px solid #fecaca;padding:8px 10px;">
+                        Apres <strong>3 chocs</strong>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #fecaca;padding:8px 10px;font-weight:bold;">
+                        + 150 mg
+                    </td>
+                    <td style="border:1px solid #fecaca;padding:8px 10px;">
+                        Apres <strong>5 chocs</strong>
+                    </td>
+                </tr>
+
+                <tr style="background:#fef2f2;">
+                    <td style="border:1px solid #fecaca;padding:8px 10px;">
+                        Lidocaine<br />
+                        <span style="font-size:11px;color:#666;">(si amiodarone pas disponible)</span>
+                    </td>
+                    <td style="border:1px solid #fecaca;padding:8px 10px;font-weight:bold;">
+                        100 mg puis 50 mg IV
+                    </td>
+                </tr>
+            </table>
+
+            <div style="background:#fff7ed;border-left:4px solid #f59e0b;border-radius:0 8px 8px 0;padding:9px 12px;font-size:12px;color:#78350f;">
+                ⚠️ <strong>Pas de recommandations</strong> sur l'utilisation systematique de <strong>calcium, bicarbonate ou corticoides</strong>
+            </div>
+        </div>
+    </div>
+    <!-- 4. ACCES VASCULAIRE & MONITORAGE -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="rcp-btn-4" style=
+        "width:100%;background:white;color:#dc2626;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">4. Acces vasculaire &amp; Monitorage invasif</span><span id="rcp-arr-4" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="rcp-pan-4" style="display:none;padding:14px 16px;border-top:2px solid #fecaca;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div style="background:#f0fdf4;border-left:4px solid #16a34a;border-radius:0 8px 8px 0;padding:11px 13px;">
+                    <div style="font-size:12px;font-weight:bold;color:#15803d;margin-bottom:6px;">
+                        💉 Acces vasculaire
+                    </div>
+
+                    <ul style="margin:0;padding-left:16px;">
+                        <li style="font-size:13px;margin-bottom:4px;">
+                            <strong>IV prioritaire</strong>
+                        </li>
+
+                        <li style="font-size:13px;">Si <strong>&gt;2 tentatives IV</strong>, considerer IO
+                        </li>
+                    </ul>
+                </div>
+
+                <div style="background:#fef2f2;border-left:4px solid #dc2626;border-radius:0 8px 8px 0;padding:11px 13px;">
+                    <div style="font-size:12px;font-weight:bold;color:#dc2626;margin-bottom:6px;">
+                        📊 Monitorage invasif
+                    </div>
+
+                    <ul style="margin:0;padding-left:16px;">
+                        <li style="font-size:13px;margin-bottom:4px;">PAD <strong>≥ 30 mmHg</strong>
+                        </li>
+
+                        <li style="font-size:13px;margin-bottom:4px;">Adrenaline en titration (<strong>50–100 mcg</strong>)<br />
+                            <span style="font-size:11px;color:#888;">eviter bolus 1 mg</span>
+                        </li>
+
+                        <li style="font-size:13px;">EtCO₂ <strong>≥ 3,3 kPa</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 5. CAUSES REVERSIBLES 4H/4T -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="rcp-btn-5" style=
+        "width:100%;background:white;color:#dc2626;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">5. Causes reversibles de l'ACR (4H / 4T)</span><span id="rcp-arr-5" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="rcp-pan-5" style="display:none;padding:14px 16px;border-top:2px solid #fecaca;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div style="background:#eff6ff;border-radius:8px;padding:12px;">
+                    <div style="font-size:13px;font-weight:bold;color:#1d4ed8;text-align:center;margin-bottom:10px;letter-spacing:1px;">
+                        4H
+                    </div>
+
+                    <ul style="margin:0;padding-left:16px;">
+                        <li style="font-size:13px;margin-bottom:6px;">
+                            <strong>H</strong>ypoxie
+                        </li>
+
+                        <li style="font-size:13px;margin-bottom:6px;">
+                            <strong>H</strong>ypovolemie
+                        </li>
+
+                        <li style="font-size:13px;margin-bottom:6px;">
+                            <strong>H</strong>ypo / Hyperkaliemie
+                        </li>
+
+                        <li style="font-size:13px;">
+                            <strong>H</strong>ypo / Hyperthermie
+                        </li>
+                    </ul>
+                </div>
+
+                <div style="background:#fef2f2;border-radius:8px;padding:12px;">
+                    <div style="font-size:13px;font-weight:bold;color:#dc2626;text-align:center;margin-bottom:10px;letter-spacing:1px;">
+                        4T
+                    </div>
+
+                    <ul style="margin:0;padding-left:16px;">
+                        <li style="font-size:13px;margin-bottom:6px;">
+                            <strong>T</strong>hrombose coronaire &amp; pulmonaire (EP)
+                        </li>
+
+                        <li style="font-size:13px;margin-bottom:6px;">
+                            <strong>T</strong>ension Pneumothorax
+                        </li>
+
+                        <li style="font-size:13px;margin-bottom:6px;">
+                            <strong>T</strong>amponnade
+                        </li>
+
+                        <li style="font-size:13px;">
+                            <strong>T</strong>oxiques
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 6. ACR BLOC OPERATOIRE -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="rcp-btn-6" style=
+        "width:100%;background:white;color:#dc2626;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">6. ACR au bloc operatoire</span><span id="rcp-arr-6" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="rcp-pan-6" style="display:none;padding:14px 16px;border-top:2px solid #fecaca;">
+            <div style="background:#fef2f2;border-left:4px solid #dc2626;border-radius:0 8px 8px 0;padding:10px 13px;margin-bottom:10px;">
+                <div style="font-size:12px;font-weight:bold;color:#dc2626;margin-bottom:4px;">
+                    Declencheurs
+                </div>
+
+                <ul style="margin:0;padding-left:16px;">
+                    <li style="font-size:13px;margin-bottom:3px;">Debut RCP si <strong>PAS &lt; 50 mmHg</strong>
+                    </li>
+
+                    <li style="font-size:13px;">↓ brutale EtCO₂
+                    </li>
+                </ul>
+            </div>
+
+            <div style="font-size:12px;font-weight:bold;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">
+                Ventilation mecanique
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div style="background:#f8f9fa;border-radius:6px;padding:9px 11px;font-size:13px;">
+                    <span style="color:#666;font-size:11px;">Mode</span><br />
+                    <strong>Volume controle</strong>
+                </div>
+
+                <div style="background:#f8f9fa;border-radius:6px;padding:9px 11px;font-size:13px;">
+                    <span style="color:#666;font-size:11px;">Volume courant</span><br />
+                    <strong>6–8 mL/kg</strong> <span style="font-size:11px;">(poids ajuste)</span>
+                </div>
+
+                <div style="background:#f8f9fa;border-radius:6px;padding:9px 11px;font-size:13px;">
+                    <span style="color:#666;font-size:11px;">Frequence</span><br />
+                    <strong>10 /min</strong>
+                </div>
+
+                <div style="background:#f8f9fa;border-radius:6px;padding:9px 11px;font-size:13px;">
+                    <span style="color:#666;font-size:11px;">FiO₂</span><br />
+                    <strong>100%</strong>
+                </div>
+
+                <div style="background:#f8f9fa;border-radius:6px;padding:9px 11px;font-size:13px;">
+                    <span style="color:#666;font-size:11px;">Ti</span><br />
+                    <strong>1–2 sec</strong>
+                </div>
+
+                <div style="background:#f8f9fa;border-radius:6px;padding:9px 11px;font-size:13px;">
+                    <span style="color:#666;font-size:11px;">PEEP</span><br />
+                    <strong>0–5 cmH₂O</strong>
+                </div>
+
+                <div style="background:#fff3cd;border-radius:6px;padding:9px 11px;font-size:13px;grid-column:1/-1;">
+                    <span style="color:#7a4800;font-size:11px;">Alarme pression de crete</span><br />
+                    <strong>60–70 cmH₂O</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 7. LAST -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="rcp-btn-7" style=
+        "width:100%;background:white;color:#dc2626;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">7. Toxicite aux anesthesiques locaux (LAST)</span><span id="rcp-arr-7" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="rcp-pan-7" style="display:none;padding:14px 16px;border-top:2px solid #fecaca;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div style="background:#fef2f2;border-radius:8px;padding:11px;text-align:center;">
+                    <div style="font-size:11px;font-weight:bold;color:#dc2626;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                        IntraLipides 20%
+                    </div>
+
+                    <div style="font-size:24px;font-weight:bold;color:#dc2626;">
+                        1,5 mL/kg
+                    </div>
+
+                    <div style="font-size:12px;color:#666;">
+                        bolus IV
+                    </div>
+                </div>
+
+                <div style="background:#fff7ed;border-radius:8px;padding:11px;text-align:center;">
+                    <div style="font-size:11px;font-weight:bold;color:#c2410c;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                        Adrenaline max
+                    </div>
+
+                    <div style="font-size:24px;font-weight:bold;color:#c2410c;">
+                        ≤ 1 mcg/kg
+                    </div>
+
+                    <div style="font-size:12px;color:#666;">
+                        dose reduite
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:8px;background:#f8f9fa;border-radius:8px;padding:11px 13px;">
+                <ul style="margin:0;padding-left:16px;">
+                    <li style="font-size:13px;margin-bottom:4px;">
+                        <strong>RCP prolongee</strong>
+                    </li>
+
+                    <li style="font-size:13px;">Convulsions → <strong>Benzodiazepines (BZD)</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- 8. SPECIFICITES OBSTETRICALES -->
+
+    <div style="background:white;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);overflow:hidden;">
+        <button id="rcp-btn-8" style=
+        "width:100%;background:white;color:#dc2626;border:none;padding:14px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:bold;">
+        <span style="flex:1;">8. Specificites obstetricales</span><span id="rcp-arr-8" style="font-size:11px;flex-shrink:0;">▼</span></button>
+        <div id="rcp-pan-8" style="display:none;padding:14px 16px;border-top:2px solid #fecaca;">
+            <div style="background:#fdf2f8;border-left:4px solid #db2777;border-radius:0 8px 8px 0;padding:11px 13px;margin-bottom:10px;">
+                <div style="font-size:12px;font-weight:bold;color:#db2777;margin-bottom:6px;">
+                    🤤 Mesures immediates
+                </div>
+
+                <ul style="margin:0;padding-left:16px;">
+                    <li style="font-size:13px;margin-bottom:5px;">Femme adulte effondree en age de procreer → <strong>considerer immediatement grossesse</strong>
+                    </li>
+
+                    <li style="font-size:13px;margin-bottom:5px;">DMU (deplacement manuel uterin) vers la gauche des <strong>20 SA</strong> ou uterus a l'ombilique
+                    </li>
+
+                    <li style="font-size:13px;margin-bottom:5px;">Considerer <strong>cesarienne perimortem</strong> precocement
+                    </li>
+
+                    <li style="font-size:13px;">🚫 <strong>Retirer les moniteurs foetaux</strong> avant la defibrillation
+                    </li>
+                </ul>
+            </div>
+            <!-- 4P causes -->
+
+            <div style="font-size:12px;font-weight:bold;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">
+                Causes reversibles chez les parturientes (4P)
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+                <div style="background:#fdf2f8;border-radius:6px;padding:9px 11px;font-size:13px;">
+                    <strong>P</strong>re-eclampsie et eclampsie
+                </div>
+
+                <div style="background:#fdf2f8;border-radius:6px;padding:9px 11px;font-size:13px;">
+                    <strong>P</strong>uerperal sepsis
+                </div>
+
+                <div style="background:#fdf2f8;border-radius:6px;padding:9px 11px;font-size:13px;">
+                    <strong>P</strong>lacental &amp; complications uterines<br />
+                    <span style="font-size:11px;color:#888;">(hemorragie, decollement placentaire)</span>
+                </div>
+
+                <div style="background:#fdf2f8;border-radius:6px;padding:9px 11px;font-size:13px;">
+                    <strong>P</strong>eripartum cardiomyopathie
+                </div>
+            </div>
+            <!-- Drugs table -->
+
+            <div style="font-size:12px;font-weight:bold;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">
+                Medicaments (specificites obstetricales)
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <tr style="background:#db2777;color:white;">
+                    <th style="padding:8px 10px;text-align:left;">
+                        Medicament
+                    </th>
+                    <th style="padding:8px 10px;text-align:left;">
+                        Posologie / Indication
+                    </th>
+                </tr>
+
+                <tr style="background:#fdf2f8;">
+                    <td style="border:1px solid #fbcfe8;padding:8px 10px;">
+                        Adrenaline, Amiodarone, Lidocaine
+                    </td>
+                    <td style="border:1px solid #fbcfe8;padding:8px 10px;font-weight:bold;">
+                        Pas de changement
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #fbcfe8;padding:8px 10px;">
+                        Calcium chloride 10%<br />
+                        <span style="font-size:11px;color:#888;">HUG: 4 x 10 mL Gluconate de calcium = 9 mmol Ca²⁺</span>
+                    </td>
+                    <td style="border:1px solid #fbcfe8;padding:8px 10px;">
+                        <strong>10 mL IV</strong> (≈ 6,8 mmol)<br />
+                        <span style="font-size:11px;color:#555;">Surdosage Mg ; hypocalcemie ; hyperkaliemie</span>
+                    </td>
+                </tr>
+
+                <tr style="background:#fdf2f8;">
+                    <td style="border:1px solid #fbcfe8;padding:8px 10px;">
+                        Magnesium
+                    </td>
+                    <td style="border:1px solid #fbcfe8;padding:8px 10px;">
+                        <strong>2 g IV</strong> si TV polymorphe<br />
+                        <strong>4 g IV</strong> si eclampsie
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="border:1px solid #fbcfe8;padding:8px 10px;">
+                        Acide Tranexamique
+                    </td>
+                    <td style="border:1px solid #fbcfe8;padding:8px 10px;">
+                        <strong>1 g IV</strong> si hemorragie
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <!-- FOOTER -->
+
+    <div style="text-align:center;font-size:11px;color:#999;margin-top:10px;line-height:1.6;">
+        Redaction: Ehsaan GHANNOO (ISC) · Relectures: MHOD, TIDE, Bureau Bonnes Pratiques Cliniques<br />
+        Guidelines ERC 2025 · HUG Service d'Anesthesiologie D-MA · 12.02.2026
+    </div>
+</div>
+<script>
+/* <![CDATA[ */
+(function() {
+document.addEventListener('DOMContentLoaded', function() {
+  var TOTAL = 8;
+
+  /* ===== Persistence ===== */
+  var STATE_KEY = 'rcp_adult_state_v1';
+  var STATE_TTL = 12 * 60 * 60 * 1000;
+  var saveTimer = null;
+
+  function saveState() {
+    try {
+      var open = 1; // panel 1 is always the default visible panel
+      for (var i = 1; i <= TOTAL; i++) {
+        var p = document.getElementById('rcp-pan-' + i);
+        if (p && p.style.display === 'block') { open = i; break; }
+      }
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({ ts: Date.now(), open: open }));
+    } catch (e) { /* quota / privacy */ }
+  }
+  function debouncedSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 250); }
+  function loadState() {
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      var st = JSON.parse(raw);
+      if (!st || !st.ts || (Date.now() - st.ts) > STATE_TTL) {
+        sessionStorage.removeItem(STATE_KEY);
+        return null;
+      }
+      return st;
+    } catch (e) { return null; }
+  }
+
+  function openPanel(n) {
+    for (var i = 1; i <= TOTAL; i++) {
+      var p = document.getElementById('rcp-pan-' + i);
+      var b = document.getElementById('rcp-btn-' + i);
+      var a = document.getElementById('rcp-arr-' + i);
+      if (p) p.style.display = (i === n) ? 'block' : 'none';
+      if (b) {
+        if (i === 1) {
+          b.style.background = '#dc2626';
+          b.style.color = 'white';
+        } else if (i === n) {
+          b.style.background = '#dc2626';
+          b.style.color = 'white';
+        } else {
+          b.style.background = 'white';
+          b.style.color = '#dc2626';
+        }
+      }
+      if (a) a.innerHTML = (i === n) ? '&#9650;' : '&#9660;';
+    }
+    debouncedSave();
+  }
+
+  function bindAccordion(n) {
+    var btn = document.getElementById('rcp-btn-' + n);
+    var pan = document.getElementById('rcp-pan-' + n);
+    if (!btn || !pan) return;
+    btn.addEventListener('click', function() {
+      var isOpen = pan.style.display === 'block';
+      if (isOpen) {
+        // close all except panel 1 (never fully close panel 1)
+        for (var i = 1; i <= TOTAL; i++) {
+          var p = document.getElementById('rcp-pan-' + i);
+          var b = document.getElementById('rcp-btn-' + i);
+          var a = document.getElementById('rcp-arr-' + i);
+          if (p) p.style.display = 'none';
+          if (b && i !== 1) { b.style.background = 'white'; b.style.color = '#dc2626'; }
+          if (a) a.innerHTML = '&#9660;';
+        }
+        debouncedSave();
+      } else {
+        openPanel(n);
+      }
+    });
+  }
+
+  for (var i = 1; i <= TOTAL; i++) { bindAccordion(i); }
+
+  /* ===== Minor warning ===== */
+  function updateMinorWarning(profile) {
+    var w = document.getElementById('rcp-minor-warning');
+    if (!w) return;
+    if (!profile) { w.style.display = 'none'; return; }
+    var y = parseInt(profile.ageYears, 10) || 0;
+    var m = parseInt(profile.ageMonths, 10) || 0;
+    if (y === 0 && m === 0) { w.style.display = 'none'; return; }
+    if (y + m / 12 < 18) {
+      w.textContent = '⚠️ Patient mineur (< 18 ans) — les guidelines ERC 2025 adultes ne s\'appliquent pas tels quels. Vérifier le protocole pédiatrique local.';
+      w.style.display = 'block';
+    } else {
+      w.style.display = 'none';
+    }
+  }
+
+  /* ===== Shared profile ===== */
+  var HUG_KEY = 'hug_patient_v1';
+  function hugGet() {
+    try { return JSON.parse(sessionStorage.getItem(HUG_KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function applyProfile(p) {
+    if (!p) { updateMinorWarning(null); return; }
+    updateMinorWarning(p);
+  }
+  window.addEventListener('hug-patient', function(e) { if (e && e.detail) applyProfile(e.detail); });
+  window.addEventListener('storage', function(e) { if (e.key === HUG_KEY) applyProfile(hugGet()); });
+  globalThis.setPatientData = function(data) { if (!data) return false; applyProfile(data); return true; };
+
+  /* ===== Restore state BEFORE applying profile ===== */
+  var st = loadState();
+  if (st && st.open >= 1 && st.open <= TOTAL) {
+    openPanel(st.open);
+  }
+
+  /* ===== Persistence listeners ===== */
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', debouncedSave);
+  document.addEventListener('click', debouncedSave);
+  window.addEventListener('pagehide', saveState);
+
+  /* ===== Keyboard accessibility for accordions ===== */
+  document.addEventListener('keydown', function(e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.tagName === 'BUTTON' &&
+        e.target.id && e.target.id.indexOf('rcp-btn-') === 0) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
+
+  /* ===== Apply initial profile (profile wins) ===== */
+  applyProfile(hugGet());
+});
+})();
+/*]]>*/
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
