@@ -6,6 +6,40 @@
 <title>TCI Simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%92%89%3C/text%3E%3C/svg%3E">
 <style>html,body{margin:0;padding:0;background:#F5F6FA}body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}@media(max-width:640px){#tci-app{border-radius:0!important}}</style>
+<style id="tci-modern">
+html body #tci-app{--pri:#2563EB;--priD:#DBEAFE;--sec:#1D4ED8;--bg:#EEF2F9;--surf:#FFFFFF;--surf2:#F4F7FC;--surf3:#EBF0F9;--surf4:#DDE5F3;--on:#0F172A;--on2:#55627A;--out:#D3DBEA;--out2:#E4EAF5;--r:20px;--rs:14px;--sh:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.07);max-width:720px;border-radius:24px;box-shadow:0 12px 40px rgba(15,23,42,.12)}
+html body #tci-app .card{border:1px solid var(--out2);box-shadow:var(--sh);padding:14px 16px;border-radius:var(--r)}
+html body #tci-app .ctitle{font-size:11px;letter-spacing:.9px;color:var(--sec);font-weight:800}
+html body #tci-app .field label,html body #tci-app label{font-size:10px;letter-spacing:.4px;color:var(--on2)}
+html body #tci-app .fi{border:1.5px solid var(--out);background:var(--surf2);border-radius:var(--rs);font-size:15px;font-weight:600;transition:border-color .15s,box-shadow .15s,background .15s}
+html body #tci-app .fi:focus{border-color:var(--pri);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+html body #tci-app .btn{box-shadow:0 2px 8px rgba(15,23,42,.14);font-weight:800;letter-spacing:.2px}
+html body #tci-app .btn:active{transform:scale(.97)}
+html body #tci-app .tci-top{background:linear-gradient(135deg,#1E3A8A,#2563EB 60%,#4F46E5);color:#fff;border-radius:0 0 24px 24px;box-shadow:0 6px 20px rgba(37,99,235,.35)}
+html body #tci-app .tci-top *{color:#fff}
+html body #tci-app .drug-badge{background:rgba(255,255,255,.2);border-radius:99px;font-weight:800}
+html body #tci-app .chart-wrap{height:340px!important;background:#fff;border:1.5px solid var(--out);box-shadow:inset 0 0 0 1px #fff,0 4px 16px rgba(37,99,235,.10);border-radius:var(--r)}
+html body #tci-app .rate-big{font-size:40px;font-weight:800;color:var(--sec)}
+html body #tci-app .tab-bar{gap:6px;padding:6px 10px}
+html body #tci-app .tab-btn{border:none;border-radius:99px;background:var(--surf3);color:var(--on2);font-weight:700;margin:0}
+html body #tci-app .tab-btn.tab-active{background:var(--pri);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+</style>
+<style id="tci-modern2">
+@media(min-width:900px){html body #tci-app{max-width:900px}html body #tci-app .chart-wrap{height:420px!important}}
+@media(max-width:480px){html body #tci-app{border-radius:0}html body #tci-app .chart-wrap{height:300px!important}}
+</style>
+<style id="tci-modern3">
+html body #tci-app #concRow #concStdBtn{width:auto!important;min-width:76px;max-width:110px;height:var(--tap)!important;min-height:var(--tap)!important;padding:0 16px!important;flex:none!important;border-radius:99px!important;background:var(--surf3)!important;color:var(--sec)!important;border:1.5px solid var(--out)!important;font-size:13px!important;font-weight:800!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;margin:0}
+html body #tci-app #concRow #concUnitInl{font-size:13px;font-weight:800;color:var(--on2)}
+html body #tci-app .tci-top{gap:8px;flex-wrap:nowrap}
+html body #tci-app .tci-top .tci-ttl{flex:1 1 auto;min-width:0}
+html body #tci-app .tci-top .drug-badge{flex:0 1 auto;max-width:38%}
+@media(max-width:480px){html body #tci-app .tci-top .tci-t2{display:none}}
+html body #tci-app .tab-bar{display:flex;gap:8px;padding:10px 12px}
+html body #tci-app .tab-bar .tab-btn{border:1.5px solid var(--out)!important;border-radius:99px!important;background:var(--surf)!important;color:var(--on2)!important;min-height:44px;margin:0!important;box-shadow:none}
+html body #tci-app .tab-bar .tab-btn.tab-active{background:var(--pri)!important;border-color:var(--pri)!important;color:#fff!important;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+html body #tci-app .tab-bar .tab-btn.tab-v-active{background:#7C3AED!important;border-color:#7C3AED!important;color:#fff!important}
+</style>
 </head><body>
 <!-- TCI Simulator — widget Jimdo (HTML/Widget). Aucun fichier externe. -->
 <div id="tci-app">
@@ -63,7 +97,7 @@
 <div class="field"><label>Âge (ans)</label><input class="fi" id="age" type="number" value="40"/></div>
 <div class="field"><label>Taille (cm)</label><input class="fi" id="height" type="number" value="170"/></div>
 <div class="field"><label>Sexe</label><select class="fi" id="sex"><option value="male">M</option><option value="female">F</option></select></div>
-<div class="field" style="grid-column:1/-1;min-width:0"><label>Conc. <span id="concUnitLbl">ug/mL</span></label><select class="fi" id="concSel"></select><div style="display:flex;gap:6px;align-items:stretch;margin-top:6px;min-width:0"><input class="fi" id="conc" type="number" inputmode="decimal" step="any" min="0" placeholder="Autre valeur" style="flex:1 1 0;width:auto;min-width:80px;padding:10px 8px;color:var(--on);-webkit-text-fill-color:var(--on);opacity:1"/><span id="concUnitInl" style="align-self:center;font-size:12px;font-weight:700;color:var(--on);white-space:nowrap">ug/mL</span><button type="button" class="btn-micro" id="concStdBtn" title="Revenir à la concentration standard du médicament" style="flex:0 0 auto;padding:0 12px;min-height:var(--tap)">Std ↺</button></div></div>
+<div class="field" style="grid-column:1/-1;min-width:0"><label>Conc. <span id="concUnitLbl">ug/mL</span></label><select class="fi" id="concSel"></select><div id="concRow" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:8px;min-width:0;max-width:100%"><input class="fi" id="conc" type="number" inputmode="decimal" step="any" min="0" placeholder="Autre valeur" style="width:100%;min-width:0;padding:10px 12px;color:var(--on);-webkit-text-fill-color:var(--on);opacity:1"/><span id="concUnitInl" style="align-self:center;font-size:12px;font-weight:700;color:var(--on);white-space:nowrap">ug/mL</span><button type="button" class="btn-micro" id="concStdBtn" title="Revenir à la concentration standard du médicament" >Std ↺</button></div></div>
 </div>
 <div id="pottsAgePNA" style="display:none;margin-top:4px;background:rgba(29,78,216,.08);border:1px solid var(--pri);border-radius:var(--rs);padding:6px 10px;">
 <div style="font-size:8px;color:var(--pri);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Potts 2009 — Age post-natal (semaines)</div>
@@ -726,8 +760,8 @@ p=e.matches(t[l][0])}catch(e){}if(p)for(var c=t[l][1],s=0;s<c.length;s++)delete 
 ;for(var v=0;v<p.length&&!g;v++){var x=p[v][0];x!==d&&0!==x.indexOf(d+"-")&&0!==d.indexOf(x+"-")||(g=!0)}}g||(n.setProperty(d,o[d][1],o[d][2]?"important":""),
 f[d]=n.getPropertyValue(d))}if(r)for(var b=0;b<i.length;b++)n.setProperty(i[b][0],i[b][1],i[b][2]);e._tci=f}}function n(e,t){r(e,t)
 ;for(var a=e.querySelectorAll("*"),n=0;n<a.length;n++)r(a[n],t)}}();var e=[[],[]],t={dex:{name:"Dexmedetomidine",color:"#1D4ED8",concUnit:"ng/mL",doseUnit:"ug",
-stdConc:4,tgtMin:.1,tgtMax:2.5,tgtDef:.5,defaultModel:"hannivoortBIS",models:{hannivoortBIS:{name:"Hannivoort BIS",population:"adult",pk:{CL:.611,V1:1.53,
-Q2:2.6547,V2:25.97,Q3:.5363,V3:44.57},ke0:.12},potts:{name:"Potts 2009",population:"pediatric",pk:{CL:.5223,V1:40.7,Q2:1.0231,V2:49.9,Q3:0,V3:0},ke0:.0718,
+stdConc:4,tgtMin:.1,tgtMax:2.5,tgtDef:.5,defaultModel:"hannivoortBIS",models:{hannivoortBIS:{name:"Hannivoort BIS",population:"adult",pk:{CL:.686,V1:1.78,
+Q2:2.98,V2:30.3,Q3:.602,V3:52},ke0:.12},potts:{name:"Potts 2009",population:"pediatric",pk:{CL:.5223,V1:40.7,Q2:1.0231,V2:49.9,Q3:0,V3:0},ke0:.0718,
 pottsMat:!0,info:"Paediatr Anaesth 2009;19:1119 \u2014 0-12 ans, chirurgie cardiaque. ke0: Mason 2010;20:425"},morse:{name:"Morse 2020",population:"universal",pk:{CL:.897,V1:25.2,Q2:1.68,V2:34.4,Q3:.62,V3:65.4},ke0:.12,morse:!0,info:"J Clin Med 2020;9:3480 — neonates→obese adults. FFM/NFM + maturation. ke0 borrowed (Hannivoort Tpeak 14.5 min). AVERTISSEMENT: peut demander débit charge >6 µg/kg/h"}},zones:[{n:"Profonde",min:1,max:2.5,c:"#C026D3"
 },{n:"Moderee",min:.5,max:1,c:"#2563EB"},{n:"Legere",min:.3,max:.5,c:"#D97706"},{n:"Eveil",min:0,max:.3,c:"#059669"}],extThr:.3,chartMax:2.8,targets:[{p:"ICU",
 t:"0.4-0.7"},{p:"Induction",t:"0.7"},{p:"Entretien",t:"0.5"}]},propofol:{name:"Propofol",color:"#EA580C",concUnit:"ug/mL",doseUnit:"mg",stdConc:10,tgtMin:.5,
@@ -920,56 +954,56 @@ de()})}),w("addBolusBtn").onclick=G,w("calcBolusBtn").onclick=Y,["bDose","bUnit"
 document.querySelectorAll("[data-opi]").forEach(function(e){return e.addEventListener("click",function(){o=this.dataset.opi,u[m].opiAdj=o,
 document.querySelectorAll("[data-opi]").forEach(function(e){return e.classList.toggle("active",e.dataset.opi===o)}),ae(),le()})})
 ;var re=w("pkChart"),ne=re.getContext("2d"),ie=window.devicePixelRatio||1;function oe(){var e=re.parentElement.getBoundingClientRect();re.width=e.width*ie,
-re.height=e.height*ie,ne.scale(ie,ie)}function le(){var e=re.width/ie,t=re.height/ie,a={t:10,r:10,b:25,l:40},i=e-a.l-a.r,o=t-a.t-a.b;ne.clearRect(0,0,e,t)
+re.height=e.height*ie,ne.scale(ie,ie)}function le(){var e=re.width/ie,t=re.height/ie,a={t:16,r:14,b:30,l:48},i=e-a.l-a.r,o=t-a.t-a.b;ne.clearRect(0,0,e,t)
 ;var d=null;if("tci"===l&&(d=parseFloat(w("tciTarget").value)||n.tgtDef),"manuel"===l){var f=parseFloat(w("manTarget").value.trim());!isNaN(f)&&f>0&&(d=f)}
 "bolus"===l&&(d=parseFloat(w("bolusTarget").value)||null);var g=null!==d&&"ug/mL"===n.concUnit?1e3*d:d||0,v=n.chartMax*("ug/mL"===n.concUnit?1e3:1)
 ;if(g>0&&(v=Math.max(v,1.8*g)),c.started&&c.history.length>0){for(var x=c.history,b=Math.max(1,Math.floor(x.length/1500)),h=x.filter(function(e,t){
 return t%b===0}).map(function(e){return e.cp}).sort(function(e,t){return e-t}),M=0,E=0;E<x.length;E++)x[E].ce>M&&(M=x[E].ce)
-;var A=h[Math.floor(.95*h.length)]||0,T=M;v=Math.max(v,1.1*A,1.3*T,1.3*g,.1)}var L,D,V=c.started?c.t:s||0,F=c.started?c.startT:s||0;if(Ye.active){
+;var A=h[Math.floor(.5*h.length)]||0,T=M;v=Math.max(.3*n.chartMax*("ug/mL"===n.concUnit?1e3:1),1.1*A,1.15*T,1.4*g,.1)}var L,D,V=c.started?c.t:s||0,F=c.started?c.startT:s||0;if(Ye.active){
 var I=Ye.windowMin/2,B=Ye.center,j=F+I,P=V+30-I;B=P>j?Math.min(Math.max(B,j),P):(F+V+30)/2,L=B-I,D=B+I}else L=Math.max(F,V-720),D=Math.max(V+30,L+30)
 ;Ye.tStart=F,Ye.tNowEnd=V+30,Ye.tMin=L,Ye.tMax=D;var N=function(e){return a.l+(e-L)/(D-L)*i},Q=function(e){return a.t+o-Math.min(1,e/v)*o}
 ;if(n.zones.forEach(function(e){var t="ug/mL"===n.concUnit?1e3*e.min:e.min,r="ug/mL"===n.concUnit?1e3*e.max:e.max,o=Q(Math.min(r,v)),l=Q(t)
-;ne.fillStyle=e.c+"20",ne.fillRect(a.l,o,i,l-o)}),n.extThr){var U="ug/mL"===n.concUnit?1e3*n.extThr:n.extThr;U<v&&(ne.setLineDash([2,4]),
-ne.strokeStyle="rgba(5,150,105,.4)",ne.lineWidth=.8,ne.beginPath(),ne.moveTo(a.l,Q(U)),ne.lineTo(a.l+i,Q(U)),ne.stroke(),ne.setLineDash([]))}
-if("propofol"===r&&n.locThr){var _="ug/mL"===n.concUnit?1e3*n.locThr:n.locThr;_<v&&(ne.setLineDash([4,3]),ne.strokeStyle="rgba(217,119,6,.5)",ne.lineWidth=1,
-ne.beginPath(),ne.moveTo(a.l,Q(_)),ne.lineTo(a.l+i,Q(_)),ne.stroke(),ne.setLineDash([]),ne.fillStyle="rgba(217,119,6,.7)",ne.font="7px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",
-ne.textAlign="left",ne.fillText("LOC~1.8",a.l+3,Q(_)-3))}ne.strokeStyle="#D8DBE4",ne.lineWidth=.5;for(var H=0;H<=5;H++){var R=a.t+H/5*o;ne.beginPath(),
-ne.moveTo(a.l,R),ne.lineTo(a.l+i,R),ne.stroke(),ne.fillStyle="#6B7185",ne.font="7px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",ne.textAlign="right",
-ne.fillText(((1-H/5)*v).toFixed(v>50?0:v>5?1:2),a.l-2,R+2)}ne.textAlign="center"
-;for(var q=Math.max(5,Math.ceil((D-L)/7)),O=Math.ceil(L/q)*q;O<=D;O+=q)ne.fillStyle="#6B7185",ne.font="6px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",
+;ne.fillStyle=e.c+"3A",ne.fillRect(a.l,o,i,l-o)}),n.extThr){var U="ug/mL"===n.concUnit?1e3*n.extThr:n.extThr;U<v&&(ne.setLineDash([2,4]),
+ne.strokeStyle="rgba(5,150,105,.75)",ne.lineWidth=1.5,ne.beginPath(),ne.moveTo(a.l,Q(U)),ne.lineTo(a.l+i,Q(U)),ne.stroke(),ne.setLineDash([]))}
+if("propofol"===r&&n.locThr){var _="ug/mL"===n.concUnit?1e3*n.locThr:n.locThr;_<v&&(ne.setLineDash([4,3]),ne.strokeStyle="rgba(217,119,6,.85)",ne.lineWidth=1.6,
+ne.beginPath(),ne.moveTo(a.l,Q(_)),ne.lineTo(a.l+i,Q(_)),ne.stroke(),ne.setLineDash([]),ne.fillStyle="rgba(217,119,6,.7)",ne.font="600 10px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",
+ne.textAlign="left",ne.fillText("LOC ~1.8 "+n.concUnit,a.l+3,Q(_)-3))}ne.strokeStyle=(window.__dark?"#3A4766":"#C3CADB"),ne.lineWidth=.9;for(var H=0;H<=5;H++){var R=a.t+H/5*o;ne.beginPath(),
+ne.moveTo(a.l,R),ne.lineTo(a.l+i,R),ne.stroke(),ne.fillStyle=(window.__dark?"#C7D2EA":"#3B4560"),ne.font="600 10px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",ne.textAlign="right",
+ne.fillText(function(){var dv=(1-H/5)*v/("ug/mL"===n.concUnit?1e3:1),dm=v/("ug/mL"===n.concUnit?1e3:1);return dv.toFixed(dm>50?0:dm>5?1:2)}(),a.l-2,R+2)}ne.save(),ne.textAlign="left",ne.font="700 10px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",ne.fillStyle="#1D4ED8",ne.fillText(n.concUnit,3,10),ne.restore();ne.textAlign="center"
+;for(var q=Math.max(5,Math.ceil((D-L)/7)),O=Math.ceil(L/q)*q;O<=D;O+=q)ne.fillStyle=(window.__dark?"#C7D2EA":"#3B4560"),ne.font="600 9px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",
 ne.fillText(C(O).substring(0,5),N(O),a.t+o+14);if(null!==d&&(ne.beginPath(),ne.moveTo(a.l,Q(Math.min(g,v))),ne.lineTo(a.l+i,Q(Math.min(g,v))),
-ne.strokeStyle="#D97706",ne.setLineDash([5,3]),ne.lineWidth=1.2,ne.stroke(),ne.setLineDash([]),ne.fillStyle="#D97706",ne.font="7px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",
-ne.textAlign="left",ne.fillText(d+" "+n.concUnit,a.l+3,Q(Math.min(g,v))-3)),c.started&&c.history.length>1){ne.beginPath(),ne.strokeStyle="#1D4ED8",
-ne.lineWidth=1.5;var K,W=!0,G=_createForOfIteratorHelper(c.history);try{for(G.s();!(K=G.n()).done;){var J=K.value,Z=N(J.t),X=Q(J.cp);W?(ne.moveTo(Z,X),
-W=!1):ne.lineTo(Z,X)}}catch(e){G.e(e)}finally{G.f()}ne.stroke(),ne.beginPath(),ne.strokeStyle="#7C3AED",ne.lineWidth=1.5,W=!0
+ne.strokeStyle=(window.__dark?"#FB923C":"#EA580C"),ne.setLineDash([6,4]),ne.lineWidth=2.2,ne.stroke(),ne.setLineDash([]),ne.fillStyle=(window.__dark?"#FDBA74":"#C2410C"),ne.font="700 10px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",
+ne.textAlign="left",ne.fillText(d+" "+n.concUnit,a.l+3,Q(Math.min(g,v))-3)),c.started&&c.history.length>1){ne.beginPath(),ne.strokeStyle=(window.__dark?"#60A5FA":"#1D4ED8"),ne.lineJoin="round",ne.lineCap="round",
+ne.lineWidth=3;var K,W=!0,G=_createForOfIteratorHelper(c.history);try{for(G.s();!(K=G.n()).done;){var J=K.value,Z=N(J.t),X=Q(J.cp);W?(ne.moveTo(Z,X),
+W=!1):ne.lineTo(Z,X)}}catch(e){G.e(e)}finally{G.f()}ne.stroke(),ne.beginPath(),ne.strokeStyle=(window.__dark?"#C084FC":"#9333EA"),ne.lineJoin="round",ne.lineCap="round",ne.lineWidth=3,W=!0
 ;var Y,$=_createForOfIteratorHelper(c.history);try{for($.s();!(Y=$.n()).done;){var ee=Y.value,te=N(ee.t),ae=Q(ee.ce);W?(ne.moveTo(te,ae),W=!1):ne.lineTo(te,ae)}
 }catch(e){$.e(e)}finally{$.f()}ne.stroke()}var oe,le=_createForOfIteratorHelper(c.boluses);try{for(le.s();!(oe=le.n()).done;){var pe=oe.value,ce=N(pe.t_min)
 ;if(!(ce<a.l||ce>a.l+i)){var se,de=0,ue=_createForOfIteratorHelper(c.history);try{for(ue.s();!(se=ue.n()).done;){var fe=se.value
 ;if(Math.abs(fe.t-pe.t_min)<3*y){de=fe.ce;break}}}catch(e){ue.e(e)}finally{ue.f()}var me=Q(Math.min(de,v))
-;ne.fillStyle=pe.applied?"#DC2626":"rgba(217,119,6,.8)",ne.beginPath(),ne.moveTo(ce,me-6),ne.lineTo(ce+5,me),ne.lineTo(ce,me+6),ne.lineTo(ce-5,me),
+;ne.fillStyle=pe.applied?"#DC2626":"rgba(217,119,6,.8)",ne.beginPath(),ne.moveTo(ce,me-8),ne.lineTo(ce+7,me),ne.lineTo(ce,me+8),ne.lineTo(ce-7,me),
 ne.closePath(),ne.fill()}}}catch(e){le.e(e)}finally{le.f()}if(c.started){
 for(var ge=.5,ve=Math.ceil(30/ge),xe=c.A1,be=c.A2,he=c.A3,ye=c.Ce,Me=_toConsumableArray(c.boluses).filter(function(e){return!e.applied}).sort(function(e,t){
 return e.t_min-t.t_min}),we=[{t:V,v:xe/p.V1}],ke=[{t:V,v:ye}],Ce=0;Ce<ve;Ce++){var Ee,Ae=V+Ce*ge,Te=_createForOfIteratorHelper(Me);try{
 for(Te.s();!(Ee=Te.n()).done;){var Se=Ee.value;!Se._pA&&Se.t_min>=Ae&&Se.t_min<Ae+ge&&(xe+=Se.doseUg,Se._pA=!0)}}catch(e){Te.e(e)}finally{Te.f()}
 var Le=z(u[m]),De=S(xe,be,he,ye,p,Le,ge);xe=De.A1,be=De.A2,he=De.A3,ye=De.Ce,we.push({t:Ae+ge,v:xe/p.V1}),ke.push({t:Ae+ge,v:ye})}if(Me.forEach(function(e){
-return delete e._pA}),we.length>1){ne.save(),ne.setLineDash([3,4]),ne.lineWidth=1.2,ne.strokeStyle="rgba(29,78,216,0.35)",ne.beginPath()
+return delete e._pA}),we.length>1){ne.save(),ne.setLineDash([3,4]),ne.lineWidth=2,ne.strokeStyle="rgba(29,78,216,0.6)",ne.beginPath()
 ;var Ve,Fe=!0,Ie=_createForOfIteratorHelper(we);try{for(Ie.s();!(Ve=Ie.n()).done;){var ze=Ve.value,Be=N(ze.t),je=Q(Math.min(ze.v,v));if(Be>a.l+i)break
 ;Fe?(ne.moveTo(Be,je),Fe=!1):ne.lineTo(Be,je)}}catch(e){Ie.e(e)}finally{Ie.f()}ne.stroke(),ne.restore()}if(ke.length>1){ne.save(),ne.setLineDash([3,4]),
-ne.lineWidth=1.4,ne.strokeStyle="rgba(124,58,237,0.5)",ne.beginPath();var Pe,Ne=!0,Qe=_createForOfIteratorHelper(ke);try{for(Qe.s();!(Pe=Qe.n()).done;){
+ne.lineWidth=2,ne.strokeStyle="rgba(147,51,234,0.65)",ne.beginPath();var Pe,Ne=!0,Qe=_createForOfIteratorHelper(ke);try{for(Qe.s();!(Pe=Qe.n()).done;){
 var Ue=Pe.value,_e=N(Ue.t),He=Q(Math.min(Ue.v,v));if(_e>a.l+i)break;Ne?(ne.moveTo(_e,He),Ne=!1):ne.lineTo(_e,He)}}catch(e){Qe.e(e)}finally{Qe.f()}ne.stroke(),
-ne.restore();var Re=ke[ke.length-1],qe=N(Re.t),Oe=Q(Math.min(Re.v,v));if(qe<=a.l+i){ne.save(),ne.fillStyle="rgba(124,58,237,0.6)",ne.beginPath(),
-ne.arc(qe,Oe,3,0,2*Math.PI),ne.fill();var Ke="ug/mL"===n.concUnit?Re.v/1e3:Re.v;ne.fillStyle="rgba(124,58,237,0.75)",ne.font="7px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",
+ne.restore();var Re=ke[ke.length-1],qe=N(Re.t),Oe=Q(Math.min(Re.v,v));if(qe<=a.l+i){ne.save(),ne.fillStyle="rgba(147,51,234,0.9)",ne.beginPath(),
+ne.arc(qe,Oe,4.5,0,2*Math.PI),ne.fill();var Ke="ug/mL"===n.concUnit?Re.v/1e3:Re.v;ne.fillStyle="rgba(126,34,206,1)",ne.font="600 10px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",
 ne.textAlign=qe>a.l+i-35?"right":"left",ne.fillText("+30m: "+k(Ke),qe+(qe>a.l+i-35?-4:4),Math.max(Oe-4,a.t+8)),ne.restore()}}
 if(null!==d&&ke.length>1)for(var We="ug/mL"===n.concUnit?1e3*d:d,Ge=1;Ge<ke.length;Ge++){var Je=ke[Ge-1],Ze=ke[Ge],Xe=Math.abs(Je.v-We)>Math.abs(Ze.v-We)
-;if((Je.v<We&&Ze.v>=.97*We||Je.v>We&&Ze.v<=1.03*We)&&Xe){var et=N(Ze.t);et>=a.l&&et<=a.l+i&&(ne.save(),ne.fillStyle="rgba(217,119,6,0.7)",ne.beginPath(),
-ne.arc(et,Q(We),4,0,2*Math.PI),ne.fill(),ne.font="7px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",ne.textAlign="center",ne.fillText(Math.round(Ze.t-V)+"m",et,Q(We)-7),ne.restore());break}}}
+;if((Je.v<We&&Ze.v>=.97*We||Je.v>We&&Ze.v<=1.03*We)&&Xe){var et=N(Ze.t);et>=a.l&&et<=a.l+i&&(ne.save(),ne.fillStyle="rgba(217,119,6,0.95)",ne.beginPath(),
+ne.arc(et,Q(We),5.5,0,2*Math.PI),ne.fill(),ne.font="600 10px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",ne.textAlign="center",ne.fillText(Math.round(Ze.t-V)+"m",et,Q(We)-7),ne.restore());break}}}
 var tt=N(V);ne.strokeStyle="rgba(255,255,255,.07)",ne.setLineDash([1,3]),ne.lineWidth=1,ne.beginPath(),ne.moveTo(tt,a.t),ne.lineTo(tt,a.t+o),ne.stroke(),
 ne.setLineDash([]),function(){for(var e=null,t=null,r=0;r<2;r++){var n=u[r];n.SIM.started&&("propofol"===n.curDrug&&(e=n),
 ["remifentanil","sufentanil","fentanyl","alfentanil"].includes(n.curDrug)&&(t=n))}if(e&&t&&u[m]===e){var o={remifentanil:4.7,sufentanil:.18,fentanyl:2.8,
-alfentanil:120}[t.curDrug]||4.7,l=.6;if(!(e.SIM.history.length<2)){ne.beginPath(),ne.strokeStyle="rgba(180,83,9,0.55)",ne.lineWidth=1.2,ne.setLineDash([4,3])
+alfentanil:120}[t.curDrug]||4.7,l=.6;if(!(e.SIM.history.length<2)){ne.beginPath(),ne.strokeStyle="rgba(180,83,9,0.85)",ne.lineWidth=2,ne.setLineDash([4,3])
 ;var p,c=!0,s=_createForOfIteratorHelper(e.SIM.history);try{for(s.s();!(p=s.n()).done;){
 var d=p.value,f=C(t.SIM.history,d.t)/o,g=d.ce/(1+f*(1+l)),x=N(d.t),b=Q(Math.min(g,v));c?(ne.moveTo(x,b),c=!1):ne.lineTo(x,b)}}catch(e){s.e(e)}finally{s.f()}
-ne.stroke(),ne.setLineDash([]),ne.fillStyle="rgba(180,83,9,0.7)",ne.font="7px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",ne.textAlign="left"
+ne.stroke(),ne.setLineDash([]),ne.fillStyle="rgba(180,83,9,0.7)",ne.font="600 10px Google Sans, Roboto, Helvetica Neue, Arial, sans-serif",ne.textAlign="left"
 ;var h=e.SIM.history[e.SIM.history.length-1],y=C(t.SIM.history,h.t),M=h.ce/(1+y/o*(1+l)),w=N(h.t),k=Q(Math.min(M,v))
 ;w>a.l&&w<a.l+i&&ne.fillText("Ce eff.",Math.min(w+3,a.l+i-30),Math.max(k-3,a.t+8))}}function C(e,t){if(!e.length)return 0;if(t<=e[0].t)return e[0].ce
 ;if(t>=e[e.length-1].t)return e[e.length-1].ce;for(var a=1;a<e.length;a++)if(e[a].t>=t){var r=(t-e[a-1].t)/(e[a].t-e[a-1].t)
@@ -1423,5 +1457,17 @@ if(wiz&&wiz.style.display!=="none"){var s0=document.getElementById("wfS0");if(s0
 <!-- Floating navigation (repo-shared asset) -->
 <script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
 
+<script>(function(){function r(){try{window.dispatchEvent(new Event("resize"))}catch(e){}}setTimeout(r,50);setTimeout(r,500);window.addEventListener("load",r)})();</script>
+<script>(function(){var P={startH:"startM",arrivalH:"arrivalM",bH:"bM"};
+document.addEventListener("input",function(e){var h=e.target;if(!h||!h.id||!P[h.id]||!e.isTrusted)return;var m=document.getElementById(P[h.id]);if(!m)return;
+var raw=String(h.value).replace(/\D/g,"");
+if(raw.length>=3&&raw.length<=4){var hh=parseInt(raw.slice(0,raw.length-2),10),mm=parseInt(raw.slice(-2),10);
+if(hh<=23&&mm<=59){h.value=String(hh).padStart(2,"0");m.value=String(mm).padStart(2,"0");m.dispatchEvent(new Event("input",{bubbles:true}));m.dispatchEvent(new Event("change",{bubbles:true}));try{m.blur()}catch(x){}}
+return}
+if(raw.length===2&&e.inputType==="insertText"&&parseInt(raw,10)<=23){try{m.focus();m.select()}catch(x){}}
+},true);
+document.addEventListener("input",function(e){var m=e.target;if(!m||!m.id||!e.isTrusted)return;var hk=Object.keys(P).filter(function(k){return P[k]===m.id})[0];if(!hk)return;
+if(e.inputType==="insertText"&&String(m.value).length>2){m.value=String(m.value).slice(-2)}},true);
+})();</script>
 </body>
 </html>
