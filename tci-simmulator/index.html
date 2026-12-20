@@ -318,6 +318,13 @@ html body #tci-app .chart-legend{padding-bottom:10px}
 <style id="tci-active-layer13">
 html body #tci-app.tci-active #startPumpBtn{display:none!important}
 </style>
+<style id="tci-active-layer14">
+html body{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important}
+#tciAct{bottom:calc(74px + env(safe-area-inset-bottom))!important;padding-bottom:8px!important}
+html body #tci-app #tciHead{background:linear-gradient(180deg,#DCE9FF 0%,#E6EFFE 100%)!important}
+html body #tci-app #tciHead #tciRow2 .tab-bar{background:#F6F9FE!important}
+</style>
+
 
 
 
@@ -1141,8 +1148,9 @@ var n=a[r],i=null!=n.endMin?n.endMin:a[r+1]?a[r+1].startMin:1/0;if(e>=n.startMin
 ;var c=p*(0===a?5:Math.max(1.5,5-.35*a));return o/i.V1>=c?0:Math.min(c*i.CL*2,n)}
 if("tci"===e.appMode)return p(parseFloat(e.dom.tciTarget)||e.drug.tgtDef,parseFloat(e.dom.tciReachMin)||0);if("manuel"===e.appMode){
 var c=parseFloat(e.dom.manTarget||"");if(!isNaN(c)&&c>0)return p(c,0);var s=parseFloat(e.dom.manDose||"");if(isNaN(s)||s<=0)return 0
-;var d=e.dom.manDoseUnit||"ugkgh",u=0;return"ugkgh"===d?u=s*a/60:"mgkgh"===d?u=s*a*1e3/60:"mlh"===d&&(u=s*r/60),Math.min(u,n)}return 0}function B(e){
-return function(){var t=u[e];if(t.SIM.running){var a=Date.now();t.lastTimestamp||(t.lastTimestamp=a);var r=(a-t.lastTimestamp)/6e4,n=Math.min(r,10/60)
+;var d=e.dom.manDoseUnit||"ugkgh",u=0;return"ugkgh"===d?u=s*a/60:"mgkgh"===d?u=s*a*1e3/60:"mlh"===d&&(u=s*r/60),Math.min(u,n)}return 0}function cuSim(a,e){for(var r=Math.ceil(e/y),n=a.SIM.A1,i=a.SIM.A2,o=a.SIM.A3,l=a.SIM.Ce,p=a.SIM.t,c=a.SIM.cumInfUg,s=0;s<r;s++){for(var d=0;d<a.SIM.boluses.length;d++){var f=a.SIM.boluses[d];!f.applied&&f.t_min<=p&&(n+=f.doseUg,f.applied=!0)}var g=z(a);c+=g*y;var v=S(n,i,o,l,a.PK,g,y);n=v.A1,i=v.A2,o=v.A3,l=v.Ce,p+=y;if(s%15==0)a.SIM.history.push({t:p,cp:n/(a.PK.V1||1),ce:l,rate:g})}a.SIM.A1=n,a.SIM.A2=i,a.SIM.A3=o,a.SIM.Ce=l,a.SIM.t=p,a.SIM.cumInfUg=c;for(;a.SIM.history.length>0&&a.SIM.history[0].t<p-M-5;)a.SIM.history.shift()}
+function B(e){
+return function(){var t=u[e];if(t.SIM.running){var a=Date.now();t.lastTimestamp||(t.lastTimestamp=a);var r=(a-t.lastTimestamp)/6e4,n=Math.min(r,10/60);if(r>12/60&&t.SIM.started){try{cuSim(t,r)}catch(_x){}n=1e-7}
 ;t.lastTimestamp=a,t.SIM.t+=n;var i,o=_createForOfIteratorHelper(t.SIM.boluses);try{for(o.s();!(i=o.n()).done;){var l=i.value
 ;!l.applied&&l.t_min<=t.SIM.t&&(t.SIM.A1+=l.doseUg,l.applied=!0)}}catch(e){o.e(e)}finally{o.f()}var p=z(t);t.SIM.cumInfUg+=p*n
 ;var c=S(t.SIM.A1,t.SIM.A2,t.SIM.A3,t.SIM.Ce,t.PK,p,n);t.SIM.A1=c.A1,t.SIM.A2=c.A2,t.SIM.A3=c.A3,t.SIM.Ce=c.Ce,t.SIM.rate=p;var s=t.SIM.history,d=s[s.length-1]
@@ -1559,7 +1567,7 @@ if(document.hidden)nt=Date.now(),u[0].lastTimestamp=null,u[1].lastTimestamp=null
 ;for(var t=0;t<2;t++){var a=u[t];if(a.SIM.running&&a.SIM.started){
 for(var r=Math.ceil(e/y),n=a.SIM.A1,i=a.SIM.A2,o=a.SIM.A3,l=a.SIM.Ce,p=a.SIM.t,c=a.SIM.cumInfUg,s=0;s<r;s++){for(var d=0;d<a.SIM.boluses.length;d++){
 var f=a.SIM.boluses[d];!f.applied&&f.t_min<=p&&(n+=f.doseUg,f.applied=!0)}var g=z(a);c+=g*y;var v=S(n,i,o,l,a.PK,g,y);n=v.A1,i=v.A2,o=v.A3,l=v.Ce,p+=y,
-s%180==0&&a.SIM.history.push({t:p,cp:n/(a.PK.V1||1),ce:l,rate:g})}for(a.SIM.A1=n,a.SIM.A2=i,a.SIM.A3=o,a.SIM.Ce=l,a.SIM.t=p,
+s%15==0&&a.SIM.history.push({t:p,cp:n/(a.PK.V1||1),ce:l,rate:g})}for(a.SIM.A1=n,a.SIM.A2=i,a.SIM.A3=o,a.SIM.Ce=l,a.SIM.t=p,
 a.SIM.cumInfUg=c;a.SIM.history.length>0&&a.SIM.history[0].t<p-M-5;)a.SIM.history.shift();a.lastTimestamp=null}}me(),u[m].SIM.running&&(ae(),le())}}),rt(),
 w("menuBtn").onclick=function(){w("drawer").classList.add("open"),w("overlay").classList.add("show")},w("closeDrawer").onclick=function(){
 w("drawer").classList.remove("open"),w("overlay").classList.remove("show")},w("overlay").onclick=function(){w("drawer").classList.remove("open"),
