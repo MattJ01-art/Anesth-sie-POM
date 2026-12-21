@@ -21,7 +21,8 @@
   Déjà présents (conservés) : init readyState, listeners par id, 0 class/onclick/window/
   classList/querySelectorAll/localStorage.
   Non applicables (annuaire, pas de poids / âge / champ clinique) : profil patient partagé,
-  setPatientData. Contenu : contacts, numéros, tags, notes : STRICTEMENT inchangés.
+  setPatientData. Contenu : contacts, numéros, tags, notes inchangés, sauf ajout dans « Autres »
+  des numéros de la curiéthérapie gynécologique (Dr Benkhaled, infirmières, secrétariat, AS).
 -->
 <style>
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -197,12 +198,16 @@ body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); backgro
         ] }
       ]},
 
-      { id: 'autres', icon: '📌', title: 'Autres', sub: 'Pharmacie, pneu, radio SSPI, informatique', color: '#475569', tint: '#F1F5F9', blocks: [
+      { id: 'autres', icon: '📌', title: 'Autres', sub: 'Pharmacie, pneu, radio SSPI, informatique, curiéthérapie gynéco', color: '#475569', tint: '#F1F5F9', blocks: [
         { t: 'items', list: [
           { id: 'autres-pharma', name: 'Pharmacie', tag: 'Pharma', tagBg: 'rgba(91,75,255,0.12)', tagFg: '#4C3DE0', tel: ['23 960', '23 961'] },
           { id: 'autres-pneu', name: 'Pneu', tag: 'Tech', tagBg: 'rgba(13,148,136,0.12)', tagFg: '#0F766E', tel: ['3451'] },
           { id: 'autres-radiosspi', name: 'Radio en SSPI', tag: 'Tech', tagBg: 'rgba(13,148,136,0.12)', tagFg: '#0F766E', tel: ['32 537'] },
-          { id: 'autres-info', name: 'Service informatique / Support DANI', tag: 'Tech', tagBg: 'rgba(13,148,136,0.12)', tagFg: '#0F766E', tel: ['24 040', '32 165'] }
+          { id: 'autres-info', name: 'Service informatique / Support DANI', tag: 'Tech', tagBg: 'rgba(13,148,136,0.12)', tagFg: '#0F766E', tel: ['24 040', '32 165'] },
+          { id: 'autres-curie-benkhaled', name: 'Dr Sofian Benkhaled (curiéthérapie gynéco)', tag: 'Médecin', tagBg: 'rgba(37,99,235,0.12)', tagFg: '#1D4ED8', tel: ['079 55 35 612'] },
+          { id: 'autres-curie-inf', name: 'Infirmières curiéthérapie', tag: 'Inf.', tagBg: 'rgba(219,39,119,0.12)', tagFg: '#BE185D', tel: ['34 724'] },
+          { id: 'autres-curie', name: 'Curiéthérapie', tag: 'Curie', tagBg: 'rgba(217,119,6,0.12)', tagFg: '#B45309', tel: ['27 129'] },
+          { id: 'autres-curie-as', name: 'Fernanda Soares (aide-soignante curiéthérapie)', tag: 'AS', tagBg: 'rgba(37,99,235,0.12)', tagFg: '#1D4ED8', tel: ['34 943'] }
         ] }
       ]}
     ];
