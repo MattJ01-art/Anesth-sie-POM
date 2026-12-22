@@ -232,6 +232,8 @@ html body #tci-app #tciHead #tciRow2 .tab-bar .tab-btn.tab-v-active{background:#
 /* "Détails et valeurs" only exists once the pump is started */
 html body #tci-app #tciDetBtn{display:none!important}
 html body #tci-app.tci-active #tciDetBtn{display:block!important}
+/* the floating pill already has Stop / Reprendre: hide the duplicate pump button once started */
+html body #tci-app.tci-active #startPumpBtn{display:none!important}
 /* top panel: every card = same column, progress bar pinned to the bottom edge */
 html body #tci-app #tciKey .lv-c{display:flex!important;flex-direction:column;min-width:0;padding:12px 4px 12px!important}
 html body #tci-app #tciKey .lv-c .lv-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
