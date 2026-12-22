@@ -232,6 +232,10 @@ html body #tci-app #tciHead #tciRow2 .tab-bar .tab-btn.tab-v-active{background:#
 /* "Détails et valeurs" only exists once the pump is started */
 html body #tci-app #tciDetBtn{display:none!important}
 html body #tci-app.tci-active #tciDetBtn{display:block!important}
+/* host site's floating nav (Accueil/Retour) must never cover the Stop/Reprendre bar: --tci-nav is measured at runtime */
+html body #tciAct{bottom:var(--tci-nav,0px)!important}
+html body #tciAct.nav-up{padding-bottom:10px!important}
+html body{padding-bottom:calc(84px + var(--tci-nav,0px) + env(safe-area-inset-bottom))!important}
 /* the floating pill already has Stop / Reprendre: hide the duplicate pump button once started */
 html body #tci-app.tci-active #startPumpBtn{display:none!important}
 /* top panel: every card = same column, progress bar pinned to the bottom edge */
@@ -1749,7 +1753,10 @@ var t=tx("startPumpBtn"),run=/arret/i.test(t);B.textContent=run?"\u25B6  En cour
 var ch=g("tciHdrChip");if(ch){ch.style.display="inline-flex";g("tciHdrClk").textContent=tx("clockDisplay");g("tciHdrDot").className="lv-dot"+(run?" run":" stop")}
 }
 B.addEventListener("click",function(){var b=g("startPumpBtn");if(b&&!B.disabled)b.click();setTimeout(upd,60)});S.addEventListener("click",function(){var b=g("startPumpBtn");if(b&&!S.disabled)b.click();setTimeout(upd,60)});
-window.addEventListener("scroll",upd,{passive:true});window.addEventListener("resize",function(){pos();upd()});setInterval(upd,250);upd()})();</script>
+window.addEventListener("scroll",upd,{passive:true});window.addEventListener("resize",function(){pos();upd()});setInterval(upd,250);
+function navLift(){try{var H=window.innerHeight,best=0,els=document.body.querySelectorAll(":scope > *, :scope > * > *");for(var i=0;i<els.length;i++){var e=els[i];if(e===app||app.contains(e)||e.contains(app)||/^(SCRIPT|STYLE|LINK)$/.test(e.tagName))continue;var cs=getComputedStyle(e);if(cs.position!=="fixed"||cs.display==="none"||cs.visibility==="hidden"||+cs.opacity===0)continue;var r=e.getBoundingClientRect();if(r.width<40||r.height<20||r.width>window.innerWidth*.97||r.top<H*.55||r.bottom<H*.7)continue;best=Math.max(best,H-r.top+8)}
+document.documentElement.style.setProperty("--tci-nav",best?Math.round(best)+"px":"0px");A.classList.toggle("nav-up",best>0)}catch(x){}}
+setInterval(navLift,500);navLift();upd()})();</script>
 
 </body>
 </html>
