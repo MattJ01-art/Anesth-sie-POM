@@ -205,6 +205,24 @@ html body #tci-app #tciHead #tciRow2 .tab-bar .tab-btn{flex:0 0 auto!important;h
 html body #tci-app #tciHead #tciRow2 #tciHdrChip{flex:0 0 auto;margin:0;height:42px;box-sizing:border-box;padding:0 14px;font-size:19px}
 @media(max-width:380px){html body #tci-app #tciHead #tciRow2 .tab-bar .tab-btn{padding:0 10px!important;font-size:12px}html body #tci-app #tciHead #tciRow2 #tciHdrChip{font-size:17px;padding:0 10px}}
 </style>
+<style id="tci-active-layer8">
+html body #tci-app #tciHead #tciRow2{gap:8px;padding:2px 14px 0}
+html body #tci-app #tciHead #tciRow2 .tab-bar{flex:1 1 0!important;min-width:0!important;width:auto}
+html body #tci-app #tciHead #tciRow2 .tab-bar .tab-btn{flex:1 1 0!important;min-width:0;padding:0 4px!important;font-size:13px;gap:5px;justify-content:center;overflow:hidden}
+html body #tci-app #tciHead #tciRow2 #tciHdrChip{flex:0 0 auto!important;padding:0 11px!important;gap:6px;font-size:16px!important;letter-spacing:0}
+html body #tci-app #tciHead #tciRow2 #tciHdrChip .lv-dot{width:10px;height:10px}
+html body #tci-app #tciKey .al-eta{display:none;flex:1 1 100%;font-size:16px;font-weight:800;line-height:1.3;margin-top:2px}
+html body #tci-app #tciKey .al-row.al-g .al-eta{color:#166534}
+html body #tci-app #tciKey .al-row.al-a .al-eta{color:#92400E}
+html body #tci-app #tciKey .al-row.al-r .al-eta{color:#991B1B}
+html body #tci-app #tciKey .al-row:not(.al-g):not(.al-a):not(.al-r) .al-eta{color:#334155}
+</style>
+<style id="tci-active-layer9">
+html body #tci-app #tciHead #tciRow2{display:flex!important;align-items:center;gap:8px;box-sizing:border-box;width:100%;margin:0!important;padding:4px 16px 0!important;overflow:visible}
+html body #tci-app #tciHead #tciRow2 .tab-bar{flex:1 1 0!important;min-width:0!important;max-width:100%;height:42px;box-sizing:border-box;margin:0!important;padding:3px!important;position:static!important}
+html body #tci-app #tciHead #tciRow2 .tab-bar .tab-btn{flex:1 1 0!important;min-width:0!important;padding:0 2px!important;font-size:13px;gap:4px}
+html body #tci-app #tciHead #tciRow2 #tciHdrChip{flex:0 0 auto!important;margin:0!important;height:42px;box-sizing:border-box;padding:0 12px!important;font-size:16px!important;max-width:44%}
+</style>
 </head><body>
 <!-- TCI Simulator — widget Jimdo (HTML/Widget). Aucun fichier externe. -->
 <div id="tci-app">
@@ -1022,7 +1040,8 @@ var n=a[r],i=null!=n.endMin?n.endMin:a[r+1]?a[r+1].startMin:1/0;if(e>=n.startMin
 ;var c=p*(0===a?5:Math.max(1.5,5-.35*a));return o/i.V1>=c?0:Math.min(c*i.CL*2,n)}
 if("tci"===e.appMode)return p(parseFloat(e.dom.tciTarget)||e.drug.tgtDef,parseFloat(e.dom.tciReachMin)||0);if("manuel"===e.appMode){
 var c=parseFloat(e.dom.manTarget||"");if(!isNaN(c)&&c>0)return p(c,0);var s=parseFloat(e.dom.manDose||"");if(isNaN(s)||s<=0)return 0
-;var d=e.dom.manDoseUnit||"ugkgh",u=0;return"ugkgh"===d?u=s*a/60:"mgkgh"===d?u=s*a*1e3/60:"mlh"===d&&(u=s*r/60),Math.min(u,n)}return 0}function B(e){
+;var d=e.dom.manDoseUnit||"ugkgh",u=0;return"ugkgh"===d?u=s*a/60:"mgkgh"===d?u=s*a*1e3/60:"mlh"===d&&(u=s*r/60),Math.min(u,n)}return 0}function Pr(al,mx){var h=u[m],s=h.SIM;if(!s.started)return null;var f="ug/mL"===h.drug.concUnit?1e3*al:al,A1=s.A1,A2=s.A2,A3=s.A3,Ce=s.Ce,rt=z(h),dt=.25;if(Ce<=f)return 0;for(var t=0;t<mx;t+=dt){var r=S(A1,A2,A3,Ce,h.PK,rt,dt);A1=r.A1,A2=r.A2,A3=r.A3,Ce=r.Ce;if(Ce<=f)return t+dt}return null}window.__tciPredict=Pr;
+function B(e){
 return function(){var t=u[e];if(t.SIM.running){var a=Date.now();t.lastTimestamp||(t.lastTimestamp=a);var r=Math.min((a-t.lastTimestamp)/6e4,720);t.lastTimestamp=a;
 for(;r>1e-9;){var n=Math.min(r,.05);r-=n;t.SIM.t+=n;var bl=t.SIM.boluses;for(var q=0;q<bl.length;q++){var l=bl[q];!l.applied&&l.t_min<=t.SIM.t&&(t.SIM.A1+=l.doseUg,l.applied=!0)}
 var p=z(t);t.SIM.cumInfUg+=p*n;var c=S(t.SIM.A1,t.SIM.A2,t.SIM.A3,t.SIM.Ce,t.PK,p,n);t.SIM.A1=c.A1,t.SIM.A2=c.A2,t.SIM.A3=c.A3,t.SIM.Ce=c.Ce,t.SIM.rate=p;
@@ -1634,7 +1653,7 @@ function g(i){return document.getElementById(i)}function tx(i){var e=g(i);return
 var AL={},curCh="",armed=false,fired=false,peak=0;var L=g("tciLive"),A=g("tciAct"),B=g("tciGo"),S=g("tciStop"),sc=g("tciScroll");
 var KEY='<div class="lv-top"><span class="lv-dot" id="kyDot"></span><span class="lv-drug" id="kyDrug">--</span><span id="kyTime">--</span></div>'+'<div class="lv-grid"><div class="lv-c"><div class="lv-l">Ce</div><div class="lv-v" id="kyCe" style="color:#7C3AED">--</div><div class="lv-u" id="kyCeU"></div><div class="lv-mini"><div id="kyB1"></div></div></div><div class="lv-c"><div class="lv-l">Cible</div><div class="lv-v" id="kyTg" style="color:#D97706">--</div><div class="lv-u" id="kyTgU"></div><div class="lv-mini"><div id="kyB2"></div></div></div><div class="lv-c"><div class="lv-l">Débit</div><div class="lv-v" id="kyRate" style="color:#1D4ED8">--</div><div class="lv-u" id="kyRateU"></div><div class="lv-mini"><div id="kyB3"></div></div></div><div class="lv-c"><div class="lv-l">→ Cible</div><div class="lv-v" id="kyEta" style="color:#0F172A">--</div><div class="lv-u" id="kyEtaU"></div><div class="lv-mini"><div id="kyB4"></div></div></div></div>';
 var th0=document.querySelector("#tci-app .tci-top"),tb0=document.querySelector("#tci-app .tab-bar");if(th0&&tb0&&!g("tciHead")){var hd=document.createElement("div");hd.id="tciHead";th0.parentNode.insertBefore(hd,th0);hd.appendChild(th0);var r2=document.createElement("div");r2.id="tciRow2";hd.appendChild(r2);r2.appendChild(tb0);var chip=document.createElement("div");chip.id="tciHdrChip";chip.innerHTML='<span class="lv-dot" id="tciHdrDot"></span><span id="tciHdrClk">--:--:--</span>';r2.appendChild(chip)}
-var key=document.createElement("div");key.id="tciKey";var ALROW='<div class="al-row" id="alRow"><span class="al-ic">\uD83D\uDD14</span><label for="alertCe">Alerte Ce \u2264</label><input id="alertCe" type="number" inputmode="decimal" step="any" min="0" placeholder="ex: 0.15"><span class="al-u" id="alertU">ng/mL</span><span class="al-st" id="alertSt"></span><div class="al-bar" id="alBar"><div id="alFill"></div></div><div class="al-meta" id="alMeta"></div></div>';key.innerHTML=KEY+ALROW;
+var key=document.createElement("div");key.id="tciKey";var ALROW='<div class="al-row" id="alRow"><span class="al-ic">\uD83D\uDD14</span><label for="alertCe">Alerte Ce \u2264</label><input id="alertCe" type="number" inputmode="decimal" step="any" min="0" placeholder="ex: 0.15"><span class="al-u" id="alertU">ng/mL</span><span class="al-st" id="alertSt"></span><div class="al-bar" id="alBar"><div id="alFill"></div></div><div class="al-eta" id="alEta"></div><div class="al-meta" id="alMeta"></div></div>';key.innerHTML=KEY+ALROW;
 var det=document.createElement("button");det.type="button";det.id="tciDetBtn";det.textContent="Détails et valeurs ▾";
 if(sc){sc.appendChild(key);sc.appendChild(det)}
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="alertCe"){var c=g("tabA")&&g("tabA").classList.contains("tab-active")?"A":"B";AL[c]=e.target.value;armed=false;peak=0}});
@@ -1664,6 +1683,10 @@ var ref=tgN>alN?tgN:Math.max(peak,alN*1.5),fr=ref>alN?(ceN-alN)/(ref-alN):0;fr=M
 if(bar){bar.style.display="block";fl.style.width=(fr*100)+"%";fl.style.background=fire||fr<.2?"#EF4444":fr<.5?"#F59E0B":"#22C55E"}var ar=g("alRow");if(ar)ar.className="al-row "+(fire||fr<.2?"al-r":fr<.5?"al-a":"al-g");
 if(mt)mt.textContent=fire?"Sous le seuil d\u2019alerte ("+alN+" "+un+")":"Marge avant alerte : "+(ceN-alN).toFixed(2)+" "+un+" \u00B7 "+Math.round(fr*100)+"% entre alerte ("+alN+") et "+(tgN>alN?"cible ("+tgN+")":"pic ("+(Math.round(peak*100)/100)+")")}
 else{if(kc)kc.classList.remove("al-on");if(cell)cell.classList.remove("al-on");if(st)st.textContent="";fired=false;if(bar)bar.style.display="none";var ar2=g("alRow");if(ar2)ar2.className="al-row";if(mt)mt.textContent="D\u00E9finir une valeur pour suivre la marge avant le prochain bolus"}
+var etaE=g("alEta");if(etaE){var nw=Date.now();if(!window.__alT||nw-window.__alT>900){window.__alT=nw;window.__alP=(alN>0&&window.__tciPredict)?window.__tciPredict(alN,360):undefined}
+var pm=window.__alP,txt="";function fm(x){var mi=Math.round(x);return mi<60?mi+" min":Math.floor(mi/60)+" h "+String(mi%60).padStart(2,"0")}
+if(!(alN>0)||isNaN(ceN))txt="";else if(ceN<=alN&&armed)txt="\u23F1 Seuil atteint";else if(ceN<=alN)txt="\u23F1 Ce monte encore \u2014 alerte active d\u00E8s que Ce d\u00E9passe "+alN;else if(pm===null||pm===undefined)txt="\u23F1 Pas d\u2019alerte pr\u00E9vue \u00E0 d\u00E9bit constant (Ce reste > "+alN+")";else{var ck=tx("clockDisplay").split(":"),mm=ck.length>=2?(parseInt(ck[0],10)*60+parseInt(ck[1],10)+pm):NaN,hh=isNaN(mm)?"":" \u00B7 vers "+String(Math.floor(mm/60)%24).padStart(2,"0")+":"+String(Math.floor(mm%60)).padStart(2,"0");txt="\u23F1 Alerte dans ~"+fm(pm)+hh}
+etaE.textContent=txt;etaE.style.display=txt?"block":"none"}
 var t=tx("startPumpBtn"),run=/arret/i.test(t);B.textContent=run?"\u25B6  En cours":/reprendre/i.test(t)?"\u25B6  Reprendre":"\u25B6  Démarrer";B.disabled=run;S.disabled=!run;
 var ch=g("tciHdrChip");if(ch){ch.style.display="inline-flex";g("tciHdrClk").textContent=tx("clockDisplay");g("tciHdrDot").className="lv-dot"+(run?" run":" stop")}
 }
