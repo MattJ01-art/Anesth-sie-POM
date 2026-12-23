@@ -35,6 +35,69 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#6750A4;mar
 #vw .vs.on{opacity:1}
 #vw iframe{flex:1;width:100%;border:0;background:#fff}
 </style></head><body>
+<!-- ===== Écran d'avertissement : à coller juste après <body> ===== -->
+<style>
+#gate{position:fixed;inset:0;z-index:100;display:flex;overflow:auto;padding:24px 18px;
+  background:linear-gradient(165deg,#4F378B,#6750A4 55%,#21005D);
+  transition:opacity .9s ease,visibility .9s}
+#gate.out{opacity:0;visibility:hidden}
+#gate .card{margin:auto;width:100%;max-width:420px;background:#FEF7FF;color:#1D1B20;
+  border-radius:28px;padding:28px 24px 22px;box-shadow:0 18px 48px rgba(0,0,0,.35)}
+#gate svg{display:block;width:100%;height:40px;margin-bottom:18px}
+#gate h2{margin:0 0 4px;font-size:26px;line-height:1.15;color:#21005D;text-transform:none;letter-spacing:0}
+#gate .sub{margin:0 0 18px;font-size:14px;color:#6750A4;font-weight:600}
+#gate p{margin:0 0 12px;font-size:15px;line-height:1.55}
+#gate button{width:100%;margin-top:10px;padding:15px;border:0;border-radius:100px;
+  background:#6750A4;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+#gate button:active{background:#4F378B}
+#gate button:focus-visible{outline:3px solid #21005D;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#gate{transition:none}}
+</style>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t" aria-describedby="gate-d">
+  <div class="card">
+    <svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 26H62l8-6 8 6h16l6 8 8-32 9 36 7-12h22q12-16 24 0h130"
+        fill="none" stroke="#6750A4" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <h2 id="gate-t">Anesthésie POM</h2>
+    <p class="sub">Outil d’information et de formation</p>
+    <div id="gate-d">
+      <p>Son contenu est une aide. Il <strong>ne remplace pas le jugement clinique</strong> et ne dégage pas de la responsabilité professionnelle.</p>
+      <p>Vérifiez les doses, les indications et les contre-indications avec les protocoles en vigueur et le contexte du patient.</p>
+    </div>
+    <button type="button" id="gate-ok">J’ai compris, entrer</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'pom_gate_ok', gate = document.getElementById('gate'), seen = false;
+  try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+  if (seen) { gate.remove(); return; }
+
+  var root = document.documentElement, locked = [];
+  root.style.overflow = 'hidden';
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!gate.isConnected || gate.classList.contains('out')) return;
+    [].forEach.call(document.body.children, function (el) {
+      if (el !== gate && el.tagName !== 'SCRIPT') { el.inert = true; locked.push(el); }
+    });
+    document.getElementById('gate-ok').focus();
+  });
+
+  document.getElementById('gate-ok').onclick = function () {
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    locked.forEach(function (el) { el.inert = false; });
+    root.style.overflow = '';
+    gate.classList.add('out');
+    setTimeout(function () { gate.remove(); }, 950);
+  };
+})();
+</script>
+<!-- ===== Fin de l'écran d'avertissement ===== -->
+
+
 <div class="bar"><h1>Anesthésie POM</h1><button class="chip" id="chip" data-open="pat">🧒 <span id="psum">Patient : non renseigné</span></button></div>
 <main>
 <div id="searchbox">
