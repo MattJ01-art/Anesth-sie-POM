@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0057A8">
+<title>Voies aériennes difficiles — HUG</title>
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom)); background: #F5F6FA; }
+#va-app button, #va-app label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 640px) { #va-app, #va-app > div:first-child { border-radius: 0 !important; } }
+#va-app button:focus-visible, #va-app input:focus-visible, #va-app .va-step-card:focus-visible, #va-app .va-letter:focus-visible { outline: 2px solid #0057A8; outline-offset: 2px; }
+#va-app .va-step-card[role="button"] { cursor: pointer; }
+@keyframes va-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0,87,168,0); } 50% { box-shadow: 0 0 0 4px rgba(0,87,168,.45); } }
+.va-pulse { animation: va-pulse .6s ease 1; }
+@media (prefers-reduced-motion: reduce) { .va-pulse { animation: none; } #va-bar { transition: none !important; } }
+.va-letter { cursor: pointer; border: 0; background: transparent; font-family: inherit; padding: 2px 4px; border-radius: 6px; font-weight: 700; color: #0057A8; font-size: 15px; }
+.va-letter[aria-expanded="true"] { background: #DDE6FB; }
+.va-letter-def { display: none; font-size: 12px; color: #1E2130; padding: 2px 0 6px 6px; border-left: 2px solid #0057A8; margin-left: 4px; }
+.va-letter-def.open { display: block; }
+</style>
+</head>
+<body>
+
+<div id="va-app" style="max-width:640px;margin:0 auto;background:#F5F6FA;border-radius:16px;padding-bottom:16px;font-family:'Google Sans',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1E2130;line-height:1.45;box-sizing:border-box;">
+<div style="background:linear-gradient(135deg,#0057A8,#003E7A);border-radius:16px 16px 0 0;padding:16px 18px;color:#FFFFFF;">
+<div style="font-size:20px;font-weight:600;line-height:1.3;">Voies aériennes difficiles</div>
+<div style="font-size:12px;opacity:0.85;margin-top:2px;">HUG · FLAVA (Latin Airways Foundation)</div>
+</div>
+
+<div style="position:sticky;top:0;z-index:30;background:#F5F6FA;padding:10px 12px;">
+<div style="display:flex;gap:4px;background:#DDE6FB;border-radius:9999px;padding:4px;">
+<button id="va-tab-algo" type="button" style="flex:1;border:0;border-radius:9999px;padding:11px;font:600 14px inherit;font-family:inherit;cursor:pointer;">Algorithme</button>
+<button id="va-tab-chariot" type="button" style="flex:1;border:0;border-radius:9999px;padding:11px;font:600 14px inherit;font-family:inherit;cursor:pointer;">Chariot</button>
+</div>
+</div>
+
+<div id="va-pediatric-warning" role="alert" style="display:none;margin:0 12px 10px;padding:10px 12px;border-radius:10px;background:#FEE2E2;color:#991B1B;border-left:4px solid #991B1B;font-size:13px;font-weight:600;line-height:1.35;">⚠ Patient de moins de 18 ans : cet algorithme et ce chariot sont conçus pour l'adulte. Vérifier les recommandations pédiatriques avant utilisation.</div>
+
+<div id="va-panel-algo" style="padding:0 12px;">
+<div style="padding:10px 12px;border-radius:10px;background:#E3EAFC;color:#1B3B82;font-size:13px;font-weight:600;margin-bottom:10px;">À chaque étape : anticiper un plan de secours et garder à l'esprit la possibilité de réveiller le patient.</div>
+<div id="va-steps"></div>
+
+<div style="font-size:12px;color:#5A6478;margin:10px 2px;">Moyen mnémotechnique FLAVA :</div>
+<div id="va-mnemonic" style="margin:0 2px 10px;padding:10px 12px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;">
+  <div id="va-mnemonic-letters" style="display:flex;gap:2px;align-items:center;flex-wrap:wrap;font-size:15px;font-weight:700;color:#0057A8;"></div>
+  <div style="font-size:12px;color:#5A6478;margin-top:6px;">Toucher une lettre pour voir sa signification. L'oxygénation du patient reste la priorité à chaque étape.</div>
+  <div id="va-mnemonic-defs"></div>
+</div>
+
+<div style="padding:12px 14px;border-radius:12px;background:#FFDAD6;color:#8C1D14;font-size:13.5px;font-weight:700;">⚠ Ne pas oublier de remplir une carte d'intubation difficile.</div>
+<div style="margin-top:10px;padding:12px 14px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;font-size:13px;">
+<b>Règles générales</b>
+<div style="margin-top:6px;">Une intubation nécessitant plus de 10 minutes et/ou plus de 2 laryngoscopies dans des conditions idéales est considérée difficile.</div>
+<div style="margin-top:8px;"><b style="color:#8C1D14;">Il ne faut JAMAIS multiplier les tentatives d'intubation (pas plus de 3)</b> tant qu'on arrive encore à ventiler le patient, sous peine d'arriver à une situation où il ne sera plus ventilable non plus.</div>
+</div>
+<div style="font-size:11px;color:#6B7185;margin-top:8px;">Adapté de : FLAVA (Latin Airways Foundation), Algorithm for Unexpected Difficult Intubation ; HUG.</div>
+</div>
+
+<div id="va-panel-chariot" style="display:none;padding:0 12px;">
+<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;margin-bottom:10px;">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+<strong id="va-total" role="status" aria-live="polite" style="font-size:14px;"></strong>
+<div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+<button id="va-timer-toggle" type="button" aria-pressed="false" style="border:1px solid #B7C4E8;background:#FFFFFF;color:#0057A8;border-radius:9999px;padding:8px 12px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;">Démarrer chrono</button>
+<button id="va-toggle-all" type="button" aria-expanded="false" style="border:1px solid #B7C4E8;background:#FFFFFF;color:#0057A8;border-radius:9999px;padding:8px 12px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;">Tout ouvrir</button>
+<button id="va-reset" type="button" style="border:1px solid #B7C4E8;background:#FFFFFF;color:#0057A8;border-radius:9999px;padding:8px 12px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;">Tout décocher</button>
+</div>
+</div>
+<div id="va-timer-row" style="display:none;margin-top:8px;align-items:center;gap:8px;font-size:13px;">
+<span style="color:#5A6478;">Temps écoulé :</span>
+<strong id="va-timer-display" role="timer" aria-live="off" style="font-variant-numeric: tabular-nums;color:#0057A8;font-size:15px;">00:00</strong>
+<span id="va-timer-hint" style="color:#5A6478;font-size:12px;"></span>
+</div>
+<div style="height:6px;background:#E2E8F0;border-radius:9999px;overflow:hidden;margin-top:8px;"><div id="va-bar" style="height:100%;width:0;background:#0057A8;transition:width .25s ease;"></div></div>
+</div>
+<div id="va-drawers"></div>
+<div style="font-size:11px;color:#6B7185;margin-top:8px;">HUG / FLAVA (Latin Airways Foundation) — Version 2, octobre 2022. Coches non enregistrées.</div>
+</div>
+
+<div style="margin:12px 12px 0;background:#FEF3C7;border-left:4px solid #B45309;border-radius:0 12px 12px 0;padding:10px 14px;font-size:12px;color:#78350F;">Outil pédagogique — HUG Anesthésiologie. Ne remplace pas les protocoles institutionnels, le document source ni le jugement clinique.</div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+var STATE_KEY = 'va_state_v1';
+var STATE_TTL = 12 * 60 * 60 * 1000;
+var PROFILE_KEY = 'hug_patient_v1';
+var PROFILE_EVENT = 'hug-patient';
+
+function init() {
+  function el(id) { return document.getElementById(id); }
+
+  /* ⚠️ À VALIDER FLAVA/HUG : critères de passage et plan de secours par étape.
+     Textes repris du document source présent dans la page (« Règles générales »
+     et « anticiper un plan de secours »). Aucune valeur clinique nouvelle. */
+  var STEPS = [
+    ['INTUBATION DIRECTE', 'Lame Macintosh ou vidéo-assistée', '#8BC34A', '#4E7D14', '#FFFFFF', 0,
+      'Poursuivre si intubation réussie en < 10 min et ≤ 2 laryngoscopies.',
+      'Si échec : passer à l\'étape 2 (intubation indirecte). Ne jamais dépasser 3 tentatives tant que le patient reste ventilable.'],
+    ['INTUBATION INDIRECTE', 'Lame hyper-angulée vidéo-assistée (avec ou sans canal guide)<br>Fibroscopie<br>Combinée = vidéo-assistée + fibroscopie', '#F2C230', '#C79A00', '#3A2E00', 1,
+      'Poursuivre si intubation réussie.',
+      'Si échec : passer à l\'étape 3 (ventilation). Envisager le réveil.'],
+    ['VENTILATION', 'Ventilation au masque facial<br>Dispositifs extraglottiques de 2<sup>e</sup> génération', '#E8954A', '#B3591E', '#FFFFFF', 2,
+      'Poursuivre si oxygénation assurée.',
+      'Si échec de ventilation : passer à l\'étape 4 (oxygénation). Le réveil reste une option à tout moment.'],
+    ['OXYGÉNATION', 'Accès trans-trachéal antérieur : technique chirurgicale, ou à l\'aiguille si la membrane crico-thyroïdienne (CMT) est identifiée', '#E05A4E', '#B3261E', '#FFFFFF', 3,
+      'Oxygénation par accès trans-trachéal antérieur.',
+      'Situation « cannot intubate, cannot oxygenate » : geste immédiat. Remplir une carte d\'intubation difficile.']
+  ];
+
+  /* ⚠️ À VALIDER FLAVA/HUG : développement des lettres du mnémonique.
+     Le texte source n'affiche que « O₂ P T I M • S O S ». Les développements
+     ci-dessous sont des propositions à faire confirmer par FLAVA/HUG avant
+     mise en ligne — ils ne sont pas dans le document d'origine. */
+  var MNEMONIC = [
+    ['O', 'Oxygénation', 'O₂ — priorité absolue à chaque étape'],
+    ['P', 'Pré-oxygénation', 'À faire avant toute tentative'],
+    ['T', 'Tentatives', 'Pas plus de 3 tentatives d\'intubation'],
+    ['I', 'Intubation', 'Directe puis indirecte'],
+    ['M', 'Masque', 'Ventilation au masque facial'],
+    ['S', 'Secours', 'Plan de secours anticipé à chaque étape'],
+    ['O', 'Oxygénation', 'Dispositifs extraglottiques de 2ᵉ génération'],
+    ['S', 'Sauvetage', 'Accès trans-trachéal antérieur']
+  ];
+
+  var DRAWERS = [
+    ['Tiroir intubation directe', '#5A9216', '#FFFFFF', ['Laryngoscope (court + long)', 'Lame Macintosh 3 & 4 (x1)', 'Lames C-Mac Macintosh 3 & 4 (x1)', 'Sondes IOT : 6 à 7.5 (x1)', 'Sondes Rush® (28cm) 5-5.5 (x1)', 'Seringue 10ml (x2)', 'Stylet d\'intubation (x1)', 'Filtre antibactérien (x1)', 'Masque facial 4 & 5 (x1)', 'Canule de Guedel 3 & 4 (x1)', 'Gel (x2)', 'Lacet de fixation (x1)', 'Scotch petit & gros (x1)']],
+    ['Tiroir intubation indirecte', '#D9A400', '#3A2E00', ['Manche C-Mac (x1)', 'Lames C-Mac D-blade (x3)', 'Airtraq small (vert) + regular (bleu) (x1)']],
+    ['Tiroir ventilation', '#C77A1E', '#FFFFFF', ['Canule de Wendel taille 6, 7 & 8 (x1)', 'iGel 3, 4 & 5 (x1)', 'Ambu AuraGain taille 3, 4 & 5 (x1)']],
+    ['Tiroir oxygénation', '#B3261E', '#FFFFFF', ['ScalpelCric VBN (x1)', 'Ventrain® (x1) + système d\'adaptation', 'Stylo dermographique (x1)']],
+    ['Suspendu (hors tiroir)', '#8A93A6', '#FFFFFF', ['BAVU (x1)', 'Introducteur S-Guide (15fr) (x1)', 'Cook Staged Extubation Set (x1)']]
+  ];
+
+  var steps = '', drawers = '';
+  STEPS.forEach(function (s, i) {
+    if (i) steps += '<div aria-hidden="true" style="text-align:center;color:#8A93A6;font-size:18px;line-height:22px;">↓</div>';
+    steps += '<div class="va-step-card" id="va-step-' + i + '" role="button" tabindex="0" aria-label="Étape ' + (i + 1) + ' : ' + s[0] + '. Voir le tiroir correspondant." style="background:linear-gradient(135deg,' + s[2] + ',' + s[3] + ');color:' + s[4] + ';border-radius:14px;padding:13px 14px;">' +
+      '<div style="font-weight:800;font-size:15px;">' + (i + 1) + '. ' + s[0] + '</div>' +
+      '<div style="font-size:13px;margin-top:4px;">' + s[1] + '</div>' +
+      '<button type="button" id="va-go-' + i + '" style="margin-top:9px;border:0;border-radius:9999px;background:#FFFFFF;color:#1E2130;padding:8px 14px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;">Voir le tiroir</button>' +
+      '<button type="button" id="va-more-' + i + '" aria-expanded="false" aria-controls="va-more-b-' + i + '" style="margin-top:9px;margin-left:6px;border:0;border-radius:9999px;background:rgba(255,255,255,0.22);color:' + s[4] + ';padding:8px 14px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;">Critère / secours</button>' +
+      '<div id="va-more-b-' + i + '" style="display:none;margin-top:9px;background:rgba(255,255,255,0.92);color:#1E2130;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.4;">' +
+        '<div><b>Critère de passage :</b> ' + s[6] + '</div>' +
+        '<div style="margin-top:6px;"><b>Plan de secours :</b> ' + s[7] + '</div>' +
+      '</div>' +
+      '</div>';
+  });
+  DRAWERS.forEach(function (d, i) {
+    drawers += '<div id="va-d-' + i + '" style="background:#FFFFFF;border:2px solid ' + d[1] + ';border-radius:14px;overflow:hidden;margin-bottom:8px;scroll-margin-top:70px;">' +
+      '<button type="button" id="va-h-' + i + '" aria-expanded="false" aria-controls="va-b-' + i + '" style="width:100%;border:0;background:' + d[1] + ';color:' + d[2] + ';display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;font-family:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer;">' +
+      '<span>' + d[0] + '</span><span id="va-n-' + i + '" aria-live="polite" style="white-space:nowrap;"></span></button>' +
+      '<div id="va-b-' + i + '" style="display:none;padding:2px 12px;">';
+    d[3].forEach(function (item, j) {
+      drawers += '<label id="va-l-' + i + '-' + j + '" style="display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid #EEF0F5;font-size:14px;cursor:pointer;">' +
+        '<input type="checkbox" id="va-c-' + i + '-' + j + '" style="width:22px;height:22px;flex-shrink:0;accent-color:#0057A8;"><span>' + item + '</span></label>';
+    });
+    drawers += '</div></div>';
+  });
+  el('va-steps').innerHTML = steps;
+  el('va-drawers').innerHTML = drawers;
+
+  /* Mnémonique actif */
+  var mnemonicLetters = '', mnemonicDefs = '';
+  MNEMONIC.forEach(function (m, idx) {
+    mnemonicLetters += '<button type="button" class="va-letter" id="va-let-' + idx + '" aria-expanded="false" aria-controls="va-letdef-' + idx + '">' + m[0] + '</button>';
+    if (idx === 4) mnemonicLetters += '<span aria-hidden="true" style="color:#8A93A6;padding:0 4px;">•</span>';
+    mnemonicDefs += '<div class="va-letter-def" id="va-letdef-' + idx + '" role="region" aria-label="Signification de ' + m[0] + '"><b>' + m[0] + ' — ' + m[1] + '</b><br>' + m[2] + '</div>';
+  });
+  el('va-mnemonic-letters').innerHTML = mnemonicLetters;
+  el('va-mnemonic-defs').innerHTML = mnemonicDefs;
+
+  var currentTab = 'algo';
+  var saveTimer = null;
+  var warnEl = el('va-pediatric-warning');
+
+  /* Timer 10 min (optionnel, démarrage manuel) */
+  var timerStart = null;
+  var timerTick = null;
+  var timerRunning = false;
+
+  function fmtTime(ms) {
+    var s = Math.floor(ms / 1000);
+    var m = Math.floor(s / 60);
+    s = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function renderTimer() {
+    var disp = el('va-timer-display');
+    var hint = el('va-timer-hint');
+    if (!timerStart) { disp.textContent = '00:00'; hint.textContent = ''; return; }
+    var elapsed = Date.now() - timerStart;
+    disp.textContent = fmtTime(elapsed);
+    if (elapsed >= 10 * 60 * 1000) {
+      hint.textContent = '⚠ Seuil de 10 min atteint : intubation considérée difficile.';
+      hint.style.color = '#8C1D14';
+    } else {
+      hint.textContent = '';
+    }
+  }
+
+  function startTimer() {
+    if (timerRunning) return;
+    timerStart = timerStart || Date.now();
+    timerRunning = true;
+    el('va-timer-row').style.display = 'flex';
+    el('va-timer-toggle').textContent = 'Arrêter chrono';
+    el('va-timer-toggle').setAttribute('aria-pressed', 'true');
+    renderTimer();
+    timerTick = setInterval(renderTimer, 1000);
+  }
+
+  function stopTimer() {
+    if (!timerRunning) return;
+    timerRunning = false;
+    if (timerTick) { clearInterval(timerTick); timerTick = null; }
+    el('va-timer-toggle').textContent = 'Reprendre chrono';
+    el('va-timer-toggle').setAttribute('aria-pressed', 'false');
+  }
+
+  function resetTimer() {
+    stopTimer();
+    timerStart = null;
+    timerRunning = false;
+    el('va-timer-row').style.display = 'none';
+    el('va-timer-toggle').textContent = 'Démarrer chrono';
+    el('va-timer-toggle').setAttribute('aria-pressed', 'false');
+    renderTimer();
+  }
+
+  function setTab(name) {
+    currentTab = name;
+    ['algo', 'chariot'].forEach(function (t) {
+      var on = t === name, b = el('va-tab-' + t);
+      el('va-panel-' + t).style.display = on ? 'block' : 'none';
+      b.style.background = on ? '#0057A8' : 'transparent';
+      b.style.color = on ? '#FFFFFF' : '#12234F';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function setOpen(i, open) {
+    el('va-b-' + i).style.display = open ? 'block' : 'none';
+    el('va-h-' + i).setAttribute('aria-expanded', open ? 'true' : 'false');
+    update();
+  }
+
+  function update() {
+    var done = 0, total = 0;
+    var allOpen = true;
+    DRAWERS.forEach(function (d, i) {
+      var n = 0;
+      d[3].forEach(function (item, j) {
+        var on = el('va-c-' + i + '-' + j).checked;
+        if (on) n++;
+        el('va-l-' + i + '-' + j).style.color = on ? '#6B7185' : '#1E2130';
+      });
+      done += n; total += d[3].length;
+      var complete = n === d[3].length;
+      el('va-d-' + i).style.boxShadow = complete ? 'inset 0 0 0 2px ' + d[1] : 'none';
+      var open = el('va-b-' + i).style.display === 'block';
+      if (!open) allOpen = false;
+      el('va-n-' + i).textContent = (complete ? '✓ ' : '') + n + '/' + d[3].length + (open ? '  ▴' : '  ▾');
+    });
+    el('va-total').textContent = done === total ? '✓ Chariot complet (' + total + '/' + total + ')' : done + '/' + total + ' éléments vérifiés';
+    el('va-bar').style.width = (100 * done / total) + '%';
+    var toggleBtn = el('va-toggle-all');
+    toggleBtn.textContent = allOpen ? 'Tout fermer' : 'Tout ouvrir';
+    toggleBtn.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
+  }
+
+  /* ---- Persistance sessionStorage (12 h) ---- */
+  function saveState() {
+    var state = { tab: currentTab, checks: {}, ts: Date.now() };
+    DRAWERS.forEach(function (d, i) {
+      d[3].forEach(function (item, j) {
+        var cb = el('va-c-' + i + '-' + j);
+        if (cb && cb.checked) state.checks[i + '-' + j] = true;
+      });
+    });
+    try { sessionStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || typeof s.ts !== 'number' || (Date.now() - s.ts) > STATE_TTL) {
+        try { sessionStorage.removeItem(STATE_KEY); } catch (e) {}
+        return null;
+      }
+      return s;
+    } catch (e) { return null; }
+  }
+
+  function restoreState(s) {
+    if (!s) return;
+    if (s.checks) {
+      Object.keys(s.checks).forEach(function (k) {
+        if (!s.checks[k]) return;
+        var p = k.split('-');
+        var cb = el('va-c-' + p[0] + '-' + p[1]);
+        if (cb) cb.checked = true;
+      });
+    }
+    if (s.tab === 'algo' || s.tab === 'chariot') {
+      setTab(s.tab);
+    }
+  }
+
+  function scheduleSave() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { saveTimer = null; saveState(); }, 250);
+  }
+
+  function flushSave() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    saveState();
+  }
+
+  /* ---- Profil patient partagé ---- */
+  function readProfile() {
+    try {
+      var raw = localStorage.getItem(PROFILE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function applyProfile(profile) {
+    var isMinor = false;
+    if (profile) {
+      if (typeof profile.age === 'number' && profile.age < 18) isMinor = true;
+      else if (typeof profile.ageYears === 'number' && profile.ageYears < 18) isMinor = true;
+    }
+    if (warnEl) warnEl.style.display = isMinor ? 'block' : 'none';
+  }
+
+  /* ---- Lien étape -> tiroir ---- */
+  function goToDrawer(stepIdx) {
+    var target = STEPS[stepIdx][5];
+    setTab('chariot');
+    setOpen(target, true);
+    scheduleSave();
+    var dEl = el('va-d-' + target);
+    dEl.scrollIntoView({ block: 'start' });
+    dEl.classList.remove('va-pulse');
+    void dEl.offsetWidth;
+    dEl.classList.add('va-pulse');
+    setTimeout(function () { dEl.classList.remove('va-pulse'); }, 700);
+  }
+
+  /* ---- Événements ---- */
+  el('va-tab-algo').addEventListener('click', function () { setTab('algo'); scheduleSave(); });
+  el('va-tab-chariot').addEventListener('click', function () { setTab('chariot'); scheduleSave(); });
+
+  STEPS.forEach(function (s, i) {
+    el('va-go-' + i).addEventListener('click', function (e) {
+      e.stopPropagation();
+      goToDrawer(i);
+    });
+    el('va-more-' + i).addEventListener('click', function (e) {
+      e.stopPropagation();
+      var btn = el('va-more-' + i), b = el('va-more-b-' + i);
+      var open = b.style.display !== 'block';
+      b.style.display = open ? 'block' : 'none';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    var card = el('va-step-' + i);
+    card.addEventListener('click', function () { goToDrawer(i); });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        goToDrawer(i);
+      }
+    });
+  });
+
+  /* Mnémonique — toggle individuel */
+  MNEMONIC.forEach(function (m, idx) {
+    el('va-let-' + idx).addEventListener('click', function () {
+      var b = el('va-let-' + idx);
+      var d = el('va-letdef-' + idx);
+      var open = !d.classList.contains('open');
+      d.classList.toggle('open', open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  DRAWERS.forEach(function (d, i) {
+    el('va-h-' + i).addEventListener('click', function () {
+      setOpen(i, el('va-b-' + i).style.display !== 'block');
+      scheduleSave();
+    });
+  });
+
+  el('va-drawers').addEventListener('change', function () { update(); scheduleSave(); });
+
+  el('va-toggle-all').addEventListener('click', function () {
+    var allOpen = true;
+    DRAWERS.forEach(function (d, i) {
+      if (el('va-b-' + i).style.display !== 'block') allOpen = false;
+    });
+    DRAWERS.forEach(function (d, i) { setOpen(i, !allOpen); });
+    scheduleSave();
+  });
+
+  el('va-reset').addEventListener('click', function () {
+    DRAWERS.forEach(function (d, i) {
+      d[3].forEach(function (item, j) { el('va-c-' + i + '-' + j).checked = false; });
+    });
+    resetTimer();
+    update();
+    scheduleSave();
+  });
+
+  el('va-timer-toggle').addEventListener('click', function () {
+    if (timerRunning) stopTimer(); else startTimer();
+  });
+
+  window.addEventListener(PROFILE_EVENT, function (e) {
+    var profile = (e && e.detail) ? e.detail : readProfile();
+    applyProfile(profile);
+  });
+  window.addEventListener('storage', function (e) {
+    if (e.key === PROFILE_KEY) applyProfile(readProfile());
+  });
+  window.addEventListener('pagehide', flushSave);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') flushSave();
+  });
+
+  /* ---- Démarrage ---- */
+  setTab('algo');
+  var restored = loadState();
+  if (restored) restoreState(restored);
+  update();
+  applyProfile(readProfile());
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
