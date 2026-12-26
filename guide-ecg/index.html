@@ -486,4 +486,259 @@ THEORY.meas=[['Measurement and artefacts','Mesures et artefacts'],[
 ]];
 
 /* ---------- quizzes: rhythm strips and paediatric rates ---------- */
-var RK=['nsr','brady','tachy','svt','af','flut','vt','avb1','mob1','mob2','chb','sab','junc','aivr','tdp','vf','asy','wpw','hyperk','hypok','longqt','brugada','wellens',
+var RK=['nsr','brady','tachy','svt','af','flut','vt','avb1','mob1','mob2','chb','sab','junc','aivr','tdp','vf','asy','wpw','hyperk','hypok','longqt','brugada','wellens','stemi','dstd','peri','oldmi'];
+function atl(k){for(var i=0;i<ATLAS.length;i++)if(ATLAS[i][0]===k)return ATLAS[i]}
+function casesRh(){
+ var q=S.rq;if(!q.ord)q.ord=shuf(RK).slice(0,10);
+ var tot=q.ord.length;
+ if(q.n>=tot)return '<h2>'+T(['Your score','Votre score'])+': '+q.s+' / '+tot+'</h2>'+(q.miss.length?'<p>'+T(['To review:','À revoir :'])+'</p>'+q.miss.map(function(k){var a=atl(k);return sec(a[1],a[2],k)}).join(''):'<div class="box grn">'+T(['All correct.','Tout juste.'])+'</div>')+'<div class="row">'+btn('ragain','',T(['Start again','Recommencer']),1,'big')+'</div>';
+ var k=q.ord[q.n],done=q.ans!==null;
+ if(!q.opts||q.opts.n!==q.n)q.opts={n:q.n,o:shuf([k].concat(shuf(RK.filter(function(x){return x!==k})).slice(0,3)))};
+ var h='<h2>'+T(['Strip ','Tracé '])+(q.n+1)+' / '+tot+' · score '+q.s+'</h2>'+strip(k,1)+'<p><b>'+T(['Which rhythm or pattern is this?','Quel rythme ou motif est-ce ?'])+'</b></p><div class="opts">'+q.opts.o.map(function(x){var cls=done?(x===k?'ok':x===q.ans?'ko':''):'';return btn('rpick',x,(cls==='ok'?'✓ ':cls==='ko'?'✗ ':'')+T(atl(x)[1]),0,cls)}).join('')+'</div>';
+ if(done){var a=atl(k);h+='<div class="box '+(q.ans===k?'grn':'amb')+'"><b>'+T(a[1])+'</b><br>'+T(a[2])+'</div><div class="row">'+btn('rnext','',T(q.n===tot-1?['See my score','Voir mon score']:['Next','Suivant']),1,'big')+'</div>'}
+ return h;
+}
+function casesPed(){
+ var q=S.pq,B=['neo','inf','tod','pre','sch','ado'];
+ if(!q.items){q.items=[];for(var i=0;i<8;i++){var b=B[Math.floor(Math.random()*B.length)],r=AGES[b][1].split('–'),lo=+r[0],hi=+r[1],c=Math.floor(Math.random()*3),hr=c===0?lo-5-Math.floor(Math.random()*20):c===1?lo+Math.floor(Math.random()*(hi-lo+1)):hi+5+Math.floor(Math.random()*40);q.items.push([b,hr,c===0?'lo':c===1?'ok':'hi'])}}
+ var tot=q.items.length;
+ if(q.n>=tot)return '<h2>'+T(['Your score','Votre score'])+': '+q.s+' / '+tot+'</h2><div class="row">'+btn('pagain','',T(['Start again','Recommencer']),1,'big')+'</div>';
+ var it=q.items[q.n],done=q.ans!==null,O=[['lo',['Below the awake range','Sous la plage de veille']],['ok',['Within the range','Dans la plage']],['hi',['Above the awake range','Au-dessus de la plage']]];
+ var h='<h2>'+T(['Case ','Cas '])+(q.n+1)+' / '+tot+' · score '+q.s+'</h2><div class="box amb"><b>'+T(AGES[it[0]][0])+'</b> · '+T(['awake, heart rate ','éveillé, FC '])+'<b>'+it[1]+'/min</b></div><p><b>'+T(['Compared with the normal range for age?','Par rapport à la norme pour l’âge ?'])+'</b></p><div class="opts">'+O.map(function(x){var cls=done?(x[0]===it[2]?'ok':x[0]===q.ans?'ko':''):'';return btn('ppick',x[0],(cls==='ok'?'✓ ':cls==='ko'?'✗ ':'')+T(x[1]),0,cls)}).join('')+'</div>';
+ if(done)h+='<div class="box '+(q.ans===it[2]?'grn':'amb')+'">'+T(['Awake range for this age: ','Plage de veille pour cet âge : '])+AGES[it[0]][1]+'/min. '+T(['Sinus tachycardia is usually below 220/min in infants and 180/min in children: above that, suspect SVT.','La tachycardie sinusale reste en général <220/min chez le nourrisson et <180/min chez l’enfant : au-delà, suspecter une TSV.'])+'</div><div class="row">'+btn('pnext','',T(q.n===tot-1?['See my score','Voir mon score']:['Next','Suivant']),1,'big')+'</div>';
+ return h;
+}
+function cases(){
+ var tabs='<div class="row">'+[['12',['12-lead','12 dérivations']],['rh',['Rhythm strips','Tracés']],['ped',['Paediatric rates','FC pédiatriques']]].map(function(x){return btn('cm',x[0],T(x[1]),S.cm===x[0])}).join('')+'</div>';
+ return tabs+(S.cm==='12'?cases12():S.cm==='rh'?casesRh():casesPed());
+}
+function learn(){
+ var names={blocks:['Conduction','Conduction'],basics:THEORY.basics[0],mi:['Infarction','Infarctus'],axis:['Axis','Axe'],ischemia:['Ischaemia map','Localisation ischémique'],rhythm:THEORY.rhythm[0],ions:THEORY.ions[0],ped:THEORY.ped[0],pace:THEORY.pace[0],meas:THEORY.meas[0]};
+ var G=[[['Basics','Bases'],['basics','axis','meas']],[['Rhythm','Rythme'],['rhythm']],[['Conduction','Conduction'],['blocks','pace']],[['Ischaemia','Ischémie'],['ischemia','mi']],[['Special cases','Cas particuliers'],['ions','ped']]];
+ if(!names[S.mod])return G.map(function(g){return '<h2>'+T(g[0])+'</h2><div class="opts">'+g[1].map(function(k){return btn('mod',k,T(names[k])+' ›')}).join('')+'</div>'}).join('');
+ var h='<div class="row">'+btn('mod','',T(['‹ All topics','‹ Tous les sujets']))+'</div><h2>'+T(names[S.mod])+'</h2>';
+ if(S.mod==='mi')return h+MORE.mi.map(function(x){return sec(x[0],x[1])}).join('');
+ if(S.mod==='ischemia')return h+terr();
+ if(S.mod==='axis')return h+meaning()+axis()+MORE.axis.map(function(x){return sec(x[0],x[1])}).join('');
+ return h+THEORY[S.mod][1].concat(MORE[S.mod]||[]).map(function(x){return sec(x[0],x[1],x[2])}).join('');
+}
+
+function btn(a,v,l,on,cls){return '<button data-a="'+a+'" data-v="'+v+'" class="'+(cls||'')+(on?' on':'')+'">'+l+'</button>'}
+function num(id,l,v){return '<label>'+l+' <input type="number" id="'+id+'" value="'+v+'"></label>'}
+
+/* ---------- simulated 12-lead: per lead [q,r,s,t,st] in mm ---------- */
+var L12='I II III aVR aVL aVF V1 V2 V3 V4 V5 V6'.split(' ');
+var NORM='.5,7,1,2.5,0;.7,11,1,3,0;.3,5,1,1,0;0,1,9,-2.5,0;.3,3,1,1,0;.5,8,1,2,0;0,2,10,-1,0;0,4,14,4,.5;0,9,9,5,.5;.3,14,5,5,0;.6,13,2,4,0;.7,10,1,3,0'.split(';').map(function(x){return x.split(',').map(Number)});
+/* each change: lead:q,r,s,t,st (empty keeps normal) */
+var CASES12=[
+ ['V1:,,,,0 V6:,,,,0',['Normal ECG','ECG normal'],['Sinus rhythm 75/min, axis about +60°, narrow QRS, R wave grows from V1 to V5.','Rythme sinusal 75/min, axe env. +60°, QRS fins, progression de R de V1 à V5.']],
+ ['I:,,,-1,-1 II:,,,5,3.5 V2:,,,,-1',['Acute inferior STEMI','STEMI inférieur aigu'],['ST up in II, III, aVF with mirror depression in I and aVL. III > II points to the right coronary artery: record V4R.','Sus-ST en II, III, aVF avec miroir en I et aVL. III > II oriente vers la coronaire droite : faire V4R.']],
+ ['V1:,,,3,2 V2:,3,,9,5 V3:,5,,10,6 V4:,8,,9,4.5 II:,,,2,-1',['Acute anterior STEMI','STEMI antérieur aigu'],['ST up V1–V4 with tall T and poor R wave: LAD occlusion. Call the cath lab.','Sus-ST V1–V4, grandes T et R rabotée : occlusion de l’IVA. Alerter la coronarographie.']],
+ ['II:3,3,0,-2,',['Old inferior infarct','Infarctus inférieur ancien'],['Deep wide Q with inverted T in II, III, aVF, no ST elevation.','Ondes Q larges et profondes avec T négatives en II, III, aVF, sans sus-ST.']],
+ ['V1:,7,3,3,-2.5 V2:,10,5,3,-3 V3:,11,6,3,-2.5',['Posterior infarct','Infarctus postérieur'],['Tall R with ST depression and upright T in V1–V3: the mirror image. Record V7–V9.','Grande R, sous-ST et T positive en V1–V3 : image en miroir. Faire V7–V9.']],
+ ['I:0,9,0,-3,-1 II:0,8,0,-3,-1 V5:0,12,0,-4,-1.5 V6:0,11,0,-4,-1.5 V1:0,1,13,5,2 V2:0,2,18,7,3 V3:0,4,16,6,2.5',['Left bundle branch block','Bloc de branche gauche'],['Wide QRS, deep S in V1–V3, broad notched R in I, aVL, V5–V6, discordant ST-T.','QRS larges, S profonde en V1–V3, R large crochetée en I, aVL, V5–V6, ST-T discordant.'],'l'],
+ ['V1:0,3,5,-3,-.5 V2:0,4,7,-2,0 I:,,4,, II:,,2,, V5:,,5,, V6:,,5,,',['Right bundle branch block','Bloc de branche droit'],['Wide QRS with rsR’ in V1–V2, broad S in I, V5, V6, T inverted in V1.','QRS larges, rsR’ en V1–V2, S large en I, V5, V6, T négative en V1.'],'r'],
+ ['I:.5,6,.5,, II:0,3,10,,',['Left anterior fascicular block','Hémibloc antérieur gauche'],['Axis about −60°: I and aVL positive, II, III and aVF negative, narrow QRS.','Axe env. −60° : I et aVL positifs, II, III et aVF négatifs, QRS fins.']],
+ ['V1:,1,22,3,2 V2:,3,24,5,2.5 V5:,28,,-4,-2 V6:,22,,-4,-2 I:,13,,-2,-1 II:,9,1,-1.5,-.5',['Left ventricular hypertrophy','Hypertrophie ventriculaire gauche'],['Sokolow S V1 + R V5 = 50 mm, with lateral ST depression and T inversion (strain).','Sokolow S V1 + R V5 = 50 mm, sous-ST et T négatives en latéral (surcharge).']],
+ ['V1:,,,,0',['Pre-excitation (WPW)','Préexcitation (WPW)'],['Short PR, delta wave slurring the start of a wide QRS. If AF occurs: no AV-node blockers.','PR court, onde delta épaississant le début d’un QRS large. En cas de FA : aucun bloqueur du nœud AV.'],'w'],
+ ['I:,,,4,0 II:,,,7,0 V1:,,,5,0 V2:,5,,10,0 V3:,9,,12,0 V4:,14,,12,0 V5:,13,,9,0 V6:,10,,7,0',['Hyperkalaemia','Hyperkaliémie'],['Tall narrow peaked T waves, flat P, slightly wide QRS. Calcium first if ECG changes, then shift potassium. Think of suxamethonium.','T hautes, étroites et pointues, P aplaties, QRS un peu larges. Calcium d’abord si anomalies ECG, puis transfert du potassium. Penser à la succinylcholine.'],'k'],
+ ['I:,,,3,-1.5 II:,,,4,-2 V1:,2,10,6,-1.5 V2:,4,14,10,-2.5 V3:,9,9,11,-2.5 V4:,14,5,11,-2.5 V5:,13,2,9,-2 V6:,10,1,7,-1.5',['de Winter pattern','Aspect de Winter'],['Upsloping ST depression with tall symmetric T in V1–V6 and slight ST elevation in aVR: proximal LAD occlusion, treat as STEMI.','Sous-ST ascendant avec grandes T symétriques en V1–V6 et léger sus-ST en aVR : occlusion proximale de l’IVA, à traiter comme un STEMI.']],
+ ['V1:,,,,0',['Long QT','QT long'],['Long isoelectric ST segment and a late T wave: measure the QT, correct for rate, check K⁺, Mg²⁺, Ca²⁺ and drugs.','Segment ST long et onde T tardive : mesurer le QT, corriger pour la fréquence, vérifier K⁺, Mg²⁺, Ca²⁺ et médicaments.'],'q']
+];
+function leadRaw(i,c,n){
+ var v=NORM[i].slice();
+ c[0].split(' ').forEach(function(ch){var a=ch.split(':');if(a[0]===L12[i])a[1].split(',').forEach(function(x,k){if(x!=='')v[k]=+x})});
+ var name=L12[i],w=c[3],pa=name==='aVR'?-1:name==='V1'?.5:name==='aVL'?.4:1.1,out=[],k,x;
+ var wide=w==='l'||w==='r',wd=wide?1.7:w==='w'?1.4:w==='k'?1.25:1,tc=w==='q'?11:8,tw=w==='k'?1.2:1.9,pp=w==='w'?-3.2:-4.5;
+ if(w==='k')pa*=.4;
+ for(k=0;k<=n*4;k++){
+  x=k/4;var y=0;
+  for(var b=7;b<n+10;b+=20){
+   var d=x-b,sw=(w==='r'&&(name==='I'||name==='V5'||name==='V6')&&v[2]>2)?1.5:.55*wd;
+   y+=g(d,pp,pa,1.3)+g(d,-.9*wd,-v[0],v[0]>2?.8:.4)+g(d,0,v[1],.55*wd)+g(d,1.1*wd,-v[2],sw);
+   if(w==='w')y+=g(d,-1.7,v[1]*.4,1.1);
+   if(w==='r'&&(name==='V1'||name==='V2'))y+=g(d,2.6,11,.8);
+   if(w==='l'&&v[2]===0)y+=g(d,1.6,v[1]*.85,.8);
+   y+=v[4]/(1+Math.exp(-(d-1.6*wd)*4))/(1+Math.exp((d-(tc-1))*1.3))+g(d,tc,v[3],tw);
+  }
+  out.push([x,y]);
+ }
+ return out;
+}
+/* III, aVR, aVL, aVF derived from I and II (Einthoven / Goldberger) */
+function lead(i,c,n){
+ if(i<2||i>5)return leadRaw(i,c,n);
+ var a=leadRaw(0,c,n),b=leadRaw(1,c,n);
+ return a.map(function(p,k){var I=p[1],II=b[k][1];return [p[0],i===2?II-I:i===3?-(I+II)/2:i===4?I-II/2:II-I/2]});
+}
+function ecg12(c){
+ function line(pts,x0,y0){return '<polyline fill="none" stroke="#111" stroke-width=".3" points="'+pts.map(function(q){return (x0+q[0]).toFixed(2)+','+(y0-q[1]).toFixed(1)}).join(' ')+'"/>'}
+ var o='',i,d='';
+ for(i=0;i<=250;i+=5)d+='M'+i+' 0V140';for(i=0;i<=140;i+=5)d+='M0 '+i+'H250';
+ o+='<path d="'+d+'" stroke="#f0bcbc" stroke-width=".2" fill="none"/>';
+ for(i=0;i<12;i++){var col=Math.floor(i/3),y=22+(i%3)*35;o+='<text x="'+(col*62.5+1)+'" y="'+(y-14)+'" font-size="4.5" font-weight="700">'+L12[i]+'</text>'+line(lead(i,c,62),col*62.5,y)}
+ o+='<text x="1" y="116" font-size="4.5" font-weight="700">II</text>'+line(lead(1,c,250),0,127);
+ return '<div style="overflow-x:auto"><svg viewBox="0 0 250 140" style="min-width:720px" role="img" aria-label="12-lead ECG">'+o+'</svg></div><small>'+T(['Simulated, 25 mm/s. Swipe sideways to see all leads.','Simulé, 25 mm/s. Faites glisser pour voir toutes les dérivations.'])+'</small>';
+}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var ORDER=shuf([0,1,2,3,4,5,6,7,8,9,10,11,12]);
+/* three plausible distractors per case (indexes into CASES12) */
+var WRONG=[[6,7,8],[3,2,4],[5,1,8],[1,7,2],[6,2,1],[6,8,2],[5,7,8],[5,3,6],[5,2,0],[5,6,8],[11,0,2],[2,10,4],[0,10,1]];
+function cases12(){
+ var total=ORDER.length;
+ if(S.cn>=total){
+  return '<h2>'+T(['Your score','Votre score'])+': '+S.score+' / '+total+'</h2>'+(S.miss.length?'<p>'+T(['To review:','À revoir :'])+'</p>'+S.miss.map(function(i){var c=CASES12[i];return sec(c[1],c[2])}).join(''):'<div class="box grn">'+T(['All correct.','Tout juste.'])+'</div>')+'<div class="row">'+btn('again','',T(['Start again','Recommencer']),1,'big')+'</div>';
+ }
+ var id=ORDER[S.cn],c=CASES12[id],done=S.ans!==null;
+ if(!S.opts||S.opts.n!==S.cn)S.opts={n:S.cn,o:shuf([id].concat(WRONG[id]))};var opts=S.opts.o;
+ var h='<h2>'+T(['Case ','Cas '])+(S.cn+1)+' / '+total+' · '+T(['score ','score '])+S.score+'</h2>'+ecg12(c)+'<p><b>'+T(['What is your diagnosis?','Quel est votre diagnostic ?'])+'</b></p>';
+ h+='<div class="opts">'+opts.map(function(i){var cls=done?(i===id?'ok':i===S.ans?'ko':''):'';return btn('pick12',i,(cls==='ok'?'✓ ':cls==='ko'?'✗ ':'')+T(CASES12[i][1]),0,cls)}).join('')+'</div>';
+ if(done){
+  h+='<div class="box '+(S.ans===id?'grn':'amb')+'"><b>'+T(c[1])+'</b><br>'+T(c[2])+'</div>';
+  if(S.ans!==id)h+='<div class="box red"><b>'+T(['Your choice would show: ','Votre choix montrerait : '])+'</b>'+T(CASES12[S.ans][2])+'</div>';
+  h+='<div class="row">'+btn('case','',T(S.cn===total-1?['See my score','Voir mon score']:['Next case','Cas suivant']),1,'big')+'</div>';
+ }
+ return h;
+}
+
+/* ---------- search ---------- */
+function flat(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function index(){
+ var a=[];
+ URG.forEach(function(u,i){a.push({t:u[2],x:u[2].concat(u[4]),k:['Urgent','Urgence'],go:{tab:'urgent',urg:i}})});
+ ['basics','rhythm','blocks','ions','ped','pace','axis','mi','meas'].forEach(function(m){
+  (THEORY[m]?THEORY[m][1]:[]).concat(MORE[m]||[]).forEach(function(e){a.push({t:e[0],x:e[0].concat(e[1]),k:['Learn','Apprendre'],go:{tab:'learn',mod:m,open:e[0][0]}})});
+ });
+ ATLAS.forEach(function(e,i){a.push({t:e[1],x:e[1].concat(e[2]),k:['Pattern','Motif'],go:{tab:'atlas',item:i}})});
+ return a;
+}
+var hits=[];
+function results(){
+ var q=flat(S.q).trim();if(q.length<2)return '';
+ var words=q.split(/\s+/);
+ hits=index().filter(function(e){var h=flat(e.x.join(' '));return words.every(function(w){return h.indexOf(w)>-1})});
+ var rank=function(e){return flat(e.t.join(' ')).indexOf(words[0])>-1?0:1};
+ hits.sort(function(a,b){return rank(a)-rank(b)});hits=hits.slice(0,8);
+ return hits.length?'<div class="opts">'+hits.map(function(e,i){return btn('hit',i,T(e.t)+' <small>· '+T(e.k)+'</small>')}).join('')+'</div>':'<small>'+T(['Nothing found.','Aucun résultat.'])+'</small>';
+}
+
+function render(){document.documentElement.lang=S.lang?'fr':'en';document.body.className=S.dark?'dark':'';$('theme').textContent=S.dark?'☀':'🌙';
+ $('title').textContent=T(['ECG','ECG']);
+ $('lang').textContent=T(['FR','EN']);
+ var nav=[['home',['🏠','🏠']],['urgent',['Urgent','Urgence']],['steps',['Read','Lire']],['learn',['Learn','Apprendre']],['cases',['Practise','S’exercer']]],READ=['steps','tree','calc','atlas'];
+ $('tabs').innerHTML=nav.map(function(x){return btn('tab',x[0],T(x[1]),S.tab===x[0]||x[0]==='steps'&&READ.indexOf(S.tab)>-1)}).join('');
+  $('agel').textContent=T(['Age','Âge']);$('ayl').textContent=T(['years','ans']);$('aml').textContent=T(['months','mois']);
+ var A=AGES[S.age],ad=S.age==='adult';
+ $('stats').innerHTML=T(['HR ','FC '])+'<b>'+A[1]+'</b> · PR <b>'+A[2]+'</b> · QRS <b>'+(ad?'&lt;120':'≤'+A[3])+'</b> · QTc <b>'+(ad?'&lt;450 ♂ · &lt;460 ♀':'&lt;'+A[4])+'</b>';
+ $('badge').textContent='🧒 '+(P?ageText():T(['Age?','Âge ?']))+' ✎';$('agebox').className='age'+(S.edit?' open':'');
+ var h=banner();
+ if(S.age!=='adult')h+='<div class="box amb">'+T(PED)+'</div>';
+ if(READ.indexOf(S.tab)>-1)h+='<div class="row">'+[['steps',['8 steps','8 étapes']],['tree',['Guide me','Me guider']],['calc',['Calculate','Calculer']],['atlas',['Compare','Comparer']]].map(function(x){return btn('tab',x[0],T(x[1]),S.tab===x[0])}).join('')+'</div>';
+ if(S.tab==='home')h+='<input type="search" id="q" autocomplete="off" placeholder="'+T(['Search: Mobitz, QT, hyperK…','Rechercher : Mobitz, QT, hyperK…'])+'" value="'+S.q.replace(/[&"<>]/g,function(c){return {'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]})+'"><div id="res">'+results()+'</div><div class="tiles">'+GOALS.map(function(x){return btn('tab',x[0],'<span>'+x[1]+'</span>'+T(x[2]),0,'goal')}).join('')+'</div>';
+ else if(S.tab==='urgent')h+=urgent();
+ else if(S.tab==='cases')h+=cases();
+ else if(S.tab==='learn')h+=learn();
+ else if(S.tab==='tree'){
+  if(!S.path){h+='<h2>'+T(['What is the problem?','Quel est le problème ?'])+'</h2><div class="row">'+Object.keys(TREES).map(function(k){return btn('path',k,T(TREES[k].n),0,'big')}).join('')+'</div>'}
+  else{var n=S.cur;h+='<h2>'+T(TREES[S.path].n)+'</h2>'+strip(n.s);
+   if(n.q)h+='<p><b>'+T(n.q)+'</b></p><div class="row">'+btn('ans','y',T(['Yes','Oui']),0,'big on')+btn('ans','n',T(['No','Non']),0,'big')+'</div>';
+   else h+='<div class="box '+n.c+'"><b>'+T(n.t)+'</b><br>'+T(n.a)+'</div>'+pedDoses();
+   h+='<div class="row">'+(S.hist.length?btn('back','',T(['‹ Previous question','‹ Question précédente'])):'')+btn('menu','',T(['Menu','Menu']))+'</div>'}
+ }else if(S.tab==='steps'){
+  h+='<ol>'+STEPS.map(function(s){return '<li><b>'+T(s[0])+'</b><br>'+T(s[1])+'</li>'}).join('')+'</ol>';
+ }else if(S.tab==='atlas'){
+  var a=ATLAS[S.item],bb=S.cmp>=0?ATLAS[S.cmp]:null;
+  var sel=function(id,cur,none){return '<select id="'+id+'">'+(none?'<option value="-1">'+T(['— none —','— aucun —'])+'</option>':'')+ATLAS.map(function(x,i){return '<option value="'+i+'"'+(i===cur?' selected':'')+'>'+T(x[1])+'</option>'}).join('')+'</select>'};
+  var one=function(x){return '<div><b>'+T(x[1])+'</b>'+strip(x[0])+'<div class="box amb">'+T(x[2])+'</div></div>'};
+  h+='<label><small>'+T(['Pattern','Motif'])+'</small><br>'+sel('atA',S.item)+'</label><label><small>'+T(['Compare with','Comparer avec'])+'</small><br>'+sel('atB',S.cmp,1)+'</label><div class="'+(bb?'cmp':'')+'">'+one(a)+(bb?one(bb):'')+'</div>';
+ }else if(S.tab==='calc'){
+  h+='<h2>'+T(['Rate and QTc','Fréquence et QTc'])+'</h2>'+num('rr',T(['RR (small squares, 25 mm/s)','RR (petits carreaux, 25 mm/s)']),20)+num('qt','QT (ms)',400)+num('qrw','QRS (ms)',90)+(S.age==='adult'?'<label>'+T(['Sex','Sexe'])+' <select id="sex"><option value="m"'+(S.sex==='m'?' selected':'')+'>'+T(['Male','Homme'])+'</option><option value="f"'+(S.sex==='f'?' selected':'')+'>'+T(['Female','Femme'])+'</option></select></label>':'')+'<div class="box grn" id="o1"></div>'
+  +'<h2>'+T(['Frontal axis (net QRS, mm)','Axe frontal (QRS net, mm)'])+'</h2>'+num('i1','I',8)+num('avf','aVF',5)+'<div class="box grn" id="o2"></div>'
+  +'<h2>'+T(['LVH, Sokolow-Lyon (adult)','HVG, Sokolow-Lyon (adulte)'])+'</h2>'+num('s1','S V1 (mm)',10)+num('r5','R V5/V6 (mm)',15)+'<div class="box grn" id="o3"></div>'
+  +'<h2>'+T(['Modified Sgarbossa (LBBB / paced)','Sgarbossa modifié (BBG / stimulé)'])+'</h2>'
+  +[['Concordant ST elevation ≥1 mm in any lead','Sus-ST concordant ≥1 mm dans une dérivation'],['Concordant ST depression ≥1 mm in V1, V2 or V3','Sous-ST concordant ≥1 mm en V1, V2 ou V3'],['Discordant STE ≥1 mm and ≥25% of the S wave','Sus-ST discordant ≥1 mm et ≥25 % de l’onde S']].map(function(x){return '<label><input type="checkbox" class="sg"> '+T(x)+'</label>'}).join('')+'<div class="box grn" id="o4"></div>'+cha();
+ }
+ $('main').innerHTML=h;$('log').style&&($('log').style.display=S.tab==='tree'?'block':'none');
+ if(S.tab==='calc')calc();
+ $('log').innerHTML='<b>'+T(['Recent interpretations','Interprétations récentes'])+'</b> '+btn('reset','',T(['New case','Nouveau cas']))+'<br>'+(S.log.length?S.log.map(function(e){return e.time+' · '+T(e.t)}).join('<br>'):'<small>'+T(['None yet.','Aucune pour l’instant.'])+'</small>');
+ $('foot').textContent=T(['Educational aid. It does not replace a 12-lead reading, clinical judgement or local protocols. Validate thresholds before clinical use.','Aide pédagogique. Ne remplace ni la lecture d’un ECG 12 dérivations, ni le jugement clinique, ni les protocoles locaux. Valider les seuils avant tout usage clinique.']);
+ $('foot').textContent+=' · v2.1 · 2026-12-25 · '+T(['Not yet clinically validated. Sources: AHA 2025 ECC/ALS and PALS, ACC/AHA 2025 ACS, Fifth Universal Definition of MI 2026, ESC/EACTS 2024 AF, AHA/ACCF/HRS ECG standardisation.','Non encore validé cliniquement. Sources : AHA 2025 ECC/ALS et PALS, ACC/AHA 2025 SCA, 5e définition universelle de l’IDM 2026, ESC/EACTS 2024 FA, AHA/ACCF/HRS standardisation ECG.']);
+}
+function set(id,t,bad){var o=$(id);o.textContent=t;o.className='box '+(bad?'amb':'grn')}
+function cha(){
+ if(S.age!=='adult')return '<h2>CHA₂DS₂-VA</h2><small>'+T(['Adult score: not applicable to children.','Score adulte : non applicable à l’enfant.'])+'</small>';
+ var it=[['Heart failure / LV dysfunction','Insuffisance cardiaque / dysfonction VG',1],['Hypertension','Hypertension',1],['Age ≥75','Âge ≥75 ans',2],['Diabetes','Diabète',1],['Stroke / TIA / thromboembolism','AVC / AIT / thromboembolie',2],['Vascular disease (MI, PAD, aortic plaque)','Maladie vasculaire (IDM, AOMI, plaque aortique)',1],['Age 65–74','Âge 65–74 ans',1],['Female sex (counts only in CHA₂DS₂-VASc)','Sexe féminin (compte seulement dans CHA₂DS₂-VASc)',1]];
+ return '<h2>CHA₂DS₂-VA</h2>'+it.map(function(x){return '<label><input type="checkbox" class="cv" data-w="'+x[2]+'"> '+T([x[0],x[1]])+' (+'+x[2]+')</label>'}).join('')+'<div class="box grn" id="o5"></div>'}
+function calc(){
+ function v(i){return parseFloat($(i).value)}
+ var rr=v('rr')*.04,qt=v('qt'),qw=v('qrw');
+ if(rr>0&&qt>0){var b=Math.round(qt/Math.sqrt(rr)),f=Math.round(qt/Math.cbrt(rr));var ad=S.age==='adult',qc=ad?f:b,sx=$('sex')?$('sex').value:S.sex,lim=ad?(sx==='f'?460:450):AGES[S.age][4];
+  var txt=Math.round(60/rr)+'/min · QTc '+(ad?'Fridericia '+f+' ms (Bazett '+b+')':'Bazett '+b+' ms (Fridericia '+f+')')+(qc>=500?' · ≥500 ms: high risk':'');
+  if(qw>=120)txt+=' · '+T(['wide QRS: QT overestimates repolarisation, JT = '+(qt-qw)+' ms, thresholds not validated','QRS large : le QT surestime la repolarisation, JT = '+(qt-qw)+' ms, seuils non validés']);
+  set('o1',txt,qc>lim||qw>=120)}else set('o1','–');
+ var i=v('i1'),a=v('avf');
+ if(isFinite(i)&&isFinite(a)&&(i||a)){var d=Math.round(Math.atan2(2*a/Math.sqrt(3),i)*180/Math.PI);var A=AGES[S.age],ok=d>=A[5]&&(d<=A[6]||S.age==='neo'&&d===-180);set('o2',d+'° · '+T(ok?['normal for age','normal pour l’âge']:S.age==='adult'?ZN[zone(d)][0]:d<A[5]?['left of normal for age','à gauche de la norme pour l’âge']:['right of normal for age','à droite de la norme pour l’âge']),!ok)}else set('o2','–');
+ var s=v('s1')+v('r5');
+ if(S.age!=='adult')set('o3',T(['Use age-specific paediatric voltage tables.','Utiliser les tables de voltage pédiatriques.']),1);
+ else set('o3',isFinite(s)?s+' mm · '+T(s>=35?['voltage criterion met','critère de voltage positif']:['criterion not met','critère négatif']):'–',s>=35);
+ var pos=[].some.call(document.querySelectorAll('.sg'),function(c){return c.checked});
+ set('o4',T(pos?['Positive: suspect acute coronary occlusion, call cardiology.','Positif : suspecter une occlusion coronaire, appeler le cardiologue.']:['No criterion ticked (does not exclude occlusion).','Aucun critère coché (n’exclut pas une occlusion).']),pos);
+ if($('o5')){var cs=[].map.call(document.querySelectorAll('.cv'),function(c){return c.checked?+c.dataset.w:0}),va=0;cs.forEach(function(x,i){if(i<7)va+=x});if(cs[2]&&cs[6])va-=1;var vasc=va+cs[7];
+ set('o5',T(['CHA₂DS₂-VA '+va+' (VASc '+vasc+'). ESC 2024: 0 no anticoagulation, 1 consider, ≥2 recommended. Other guidelines still use VASc thresholds: follow your local protocol.','CHA₂DS₂-VA '+va+' (VASc '+vasc+'). ESC 2024 : 0 pas d’anticoagulation, 1 à envisager, ≥2 recommandée. D’autres recommandations utilisent encore les seuils du VASc : suivre le protocole local.']),va>=1)}
+}
+$('app').addEventListener('input',function(e){if(e.target.id==='axr'){S.ax=+e.target.value;$('arm').setAttribute('transform','rotate('+S.ax+')');$('qrs').innerHTML=qrs(S.ax);$('ver').innerHTML=verdict(S.ax)}if(e.target.id==='q'){S.q=e.target.value;$('res').innerHTML=results()}if(S.tab==='calc')calc();});
+function drag(e){
+ var w=e.target.closest&&e.target.closest('#wheel');if(!w||(e.type==='pointermove'&&!e.buttons))return;
+ var r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*140-70,y=(e.clientY-r.top)/r.height*124-62;
+ S.ax=Math.round(Math.atan2(y,x)*36/Math.PI)*5;
+ $('arm').setAttribute('transform','rotate('+S.ax+')');$('qrs').innerHTML=qrs(S.ax);$('ver').innerHTML=verdict(S.ax);var sl=$('axr');if(sl)sl.value=S.ax;
+}
+$('app').addEventListener('pointerdown',drag);$('app').addEventListener('pointermove',drag);
+$('app').addEventListener('click' ,function(ev){
+ var b=ev.target.closest('button');if(!b)return;
+ var a=b.dataset.a,v=b.dataset.v;
+ if(b.id==='lang'){S.lang=1-S.lang;try{localStorage.setItem('ecg_lang',S.lang)}catch(e){}}else if(b.id==='theme'){S.dark=1-S.dark;try{localStorage.setItem('ecg_dark',S.dark)}catch(e){}}
+ else if(b.id==='badge')S.edit=1-S.edit;
+ else if(a==='hit'){var go=hits[+v].go;for(var key in go)S[key]=go[key]}
+ else if(a==='urg')S.urg=v==='x'?null:+v;
+ else if(a==='tab'){S.tab=v;S.urg=null;S.mod='';S.open=''}
+ else if(a==='pick12'){if(S.ans===null){var id=ORDER[S.cn];S.ans=+v;if(S.ans===id)S.score++;else S.miss.push(id)}}
+ else if(a==='case'){S.cn++;S.ans=null}
+ else if(a==='again'){ORDER=shuf(ORDER);S.opts=null;S.cn=0;S.ans=null;S.score=0;S.miss=[]}
+ else if(a==='sync'){sync(true);return}
+ else if(a==='axm')S.axm=v;
+ else if(a==='rd'){var k=v.split(':');S.rd[k[0]]=k[1];if(k[0]!=='II')delete S.rd.II}
+ else if(a==='pick')S.pick=+v;
+ else if(a==='next'){var c=[-150,-120,-75,-60,-45,0,30,45,75,120,150],q;do{q=c[Math.floor(Math.random()*c.length)]}while(q===S.qa);S.qa=q;S.pick=null}
+ else if(a==='mod'){S.mod=v;S.open=''}
+ else if(a==='old')S.old=+v;
+ else if(a==='terr')S.terr=+v;
+ else if(a==='item')S.item=+v;
+ else if(a==='path'){S.path=v;S.cur=root(v);S.hist=[];S.pathage=S.age}
+ else if(a==='menu'){S.path=null}
+ else if(a==='back'){var last=S.hist.pop();if(!S.cur.q)S.log.shift();S.cur=last}
+ else if(a==='ans'){S.hist.push(S.cur);S.cur=S.cur[v];if(!S.cur.q)S.log.unshift({t:S.cur.t,time:new Date().toTimeString().slice(0,5)})}
+ else if(a==='cm'){S.cm=v}
+ else if(a==='rpick'){var rq=S.rq;if(rq.ans===null){rq.ans=v;var rk=rq.ord[rq.n];if(v===rk)rq.s++;else rq.miss.push(rk)}}
+ else if(a==='rnext'){S.rq.n++;S.rq.ans=null}
+ else if(a==='ragain'){S.rq={n:0,s:0,ans:null,ord:null,opts:null,miss:[]}}
+ else if(a==='ppick'){if(S.pq.ans===null){S.pq.ans=v;if(v===S.pq.items[S.pq.n][2])S.pq.s++}}
+ else if(a==='pnext'){S.pq.n++;S.pq.ans=null}
+ else if(a==='pagain'){S.pq={n:0,s:0,ans:null,items:null}}
+ else if(a==='reset'){S.log=[];S.path=null}
+ document.documentElement.lang=S.lang?'fr':'en';
+ render();
+ if(a==='hit'&&document.querySelector){var d=document.querySelector('details[open]');if(d)d.scrollIntoView({block:'start'})}
+});
+$('app').addEventListener('change',function(e){var id=e.target.id;if(id==='atA'){S.item=+e.target.value;render()}else if(id==='atB'){S.cmp=+e.target.value;render()}else if(id==='sex')S.sex=e.target.value});
+use(profile());seen=JSON.stringify(P);fill();
+render();
+$('aw').addEventListener('input',function(){S.wt=Math.min(150,Math.max(0,parseFloat($('aw').value)||0));S.wtm=1;render()});
+$('ay').addEventListener('input',typed);$('am').addEventListener('input',typed);
+['hug-patient','storage','pageshow','focus'].forEach(function(n){addEventListener(n,sync)});
+})();
+</script>
+<!-- Floating navigation (repo-shared asset) -->
+<script src="/Anesth-sie-POM/assets/floating-nav.js" defer></script>
+</body>
+</html>
