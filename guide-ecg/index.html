@@ -277,7 +277,8 @@ function oldmi(){
  var h='<div class="row">'+TERR.slice(0,6).map(function(x,k){return k===4?'':btn('terr',k,T(x[0]),i===k)}).join('')+'</div>';
  if(!QLOC[i])return h+'<div class="box amb">'+T(['Q waves do not reliably show an old infarct here. Choose a territory above.','Les ondes Q ne permettent pas d’identifier ici un infarctus ancien. Choisir un territoire ci-dessus.'])+'</div>';
  h+='<div class="grid">'+'I aVR V1 V4 II aVL V2 V5 III aVF V3 V6'.split(' ').map(function(l){var on=up.indexOf(l)>-1;return '<span class="'+(on?'red':'')+'">'+l+(on?(i===5?' R':' Q'):'')+'</span>'}).join('')+'</div>';
- h+=i===5?'<div class="box amb">'+T(['Old posterior infarct: the mirror of a Q wave. R >40 ms in V1–V2 with R/S >1 and concordant upright T, without a conduction defect.','Infarctus postérieur ancien : miroir d’une onde Q. R >40 ms en V1–V2 avec R/S >1 et T positive concordante, sans trouble de conduction.'])+'</div>':strip('oldmi');
+ h+=i===5?'<div class="box amb">'+T(['Old posterior infarct: the mirror of a Q wave. R >40 ms in V1–V2 with R/S >1 and concordant upright T, without a conduction defect.','Infarctus postérieur ancien : miroir d’une onde Q. R >40 ms en V1–V2 avec R/S >1 et T positive concordante, sans trouble de conduction.'])+'</div>':'';
+ h+=ecg12(MIO[i])+'<small>'+T(['Simulated 12-lead of an old infarct in this territory, illustrative only.','12 dérivations simulées d’un infarctus ancien de ce territoire, à titre illustratif.'])+'</small>';
  return h+sec(['Criteria for a pathological Q','Critères d’une onde Q pathologique'],['V2–V3: any Q >20 ms, or a QS complex.|I, II, aVL, aVF, V4–V6: Q ≥30 ms and ≥1 mm deep, or QS.|Must be present in 2 contiguous leads (I–aVL; V1–V6; II–III–aVF).','V2–V3 : toute onde Q >20 ms, ou complexe QS.|I, II, aVL, aVF, V4–V6 : Q ≥30 ms et ≥1 mm, ou QS.|Présente dans 2 dérivations contiguës (I–aVL ; V1–V6 ; II–III–aVF).'])
   +sec(['Meaning and traps','Signification et pièges'],['Necrotic muscle produces no depolarisation, so the vector points away from the scar.|A Q wave does not date the infarct: compare with old ECGs, symptoms, troponin and echo.|Mimics: isolated Q in III, septal q in lateral leads, LBBB, pre-excitation, LVH, hypertrophic cardiomyopathy, lead misplacement.|No Q wave does not exclude an old infarct.','Le myocarde nécrosé ne se dépolarise pas : le vecteur s’éloigne de la cicatrice.|L’onde Q ne date pas l’infarctus : comparer aux anciens ECG, clinique, troponine et écho.|Faux positifs : Q isolée en III, q septale latérale, BBG, préexcitation, HVG, cardiomyopathie hypertrophique, électrodes mal placées.|L’absence d’onde Q n’exclut pas un infarctus ancien.']);
 }
@@ -286,7 +287,7 @@ function terr(){
  if(S.old)return sw+oldmi();
  var t=TERR[S.terr],up=t[1].split(' '),dn=t[2].split(' ');
  var cells='I aVR V1 V4 II aVL V2 V5 III aVF V3 V6 V4R V7 V8 V9'.split(' ').map(function(l){var c=up.indexOf(l)>-1?'red':dn.indexOf(l)>-1?'blu':'';return '<span class="'+c+'">'+l+(c==='red'?' ↑':c?' ↓':'')+'</span>'}).join('');
- return sw+'<div class="row">'+TERR.map(function(x,i){return btn('terr',i,T(x[0]),S.terr===i)}).join('')+'</div><div class="grid">'+cells+'</div><div class="box amb"><b>'+T(t[3])+'</b><br>'+T(t[4])+'</div>'
+ return sw+'<div class="row">'+TERR.map(function(x,i){return btn('terr',i,T(x[0]),S.terr===i)}).join('')+'</div><div class="grid">'+cells+'</div>'+ecg12(MIA[S.terr])+'<small>'+T(['Simulated 12-lead of an acute event in this territory, illustrative only.','12 dérivations simulées d’un événement aigu de ce territoire, à titre illustratif.'])+'</small><div class="box amb"><b>'+T(t[3])+'</b><br>'+T(t[4])+'</div>'
  +sec(['Ischaemia, injury, necrosis','Ischémie, lésion, nécrose'],['Hyperacute tall T: first minutes.|ST elevation: transmural injury, current points toward the lead.|ST depression: subendocardial injury or mirror image. Depression does not localise well unless reciprocal.|Q waves and T inversion: evolution over hours to days.|Persisting ST elevation after weeks suggests aneurysm.','Grande T hyperaiguë : premières minutes.|Sus-ST : lésion transmurale, courant dirigé vers la dérivation.|Sous-ST : lésion sous-endocardique ou miroir. Il localise mal sauf s’il est réciproque.|Ondes Q et T négatives : évolution en heures à jours.|Sus-ST persistant après des semaines : anévrisme.']);
 }
 var LEADS=[['I',0],['II',60],['III',120],['aVR',-150],['aVL',-30],['aVF',90]];
@@ -518,8 +519,8 @@ function casesPed(){
  return h;
 }
 function cases(){
- var tabs='<div class="row">'+[['12',['Adult 12-lead','12 dér. adulte']],['p12',['Paediatric 12-lead','12 dér. pédiatrique']],['rh',['Rhythm strips','Tracés']],['ped',['Paediatric rates','FC pédiatriques']]].map(function(x){return btn('cm',x[0],T(x[1]),S.cm===x[0])}).join('')+'</div>';
- return tabs+(S.cm==='12'||S.cm==='p12'?cases12():S.cm==='rh'?casesRh():casesPed());
+ var tabs='<div class="row">'+[['12',['Adult 12-lead','12 dér. adulte']],['p12',['Paediatric 12-lead','12 dér. pédiatrique']],['mi',['Infarct location','Localisation infarctus']],['rh',['Rhythm strips','Tracés']],['ped',['Paediatric rates','FC pédiatriques']]].map(function(x){return btn('cm',x[0],T(x[1]),S.cm===x[0])}).join('')+'</div>';
+ return tabs+(S.cm==='12'||S.cm==='p12'?cases12():S.cm==='mi'?casesMi():S.cm==='rh'?casesRh():casesPed());
 }
 function learn(){
  var names={blocks:['Conduction','Conduction'],basics:THEORY.basics[0],mi:['Infarction','Infarctus'],axis:['Axis','Axe'],ischemia:['Ischaemia map','Localisation ischémique'],rhythm:THEORY.rhythm[0],ions:THEORY.ions[0],ped:THEORY.ped[0],pace:THEORY.pace[0],meas:THEORY.meas[0]};
@@ -564,6 +565,54 @@ var CASES12=[
  ['I:0,9,0,2,2 II:0,8,0,-3,-1 V5:0,12,0,2,3 V6:0,11,0,2,3 V1:0,1,13,5,2 V2:0,2,18,7,3 V3:0,4,16,6,2.5',['LBBB with concordant ST elevation (Sgarbossa)','BBG avec sus-ST concordant (Sgarbossa)'],['In LBBB the ST should be discordant. Concordant ST elevation of 1 mm or more in I, V5–V6 is Sgarbossa criterion 1: treat as a STEMI equivalent.','Dans un BBG le ST doit être discordant. Un sus-ST concordant ≥1 mm en I, V5–V6 est le critère 1 de Sgarbossa : équivalent de STEMI.'],'l','','',[5,2,13]],
  ['V1:0,3,5,-3,-.5 V2:0,4,7,-2,0 I:.5,6,4,, II:0,3,10,, V5:,,5,, V6:,,5,,',['Bifascicular block (RBBB + LAFB)','Bloc bifasciculaire (BBD + HBAG)'],['RBBB pattern in V1–V2 with a left axis of about −60°. Asymptomatic: no prophylactic pacing. Keep pads available if syncope or if a long PR appears (trifascicular).','Aspect de BBD en V1–V2 avec axe gauche d’environ −60°. Asymptomatique : pas de stimulation prophylactique. Patchs disponibles en cas de syncope ou d’allongement du PR (trifasciculaire).'],'r','','',[6,7,5]]
 ];
+/* 12-lead examples per territory. Index = TERR index: septal, anterior, lateral, inferior, RV, posterior, left main */
+var MIA=[
+ ['V1:,,,5,3 V2:,,,9,4 V3:,,,5,1','','',''],
+ ['V1:,,,3,1.5 V2:,3,,9,5 V3:,5,,10,6 V4:,8,,9,4.5 II:,,,2,-1','','',''],
+ ['I:,,,2,2.5 II:,,,3,0 V5:,,,6,2.5 V6:,,,5,2 V2:,,,,-1','','',''],
+ ['I:,,,-1,-1 II:,,,5,3.5 V2:,,,,-1','','',''],
+ ['I:,,,-1,-1 II:,,,5,3.5 V1:,,,5,2.5 V2:,,,,0','','',''],
+ ['V1:,7,3,3,-2.5 V2:,10,5,3,-3 V3:,11,6,3,-2.5','','',''],
+ ['I:,,,1,-1.5 II:,,,2,-2 V1:,,,3,1 V3:,,,3,-2 V4:,,,3,-2.5 V5:,,,2,-2.5 V6:,,,2,-2.5','','','']
+];
+var MIO=[
+ ['V1:3,.5,0,1,0 V2:4,1,0,1,0','','',''],
+ ['V2:4,1,0,0,0 V3:4,1.5,0,0,0 V4:3,3,1,1,0','','',''],
+ ['I:3,3,1,1,0 V5:3,8,1,2,0 V6:3,6,1,2,0','','',''],
+ ['II:3,3,0,-2,','','',''],
+ null,
+ ['V1:0,9,1,4,0 V2:0,14,2,6,0 V3:,12,6,,0','','',''],
+ null
+];
+function lc(s){return s.charAt(0).toLowerCase()+s.slice(1)}
+function miItems(){
+ var it=[],i;
+ for(i=0;i<7;i++)it.push({t:i,st:'a'});
+ [0,1,2,3,5].forEach(function(i){it.push({t:i,st:'o'})});
+ return it;
+}
+function miName(x){
+ var n=TERR[x.t][0];
+ if(x.t===6)return ['Left main / diffuse ischaemia','Ischémie tronc commun / diffuse'];
+ return x.st==='a'?['Acute MI · '+n[0],'IDM aigu · '+n[1]]:['Old MI · '+n[0],'IDM ancien · '+n[1]];
+}
+function miText(x){
+ var tt=TERR[x.t];
+ if(x.st==='a')return [tt[3][0]+'. ST elevation in '+tt[1].split(' ').join(', ')+(tt[2]?' with mirror depression in '+tt[2].split(' ').join(', '):'')+'. '+tt[4][0]+(x.t===4?' On the standard 12 leads it looks like an inferior STEMI with ST elevation in V1: record V4R.':''),tt[3][1]+'. Sus-ST en '+tt[1].split(' ').join(', ')+(tt[2]?' avec miroir en '+tt[2].split(' ').join(', '):'')+'. '+tt[4][1]+(x.t===4?' Sur les 12 dérivations standard on voit un STEMI inférieur avec sus-ST en V1 : faire V4R.':'')];
+ if(x.t===5)return ['Tall R wave in V1–V2 with R/S above 1 and upright T, no ST deviation: the mirror of a Q wave. Old posterior infarct.','Grande R en V1–V2 avec R/S >1 et T positive, sans déviation du ST : miroir d’une onde Q. Infarctus postérieur ancien.'];
+ return ['Pathological Q waves (or QS) in '+QLOC[x.t].split(' ').join(', ')+' with isoelectric ST: old infarct in the '+tt[0][0].toLowerCase()+' territory ('+tt[3][0]+'). A Q wave does not date the infarct.','Ondes Q pathologiques (ou QS) en '+QLOC[x.t].split(' ').join(', ')+' avec ST isoélectrique : infarctus ancien du territoire '+lc(tt[0][1])+' ('+tt[3][1]+'). L’onde Q ne date pas l’infarctus.'];
+}
+function casesMi(){
+ var q=S.mq;if(!q)q=S.mq={n:0,s:0,ans:null,ord:null,opts:null,miss:[]};
+ var IT=miItems();if(!q.ord)q.ord=shuf(IT.map(function(x,i){return i})).slice(0,10);
+ var tot=q.ord.length;
+ if(q.n>=tot)return '<h2>'+T(['Your score','Votre score'])+': '+q.s+' / '+tot+'</h2>'+(q.miss.length?'<p>'+T(['To review:','À revoir :'])+'</p>'+q.miss.map(function(i){var x=IT[i];return sec(miName(x),miText(x))}).join(''):'<div class="box grn">'+T(['All correct.','Tout juste.'])+'</div>')+'<div class="row">'+btn('magain','',T(['Start again','Recommencer']),1,'big')+'</div>';
+ var id=q.ord[q.n],x=IT[id],done=q.ans!==null,c=(x.st==='a'?MIA:MIO)[x.t];
+ if(!q.opts||q.opts.n!==q.n){var same=IT.map(function(y,i){return i}).filter(function(i){return i!==id&&IT[i].t===x.t});var others=shuf(IT.map(function(y,i){return i}).filter(function(i){return i!==id&&IT[i].t!==x.t}));q.opts={n:q.n,o:shuf([id].concat(same.slice(0,1)).concat(others).slice(0,4))}}
+ var h='<h2>'+T(['Case ','Cas '])+(q.n+1)+' / '+tot+' · score '+q.s+'</h2>'+ecg12(c)+'<p><b>'+T(['Which stage and which territory?','Quel stade et quel territoire ?'])+'</b></p><div class="opts">'+q.opts.o.map(function(i){var cls=done?(i===id?'ok':i===q.ans?'ko':''):'';return btn('mpick',i,(cls==='ok'?'✓ ':cls==='ko'?'✗ ':'')+T(miName(IT[i])),0,cls)}).join('')+'</div>';
+ if(done){h+='<div class="box '+(q.ans===id?'grn':'amb')+'"><b>'+T(miName(x))+'</b><br>'+T(miText(x))+'</div>';if(q.ans!==id)h+='<div class="box red"><b>'+T(['Your choice would show: ','Votre choix montrerait : '])+'</b>'+T(miText(IT[q.ans]))+'</div>';h+='<div class="row">'+btn('mnext','',T(q.n===tot-1?['See my score','Voir mon score']:['Next case','Cas suivant']),1,'big')+'</div>'}
+ return h;
+}
 var PINF='I:0,3,3,1,0 II:0,8,1,3,0 V1:0,12,4,-3,0 V2:0,16,6,-4,0 V3:0,14,8,-2,0 V4:0,12,8,2,0 V5:0,10,5,4,0 V6:.5,8,3,4,0';
 var PCH='I:.5,6,1,2,0 II:.5,10,1,3,0 V1:0,6,8,-3,0 V2:0,10,12,-3,0 V3:0,13,10,-1,0 V4:.5,14,6,3,0 V5:.5,13,3,4,0 V6:.5,11,2,4,0';
 /* paediatric 12-lead set: [overrides, names, text, flag, rr (mm), noP, distractors, context] */
@@ -759,6 +808,9 @@ $('app').addEventListener('click' ,function(ev){
  else if(a==='back'){var last=S.hist.pop();if(!S.cur.q)S.log.shift();S.cur=last}
  else if(a==='ans'){S.hist.push(S.cur);S.cur=S.cur[v];if(!S.cur.q)S.log.unshift({t:S.cur.t,time:new Date().toTimeString().slice(0,5)})}
  else if(a==='cm'){S.cm=v}
+ else if(a==='mpick'){var mq=S.mq;if(mq&&mq.ans===null){mq.ans=+v;var mid=mq.ord[mq.n];if(+v===mid)mq.s++;else mq.miss.push(mid)}}
+ else if(a==='mnext'){S.mq.n++;S.mq.ans=null}
+ else if(a==='magain'){S.mq=null}
  else if(a==='cpick'){var cq=qstate();if(cq.ans===null){cq.ans=+v;var ci=cq.ord[cq.n];if(+v===ci)cq.score++;else cq.miss.push(ci)}}
  else if(a==='cnext'){var cn=qstate();cn.n++;cn.ans=null}
  else if(a==='cagain'){S.cq[qset()]=null}
