@@ -1,29 +1,47 @@
 <!doctype html>
 <html lang="fr">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750A4">
 <title>Nouveautés</title>
 <style>
-:root{--bg:#fef7ff;--card:#f3edf7;--fg:#1d1b20;--accent:#6750a4;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#141218;--card:#211f26;--fg:#e6e0e9;--accent:#d0bcff;color-scheme:dark}}
-body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:600px;margin:auto;padding:16px}
-a{color:var(--accent);text-decoration:none;font-weight:600}
-article{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
-h3{margin:6px 0}p{margin:0 0 10px}
+:root{--bg:#F7F2FA;--fg:#1D1B20;--soft:#5f5a66;--ic:#fff;--pill:#EADDFF;--pillfg:#4F378B;color-scheme:light}
+.p{--card:#FCE4EF;--tone:#9C2A62}.r{--card:#FCE0DE;--tone:#B3261E}
+@media (prefers-color-scheme:dark){:root{--bg:#141218;--fg:#E6E0E9;--soft:#CAC4D0;--ic:#141218;--pill:#4F378B;--pillfg:#EADDFF;color-scheme:dark}
+.p{--card:#3A1F2D;--tone:#FFB0CD}.r{--card:#3F1E1C;--tone:#F2B8B5}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+.bar{position:sticky;top:0;background:#6750A4;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.bar h1{font-size:18px;margin:0;font-weight:600}
+.bar a{color:#fff;background:rgba(255,255,255,.2);border-radius:20px;padding:7px 12px;font-size:13px;text-decoration:none}
+main{max-width:600px;margin:0 auto;padding:12px 12px 90px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--pillfg);margin:14px 4px 8px}
+@media (prefers-color-scheme:dark){h2{color:#D0BCFF}}
+article{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);display:flex;gap:12px}
+.ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--ic);color:var(--tone);display:grid;place-items:center}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h3{margin:0 0 4px;font-size:15px}p{margin:0 0 10px;font-size:13px;color:var(--soft)}
+.go{display:inline-block;background:var(--ic);color:var(--tone);border-radius:100px;padding:8px 16px;font-size:13px;font-weight:700;text-decoration:none}
 </style>
-<a href="../">← Accueil</a>
-<h1>🆕 Nouveautés</h1>
-<!-- Ajouter les nouvelles entrées ici, en haut -->
-<article>
-  <small>Janvier 2027</small>
-  <h3>📈 Guide ECG</h3>
-  <p>Lecture, rythmes et ischémie.</p>
-  <a href="../guide-ecg/">Ouvrir →</a>
+<div class="bar"><a href="../">← Accueil</a><h1>Nouveautés</h1></div>
+<main>
+<!-- Ajouter les nouvelles entrées ici, en haut. Couleur : p = rose, r = rouge -->
+<h2>Janvier 2027</h2>
+<article class="p">
+  <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h6l2 2 4-12 2 15 2-5h4"/></svg></span>
+  <div>
+    <h3>Guide ECG</h3>
+    <p>Lecture, rythmes et ischémie.</p>
+    <a class="go" href="../guide-ecg/">Ouvrir →</a>
+  </div>
 </article>
-<article>
-  <small>Janvier 2027</small>
-  <h3>🚨 Urgences gynéco-obstétriques</h3>
-  <p>Ajout : voies aériennes difficiles.</p>
-  <a href="../urgences-1/voies-aeriennes-difficiles/">Ouvrir →</a>
+<article class="r">
+  <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></svg></span>
+  <div>
+    <h3>Urgences gynéco-obstétriques</h3>
+    <p>Ajout : voies aériennes difficiles.</p>
+    <a class="go" href="../urgences-1/voies-aeriennes-difficiles/">Ouvrir →</a>
+  </div>
 </article>
+</main>
 </html>
